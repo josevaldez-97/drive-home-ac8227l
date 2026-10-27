@@ -37,11 +37,10 @@ public class NativeDriveActivity extends Activity {
  private AppRepository apps;private FrameLayout root,pageHost;private int theme,screen=0,appPage=0;
  private List<AppRepository.Entry> inventory=new ArrayList<>(),filtered=new ArrayList<>();private String appQuery="";private int appFilter=0;
  private final List<TextView> clocks=new ArrayList<>(),dates=new ArrayList<>(),gpsNumbers=new ArrayList<>(),gpsLabels=new ArrayList<>();
- private final LinkedHashMap<Integer,FrameLayout> cachedPages=new LinkedHashMap<>();
+ private PagedAppDrawer drawer;private AppDrawerAdapter drawerAdapter;
  private String gpsStatus="GPS detenido",speed="—";private boolean gpsEnabled=false,resumed=false,ready=false,fixtureMode=false;
  private final Handler ui=new Handler(Looper.getMainLooper());private long transitionUntil=0,createdAt,firstDrawMs;
  private final HashMap<String,Bitmap> art=new HashMap<>();private LinearLayout dots;private TextView adminGps;
- private float swipeX,swipeY;private boolean swiping;
  private int navigationEpoch=0,touchEpoch=0;private boolean blockedGesture;private String lastResult="Sin aperturas";
  private static final String[] KEYS={"radio","music","bluetooth","navigation","youtube","apps"};
  private static final String[] LABELS={"Radio FM","Música","Bluetooth","Navegación","YouTube","Aplicaciones"};
@@ -57,13 +56,13 @@ public class NativeDriveActivity extends Activity {
   root.getViewTreeObserver().addOnDrawListener(()->{if(firstDrawMs==0&&ready)firstDrawMs=SystemClock.elapsedRealtime()-createdAt;});
   if(b!=null&&b.containsKey("draft_v22")){draft=new ConfigStore.Draft(b.getString("draft_v22"));settingsTab=b.getInt("settings_tab",0);screen=2;pendingWallpaper=b.getString("pending_wallpaper");}
  }
- private void refreshApps(){apps.load(rows->{if(!fixtureMode){inventory=rows;if(screen==1){if(pageHost!=null)filterApps();else showApps();}}});}
+ private void refreshApps(){apps.load(rows->{if(!fixtureMode){inventory=rows;if(screen==1){if(pageHost!=null)filterApps(false);else showApps();}}});}
  @Override protected void onStart(){super.onStart();if(!packagesWatching){IntentFilter f=new IntentFilter();f.addAction(Intent.ACTION_PACKAGE_ADDED);f.addAction(Intent.ACTION_PACKAGE_REMOVED);f.addAction(Intent.ACTION_PACKAGE_CHANGED);f.addAction(Intent.ACTION_PACKAGE_REPLACED);f.addDataScheme("package");registerReceiver(packageChanges,f);packagesWatching=true;}refreshApps();}
  @Override protected void onStop(){if(packagesWatching){unregisterReceiver(packageChanges);packagesWatching=false;}super.onStop();}
  @Override protected void onNewIntent(Intent intent){super.onNewIntent(intent);setIntent(intent);if(HomeController.isHomeIntent(intent))homeEntry=true;if(HomeController.isEntry(intent)){dismissTransientDialog();if(screen==2)cancelSettings();else home();}}
  @Override protected void onResume(){super.onResume();resumed=true;gps.resume();ui.removeCallbacks(tick);ui.post(tick);if(screen==1)refreshApps();if(root!=null){root.requestLayout();root.postInvalidate();}}
  @Override protected void onPause(){resumed=false;ui.removeCallbacks(tick);gps.pause();super.onPause();}
- @Override protected void onDestroy(){dismissTransientDialog();ui.removeCallbacksAndMessages(null);root.removeCallbacks(renderLater);gps.pause();apps.close();wallpapers.close();art.clear();super.onDestroy();}
+ @Override protected void onDestroy(){dismissTransientDialog();if(drawer!=null)drawer.dispose();ui.removeCallbacksAndMessages(null);root.removeCallbacks(renderLater);gps.pause();apps.close();wallpapers.close();art.clear();super.onDestroy();}
  @Override public void onRequestPermissionsResult(int c,String[] p,int[] r){super.onRequestPermissionsResult(c,p,r);if(c==41)gps.permissionResult(r.length>0&&r[0]==android.content.pm.PackageManager.PERMISSION_GRANTED);}
  @Override public void onBackPressed(){switch(HomeController.back(screen,homeEntry||isDefaultHome())){case CANCEL_SETTINGS:cancelSettings();break;case HOME:home();break;case JANCAR:openTarget("jancar");break;case STAY:break;}}
  @Override protected void onSaveInstanceState(Bundle state){super.onSaveInstanceState(state);state.putBoolean("home_entry_v3",homeEntry);if(draft!=null){state.putString("draft_v22",draft.encode());state.putInt("settings_tab",settingsTab);state.putString("pending_wallpaper",pendingWallpaper);}}
@@ -97,7 +96,7 @@ public class NativeDriveActivity extends Activity {
  private void begin(int to){
   android.view.inputmethod.InputMethodManager keyboard=(android.view.inputmethod.InputMethodManager)getSystemService(Context.INPUT_METHOD_SERVICE);
   if(keyboard!=null&&root.getWindowToken()!=null)keyboard.hideSoftInputFromWindow(root.getWindowToken(),0);
-  navigationEpoch++;root.cancelPendingInputEvents();screen=to;transitionUntil=SystemClock.uptimeMillis()+350;root.removeAllViews();clocks.clear();dates.clear();gpsNumbers.clear();gpsLabels.clear();adminGps=null;pageHost=null;cachedPages.clear();
+  if(drawer!=null){drawer.dispose();drawer=null;drawerAdapter=null;}navigationEpoch++;root.cancelPendingInputEvents();screen=to;transitionUntil=SystemClock.uptimeMillis()+350;root.removeAllViews();clocks.clear();dates.clear();gpsNumbers.clear();gpsLabels.clear();adminGps=null;pageHost=null;
   root.setBackground(new GradientDrawable(GradientDrawable.Orientation.TL_BR,new int[]{0xff09223b,0xff02070f,0xff081a2c}));
   Bitmap backdrop=wallpaperBitmap(config.wallpaper());
   if(backdrop!=null){ImageView bg=new ImageView(this);bg.setImageBitmap(backdrop);bg.setScaleType(ImageView.ScaleType.CENTER_CROP);
@@ -270,42 +269,35 @@ public class NativeDriveActivity extends Activity {
   search.addTextChangedListener(new TextWatcher(){public void beforeTextChanged(CharSequence s,int st,int c,int a){}public void onTextChanged(CharSequence s,int st,int before,int count){appQuery=s.toString().trim().toLowerCase(Locale.getDefault());filterApps();}public void afterTextChanged(Editable e){}});
   if(theme==5){button("‹","drawer-prev",7,278,52,70,()->showAppPage(appPage-1));button("›","drawer-next",965,278,52,70,()->showAppPage(appPage+1));}
   TextView favoriteButton=button(favoritesOnly?"★ Todas":"☆ Favoritos","favorites-filter",left,550,98,40,()->{favoritesOnly=!favoritesOnly;showApps();});favoriteButton.setContentDescription(favoritesOnly?"Mostrar todas las aplicaciones":"Mostrar favoritos");
-  if(favoritesOnly)filterApps();else showAppPage(0);
+  final PagedAppDrawer pager=new PagedAppDrawer(this);pager.setTag("native-app-drawer");pager.configure(columns(),sx(),sy());drawer=pager;
+  final int epoch=navigationEpoch;
+  drawerAdapter=new AppDrawerAdapter(this,apps,favorites,theme,sx(),sy(),new AppDrawerAdapter.Actions(){
+   public boolean valid(View cell){return drawer==pager&&pager.idle()&&currentControl(cell,epoch)&&screen==1;}
+   public void open(AppRepository.Entry e){openEntry(e);}public void favorite(AppRepository.Entry e){favoriteDialog(e);}
+  });
+  pageHost.addView(pager,new FrameLayout.LayoutParams(-1,-1));pager.setAdapter(drawerAdapter);pager.setPageListener((page,count)->{if(drawer==pager&&screen==1){appPage=page;renderPageDots();}});
+  filterApps();
  }
  private void favoriteDialog(AppRepository.Entry entry){
   final int epoch=navigationEpoch;final boolean selected=favorites.contains(entry.id());
   activeDialog=new AlertDialog.Builder(this).setTitle(entry.label).setItems(new String[]{selected?"Quitar de favoritos":"Agregar a favoritos"},(dialog,which)->{if(!resumed||screen!=1||navigationEpoch!=epoch)return;if(!favorites.set(entry.id(),!selected))Toast.makeText(this,"No se pudo guardar el favorito",Toast.LENGTH_SHORT).show();else filterApps();}).setNegativeButton("Cancelar",null).show();
  }
  private void openEntry(AppRepository.Entry entry){try{if(entry.activity==null)openPackage(entry.pkg);else oem.openComponent(new android.content.ComponentName(entry.pkg,entry.activity));}catch(Exception e){Toast.makeText(this,"Aplicación no disponible",Toast.LENGTH_SHORT).show();}}
- private void filterApps(){
+ private void filterApps(){filterApps(true);}
+ private void filterApps(boolean resetPage){
   if(theme==4)for(int i=0;i<4;i++){View tab=root.findViewWithTag("filter:"+i);if(tab!=null)tab.setBackground(panel(i==appFilter?0xff075984:0xe0142438,i==appFilter?accent():0xff365577,14));}
-  filtered.clear();for(AppRepository.Entry e:inventory){String key=(e.label+" "+e.pkg).toLowerCase(Locale.getDefault());if(!key.contains(appQuery))continue;boolean include=appFilter==0;
+  Set<String> selectedFavorites=favorites.all();filtered.clear();for(AppRepository.Entry e:inventory){String key=(e.label+" "+e.pkg).toLowerCase(Locale.getDefault());if(!key.contains(appQuery))continue;boolean include=appFilter==0;
    if(appFilter==1)include=key.matches(".*(music|música|radio|video|youtube|spotify|bluetooth).*");
    if(appFilter==2)include=key.matches(".*(maps|navi|navegación).*");
    if(appFilter==3)try{include=(getPackageManager().getApplicationInfo(e.pkg,0).flags&android.content.pm.ApplicationInfo.FLAG_SYSTEM)!=0;}catch(Exception ignored){include=false;}
-   if(include&&(!favoritesOnly||favorites.contains(e.id())))filtered.add(e);
-  }cachedPages.clear();appPage=0;showAppPage(0);
+   if(include&&(!favoritesOnly||selectedFavorites.contains(e.id())))filtered.add(e);
+  }if(drawerAdapter!=null){int old=drawer.currentPage();drawer.setEmptyText(favoritesOnly?"Sin favoritos. Mantené pulsada una aplicación para agregarla.":"No hay aplicaciones para mostrar");drawerAdapter.submit(filtered);showAppPage(resetPage?0:old);}
  }
  private int columns(){return theme==2?10:theme==3||theme==4||theme==5?8:7;}
- void showAppPage(int requested){
-  if(pageHost==null)return;int cols=columns(),per=cols*2,total=Math.max(1,(filtered.size()+per-1)/per);appPage=Math.max(0,Math.min(total-1,requested));
-  FrameLayout page=cachedPages.get(appPage);
-  if(page==null){page=new FrameLayout(this);final FrameLayout created=page;float width=(pageHost.getLayoutParams().width)/sx();
-   for(int i=appPage*per;i<Math.min(filtered.size(),(appPage+1)*per);i++){
-    AppRepository.Entry e=filtered.get(i);int ix=i-appPage*per;float cw=width/cols,x=(ix%cols)*cw,y=(ix/cols)*198;
-    FrameLayout cell=new FrameLayout(this);cell.setTag("app:"+e.pkg);cell.setContentDescription(e.label);cell.setFocusable(true);cell.setClickable(true);
-    if(theme==0||theme==1||theme==4)cell.setBackground(panel(0xad102438,0xff34556c,17));
-    ImageView icon=new ImageView(this);icon.setScaleType(ImageView.ScaleType.FIT_CENTER);FrameLayout.LayoutParams il=new FrameLayout.LayoutParams(Math.round(Math.min(80,cw-12)*sx()),Math.round(86*sy()),Gravity.TOP|Gravity.CENTER_HORIZONTAL);il.topMargin=Math.round(22*sy());cell.addView(icon,il);apps.icon(e,icon);
-    TextView title=label(e.label,theme==2?15:17,Color.WHITE);title.setGravity(Gravity.CENTER);title.setMaxLines(2);FrameLayout.LayoutParams tl=new FrameLayout.LayoutParams(-1,Math.round(58*sy()),Gravity.BOTTOM);tl.bottomMargin=Math.round(12*sy());cell.addView(title,tl);
-    final int epoch=navigationEpoch;cell.setOnLongClickListener(v->{if(!currentControl(v,epoch)||swiping)return false;favoriteDialog(e);return true;});cell.setActivated(favorites.contains(e.id()));
-    bindClick(cell,"app",()->{if(screen==1&&!swiping)openEntry(e);});place(created,cell,x+3,y+3,cw-6,187);
-   }
-   if(filtered.isEmpty()){TextView empty=label(favoritesOnly?"Sin favoritos. Mantené pulsada una aplicación para agregarla.":"No hay aplicaciones para mostrar",18,Color.WHITE);place(created,empty,12,80,width-24,100);}
-   cachedPages.put(appPage,page);if(cachedPages.size()>3){Integer eldest=cachedPages.keySet().iterator().next();cachedPages.remove(eldest);}
-  }
-  pageHost.removeAllViews();if(page.getParent()!=null)((android.view.ViewGroup)page.getParent()).removeView(page);pageHost.addView(page,new FrameLayout.LayoutParams(-1,-1));
+ void showAppPage(int requested){if(drawer!=null){drawer.setCurrentPage(requested,false);appPage=drawer.currentPage();renderPageDots();}}
+ private void renderPageDots(){if(dots==null||drawer==null)return;int total=drawer.pageCount();
   dots.removeAllViews();TextView prev=label("‹",28,accent());prev.setGravity(Gravity.CENTER);prev.setContentDescription("Página anterior");bindClick(prev,"page-prev",()->showAppPage(appPage-1));dots.addView(prev,new LinearLayout.LayoutParams(48,40));
-  for(int i=0;i<total;i++){final int ix=i;TextView d=label(i==appPage?"●":"○",22,accent());d.setGravity(Gravity.CENTER);d.setContentDescription("Página "+(i+1));bindClick(d,"page-index",()->showAppPage(ix));dots.addView(d,new LinearLayout.LayoutParams(38,40));}
+  for(int i:PageIndicators.window(appPage,total)){if(i<0){TextView gap=label("…",18,accent());gap.setGravity(Gravity.CENTER);gap.setContentDescription("Páginas intermedias");dots.addView(gap,new LinearLayout.LayoutParams(28,40));continue;}final int ix=i;TextView d=label(i==appPage?"●":"○",22,accent());d.setGravity(Gravity.CENTER);d.setContentDescription("Página "+(i+1));bindClick(d,"page-index",()->showAppPage(ix));dots.addView(d,new LinearLayout.LayoutParams(38,40));}
   TextView next=label("›",28,accent());next.setGravity(Gravity.CENTER);next.setContentDescription("Página siguiente");bindClick(next,"page-next",()->showAppPage(appPage+1));dots.addView(next,new LinearLayout.LayoutParams(48,40));
  }
  @Override public boolean dispatchTouchEvent(android.view.MotionEvent e){
@@ -313,16 +305,13 @@ public class NativeDriveActivity extends Activity {
   if(action==MotionEvent.ACTION_DOWN){touchEpoch=navigationEpoch;blockedGesture=SystemClock.uptimeMillis()<transitionUntil;}
   if(blockedGesture||touchEpoch!=navigationEpoch){
    MotionEvent cancel=MotionEvent.obtain(e);cancel.setAction(MotionEvent.ACTION_CANCEL);super.dispatchTouchEvent(cancel);cancel.recycle();
-   if(action==MotionEvent.ACTION_UP||action==MotionEvent.ACTION_CANCEL){blockedGesture=false;swiping=false;}
+   if(action==MotionEvent.ACTION_UP||action==MotionEvent.ACTION_CANCEL){blockedGesture=false;}
    return true;
   }
-  if(action==MotionEvent.ACTION_CANCEL)swiping=false;
-  if(screen==1){if(e.getActionMasked()==MotionEvent.ACTION_DOWN){swipeX=e.getX();swipeY=e.getY();swiping=false;}
-   else if(e.getActionMasked()==MotionEvent.ACTION_MOVE&&Math.abs(e.getX()-swipeX)>45*sx()&&Math.abs(e.getX()-swipeX)>Math.abs(e.getY()-swipeY))swiping=true;
-   else if(e.getActionMasked()==MotionEvent.ACTION_UP&&swiping){MotionEvent cancel=MotionEvent.obtain(e);cancel.setAction(MotionEvent.ACTION_CANCEL);super.dispatchTouchEvent(cancel);cancel.recycle();showAppPage(appPage+(e.getX()<swipeX?1:-1));transitionUntil=SystemClock.uptimeMillis()+350;swiping=false;return true;}
-  }return super.dispatchTouchEvent(e);
+  return super.dispatchTouchEvent(e);
  }
  // Test hooks expose state only; no command/intent extras or exported test activity.
  void fixtureApps(List<AppRepository.Entry> rows){fixtureMode=true;inventory=new ArrayList<>(rows);}
+ PagedAppDrawer drawerForTests(){return drawer;}AppDrawerAdapter drawerAdapterForTests(){return drawerAdapter;}
  int selectedTheme(){return theme;}int currentScreen(){return screen;}long firstDrawMillis(){return firstDrawMs;}
 }
