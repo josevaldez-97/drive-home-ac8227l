@@ -29,7 +29,7 @@ import java.util.*;
 /** Real Android controls, separated artwork and live state. No WebView/remote content. */
 public class NativeDriveActivity extends Activity {
  protected ConfigStore config;protected OemIntegration oem;private GpsSpeed gps;
- private AlertDialog activeDialog;
+ private AlertDialog activeDialog;private OemDiagnostics diagnostics;
  private void dismissTransientDialog(){if(activeDialog!=null){activeDialog.dismiss();activeDialog=null;}}
  private FavoriteStore favorites;private boolean favoritesOnly,homeEntry,packagesWatching;
  private final BroadcastReceiver packageChanges=new BroadcastReceiver(){@Override public void onReceive(Context c,Intent i){apps.invalidateIcons();refreshApps();}};
@@ -47,7 +47,7 @@ public class NativeDriveActivity extends Activity {
  private final Runnable tick=new Runnable(){public void run(){updateClock();if(resumed)ui.postDelayed(this,60000-System.currentTimeMillis()%60000);}};
  private final Runnable renderLater=()->{if(ready)render();};
  @Override public void onCreate(Bundle b){
-  super.onCreate(b);createdAt=SystemClock.elapsedRealtime();config=new ConfigStore(this);wallpapers=new WallpaperStore(this);theme=config.theme();oem=new OemIntegration(this);apps=new AppRepository(this);
+  super.onCreate(b);createdAt=SystemClock.elapsedRealtime();config=new ConfigStore(this);wallpapers=new WallpaperStore(this);theme=config.theme();oem=new OemIntegration(this);diagnostics=new OemDiagnostics(this,oem);apps=new AppRepository(this);
   favorites=new FavoriteStore(this);homeEntry=HomeController.isHomeIntent(getIntent())||(b!=null&&b.getBoolean("home_entry_v3"));
   gps=new GpsSpeed(this,s->{try{JSONObject j=new JSONObject(s);gpsStatus=j.optString("status","Sin señal GPS");speed=j.has("kmh")?String.valueOf(j.getInt("kmh")):"—";updateGps();}catch(Exception ignored){}});
   gpsEnabled=config.gpsEnabled();gps.request(gpsEnabled);
@@ -59,10 +59,10 @@ public class NativeDriveActivity extends Activity {
  private void refreshApps(){apps.load(rows->{if(!fixtureMode){inventory=rows;if(screen==1){if(pageHost!=null)filterApps(false);else showApps();}}});}
  @Override protected void onStart(){super.onStart();if(!packagesWatching){IntentFilter f=new IntentFilter();f.addAction(Intent.ACTION_PACKAGE_ADDED);f.addAction(Intent.ACTION_PACKAGE_REMOVED);f.addAction(Intent.ACTION_PACKAGE_CHANGED);f.addAction(Intent.ACTION_PACKAGE_REPLACED);f.addDataScheme("package");registerReceiver(packageChanges,f);packagesWatching=true;}refreshApps();}
  @Override protected void onStop(){if(packagesWatching){unregisterReceiver(packageChanges);packagesWatching=false;}super.onStop();}
- @Override protected void onNewIntent(Intent intent){super.onNewIntent(intent);setIntent(intent);if(HomeController.isHomeIntent(intent))homeEntry=true;if(HomeController.isEntry(intent)){dismissTransientDialog();if(screen==2)cancelSettings();else home();}}
- @Override protected void onResume(){super.onResume();resumed=true;gps.resume();ui.removeCallbacks(tick);ui.post(tick);if(screen==1)refreshApps();if(root!=null){root.requestLayout();root.postInvalidate();}}
- @Override protected void onPause(){resumed=false;ui.removeCallbacks(tick);gps.pause();super.onPause();}
- @Override protected void onDestroy(){dismissTransientDialog();if(drawer!=null)drawer.dispose();ui.removeCallbacksAndMessages(null);root.removeCallbacks(renderLater);gps.pause();apps.close();wallpapers.close();art.clear();super.onDestroy();}
+ @Override protected void onNewIntent(Intent intent){super.onNewIntent(intent);setIntent(intent);if(HomeController.isHomeIntent(intent))homeEntry=true;if(HomeController.isEntry(intent)){diagnostics.close();dismissTransientDialog();if(screen==2)cancelSettings();else home();}}
+ @Override protected void onResume(){super.onResume();resumed=true;oem.onHostResumed();diagnostics.onResume();gps.resume();ui.removeCallbacks(tick);ui.post(tick);if(screen==1)refreshApps();if(root!=null){root.requestLayout();root.postInvalidate();}}
+ @Override protected void onPause(){oem.onHostPaused();diagnostics.onPause();resumed=false;ui.removeCallbacks(tick);gps.pause();super.onPause();}
+ @Override protected void onDestroy(){diagnostics.close();dismissTransientDialog();if(drawer!=null)drawer.dispose();ui.removeCallbacksAndMessages(null);root.removeCallbacks(renderLater);gps.pause();apps.close();wallpapers.close();art.clear();super.onDestroy();}
  @Override public void onRequestPermissionsResult(int c,String[] p,int[] r){super.onRequestPermissionsResult(c,p,r);if(c==41)gps.permissionResult(r.length>0&&r[0]==android.content.pm.PackageManager.PERMISSION_GRANTED);}
  @Override public void onBackPressed(){switch(HomeController.back(screen,homeEntry||isDefaultHome())){case CANCEL_SETTINGS:cancelSettings();break;case HOME:home();break;case JANCAR:openTarget("jancar");break;case STAY:break;}}
  @Override protected void onSaveInstanceState(Bundle state){super.onSaveInstanceState(state);state.putBoolean("home_entry_v3",homeEntry);if(draft!=null){state.putString("draft_v22",draft.encode());state.putInt("settings_tab",settingsTab);state.putString("pending_wallpaper",pendingWallpaper);}}
@@ -202,7 +202,8 @@ public class NativeDriveActivity extends Activity {
    button("Ajustes de Android","settings",28,350,315,54,()->openTarget("settings"));
    button(gpsEnabled?"Desactivar GPS automático":"Activar GPS automático","gps",355,350,315,54,this::toggleGps);
    button("Volver al inicio","home-admin",682,350,315,54,this::cancelSettings);
-   adminGps=text(gpsStatus,17,28,423,960,42);updateGps();
+   adminGps=text(gpsStatus,17,28,423,630,42);updateGps();
+   button("Integración con Jancar","oem-diagnostics",682,423,315,48,()->diagnostics.open());
   }
   button("Cancelar","cancel",28,522,140,54,this::cancelSettings);
   button("Restaurar fondo de Drive Home","wall-reset",286,522,358,54,()->{draft.wallpaper="theme";settingsTab=1;drawSettings();});
