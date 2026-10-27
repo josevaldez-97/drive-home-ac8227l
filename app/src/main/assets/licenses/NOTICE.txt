@@ -1,0 +1,1 @@
+Drive Home 3.0 uses a Java adaptation of AppPackageStorageImpl.kt from BricksOpenLauncher, copyright (c) 2021 Vadim Sinitskiy, MIT. Revision f66e039bae8b85c2534f83b593490c1633234f86. No MirrorLink, Rx, Dagger, GPL or unlicensed launcher code is bundled. Android SDK license and test dependency notices remain applicable separately.
