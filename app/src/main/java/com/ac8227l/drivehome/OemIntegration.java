@@ -9,6 +9,9 @@ import android.content.pm.PackageManager;
 /** Public entry activities only. No OEM SDK, broadcasts, extras or vehicle commands. */
 public final class OemIntegration {
     private final Activity activity;
+    final OemNavigationState navigation=new OemNavigationState();
+    void onHostPaused(){navigation.paused(android.os.SystemClock.elapsedRealtime());}
+    void onHostResumed(){navigation.resumed(android.os.SystemClock.elapsedRealtime());}
     public OemIntegration(Activity activity) { this.activity = activity; }
     public static String defaultTarget(String key) {
         switch (key) {
@@ -29,10 +32,10 @@ public final class OemIntegration {
         ActivityInfo info = pm.getActivityInfo(intent.getComponent(), 0);
         if (!info.exported || !info.enabled || !info.applicationInfo.enabled)
             throw new SecurityException("Componente no exportado o desactivado");
-        if (info.permission != null && pm.checkPermission(info.permission, activity.getPackageName()) != PackageManager.PERMISSION_GRANTED)
+        if (info.permission != null && !info.permission.isEmpty() && pm.checkPermission(info.permission, activity.getPackageName()) != PackageManager.PERMISSION_GRANTED)
             throw new SecurityException("Permiso requerido no disponible");
     }
-    public void open(String key, String configured) throws Exception {
+    public Intent resolve(String key, String configured) throws Exception {
         // YouTube and recovery always use known official packages; never a browser substitute.
         String target = "youtube".equals(key) || "jancar".equals(key) ? defaultTarget(key) : configured;
         if (target == null || target.trim().isEmpty()) target = defaultTarget(key);
@@ -45,17 +48,25 @@ public final class OemIntegration {
             intent = activity.getPackageManager().getLaunchIntentForPackage(target);
         }
         check(intent);
+        return intent;
+    }
+    public void open(String key,String configured) throws Exception {
+        Intent intent=resolve(key,configured);
         intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
+        launch(intent);
+    }
+    private void launch(Intent intent){
         activity.startActivity(intent);
+        navigation.launched(intent.getComponent());
     }
     public void openPackage(String pkg) throws Exception {
         Intent intent = activity.getPackageManager().getLaunchIntentForPackage(pkg);
         check(intent);
         intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_RESET_TASK_IF_NEEDED);
-        activity.startActivity(intent);
+        launch(intent);
     }
     public void openComponent(ComponentName component) throws Exception {
         Intent intent=Intent.makeMainActivity(component);check(intent);
-        intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_RESET_TASK_IF_NEEDED);activity.startActivity(intent);
+        intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_RESET_TASK_IF_NEEDED);launch(intent);
     }
 }
