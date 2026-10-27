@@ -1,0 +1,767 @@
+[
+  {
+    "resource": "a_scene.jpg",
+    "reference": "A_CarPlay_Referencia.png",
+    "box": [
+      200,
+      0,
+      1230,
+      94
+    ],
+    "size": [
+      640,
+      58
+    ],
+    "bytes": 2848
+  },
+  {
+    "resource": "a_landscape.jpg",
+    "reference": "A_CarPlay_Referencia.png",
+    "box": [
+      760,
+      128,
+      908,
+      285
+    ],
+    "size": [
+      148,
+      157
+    ],
+    "bytes": 4172
+  },
+  {
+    "resource": "a_art_radio.jpg",
+    "reference": "A_CarPlay_Referencia.png",
+    "box": [
+      188,
+      354,
+      650,
+      534
+    ],
+    "size": [
+      462,
+      180
+    ],
+    "bytes": 10344
+  },
+  {
+    "resource": "a_art_music.jpg",
+    "reference": "A_CarPlay_Referencia.png",
+    "box": [
+      678,
+      354,
+      1135,
+      534
+    ],
+    "size": [
+      457,
+      180
+    ],
+    "bytes": 7842
+  },
+  {
+    "resource": "a_art_bluetooth.jpg",
+    "reference": "A_CarPlay_Referencia.png",
+    "box": [
+      1162,
+      354,
+      1608,
+      534
+    ],
+    "size": [
+      446,
+      180
+    ],
+    "bytes": 7332
+  },
+  {
+    "resource": "a_art_navigation.jpg",
+    "reference": "A_CarPlay_Referencia.png",
+    "box": [
+      190,
+      634,
+      650,
+      816
+    ],
+    "size": [
+      460,
+      182
+    ],
+    "bytes": 13972
+  },
+  {
+    "resource": "a_art_youtube.jpg",
+    "reference": "A_CarPlay_Referencia.png",
+    "box": [
+      678,
+      634,
+      1135,
+      816
+    ],
+    "size": [
+      457,
+      182
+    ],
+    "bytes": 6112
+  },
+  {
+    "resource": "a_art_apps.jpg",
+    "reference": "A_CarPlay_Referencia.png",
+    "box": [
+      1162,
+      634,
+      1608,
+      816
+    ],
+    "size": [
+      446,
+      182
+    ],
+    "bytes": 6179
+  },
+  {
+    "resource": "b_landscape.jpg",
+    "reference": "B_Dashboard_Referencia.png",
+    "box": [
+      0,
+      325,
+      440,
+      510
+    ],
+    "size": [
+      440,
+      185
+    ],
+    "bytes": 12986
+  },
+  {
+    "resource": "b_car.jpg",
+    "reference": "B_Dashboard_Referencia.png",
+    "box": [
+      452,
+      415,
+      998,
+      663
+    ],
+    "size": [
+      546,
+      248
+    ],
+    "bytes": 32270
+  },
+  {
+    "resource": "b_art_radio.jpg",
+    "reference": "B_Dashboard_Referencia.png",
+    "box": [
+      45,
+      703,
+      278,
+      815
+    ],
+    "size": [
+      233,
+      112
+    ],
+    "bytes": 3816
+  },
+  {
+    "resource": "b_art_music.jpg",
+    "reference": "B_Dashboard_Referencia.png",
+    "box": [
+      310,
+      703,
+      540,
+      815
+    ],
+    "size": [
+      230,
+      112
+    ],
+    "bytes": 3084
+  },
+  {
+    "resource": "b_art_bluetooth.jpg",
+    "reference": "B_Dashboard_Referencia.png",
+    "box": [
+      574,
+      703,
+      803,
+      815
+    ],
+    "size": [
+      229,
+      112
+    ],
+    "bytes": 3137
+  },
+  {
+    "resource": "b_art_navigation.jpg",
+    "reference": "B_Dashboard_Referencia.png",
+    "box": [
+      832,
+      703,
+      1063,
+      815
+    ],
+    "size": [
+      231,
+      112
+    ],
+    "bytes": 3184
+  },
+  {
+    "resource": "b_art_youtube.jpg",
+    "reference": "B_Dashboard_Referencia.png",
+    "box": [
+      1091,
+      703,
+      1322,
+      815
+    ],
+    "size": [
+      231,
+      112
+    ],
+    "bytes": 3235
+  },
+  {
+    "resource": "b_art_apps.jpg",
+    "reference": "B_Dashboard_Referencia.png",
+    "box": [
+      1359,
+      703,
+      1594,
+      815
+    ],
+    "size": [
+      235,
+      112
+    ],
+    "bytes": 2949
+  },
+  {
+    "resource": "c_landscape.jpg",
+    "reference": "C_Paginado_Referencia.png",
+    "box": [
+      600,
+      30,
+      875,
+      271
+    ],
+    "size": [
+      275,
+      241
+    ],
+    "bytes": 9707
+  },
+  {
+    "resource": "c_art_radio.jpg",
+    "reference": "C_Paginado_Referencia.png",
+    "box": [
+      40,
+      283,
+      281,
+      412
+    ],
+    "size": [
+      241,
+      129
+    ],
+    "bytes": 3798
+  },
+  {
+    "resource": "c_art_music.jpg",
+    "reference": "C_Paginado_Referencia.png",
+    "box": [
+      302,
+      283,
+      543,
+      412
+    ],
+    "size": [
+      241,
+      129
+    ],
+    "bytes": 2718
+  },
+  {
+    "resource": "c_art_bluetooth.jpg",
+    "reference": "C_Paginado_Referencia.png",
+    "box": [
+      566,
+      283,
+      807,
+      412
+    ],
+    "size": [
+      241,
+      129
+    ],
+    "bytes": 3402
+  },
+  {
+    "resource": "c_art_navigation.jpg",
+    "reference": "C_Paginado_Referencia.png",
+    "box": [
+      831,
+      283,
+      1074,
+      412
+    ],
+    "size": [
+      243,
+      129
+    ],
+    "bytes": 2488
+  },
+  {
+    "resource": "c_art_youtube.jpg",
+    "reference": "C_Paginado_Referencia.png",
+    "box": [
+      1095,
+      283,
+      1336,
+      412
+    ],
+    "size": [
+      241,
+      129
+    ],
+    "bytes": 2823
+  },
+  {
+    "resource": "c_art_apps.jpg",
+    "reference": "C_Paginado_Referencia.png",
+    "box": [
+      1358,
+      283,
+      1598,
+      412
+    ],
+    "size": [
+      240,
+      129
+    ],
+    "bytes": 2796
+  },
+  {
+    "resource": "d_scene.jpg",
+    "reference": "D_Voleex_C30_Premium.png",
+    "box": [
+      240,
+      0,
+      1220,
+      55
+    ],
+    "size": [
+      640,
+      36
+    ],
+    "bytes": 3757
+  },
+  {
+    "resource": "d_car.jpg",
+    "reference": "D_Voleex_C30_Premium.png",
+    "box": [
+      530,
+      56,
+      1006,
+      304
+    ],
+    "size": [
+      476,
+      248
+    ],
+    "bytes": 34260
+  },
+  {
+    "resource": "d_landscape.jpg",
+    "reference": "D_Voleex_C30_Premium.png",
+    "box": [
+      1032,
+      96,
+      1160,
+      244
+    ],
+    "size": [
+      128,
+      148
+    ],
+    "bytes": 4270
+  },
+  {
+    "resource": "d_art_radio.jpg",
+    "reference": "D_Voleex_C30_Premium.png",
+    "box": [
+      159,
+      308,
+      389,
+      430
+    ],
+    "size": [
+      230,
+      122
+    ],
+    "bytes": 5154
+  },
+  {
+    "resource": "d_art_music.jpg",
+    "reference": "D_Voleex_C30_Premium.png",
+    "box": [
+      405,
+      308,
+      621,
+      430
+    ],
+    "size": [
+      216,
+      122
+    ],
+    "bytes": 4292
+  },
+  {
+    "resource": "d_art_bluetooth.jpg",
+    "reference": "D_Voleex_C30_Premium.png",
+    "box": [
+      639,
+      308,
+      847,
+      430
+    ],
+    "size": [
+      208,
+      122
+    ],
+    "bytes": 4670
+  },
+  {
+    "resource": "d_art_navigation.jpg",
+    "reference": "D_Voleex_C30_Premium.png",
+    "box": [
+      862,
+      308,
+      1080,
+      430
+    ],
+    "size": [
+      218,
+      122
+    ],
+    "bytes": 4331
+  },
+  {
+    "resource": "d_art_youtube.jpg",
+    "reference": "D_Voleex_C30_Premium.png",
+    "box": [
+      1102,
+      308,
+      1327,
+      430
+    ],
+    "size": [
+      225,
+      122
+    ],
+    "bytes": 4232
+  },
+  {
+    "resource": "d_art_apps.jpg",
+    "reference": "D_Voleex_C30_Premium.png",
+    "box": [
+      1350,
+      308,
+      1585,
+      430
+    ],
+    "size": [
+      235,
+      122
+    ],
+    "bytes": 3443
+  },
+  {
+    "resource": "e_scene.jpg",
+    "reference": "E_Voleex_C30_Digital.png",
+    "box": [
+      170,
+      0,
+      1250,
+      55
+    ],
+    "size": [
+      640,
+      33
+    ],
+    "bytes": 3675
+  },
+  {
+    "resource": "e_car.jpg",
+    "reference": "E_Voleex_C30_Digital.png",
+    "box": [
+      680,
+      232,
+      895,
+      310
+    ],
+    "size": [
+      215,
+      78
+    ],
+    "bytes": 5434
+  },
+  {
+    "resource": "e_landscape.jpg",
+    "reference": "E_Voleex_C30_Digital.png",
+    "box": [
+      1112,
+      96,
+      1230,
+      218
+    ],
+    "size": [
+      118,
+      122
+    ],
+    "bytes": 3941
+  },
+  {
+    "resource": "e_apps_bg.jpg",
+    "reference": "E_Voleex_C30_Digital.png",
+    "box": [
+      170,
+      544,
+      405,
+      628
+    ],
+    "size": [
+      235,
+      84
+    ],
+    "bytes": 1764
+  },
+  {
+    "resource": "e_art_radio.jpg",
+    "reference": "E_Voleex_C30_Digital.png",
+    "box": [
+      211,
+      358,
+      295,
+      442
+    ],
+    "size": [
+      84,
+      84
+    ],
+    "bytes": 1804
+  },
+  {
+    "resource": "e_art_music.jpg",
+    "reference": "E_Voleex_C30_Digital.png",
+    "box": [
+      440,
+      358,
+      524,
+      442
+    ],
+    "size": [
+      84,
+      84
+    ],
+    "bytes": 1572
+  },
+  {
+    "resource": "e_art_bluetooth.jpg",
+    "reference": "E_Voleex_C30_Digital.png",
+    "box": [
+      672,
+      358,
+      756,
+      442
+    ],
+    "size": [
+      84,
+      84
+    ],
+    "bytes": 1674
+  },
+  {
+    "resource": "e_art_navigation.jpg",
+    "reference": "E_Voleex_C30_Digital.png",
+    "box": [
+      923,
+      358,
+      1007,
+      442
+    ],
+    "size": [
+      84,
+      84
+    ],
+    "bytes": 1526
+  },
+  {
+    "resource": "e_art_youtube.jpg",
+    "reference": "E_Voleex_C30_Digital.png",
+    "box": [
+      1189,
+      358,
+      1273,
+      442
+    ],
+    "size": [
+      84,
+      84
+    ],
+    "bytes": 1675
+  },
+  {
+    "resource": "e_art_apps.jpg",
+    "reference": "E_Voleex_C30_Digital.png",
+    "box": [
+      1448,
+      358,
+      1532,
+      442
+    ],
+    "size": [
+      84,
+      84
+    ],
+    "bytes": 1519
+  },
+  {
+    "resource": "f_scene.jpg",
+    "reference": "F_Voleex_C30_Night.png",
+    "box": [
+      160,
+      0,
+      1250,
+      55
+    ],
+    "size": [
+      640,
+      32
+    ],
+    "bytes": 3216
+  },
+  {
+    "resource": "f_car.jpg",
+    "reference": "F_Voleex_C30_Night.png",
+    "box": [
+      532,
+      151,
+      943,
+      336
+    ],
+    "size": [
+      411,
+      185
+    ],
+    "bytes": 22061
+  },
+  {
+    "resource": "f_landscape.jpg",
+    "reference": "F_Voleex_C30_Night.png",
+    "box": [
+      990,
+      100,
+      1097,
+      236
+    ],
+    "size": [
+      107,
+      136
+    ],
+    "bytes": 4695
+  },
+  {
+    "resource": "f_art_radio.jpg",
+    "reference": "F_Voleex_C30_Night.png",
+    "box": [
+      161,
+      342,
+      386,
+      455
+    ],
+    "size": [
+      225,
+      113
+    ],
+    "bytes": 4838
+  },
+  {
+    "resource": "f_art_music.jpg",
+    "reference": "F_Voleex_C30_Night.png",
+    "box": [
+      405,
+      342,
+      625,
+      455
+    ],
+    "size": [
+      220,
+      113
+    ],
+    "bytes": 4234
+  },
+  {
+    "resource": "f_art_bluetooth.jpg",
+    "reference": "F_Voleex_C30_Night.png",
+    "box": [
+      648,
+      342,
+      868,
+      455
+    ],
+    "size": [
+      220,
+      113
+    ],
+    "bytes": 4227
+  },
+  {
+    "resource": "f_art_navigation.jpg",
+    "reference": "F_Voleex_C30_Night.png",
+    "box": [
+      890,
+      342,
+      1115,
+      455
+    ],
+    "size": [
+      225,
+      113
+    ],
+    "bytes": 6478
+  },
+  {
+    "resource": "f_art_youtube.jpg",
+    "reference": "F_Voleex_C30_Night.png",
+    "box": [
+      1140,
+      342,
+      1354,
+      455
+    ],
+    "size": [
+      214,
+      113
+    ],
+    "bytes": 3498
+  },
+  {
+    "resource": "f_art_apps.jpg",
+    "reference": "F_Voleex_C30_Night.png",
+    "box": [
+      1377,
+      342,
+      1590,
+      455
+    ],
+    "size": [
+      213,
+      113
+    ],
+    "bytes": 4141
+  }
+]

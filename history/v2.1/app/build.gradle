@@ -1,0 +1,51 @@
+plugins { id 'com.android.application' }
+
+android {
+    namespace 'com.ac8227l.drivehome'
+    compileSdk 34
+    buildFeatures { buildConfig true }
+    buildToolsVersion "34.0.0"
+
+    defaultConfig {
+        applicationId 'com.ac8227l.drivehome'
+        minSdk 27
+        targetSdk 27
+        versionCode 6
+        versionName '2.1.0'
+    }
+
+    // Distribucion privada para esta unidad API 27; no se publica en Google Play.
+    lint { disable 'ExpiredTargetSdkVersion' }
+    testOptions {
+        unitTests.includeAndroidResources = true
+        unitTests.all {
+            maxHeapSize = '1536m'
+            def testHome = rootProject.file('../drivehome_toolchain/robolectric-user')
+            testHome.mkdirs()
+            systemProperty 'user.home', testHome.absolutePath
+            systemProperty 'robolectric.dependency.repo.url', 'https://repo.maven.apache.org/maven2'
+            systemProperty 'drivehome.output', rootProject.file('../../outputs/DRIVEHOME_V2_1_INTEGRACION_JANCAR/CAPTURAS_LOCALES').absolutePath
+        }
+    }
+    signingConfigs {
+        debug {
+            storeFile file(System.getenv('DRIVEHOME_DEBUG_KEYSTORE') ?: '../../drivehome_toolchain/android-user/debug.keystore')
+            storePassword 'android'
+            keyAlias 'androiddebugkey'
+            keyPassword 'android'
+        }
+    }
+    buildTypes {
+        release { minifyEnabled false }
+    }
+    compileOptions {
+        sourceCompatibility JavaVersion.VERSION_1_8
+        targetCompatibility JavaVersion.VERSION_1_8
+    }
+}
+
+dependencies {
+    testImplementation 'junit:junit:4.13.2'
+    testImplementation 'org.robolectric:robolectric:4.12.2'
+}
+

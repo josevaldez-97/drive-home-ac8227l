@@ -1,0 +1,20 @@
+[
+  {
+    "name": "com.ac8227l.drivehome.EnvironmentTest",
+    "tests": 1,
+    "failures": 0,
+    "seconds": 94.633
+  },
+  {
+    "name": "com.ac8227l.drivehome.OemIntegrationTest",
+    "tests": 3,
+    "failures": 0,
+    "seconds": 12.301
+  },
+  {
+    "name": "com.ac8227l.drivehome.VisualAndBehaviorTest",
+    "tests": 3,
+    "failures": 0,
+    "seconds": 42.172
+  }
+]

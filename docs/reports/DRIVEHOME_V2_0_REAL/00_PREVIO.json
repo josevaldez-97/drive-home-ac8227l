@@ -1,0 +1,20 @@
+{
+  "device": "8227L_demo/ac8227l",
+  "HOME": "priority=0 preferredOrder=0 match=0x108000 specificIndex=-1 isDefault=true\r\ncom.android.launcher3/com.jancar.launcher.act.ActLauncher",
+  "Land": 93,
+  "AppLand": 46,
+  "cert": "cbbb8d675628c975d3f775a897e4548761b6864b326f28f046e971c07c80d080",
+  "apk_sha256": "e5e84db55b3f16108c0079a5c05416c3f1f6ae112779ed5cb8b593ec2f21ac0a",
+  "package": [
+    "versionCode=3 minSdk=27 targetSdk=27",
+    "versionName=1.1.0",
+    "firstInstallTime=2026-10-23 18:38:51",
+    "lastUpdateTime=2026-10-24 17:06:46",
+    "android.permission.ACCESS_FINE_LOCATION: granted=true"
+  ],
+  "gps_providers": "gps,network",
+  "memory_jancar": [
+    "TOTAL    86028    54392     1900    26533   107767    66988    40778",
+    "TOTAL:    86028       TOTAL SWAP PSS:    26533"
+  ]
+}

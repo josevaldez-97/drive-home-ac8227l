@@ -1,0 +1,9 @@
+{
+  "package": [
+    "versionCode=6 minSdk=27 targetSdk=27",
+    "versionName=2.1.0",
+    "firstInstallTime=2026-10-23 18:38:51",
+    "lastUpdateTime=2026-10-26 16:37:28",
+    "android.permission.ACCESS_FINE_LOCATION: granted=true"
+  ]
+}

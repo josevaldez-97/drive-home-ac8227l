@@ -1,0 +1,586 @@
+--- a/app/build.gradle
++++ b/app/build.gradle
+@@ -10,8 +10,8 @@
+         applicationId 'com.ac8227l.drivehome'
+         minSdk 27
+         targetSdk 27
+-        versionCode 5
+-        versionName '2.0.1'
++        versionCode 7
++        versionName '2.2.0'
+     }
+ 
+     // Distribucion privada para esta unidad API 27; no se publica en Google Play.
+@@ -23,8 +23,13 @@
+             def testHome = rootProject.file('../drivehome_toolchain/robolectric-user')
+             testHome.mkdirs()
+             systemProperty 'user.home', testHome.absolutePath
++            if (System.getenv('DRIVEHOME_TEST_TMP')) {
++                def shortTemp = new File(System.getenv('DRIVEHOME_TEST_TMP'))
++                shortTemp.mkdirs()
++                systemProperty 'java.io.tmpdir', shortTemp.absolutePath
++            }
+             systemProperty 'robolectric.dependency.repo.url', 'https://repo.maven.apache.org/maven2'
+-            systemProperty 'drivehome.output', rootProject.file('../../outputs/DRIVEHOME_V2_0_1_NAVEGACION/CAPTURAS_LOCALES').absolutePath
++            systemProperty 'drivehome.output', rootProject.file('../../outputs/DRIVEHOME_V2_2_IMPLEMENTACION/CAPTURAS_LOCALES').absolutePath
+         }
+     }
+     signingConfigs {
+--- a/app/src/main/java/com/ac8227l/drivehome/NativeDriveActivity.java
++++ b/app/src/main/java/com/ac8227l/drivehome/NativeDriveActivity.java
+@@ -34,25 +34,27 @@
+  private final Handler ui=new Handler(Looper.getMainLooper());private long transitionUntil=0,createdAt,firstDrawMs;
+  private final HashMap<String,Bitmap> art=new HashMap<>();private LinearLayout dots;private TextView adminGps;
+  private float swipeX,swipeY;private boolean swiping;
+- private int navigationEpoch=0,touchEpoch=0;private boolean blockedGesture;private String lastResult="Sin aperturas OEM";
++ private int navigationEpoch=0,touchEpoch=0;private boolean blockedGesture;private String lastResult="Sin aperturas";
+  private static final String[] KEYS={"radio","music","bluetooth","navigation","youtube","apps"};
+- private static final String[] LABELS={"Radio FM","Música OEM","Bluetooth OEM","Navegación","YouTube","Aplicaciones"};
++ private static final String[] LABELS={"Radio FM","Música","Bluetooth","Navegación","YouTube","Aplicaciones"};
+  private final Runnable tick=new Runnable(){public void run(){updateClock();if(resumed)ui.postDelayed(this,60000-System.currentTimeMillis()%60000);}};
+  private final Runnable renderLater=()->{if(ready)render();};
+  @Override public void onCreate(Bundle b){
+-  super.onCreate(b);createdAt=SystemClock.elapsedRealtime();config=new ConfigStore(this);theme=config.theme();oem=new OemIntegration(this);apps=new AppRepository(this);
++  super.onCreate(b);createdAt=SystemClock.elapsedRealtime();config=new ConfigStore(this);wallpapers=new WallpaperStore(this);theme=config.theme();oem=new OemIntegration(this);apps=new AppRepository(this);
+   gps=new GpsSpeed(this,s->{try{JSONObject j=new JSONObject(s);gpsStatus=j.optString("status","Sin señal GPS");speed=j.has("kmh")?String.valueOf(j.getInt("kmh")):"—";updateGps();}catch(Exception ignored){}});
+   root=new FrameLayout(this){@Override protected void onSizeChanged(int w,int h,int ow,int oh){super.onSizeChanged(w,h,ow,oh);if(w>0&&h>0){ready=true;removeCallbacks(renderLater);post(renderLater);}}};
+   root.setFitsSystemWindows(true);root.setBackgroundColor(Color.rgb(2,8,17));setContentView(root);
+   root.getViewTreeObserver().addOnDrawListener(()->{if(firstDrawMs==0&&ready)firstDrawMs=SystemClock.elapsedRealtime()-createdAt;});
++  if(b!=null&&b.containsKey("draft_v22")){draft=new ConfigStore.Draft(b.getString("draft_v22"));settingsTab=b.getInt("settings_tab",0);screen=2;pendingWallpaper=b.getString("pending_wallpaper");}
+   refreshApps();
+  }
+  private void refreshApps(){apps.load(rows->{if(!fixtureMode){inventory=rows;if(screen==1){if(pageHost!=null)filterApps();else showApps();}}});}
+  @Override protected void onResume(){super.onResume();resumed=true;gps.resume();ui.removeCallbacks(tick);ui.post(tick);if(screen==1)refreshApps();if(root!=null){root.requestLayout();root.postInvalidate();}}
+  @Override protected void onPause(){resumed=false;ui.removeCallbacks(tick);gps.pause();super.onPause();}
+- @Override protected void onDestroy(){ui.removeCallbacksAndMessages(null);root.removeCallbacks(renderLater);gps.pause();apps.close();art.clear();super.onDestroy();}
++ @Override protected void onDestroy(){ui.removeCallbacksAndMessages(null);root.removeCallbacks(renderLater);gps.pause();apps.close();wallpapers.close();art.clear();super.onDestroy();}
+  @Override public void onRequestPermissionsResult(int c,String[] p,int[] r){super.onRequestPermissionsResult(c,p,r);if(c==41)gps.permissionResult(r.length>0&&r[0]==android.content.pm.PackageManager.PERMISSION_GRANTED);}
+- @Override public void onBackPressed(){if(screen!=0)home();else openTarget("jancar");}
++ @Override public void onBackPressed(){if(screen==2)cancelSettings();else if(screen!=0)home();else openTarget("jancar");}
++ @Override protected void onSaveInstanceState(Bundle state){super.onSaveInstanceState(state);if(draft!=null){state.putString("draft_v22",draft.encode());state.putInt("settings_tab",settingsTab);state.putString("pending_wallpaper",pendingWallpaper);}}
+  private float sx(){return root.getWidth()/1024f;}private float sy(){return root.getHeight()/600f;}
+  private float unit(){return Math.min(sx(),sy());}
+  private int accent(){return Color.rgb(10,185,255);}
+@@ -60,7 +62,7 @@
+  private <T extends View>T place(FrameLayout parent,T v,float x,float y,float w,float h){
+   FrameLayout.LayoutParams lp=new FrameLayout.LayoutParams(Math.max(1,Math.round(w*sx())),Math.max(1,Math.round(h*sy())));lp.leftMargin=Math.round(x*sx());lp.topMargin=Math.round(y*sy());parent.addView(v,lp);return v;
+  }
+- private TextView label(String text,float size,int color){TextView t=new TextView(this);t.setText(text);t.setTextSize(android.util.TypedValue.COMPLEX_UNIT_PX,size*unit());t.setTextColor(color);t.setGravity(Gravity.CENTER_VERTICAL);t.setMaxLines(2);t.setEllipsize(TextUtils.TruncateAt.END);return t;}
++ private TextView label(String text,float size,int color){TextView t=new TextView(this);t.setText(AppRepository.cleanLabel(text));t.setTextSize(android.util.TypedValue.COMPLEX_UNIT_PX,size*unit());t.setTextColor(color);t.setGravity(Gravity.CENTER_VERTICAL);t.setMaxLines(2);t.setEllipsize(TextUtils.TruncateAt.END);return t;}
+  private TextView text(String s,float size,float x,float y,float w,float h){return place(root,label(s,size,Color.WHITE),x,y,w,h);}
+  private TextView button(String title,String tag,float x,float y,float w,float h,Runnable action){
+   TextView v=label(title,18,Color.WHITE);v.setGravity(Gravity.CENTER);v.setBackground(panel(0xe0142438,0xff365577,15));v.setTag(tag);v.setContentDescription(title);v.setFocusable(true);v.setClickable(true);bindClick(v,tag,action);return place(root,v,x,y,w,h);
+@@ -85,49 +87,44 @@
+   if(keyboard!=null&&root.getWindowToken()!=null)keyboard.hideSoftInputFromWindow(root.getWindowToken(),0);
+   navigationEpoch++;root.cancelPendingInputEvents();screen=to;transitionUntil=SystemClock.uptimeMillis()+350;root.removeAllViews();clocks.clear();dates.clear();gpsNumbers.clear();gpsLabels.clear();adminGps=null;pageHost=null;cachedPages.clear();
+   root.setBackground(new GradientDrawable(GradientDrawable.Orientation.TL_BR,new int[]{0xff09223b,0xff02070f,0xff081a2c}));
+-  // Separate decorative landscape crop. No complete reference sheet is displayed.
+-  if(theme==1||theme==2)image(letter()+"_landscape",0,0,1024,600,true).setAlpha(.40f);
+-  else image(letter()+"_scene",0,0,1024,245,true).setAlpha(.55f);
+- }
+- private void render(){if(screen==1)showApps();else if(screen==2)admin();else home();}
++  Bitmap backdrop=wallpaperBitmap(config.wallpaper());
++  if(backdrop!=null){ImageView bg=new ImageView(this);bg.setImageBitmap(backdrop);bg.setScaleType(ImageView.ScaleType.CENTER_CROP);
++   int[] shifts={-105,-20,-30,-12,-20,-15};boolean panorama="theme".equals(config.wallpaper());
++   place(root,bg,0,panorama?shifts[theme]*600f/534f:0,1024,panorama?576f*600f/534f:600);
++   View tint=new View(this);tint.setBackgroundColor(theme==5?0x46030f1e:0x1e030f1e);place(root,tint,0,0,1024,600);
++  }
++
++ }
++ private void render(){if(screen==1)showApps();else if(screen==2)drawSettings();else home();}
+  void home(){
+   if(gpsEnabled&&theme!=1&&theme!=4){gpsEnabled=false;gps.request(false);}
+-  begin(0);art.keySet().removeIf(k->!k.startsWith(letter()+"_"));
++  begin(0);art.keySet().removeIf(k->!k.startsWith(letter()+"_")&&!k.equals("c30_panorama")&&!k.equals(config.wallpaper()));
+   if(theme==0)homeA();else if(theme==1)homeB();else if(theme==2)homeC();else homeCar();
+   updateClock();updateGps();
+  }
+  private void header(){
+   button("⌂","home",12,7,42,35,this::home);text(ConfigStore.NAMES[theme],15,68,7,280,35);
+-  TextView t=text("",17,860,7,106,35);clocks.add(t);button("⋮","admin",975,7,35,35,this::admin);
++  TextView t=text("",17,860,7,106,35);clocks.add(t);button("⚙","admin",975,7,35,35,this::admin).setContentDescription("Ajustes de Drive Home");
+  }
+  private void rail(boolean drawer){
+   FrameLayout bg=new FrameLayout(this);bg.setBackground(panel(0xdf07121e,0xff33536b,20));place(root,bg,5,48,88,541);
+   String[] names,actions;int[] glyphs;
+-  if(drawer&&theme==3){names=new String[]{"Inicio","Apps","Ajustes"};actions=new String[]{"home","apps","settings"};glyphs=new int[]{0,5,6};}
+-  else if(theme==3){names=new String[]{"Inicio","Radio FM","Música OEM","Bluetooth OEM","Navegación"};actions=new String[]{"home","radio","music","bluetooth","navigation"};glyphs=new int[]{0,1,2,3,4};}
+-  else if(theme==5){names=new String[]{"Inicio","Música","Bluetooth","Navegación","Apps"};actions=new String[]{"home","music","bluetooth","navigation","apps"};glyphs=new int[]{0,2,3,4,5};}
+-  else{names=new String[]{"Inicio","Radio FM","Música","Bluetooth","Navegación","Apps"};actions=new String[]{"home","radio","music","bluetooth","navigation","apps"};glyphs=new int[]{0,1,2,3,4,5};}
++  if(drawer&&theme==3){names=new String[]{"Inicio","Aplicaciones","Ajustes"};actions=new String[]{"home","apps","admin"};glyphs=new int[]{0,5,6};}
++  else{names=new String[]{"Inicio","Radio FM","Música","Bluetooth","Navegación","Aplicaciones"};actions=new String[]{"home","radio","music","bluetooth","navigation","apps"};glyphs=new int[]{0,1,2,3,4,5};}
+   for(int i=0;i<names.length;i++){
+    final String action=actions[i];float step=names.length==3?125:names.length==5?105:87,ht=names.length==3?95:names.length==5?94:82,y=55+i*step;
+    boolean selected=drawer?"apps".equals(action):"home".equals(action);
+    FrameLayout cell=new FrameLayout(this);cell.setContentDescription(names[i]);cell.setTag("rail"+i);cell.setClickable(true);cell.setFocusable(true);
+    if(selected)cell.setBackground(panel(0xf0063a5a,accent(),17));
+    RailIcon icon=new RailIcon(this,glyphs[i],selected?accent():Color.WHITE);FrameLayout.LayoutParams il=new FrameLayout.LayoutParams(Math.round(31*sx()),Math.round(31*sy()),Gravity.TOP|Gravity.CENTER_HORIZONTAL);il.topMargin=Math.round(10*sy());cell.addView(icon,il);
+-   TextView title=label(names[i],names[i].contains("OEM")?11.5f:13.5f,selected?accent():Color.WHITE);title.setGravity(Gravity.CENTER);title.setMaxLines(1);FrameLayout.LayoutParams tl=new FrameLayout.LayoutParams(-1,Math.round(29*sy()),Gravity.BOTTOM);tl.bottomMargin=Math.round(5*sy());cell.addView(title,tl);
+-   bindClick(cell,"rail:"+action,()->{if("home".equals(action))home();else if("apps".equals(action))showApps();else openTarget(action);});place(root,cell,11,y,76,ht);
++   TextView title=label(names[i],names[i].length()>10?11.5f:13.5f,selected?accent():Color.WHITE);title.setGravity(Gravity.CENTER);title.setMaxLines(1);FrameLayout.LayoutParams tl=new FrameLayout.LayoutParams(-1,Math.round(29*sy()),Gravity.BOTTOM);tl.bottomMargin=Math.round(5*sy());cell.addView(title,tl);
++   bindClick(cell,"rail:"+action,()->{if("home".equals(action))home();else if("apps".equals(action))showApps();else if("admin".equals(action))admin();else openTarget(action);});place(root,cell,11,y,76,ht);
+   }
+  }
+  private void clock(float x,float y,float w,float h,float size,boolean inPanel){
+   if(inPanel){FrameLayout box=new FrameLayout(this);box.setBackground(panel(0xb2091422,0xff364958,20));place(root,box,x,y,w,h);}
+   TextView c=text("",size,x+16,y+7,w-30,h*.65f);c.setTypeface(Typeface.DEFAULT,Typeface.BOLD);c.setTag("clock");c.setFocusable(true);c.setContentDescription("Reloj, mantener pulsado para administrar");final int epoch=navigationEpoch;c.setOnLongClickListener(v->{if(currentControl(v,epoch))admin();return true;});c.setOnKeyListener((v,key,e)->{if(key==KeyEvent.KEYCODE_ENTER&&e.getAction()==KeyEvent.ACTION_UP){if(currentControl(v,epoch))admin();return true;}return false;});clocks.add(c);
+   TextView d=text("",21,x+18,y+h*.65f,w-26,h*.27f);dates.add(d);
+- }
+- private void media(float x,float y,float w,float h){
+-  FrameLayout bg=new FrameLayout(this);bg.setBackground(panel(0xec07131f,0xff31495f,20));place(root,bg,x,y,w,h);
+-  image(letter()+"_landscape",x+13,y+14,w*.22f,h-28,true);
+-  text("Multimedia OEM",22,x+w*.27f,y+15,w*.69f,36).setTypeface(Typeface.DEFAULT,Typeface.BOLD);
+-  text("Metadatos no disponibles",16,x+w*.27f,y+52,w*.69f,26);
+-  button("Abrir reproductor OEM","media",x+w*.27f,y+h-48,w*.65f,34,()->openTarget("music"));
+  }
+  private void grid(float x,float y,float w,float h,int columns){
+   int rows=(6+columns-1)/columns;float gap=10,cw=(w-gap*(columns-1))/columns,ch=(h-gap*(rows-1))/rows;
+@@ -138,50 +135,117 @@
+   box.setBackground(panel(0xec102235,0xff3a607b,17));box.setClipToOutline(true);
+   String base=letter();Bitmap b=bitmap(base+"_art_"+key);
+   if(b!=null){ImageView artView=new RoundedArtwork(this);artView.setImageBitmap(b);artView.setScaleType(ImageView.ScaleType.CENTER_CROP);FrameLayout.LayoutParams lp=new FrameLayout.LayoutParams(-1,Math.round(h*.72f*sy()));box.addView(artView,lp);}
+-  String caption=LABELS[i];if(theme==0||theme==1||theme==2||theme==4)caption=caption.replace(" OEM","");
+-  TextView label=label(caption,theme==0?23:18,Color.WHITE);label.setGravity(Gravity.CENTER);label.setTypeface(Typeface.DEFAULT,Typeface.BOLD);
++  String caption=LABELS[i];
++  TextView label=label(caption,theme==0?23:19,Color.WHITE);label.setGravity(Gravity.CENTER);label.setTypeface(Typeface.DEFAULT,Typeface.BOLD);
+   FrameLayout.LayoutParams lp=new FrameLayout.LayoutParams(-1,Math.round(h*.30f*sy()),Gravity.BOTTOM);box.addView(label,lp);
+   bindClick(box,"target:"+key,()->{if(screen==0){if("apps".equals(key))showApps();else openTarget(key);}});place(root,box,x,y,w,h);
+  }
+  private void gps(float x,float y,float w,float h){
+   FrameLayout box=new FrameLayout(this);box.setBackground(panel(0xa5062238,0xff087ba5,24));place(root,box,x,y,w,h);
+-  place(root,new GpsDialView(this),x+8,y+25,w-16,h*.63f);
++  boolean compact=h<260;
++  place(root,new GpsDialView(this),x+8,y+25,w-16,h*(compact?.58f:.63f));
+   text("VELOCIDAD GPS",15,x+16,y+12,w-32,24);
+-  TextView n=text("—",Math.min(74,w*.23f),x+15,y+h*.18f,w-30,h*.35f);n.setGravity(Gravity.CENTER);gpsNumbers.add(n);
+-  text("km/h",27,x+15,y+h*.51f,w-30,34).setGravity(Gravity.CENTER);
+-  TextView s=text(gpsStatus,17,x+14,y+h*.69f,w-28,30);s.setGravity(Gravity.CENTER);gpsLabels.add(s);
+-  text("Sin lectura de CANBUS",13,x+16,y+h-30,w-32,22).setGravity(Gravity.CENTER);
+- }
+- private void navigation(float x,float y,float w,float h){
+-  FrameLayout bg=new FrameLayout(this);bg.setBackground(panel(0xd20a2a42,0xff286584,18));place(root,bg,x,y,w,h);
+-  text("➤  Navegación",25,x+18,y+14,w-36,40);text("Sin ruta vinculada",17,x+18,y+62,w-36,30);
+-  button("Abrir mapas","navigation",x+18,y+h-47,w-36,34,()->openTarget("navigation"));
+- }
+- private void homeA(){header();rail(false);clock(112,52,330,150,86,false);media(457,57,550,145);grid(114,221,893,366,3);}
+- private void homeB(){header();clock(10,60,255,158,76,false);text("Clima no disponible",19,28,344,225,42);image("b_car",289,304,330,130,false);gps(279,54,350,390);navigation(643,54,368,162);media(643,228,368,216);grid(15,457,994,131,6);}
+- private void homeC(){header();clock(20,58,350,197,74,true);media(548,58,455,197);grid(23,290,980,238,6);button("●    ○","pages-home",430,547,160,34,this::showApps);}
+- private void homeCar(){header();rail(false);if(theme!=4)image(letter()+"_car",333,48,338,300,false);
+-  if(theme==4){clock(101,65,261,270,64,true);image("e_car",385,247,262,100,false);gps(373,55,285,280);media(684,65,322,270);grid(101,376,905,208,6);}
+-  else{clock(110,65,292,202,78,false);media(theme==3?645:611,64,theme==3?365:399,213);grid(101,355,908,230,6);}
++  TextView n=text("—",compact?42:Math.min(74,w*.23f),x+15,y+h*(compact?.15f:.18f),w-30,h*(compact?.35f:.30f));n.setSingleLine(true);n.setIncludeFontPadding(false);n.setTag("gps-number");n.setGravity(Gravity.CENTER);gpsNumbers.add(n);
++  text("km/h",compact?24:27,x+15,y+h*.51f,w-30,30).setGravity(Gravity.CENTER);
++  TextView state=text(gpsStatus,compact?14:17,x+14,y+h*.71f,w-28,26);state.setGravity(Gravity.CENTER);gpsLabels.add(state);
++  text("Sin lectura de CANBUS",12,x+16,y+h-25,w-32,20).setGravity(Gravity.CENTER);
++
++ }
++ private void homeA(){header();rail(false);clock(96,53,380,169,82,false);grid(112,350,895,235,3);}
++ private void homeB(){header();clock(12,65,380,190,88,false);gps(710,65,285,340);grid(20,450,984,137,6);}
++ private void homeC(){header();clock(284,48,460,185,98,false);for(TextView v:clocks)if("clock".equals(v.getTag()))v.setGravity(Gravity.CENTER);for(TextView v:dates)v.setGravity(Gravity.CENTER);grid(23,425,980,140,6);button("●    ○","pages-home",430,568,160,30,this::showApps);}
++ private void homeCar(){header();rail(false);
++  if(theme==3){clock(96,58,385,190,84,false);grid(104,440,903,145,6);}
++  else if(theme==4){clock(92,51,340,169,74,false);gps(110,215,260,220);grid(104,450,903,137,6);}
++  else{clock(664,61,355,195,84,false);grid(104,455,903,132,6);}
+  }
+  private void updateClock(){Date now=new Date();String t=new SimpleDateFormat("HH:mm",Locale.getDefault()).format(now),d=new SimpleDateFormat("EEE, d MMM yyyy",new Locale("es")).format(now);for(TextView v:clocks)v.setText(t);for(TextView v:dates)v.setText(d);}
+  private void updateGps(){for(TextView t:gpsNumbers)t.setText(speed);for(TextView t:gpsLabels)t.setText(gpsStatus);if(adminGps!=null)adminGps.setText(gpsStatus+" · "+speed+" km/h");}
+  protected void openTarget(String key){try{oem.open(key,config.target(key));lastResult="Abierto: "+key;}catch(Exception e){lastResult="No disponible: "+key;Toast.makeText(this,lastResult,Toast.LENGTH_SHORT).show();}}
+  private void openPackage(String pkg){try{oem.openPackage(pkg);lastResult="App abierta";}catch(Exception e){lastResult="App no disponible";Toast.makeText(this,lastResult,Toast.LENGTH_SHORT).show();}}
+  void applyTheme(int index){config.theme(index);theme=index;home();}
++ private ConfigStore.Draft draft;private int settingsTab=0;private WallpaperStore wallpapers;private String pendingWallpaper;private boolean wallpaperBusy;
+  void admin(){
+-  if(gpsEnabled){gpsEnabled=false;gps.request(false);}begin(2);header();text("Administrar Drive Home · "+BuildConfig.VERSION_NAME+"",29,30,56,900,50);
+-  for(int i=0;i<6;i++){final int ix=i;TextView b=button(ConfigStore.NAMES[i],"theme:"+i,30+(i%3)*325,123+(i/3)*75,310,61,()->applyTheme(ix));if(i==theme)b.setBackground(panel(0xff075984,0xff2edcff,14));}
+-  adminGps=text(gpsStatus,18,30,295,900,32);updateGps();
+-  button(gpsEnabled?"Detener GPS":"Activar GPS (opcional)","gps",30,342,300,48,()->{
+-   if(gpsEnabled){gpsEnabled=false;gps.request(false);admin();return;}
+-   new AlertDialog.Builder(this).setTitle("Lectura GPS opcional").setMessage("Solo velocidad mientras Drive Home está visible. No se guardan coordenadas. ¿Activar esta lectura?").setNegativeButton("Cancelar",null).setPositiveButton("Activar",(d,w)->{gpsEnabled=true;gps.request(true);}).show();
++  if(gpsEnabled){gpsEnabled=false;gps.request(false);}draft=config.draft();settingsTab=0;drawSettings();
++ }
++ private void drawSettings(){
++  if(draft==null)draft=config.draft();begin(2);
++  View shade=new View(this);shade.setBackgroundColor(0xf5071625);place(root,shade,0,0,1024,600);
++  text("Ajustes de Drive Home",30,28,22,710,48).setTypeface(Typeface.DEFAULT,Typeface.BOLD);
++  text(BuildConfig.VERSION_NAME,15,890,28,105,35);
++  String[] tabs={"Diseño","Fondo","Accesos"};for(int i=0;i<3;i++){final int t=i;TextView b=button(tabs[i],"settings-tab:"+i,28+i*122,83,112,54,()->{settingsTab=t;drawSettings();});b.setSelected(settingsTab==i);if(settingsTab==i)b.setBackground(panel(0xff094d70,0xff41cbff,12));}
++  if(settingsTab==0){
++   for(int i=0;i<6;i++){final int ix=i;TextView b=button(ConfigStore.NAMES[i],"theme:"+i,28+(i%3)*327,158+(i/3)*90,315,76,()->{draft.theme=ix;drawSettings();});b.setSelected(i==draft.theme);if(i==draft.theme)b.setBackground(panel(0xff094d70,0xff41cbff,12));}
++   text("El cambio se aplica con Guardar. Cancelar mantiene las preferencias anteriores.",19,28,344,960,50);
++  }else if(settingsTab==1){
++   String[] ids={"theme","night","plain"},names={"Panorama C30","Paisaje nocturno","Azul sobrio"};
++   for(int i=0;i<3;i++){final String id=ids[i];TextView b=button(names[i],"wall:"+id,28+i*327,158,315,76,()->{draft.wallpaper=id;drawSettings();});b.setSelected(id.equals(draft.wallpaper));if(id.equals(draft.wallpaper))b.setBackground(panel(0xff094d70,0xff41cbff,12));}
++   button("Elegir imagen propia…","wall-import",28,248,315,64,this::pickWallpaper);
++   button("Vista previa del fondo","wall-preview",355,248,315,64,this::previewWallpaper);
++   text(wallpaperBusy?"Preparando imagen…":"Fondo: "+(draft.wallpaper.startsWith("wall_")?"Imagen propia":draft.wallpaper.equals("plain")?"Azul sobrio":draft.wallpaper.equals("night")?"Paisaje nocturno":"Panorama C30"),20,28,335,960,38);
++   text("Imagen horizontal · recorte central en la vista previa. Se guarda solo al pulsar Guardar.",18,28,385,960,56);
++  }else{
++   String[] keys={"radio","music","bluetooth","navigation"},names={"Radio FM","Música","Bluetooth","Navegación"};
++   for(int i=0;i<4;i++){final String key=keys[i];String target=draft.targets.get(key);String appName=associationName(key,target);TextView b=button(names[i]+"\n"+appName,"access:"+key,28+(i%3)*327,158+(i/3)*90,315,76,()->chooseAssociation(key));b.setTextSize(android.util.TypedValue.COMPLEX_UNIT_PX,17*unit());}
++   button("YouTube\nAplicación oficial","access:youtube",355,248,315,76,()->Toast.makeText(this,"YouTube conserva su aplicación oficial",Toast.LENGTH_SHORT).show());
++   button("Volver a Jancar","jancar",682,248,315,76,()->openTarget("jancar"));
++   button("Ajustes de Android","settings",28,350,315,54,()->openTarget("settings"));
++   button(gpsEnabled?"Detener GPS":"Activar GPS (opcional)","gps",355,350,315,54,this::toggleGps);
++   button("Volver al inicio","home-admin",682,350,315,54,this::cancelSettings);
++   adminGps=text(gpsStatus,17,28,423,960,42);updateGps();
++  }
++  button("Cancelar","cancel",28,522,140,54,this::cancelSettings);
++  button("Restaurar fondo de Drive Home","wall-reset",286,522,358,54,()->{draft.wallpaper="theme";settingsTab=1;drawSettings();});
++  button("Guardar","save",856,522,140,54,this::saveSettings);
++ }
++ private String associationName(String key,String target){
++  if(target==null||target.isEmpty())return "Aplicación original";
++  String pkg=target.contains("/")?target.substring(0,target.indexOf('/')):target;
++  try{return AppRepository.displayLabel(getPackageManager().getApplicationLabel(getPackageManager().getApplicationInfo(pkg,0)).toString(),pkg);}catch(Exception e){return "Aplicación no disponible";}
++ }
++ private void chooseAssociation(String key){
++  final ConfigStore.Draft selected=draft;List<AppRepository.Entry> entries=new ArrayList<>(inventory);List<String> names=new ArrayList<>();names.add("Aplicación original");for(AppRepository.Entry e:entries)names.add(e.label);
++  new AlertDialog.Builder(this).setTitle("Aplicación para "+simpleName(key)).setItems(names.toArray(new String[0]),(dialog,which)->{
++   if(draft!=selected||screen!=2)return;if(which==0)draft.targets.remove(key);else draft.targets.put(key,entries.get(which-1).pkg);drawSettings();
++  }).setNegativeButton("Cancelar",null).show();
++ }
++ private void toggleGps(){
++  if(gpsEnabled){gpsEnabled=false;gps.request(false);drawSettings();return;}
++  new AlertDialog.Builder(this).setTitle("Lectura GPS opcional").setMessage("Solo velocidad mientras Drive Home está visible. No se guardan coordenadas. ¿Activar esta lectura?").setNegativeButton("Cancelar",null).setPositiveButton("Activar",(d,w)->{gpsEnabled=true;gps.request(true);drawSettings();}).show();
++ }
++ private void saveSettings(){
++  if(wallpaperBusy){Toast.makeText(this,"Esperá a que termine la imagen",Toast.LENGTH_SHORT).show();return;}
++  if(draft==null)return;String old=config.wallpaper();if(!config.save(draft)){Toast.makeText(this,"No se pudo guardar; configuración anterior conservada",Toast.LENGTH_LONG).show();return;}
++  if(pendingWallpaper!=null&&!pendingWallpaper.equals(draft.wallpaper))wallpapers.discard(pendingWallpaper);
++  if(!old.equals(draft.wallpaper))wallpapers.discard(old);pendingWallpaper=null;theme=draft.theme;draft=null;art.clear();home();
++ }
++ private void cancelSettings(){
++  wallpapers.discard(pendingWallpaper);pendingWallpaper=null;draft=null;wallpaperBusy=false;home();
++ }
++ private void pickWallpaper(){
++  if(wallpaperBusy)return;android.content.Intent intent=new android.content.Intent(android.content.Intent.ACTION_OPEN_DOCUMENT).setType("image/*").addCategory(android.content.Intent.CATEGORY_OPENABLE);
++  try{startActivityForResult(intent,64);}catch(android.content.ActivityNotFoundException e){Toast.makeText(this,"Selector de imágenes no disponible",Toast.LENGTH_LONG).show();}
++ }
++ @Override protected void onActivityResult(int request,int result,android.content.Intent data){
++  super.onActivityResult(request,result,data);if(request!=64||result!=RESULT_OK||data==null||data.getData()==null||draft==null)return;
++  final ConfigStore.Draft selected=draft;wallpaperBusy=true;drawSettings();wallpapers.importUri(data.getData(),name->{
++   if(draft!=selected){wallpapers.discard(name);return;}wallpaperBusy=false;
++   if(name==null)Toast.makeText(this,"Imagen no válida o demasiado grande; fondo anterior conservado",Toast.LENGTH_LONG).show();
++   else{wallpapers.discard(pendingWallpaper);pendingWallpaper=name;draft.wallpaper=name;}
++   drawSettings();if(name!=null)previewWallpaper();
+   });
+-  button("Android Settings","settings",350,342,300,48,()->openTarget("settings"));button("Llamada Bluetooth","btcall",675,342,310,48,()->openTarget("bluetooth"));
+-  button("Volver a Jancar","jancar",30,405,300,48,()->openTarget("jancar"));button("Video OEM","video",350,405,300,48,()->openTarget("video"));button("Volver al inicio","home-admin",675,405,310,48,this::home);
+-  String music=((AudioManager)getSystemService(Context.AUDIO_SERVICE)).isMusicActive()?"Audio Android activo":"Sin sesión de música Android detectada";
+-  text("API "+android.os.Build.VERSION.SDK_INT+" · Nativo · iconos "+apps.cacheBytes()/1024+" KiB · primer dibujo "+firstDrawMs+" ms\n"+music+" · "+lastResult+"\nMetadatos/controles multimedia no autorizados; usar app OEM.",15,32,473,958,110);
+- }
++ }
++ private void previewWallpaper(){
++  if(draft==null)return;Bitmap b=wallpaperBitmap(draft.wallpaper);ImageView view=new ImageView(this);view.setImageBitmap(b);view.setScaleType(ImageView.ScaleType.CENTER_CROP);view.setMinimumHeight(Math.round(260*unit()));
++  if(b==null)view.setBackgroundColor(0xff102b45);
++  new AlertDialog.Builder(this).setTitle("Vista previa · fondo horizontal").setView(view).setPositiveButton("Cerrar",null).show();
++ }
++ private static String simpleName(String key){for(int i=0;i<KEYS.length;i++)if(KEYS[i].equals(key))return LABELS[i];return key;}
++ private Bitmap wallpaperBitmap(String selected){
++  if("plain".equals(selected))return null;if("theme".equals(selected))return bitmap("c30_panorama");if("night".equals(selected))return bitmap("f_landscape");
++  Bitmap b=art.get(selected);if(b==null){java.io.File f=wallpapers.file(selected);if(f!=null&&f.isFile()){b=BitmapFactory.decodeFile(f.getAbsolutePath());if(b!=null)art.put(selected,b);}}return b==null?bitmap("c30_panorama"):b;
++ }
++
+  void showApps(){
+   if(gpsEnabled){gpsEnabled=false;gps.request(false);}begin(1);appPage=0;filtered=new ArrayList<>(inventory);header();
+   boolean side=theme==0||theme==3||theme==4;if(side)rail(true);
+@@ -214,8 +278,8 @@
+     AppRepository.Entry e=filtered.get(i);int ix=i-appPage*per;float cw=width/cols,x=(ix%cols)*cw,y=(ix/cols)*198;
+     FrameLayout cell=new FrameLayout(this);cell.setTag("app:"+e.pkg);cell.setContentDescription(e.label);cell.setFocusable(true);cell.setClickable(true);
+     if(theme==0||theme==1||theme==4)cell.setBackground(panel(0xad102438,0xff34556c,17));
+-    ImageView icon=new ImageView(this);icon.setScaleType(ImageView.ScaleType.FIT_CENTER);FrameLayout.LayoutParams il=new FrameLayout.LayoutParams(Math.round(Math.min(72,cw-15)*sx()),Math.round(86*sy()),Gravity.TOP|Gravity.CENTER_HORIZONTAL);il.topMargin=Math.round(22*sy());cell.addView(icon,il);apps.icon(e.pkg,icon);
+-    TextView title=label(e.label,theme==2?14:16,Color.WHITE);title.setGravity(Gravity.CENTER);title.setMaxLines(2);FrameLayout.LayoutParams tl=new FrameLayout.LayoutParams(-1,Math.round(58*sy()),Gravity.BOTTOM);tl.bottomMargin=Math.round(12*sy());cell.addView(title,tl);
++    ImageView icon=new ImageView(this);icon.setScaleType(ImageView.ScaleType.FIT_CENTER);FrameLayout.LayoutParams il=new FrameLayout.LayoutParams(Math.round(Math.min(80,cw-12)*sx()),Math.round(86*sy()),Gravity.TOP|Gravity.CENTER_HORIZONTAL);il.topMargin=Math.round(22*sy());cell.addView(icon,il);apps.icon(e.pkg,icon);
++    TextView title=label(e.label,theme==2?15:17,Color.WHITE);title.setGravity(Gravity.CENTER);title.setMaxLines(2);FrameLayout.LayoutParams tl=new FrameLayout.LayoutParams(-1,Math.round(58*sy()),Gravity.BOTTOM);tl.bottomMargin=Math.round(12*sy());cell.addView(title,tl);
+     bindClick(cell,"app",()->{if(screen==1&&!swiping)openPackage(e.pkg);});place(created,cell,x+3,y+3,cw-6,187);
+    }
+    cachedPages.put(appPage,page);if(cachedPages.size()>3){Integer eldest=cachedPages.keySet().iterator().next();cachedPages.remove(eldest);}
+--- a/app/src/main/java/com/ac8227l/drivehome/ConfigStore.java
++++ b/app/src/main/java/com/ac8227l/drivehome/ConfigStore.java
+@@ -2,15 +2,30 @@
+ import android.content.Context;
+ import android.content.SharedPreferences;
+ import org.json.JSONObject;
++import java.util.*;
+ 
+ /** Keeps the v1.1 preference file and target associations. */
+ final class ConfigStore {
+  static final String[] THEMES={"carplay","dashboard","classic","premium","digital","night"};
+  static final String[] NAMES={"A · CarPlay","B · Dashboard","C · Paginado","D · C30 Premium","E · C30 Digital","F · C30 Night"};
++ static final class Draft {
++  int theme;String wallpaper;final Map<String,String> targets=new LinkedHashMap<>();private final JSONObject original;
++  Draft(String value){
++   JSONObject parsed;try{parsed=new JSONObject(value);}catch(Exception e){parsed=new JSONObject();}original=parsed;
++   theme=0;String t=original.optString("theme","carplay");for(int i=0;i<THEMES.length;i++)if(THEMES[i].equals(t))theme=i;
++   wallpaper=validWallpaper(original.optString("wallpaper_v22","theme"));
++   JSONObject a=original.optJSONObject("targets");if(a!=null){Iterator<String> keys=a.keys();while(keys.hasNext()){String k=keys.next();targets.put(k,a.optString(k,""));}}
++  }
++  String encode(){try{JSONObject v=new JSONObject(original.toString());v.put("theme",THEMES[theme]);v.put("wallpaper_v22",validWallpaper(wallpaper));JSONObject a=new JSONObject();for(Map.Entry<String,String> e:targets.entrySet())a.put(e.getKey(),e.getValue());v.put("targets",a);return v.toString();}catch(Exception e){throw new IllegalStateException(e);}}
++ }
++ static String validWallpaper(String w){return "theme".equals(w)||"night".equals(w)||"plain".equals(w)||w!=null&&w.matches("wall_[a-f0-9]{32}\\.jpg")?w:"theme";}
+  private final SharedPreferences prefs;
+  ConfigStore(Context c){prefs=c.getSharedPreferences("drivehome",Context.MODE_PRIVATE);}
+  private JSONObject read(){try{return new JSONObject(prefs.getString("launcher_config_v1","{}"));}catch(Exception e){return new JSONObject();}}
+- int theme(){String t=read().optString("theme","carplay");for(int i=0;i<THEMES.length;i++)if(THEMES[i].equals(t))return i;return 0;}
+- void theme(int index){if(index<0||index>=THEMES.length)throw new IllegalArgumentException();try{JSONObject c=read();c.put("theme",THEMES[index]);prefs.edit().putString("launcher_config_v1",c.toString()).apply();}catch(Exception e){throw new IllegalStateException(e);}}
++ Draft draft(){return new Draft(prefs.getString("launcher_config_v1","{}"));}
++ boolean save(Draft d){if(d.theme<0||d.theme>=THEMES.length)return false;String previous=prefs.getString("launcher_config_v1","{}");if(prefs.edit().putString("launcher_config_v1",d.encode()).commit())return true;prefs.edit().putString("launcher_config_v1",previous).commit();return false;}
++ int theme(){return draft().theme;}
++ void theme(int index){if(index<0||index>=THEMES.length)throw new IllegalArgumentException();Draft d=draft();d.theme=index;if(!save(d))throw new IllegalStateException("No se pudo guardar");}
+  String target(String key){JSONObject t=read().optJSONObject("targets");return t==null?"":t.optString(key,"");}
++ String wallpaper(){return draft().wallpaper;}
+ }
+--- a/app/src/main/java/com/ac8227l/drivehome/AppRepository.java
++++ b/app/src/main/java/com/ac8227l/drivehome/AppRepository.java
+@@ -14,7 +14,9 @@
+ import java.util.concurrent.*;
+ 
+ final class AppRepository {
+- static final class Entry {final String label,pkg;Entry(String l,String p){label=l;pkg=p;}}
++ static final class Entry {final String label,pkg;Entry(String l,String p){label=displayLabel(l,p);pkg=p;}}
++ static String cleanLabel(String value){return (value==null?"":value).replaceAll("(?i)\\bOEM\\b", "").replaceAll("[\\t ]+", " ").trim();}
++ static String displayLabel(String label,String pkg){if("com.jancar.radio".equals(pkg))return "Radio FM";if("com.jancar.music".equals(pkg))return "Música";if("com.jancar.bluetooth".equals(pkg))return "Bluetooth";if("com.google.android.apps.maps".equals(pkg))return "Navegación";if("com.google.android.youtube".equals(pkg))return "YouTube";return cleanLabel(label);}
+  private final Context context;private final PackageManager pm;
+  private final ExecutorService worker=Executors.newSingleThreadExecutor();
+  private final Handler ui=new Handler(Looper.getMainLooper());
+@@ -35,7 +37,7 @@
+   target.setTag(pkg);Bitmap found=icons.get(pkg);if(found!=null){target.setImageBitmap(found);return;}
+   target.setImageResource(android.R.drawable.sym_def_app_icon);
+   if(closed)return;worker.execute(()->{
+-   try{Drawable d=pm.getApplicationIcon(pkg);Bitmap b=Bitmap.createBitmap(64,64,Bitmap.Config.ARGB_8888);d.setBounds(0,0,64,64);d.draw(new Canvas(b));
++   try{Drawable d=pm.getApplicationIcon(pkg);Bitmap b=Bitmap.createBitmap(80,80,Bitmap.Config.ARGB_8888);d.setBounds(0,0,80,80);d.draw(new Canvas(b));
+     icons.put(pkg,b);ui.post(()->{if(!closed&&pkg.equals(target.getTag()))target.setImageBitmap(b);});
+    }catch(Exception ignored){/* default Android app icon */}
+   });
+--- a/app/src/main/java/com/ac8227l/drivehome/WallpaperStore.java
++++ b/app/src/main/java/com/ac8227l/drivehome/WallpaperStore.java
+@@ -0,0 +1,42 @@
++package com.ac8227l.drivehome;
++import android.content.Context;
++import android.net.Uri;
++import android.graphics.*;
++import android.media.ExifInterface;
++import android.os.Handler;
++import android.os.Looper;
++import java.io.*;
++import java.util.UUID;
++import java.util.concurrent.*;
++
++/** Only the user-selected document, bounded import; no storage or network permission. */
++final class WallpaperStore {
++ interface Result {void done(String filename);}
++ private final Context context;private final ExecutorService worker=Executors.newSingleThreadExecutor();private final Handler ui=new Handler(Looper.getMainLooper());private volatile boolean closed;
++ WallpaperStore(Context c){context=c.getApplicationContext();}
++ File file(String name){if(name==null||!name.equals(ConfigStore.validWallpaper(name))||!name.startsWith("wall_"))return null;return new File(new File(context.getFilesDir(),"wallpapers"),name);}
++ void importUri(Uri uri,Result result){worker.execute(()->{String name=null;java.io.File temp=null;try{
++  temp=File.createTempFile("wallpaper-import-",".tmp",context.getCacheDir());
++  try(InputStream in=context.getContentResolver().openInputStream(uri);OutputStream out=new FileOutputStream(temp)){if(in==null)throw new IOException();byte[] buf=new byte[8192];int n,total=0;while((n=in.read(buf))!=-1){total+=n;if(total>20*1024*1024||Thread.currentThread().isInterrupted())throw new IOException();out.write(buf,0,n);}}
++  name=importFile(temp);
++ }catch(Exception ignored){}finally{if(temp!=null)temp.delete();}
++ final String saved=name;if(closed){discard(saved);return;}ui.post(()->{if(closed)discard(saved);else result.done(saved);});});}
++ String importFile(File input)throws IOException {
++  if(input.length()>20*1024*1024)throw new IOException("Imagen demasiado grande");
++  BitmapFactory.Options bounds=new BitmapFactory.Options();bounds.inJustDecodeBounds=true;BitmapFactory.decodeFile(input.getAbsolutePath(),bounds);
++  if(bounds.outWidth<=0||bounds.outHeight<=0||bounds.outWidth>16000||bounds.outHeight>16000||(long)bounds.outWidth*bounds.outHeight>80000000L)throw new IOException("Imagen no válida");
++  BitmapFactory.Options options=new BitmapFactory.Options();options.inSampleSize=1;while(bounds.outWidth/options.inSampleSize>2048||bounds.outHeight/options.inSampleSize>1200)options.inSampleSize*=2;
++  Bitmap source=BitmapFactory.decodeFile(input.getAbsolutePath(),options);if(source==null)throw new IOException("Imagen no válida");
++  Bitmap oriented=source,target=null;File output=null;boolean success=false;
++  try{
++   int orientation=ExifInterface.ORIENTATION_NORMAL;try{orientation=new ExifInterface(input.getAbsolutePath()).getAttributeInt(ExifInterface.TAG_ORIENTATION,ExifInterface.ORIENTATION_NORMAL);}catch(IOException ignored){}
++   Matrix m=new Matrix();switch(orientation){case 2:m.setScale(-1,1);break;case 3:m.setRotate(180);break;case 4:m.setScale(1,-1);break;case 5:m.setRotate(90);m.postScale(-1,1);break;case 6:m.setRotate(90);break;case 7:m.setRotate(270);m.postScale(-1,1);break;case 8:m.setRotate(270);break;default:break;}
++   if(!m.isIdentity())oriented=Bitmap.createBitmap(source,0,0,source.getWidth(),source.getHeight(),m,true);
++   target=Bitmap.createBitmap(1024,600,Bitmap.Config.ARGB_8888);Canvas canvas=new Canvas(target);float s=Math.max(1024f/oriented.getWidth(),600f/oriented.getHeight());float w=oriented.getWidth()*s,h=oriented.getHeight()*s;canvas.drawBitmap(oriented,null,new RectF((1024-w)/2,(600-h)/2,(1024+w)/2,(600+h)/2),new Paint(Paint.FILTER_BITMAP_FLAG));
++   File dir=new File(context.getFilesDir(),"wallpapers");if(!dir.isDirectory()&&!dir.mkdirs())throw new IOException("Sin espacio");String name="wall_"+UUID.randomUUID().toString().replace("-","")+".jpg";output=new File(dir,name);
++   try(OutputStream out=new FileOutputStream(output)){if(!target.compress(Bitmap.CompressFormat.JPEG,90,out))throw new IOException();}success=true;return name;
++  }finally{if(target!=null)target.recycle();if(oriented!=source)oriented.recycle();source.recycle();if(!success&&output!=null)output.delete();}
++ }
++ void discard(String name){if(name==null)return;File f=file(name);if(f!=null)f.delete();}
++ void close(){closed=true;worker.shutdownNow();}
++}
+--- a/app/src/test/java/com/ac8227l/drivehome/SettingsV22Test.java
++++ b/app/src/test/java/com/ac8227l/drivehome/SettingsV22Test.java
+@@ -0,0 +1,56 @@
++package com.ac8227l.drivehome;
++import android.app.*;
++import android.content.*;
++import android.os.*;
++import android.view.*;
++import android.widget.*;
++import android.graphics.*;
++import org.junit.Test;
++import org.junit.runner.RunWith;
++import org.robolectric.*;
++import org.robolectric.annotation.*;
++import org.robolectric.android.controller.ActivityController;
++import java.io.*;
++import java.util.*;
++import java.util.concurrent.TimeUnit;
++import static org.junit.Assert.*;
++import static org.robolectric.Shadows.shadowOf;
++
++@RunWith(RobolectricTestRunner.class) @Config(sdk=27,qualifiers="w1024dp-h600dp-land-mdpi") @GraphicsMode(GraphicsMode.Mode.NATIVE)
++public class SettingsV22Test {
++ public static class Recording extends NativeDriveActivity {final List<String> calls=new ArrayList<>();@Override protected void openTarget(String key){calls.add(key);}}
++ private ViewGroup layout(Recording a){ViewGroup root=(ViewGroup)((ViewGroup)a.findViewById(android.R.id.content)).getChildAt(0);root.measure(View.MeasureSpec.makeMeasureSpec(1024,1073741824),View.MeasureSpec.makeMeasureSpec(534,1073741824));root.layout(0,0,1024,534);shadowOf(Looper.getMainLooper()).idleFor(400,TimeUnit.MILLISECONDS);root.measure(View.MeasureSpec.makeMeasureSpec(1024,1073741824),View.MeasureSpec.makeMeasureSpec(534,1073741824));root.layout(0,0,1024,534);return root;}
++ private ViewGroup click(Recording a,String tag){ViewGroup root=layout(a);View target=root.findViewWithTag(tag);assertNotNull(tag,target);assertTrue(tag,target.performClick());return layout(a);}
++ private void noOem(View v){if(v instanceof TextView)assertFalse(((TextView)v).getText().toString().toLowerCase(Locale.ROOT).contains("oem"));if(v.getContentDescription()!=null)assertFalse(v.getContentDescription().toString().toLowerCase(Locale.ROOT).contains("oem"));if(v instanceof ViewGroup)for(int i=0;i<((ViewGroup)v).getChildCount();i++)noOem(((ViewGroup)v).getChildAt(i));}
++ @Test public void draftsCancelSaveAndMigrateWithoutLosingUnknownPreferences()throws Exception{
++  Context context=RuntimeEnvironment.getApplication();context.getSharedPreferences("drivehome",0).edit().putString("launcher_config_v1","{\"theme\":\"carplay\",\"other\":42,\"targets\":{\"navigation\":\"com.example.maps\",\"unknown\":\"keep\"}}").commit();
++  ActivityController<Recording> ctl=Robolectric.buildActivity(Recording.class).setup().visible();Recording a=ctl.get();layout(a);a.admin();click(a,"theme:4");assertEquals(0,a.selectedTheme());assertEquals(0,new ConfigStore(a).theme());click(a,"settings-tab:1");click(a,"wall:plain");click(a,"cancel");assertEquals(0,a.selectedTheme());assertEquals("theme",new ConfigStore(a).wallpaper());
++  a.admin();click(a,"theme:1");click(a,"settings-tab:1");click(a,"wall:night");click(a,"save");assertEquals(1,a.selectedTheme());assertEquals("night",new ConfigStore(a).wallpaper());assertEquals("com.example.maps",new ConfigStore(a).target("navigation"));
++  String json=context.getSharedPreferences("drivehome",0).getString("launcher_config_v1","");assertEquals(42,new org.json.JSONObject(json).getInt("other"));assertEquals("keep",new ConfigStore(a).target("unknown"));assertTrue(a.calls.isEmpty());ctl.pause().stop().destroy();
++  ActivityController<Recording> reopened=Robolectric.buildActivity(Recording.class).setup().visible();assertEquals(1,reopened.get().selectedTheme());assertEquals("night",new ConfigStore(reopened.get()).wallpaper());layout(reopened.get());reopened.pause().stop().destroy();
++ }
++ @Test public void everyHomeAndSettingsTabHaveNoOemOrPlayerAndKeepGpsOnlyInBE(){
++  ActivityController<Recording> ctl=Robolectric.buildActivity(Recording.class).setup().visible();Recording a=ctl.get();a.fixtureApps(Arrays.asList(new AppRepository.Entry("Video OEM","com.jancar.video"),new AppRepository.Entry("Música OEM","com.jancar.music")));
++  for(int i=0;i<6;i++){a.applyTheme(i);ViewGroup root=layout(a);noOem(root);assertNull(root.findViewWithTag("media"));assertNull(root.findViewWithTag("media-toggle"));ArrayList<View> gps=new ArrayList<>();root.findViewsWithText(gps,"VELOCIDAD GPS",View.FIND_VIEWS_WITH_TEXT);assertEquals(i==1||i==4?1:0,gps.size());
++   if(i==1||i==4){TextView number=root.findViewWithTag("gps-number");assertEquals("—",number.getText().toString());assertEquals(1,number.getMaxLines());assertFalse(number.getIncludeFontPadding());assertTrue(number.getHeight()>=number.getPaint().getFontMetrics().descent-number.getPaint().getFontMetrics().ascent);assertTrue(number.getLayout().getHeight()<=number.getHeight());assertEquals(0,number.getLayout().getEllipsisCount(0));}
++   a.showApps();noOem(layout(a));for(int tab=0;tab<3;tab++){a.admin();click(a,"settings-tab:"+tab);noOem(layout(a));click(a,"cancel");}assertTrue(a.calls.isEmpty());
++  }ctl.pause().stop().destroy();
++ }
++ @Test public void accessChooserNeverLaunchesAndOnlySavePersists(){
++  ActivityController<Recording> ctl=Robolectric.buildActivity(Recording.class).setup().visible();Recording a=ctl.get();layout(a);a.fixtureApps(Collections.singletonList(new AppRepository.Entry("Reproductor OEM","com.example.player")));
++  a.admin();click(a,"settings-tab:2");click(a,"access:music");AlertDialog dialog=(AlertDialog)org.robolectric.shadows.ShadowAlertDialog.getLatestAlertDialog();assertNotNull(dialog);shadowOf(dialog).clickOnItem(1);layout(a);assertEquals("",new ConfigStore(a).target("music"));assertTrue(a.calls.isEmpty());click(a,"cancel");
++  a.admin();click(a,"settings-tab:2");click(a,"access:music");dialog=(AlertDialog)org.robolectric.shadows.ShadowAlertDialog.getLatestAlertDialog();shadowOf(dialog).clickOnItem(1);layout(a);click(a,"save");assertEquals("com.example.player",new ConfigStore(a).target("music"));assertTrue(a.calls.isEmpty());assertNull(shadowOf(a).getNextStartedActivity());ctl.pause().stop().destroy();
++ }
++ @Test public void wallpaperPickerUsesSystemDocumentContractWithoutStoragePermission(){
++  ActivityController<Recording> ctl=Robolectric.buildActivity(Recording.class).setup().visible();Recording a=ctl.get();layout(a);a.admin();click(a,"settings-tab:1");click(a,"wall-import");Intent intent=shadowOf(a).getNextStartedActivityForResult().intent;assertEquals(Intent.ACTION_OPEN_DOCUMENT,intent.getAction());assertEquals("image/*",intent.getType());assertTrue(intent.hasCategory(Intent.CATEGORY_OPENABLE));assertTrue(a.calls.isEmpty());a.onActivityResult(64,Activity.RESULT_CANCELED,null);click(a,"cancel");assertEquals("theme",new ConfigStore(a).wallpaper());ctl.pause().stop().destroy();
++ }
++ @Test public void wallpaperDecodeBoundedPrivateAndInvalidImportKeepsConfiguration()throws Exception{
++  Context c=RuntimeEnvironment.getApplication();WallpaperStore store=new WallpaperStore(c);File sample=new File(c.getCacheDir(),"sample.png");Bitmap b=Bitmap.createBitmap(800,500,Bitmap.Config.ARGB_8888);new Canvas(b).drawColor(Color.BLUE);try(OutputStream out=new FileOutputStream(sample)){assertTrue(b.compress(Bitmap.CompressFormat.PNG,100,out));}b.recycle();
++  String name=store.importFile(sample);assertNotNull(store.file(name));Bitmap decoded=BitmapFactory.decodeFile(store.file(name).getAbsolutePath());assertEquals(1024,decoded.getWidth());assertEquals(600,decoded.getHeight());decoded.recycle();assertEquals("theme",new ConfigStore(c).wallpaper());
++  File invalid=new File(c.getCacheDir(),"invalid.bin");try(FileOutputStream out=new FileOutputStream(invalid)){out.write(new byte[]{1,2,3});}assertThrows(IOException.class,()->store.importFile(invalid));assertEquals("theme",new ConfigStore(c).wallpaper());assertNull(store.file("../../ivi-launcher.json"));store.discard(name);assertFalse(store.file(name).exists());store.close();
++ }
++ @Test public void savedDraftSurvivesRecreationWithoutPrematureCommit(){
++  ActivityController<Recording> ctl=Robolectric.buildActivity(Recording.class).setup().visible();Recording a=ctl.get();layout(a);a.admin();click(a,"theme:5");click(a,"settings-tab:1");click(a,"wall:plain");Bundle state=new Bundle();ctl.saveInstanceState(state).pause().stop().destroy();
++  ActivityController<Recording> restored=Robolectric.buildActivity(Recording.class).create(state).start().restoreInstanceState(state).resume().visible();Recording r=restored.get();assertEquals(0,new ConfigStore(r).theme());assertEquals(2,r.currentScreen());click(r,"save");assertEquals(5,new ConfigStore(r).theme());assertEquals("plain",new ConfigStore(r).wallpaper());restored.pause().stop().destroy();
++ }
++}
+--- a/app/src/test/java/com/ac8227l/drivehome/TouchNavigationTest.java
++++ b/app/src/test/java/com/ac8227l/drivehome/TouchNavigationTest.java
+@@ -40,7 +40,7 @@
+   for(int height:new int[]{600,534})for(int theme=0;theme<6;theme++){
+    a.applyTheme(theme);ViewGroup root=layout(a,height);touch(root,root.findViewWithTag("admin"));
+    assertEquals("admin theme="+theme+" height="+height,2,a.currentScreen());assertTrue(a.calls.isEmpty());
+-   root=layout(a,height);touch(root,root.findViewWithTag("theme:"+theme));assertEquals(0,a.currentScreen());assertTrue(a.calls.isEmpty());
++   root=layout(a,height);touch(root,root.findViewWithTag("theme:"+theme));root=layout(a,height);touch(root,root.findViewWithTag("save"));assertEquals(0,a.currentScreen());assertTrue(a.calls.isEmpty());
+    for(String key:new String[]{"radio","music","bluetooth","navigation","youtube","apps"}){
+     a.home();root=layout(a,height);a.calls.clear();touch(root,root.findViewWithTag("target:"+key));
+     if(key.equals("apps")){assertEquals(1,a.currentScreen());assertTrue(a.calls.isEmpty());}
+@@ -51,7 +51,7 @@
+  @Test public void previousScreenControlCannotLaunchMusicAfterAdmin(){
+   ActivityController<Recording> ctl=Robolectric.buildActivity(Recording.class).setup().visible();Recording a=ctl.get();
+   for(int theme=0;theme<6;theme++){
+-   a.applyTheme(theme);ViewGroup root=layout(a,534);View oldMusic=root.findViewWithTag("media");
++   a.applyTheme(theme);ViewGroup root=layout(a,534);View oldMusic=root.findViewWithTag("target:music");
+    touch(root,root.findViewWithTag("admin"));assertEquals(2,a.currentScreen());
+    oldMusic.performClick();assertTrue("Detached music callback must be rejected, theme="+theme,a.calls.isEmpty());
+   }ctl.pause().stop().destroy();
+@@ -61,18 +61,18 @@
+   for(int theme=0;theme<6;theme++){
+    for(int next=0;next<6;next++){
+     a.applyTheme(theme);ViewGroup root=layout(a,534);touch(root,root.findViewWithTag("admin"));root=layout(a,534);
+-    touch(root,root.findViewWithTag("theme:"+next));assertEquals(next,a.selectedTheme());assertEquals(0,a.currentScreen());assertTrue(a.calls.isEmpty());
++    touch(root,root.findViewWithTag("theme:"+next));root=layout(a,534);touch(root,root.findViewWithTag("save"));assertEquals(next,a.selectedTheme());assertEquals(0,a.currentScreen());assertTrue(a.calls.isEmpty());
+    }
+-   a.applyTheme(theme);ViewGroup root=layout(a,534);touch(root,root.findViewWithTag("media"));assertEquals(Collections.singletonList("music"),a.calls);a.calls.clear();
+-   if(theme==1){touch(root,root.findViewWithTag("navigation"));assertEquals(Collections.singletonList("navigation"),a.calls);a.calls.clear();}
+-   String[] rails=theme==1||theme==2?new String[0]:theme==3?new String[]{"home","radio","music","bluetooth","navigation"}:theme==5?new String[]{"home","music","bluetooth","navigation","apps"}:new String[]{"home","radio","music","bluetooth","navigation","apps"};
++   a.applyTheme(theme);ViewGroup root=layout(a,534);touch(root,root.findViewWithTag("target:music"));assertEquals(Collections.singletonList("music"),a.calls);a.calls.clear();
++   if(theme==1){touch(root,root.findViewWithTag("target:navigation"));assertEquals(Collections.singletonList("navigation"),a.calls);a.calls.clear();}
++   String[] rails=theme==1||theme==2?new String[0]:new String[]{"home","radio","music","bluetooth","navigation","apps"};
+    for(int i=0;i<rails.length;i++){
+     a.home();root=layout(a,534);touch(root,root.findViewWithTag("rail"+i));String route=rails[i];
+     if(route.equals("home")||route.equals("apps")){assertTrue(a.calls.isEmpty());assertEquals(route.equals("home")?0:1,a.currentScreen());}
+     else assertEquals(Collections.singletonList(route),a.calls);a.calls.clear();
+    }
+-   for(String[] route:new String[][]{{"settings","settings"},{"btcall","bluetooth"},{"jancar","jancar"},{"video","video"},{"home-admin",""}}){
+-    a.admin();root=layout(a,534);touch(root,root.findViewWithTag(route[0]));assertEquals(route[0],route[1].isEmpty()?Collections.emptyList():Collections.singletonList(route[1]),a.calls);a.calls.clear();
++   for(String[] route:new String[][]{{"settings","settings"},{"jancar","jancar"},{"home-admin",""}}){
++    a.admin();root=layout(a,534);touch(root,root.findViewWithTag("settings-tab:2"));root=layout(a,534);touch(root,root.findViewWithTag(route[0]));assertEquals(route[0],route[1].isEmpty()?Collections.emptyList():Collections.singletonList(route[1]),a.calls);a.calls.clear();
+    }
+   }ctl.pause().stop().destroy();
+  }
+@@ -93,7 +93,7 @@
+  @Test public void touchReleaseAcrossScreenReplacementCannotActivateNewControl(){
+   ActivityController<Recording> ctl=Robolectric.buildActivity(Recording.class).setup().visible();Recording a=ctl.get();
+   for(int theme=0;theme<6;theme++){
+-   a.applyTheme(theme);ViewGroup root=layout(a,534);View media=root.findViewWithTag("media");int[] xy=new int[2];media.getLocationInWindow(xy);
++   a.applyTheme(theme);ViewGroup root=layout(a,534);View media=root.findViewWithTag("target:music");int[] xy=new int[2];media.getLocationInWindow(xy);
+    long t=SystemClock.uptimeMillis();float x=xy[0]+media.getWidth()/2f,y=xy[1]+media.getHeight()/2f;
+    MotionEvent down=MotionEvent.obtain(t,t,MotionEvent.ACTION_DOWN,x,y,0);down.setSource(InputDevice.SOURCE_TOUCHSCREEN);a.dispatchTouchEvent(down);down.recycle();
+    a.admin();layout(a,534);
+--- a/app/src/test/java/com/ac8227l/drivehome/VisualAndBehaviorTest.java
++++ b/app/src/test/java/com/ac8227l/drivehome/VisualAndBehaviorTest.java
+@@ -58,12 +58,16 @@
+   File out=new File(System.getProperty("drivehome.output"));out.mkdirs();JSONObject timings=new JSONObject();
+   long lifecycleStart=System.nanoTime();ActivityController<RecordingActivity> ctl=Robolectric.buildActivity(RecordingActivity.class).setup().visible();RecordingActivity a=ctl.get();draw(a,null);timings.put("host_activity_setup_and_first_render_ms",(System.nanoTime()-lifecycleStart)/1000000.0);a.fixtureApps(inventory());injectBackedIcons(a);
+   for(int i=0;i<6;i++){
+-   a.admin();View c=draw(a,null);c.findViewWithTag("theme:"+i).performClick();long start=System.nanoTime();View home=draw(a,new File(out,(char)('A'+i)+"_HOME.png"));
++   a.admin();View c=draw(a,null);c.findViewWithTag("theme:"+i).performClick();c=draw(a,null);c.findViewWithTag("save").performClick();long start=System.nanoTime();View home=draw(a,new File(out,(char)('A'+i)+"_HOME.png"));
+    timings.put((char)('A'+i)+"_home_draw_ms",(System.nanoTime()-start)/1000000.0);
+    assertEquals(i,a.selectedTheme());assertEquals(i,new ConfigStore(a).theme());assertTrue("Style change sent external command",a.calls.isEmpty());
+    assertNotNull(home.findViewWithTag("target:radio"));assertNotNull(home.findViewWithTag("target:music"));assertNotNull(home.findViewWithTag("target:bluetooth"));
+    shadowOf(Looper.getMainLooper()).idleFor(400,TimeUnit.MILLISECONDS);
+    for(String key:new String[]{"radio","music","bluetooth","navigation","youtube"}){home.findViewWithTag("target:"+key).performClick();assertEquals(key,a.calls.get(a.calls.size()-1));}a.calls.clear();
++   a.admin();draw(a,new File(out,(char)('A'+i)+"_AJUSTES.png"));
++   c.findViewWithTag("settings-tab:1").performClick();draw(a,new File(out,(char)('A'+i)+"_FONDO.png"));
++   c.findViewWithTag("settings-tab:2").performClick();draw(a,new File(out,(char)('A'+i)+"_ACCESOS.png"));
++   c.findViewWithTag("cancel").performClick();home=draw(a,null);
+    home.findViewWithTag("target:apps").performClick();assertEquals(1,a.currentScreen());
+    View drawer=draw(a,new File(out,(char)('A'+i)+"_APPS.png"));
+    ArrayList<View> found=new ArrayList<>();drawer.findViewsWithText(found,"Buscar aplicaciones",View.FIND_VIEWS_WITH_CONTENT_DESCRIPTION);assertEquals(1,found.size());
+@@ -72,9 +76,9 @@
+    a.showAppPage(1);draw(a,null);
+    assertTrue(a.calls.isEmpty());a.onBackPressed();assertEquals(0,a.currentScreen());draw(a,null);
+   }
+-  a.admin();View c=draw(a,null);c.findViewWithTag("jancar").performClick();assertEquals(Collections.singletonList("jancar"),a.calls);
++  a.admin();View c=draw(a,null);c.findViewWithTag("settings-tab:2").performClick();c=draw(a,null);c.findViewWithTag("jancar").performClick();assertEquals(Collections.singletonList("jancar"),a.calls);
+   int saved=a.selectedTheme();ctl.pause().stop().destroy();ActivityController<MainActivity> reopened=Robolectric.buildActivity(MainActivity.class).setup().visible();assertEquals(saved,reopened.get().selectedTheme());draw(reopened.get(),null);reopened.pause().stop().destroy();
+-  timings.put("scope","Host JVM Windows / Robolectric Native Graphics API27. Not real radio timing or RAM.");timings.put("native_view_screenshots",12);timings.put("host_java_heap_used_bytes",Runtime.getRuntime().totalMemory()-Runtime.getRuntime().freeMemory());timings.put("host_java_heap_committed_bytes",Runtime.getRuntime().totalMemory());
++  timings.put("scope","Host JVM Windows / Robolectric Native Graphics API27. Not real radio timing or RAM.");timings.put("native_view_screenshots",30);timings.put("host_java_heap_used_bytes",Runtime.getRuntime().totalMemory()-Runtime.getRuntime().freeMemory());timings.put("host_java_heap_committed_bytes",Runtime.getRuntime().totalMemory());
+   try(FileWriter f=new FileWriter(new File(out,"RENDIMIENTO_LOCAL.json"))){f.write(timings.toString(2));}
+  }
+  @Test public void swipeCancelsCellClickAndBackReturnsHome()throws Exception{
+--- a/app/src/test/java/com/ac8227l/drivehome/PreferencesDiagnosticTest.java
++++ b/app/src/test/java/com/ac8227l/drivehome/PreferencesDiagnosticTest.java
+@@ -0,0 +1,16 @@
++package com.ac8227l.drivehome;
++import org.junit.*;
++import org.junit.runner.RunWith;
++import org.robolectric.*;
++import org.robolectric.annotation.Config;
++import org.robolectric.shadows.ShadowLog;
++import static org.junit.Assert.*;
++@RunWith(RobolectricTestRunner.class) @Config(sdk=27)
++public class PreferencesDiagnosticTest {
++ @Test public void consecutiveCommits(){
++  android.content.SharedPreferences p=RuntimeEnvironment.getApplication().getSharedPreferences("diagnostic",0);
++  for(int i=0;i<5;i++){boolean result=p.edit().putString("value","entry"+i).commit();System.out.println("commit="+i+" result="+result+" value="+p.getString("value","missing"));
++   if(!result){for(ShadowLog.LogItem item:ShadowLog.getLogsForTag("SharedPreferencesImpl")){System.out.println(item.msg);if(item.throwable!=null)item.throwable.printStackTrace(System.out);}fail("Commit failed "+i);}
++  }
++ }
++}
+--- a/app/src/test/java/com/ac8227l/drivehome/GpsRenderTest.java
++++ b/app/src/test/java/com/ac8227l/drivehome/GpsRenderTest.java
+@@ -0,0 +1,21 @@
++package com.ac8227l.drivehome;
++import android.graphics.*;import android.os.Looper;import android.view.*;import android.widget.*;
++import java.util.concurrent.TimeUnit;import java.io.*;
++import org.junit.Test;import org.junit.runner.RunWith;import org.robolectric.*;import org.robolectric.annotation.*;
++import static org.junit.Assert.*;import static org.robolectric.Shadows.shadowOf;
++@RunWith(RobolectricTestRunner.class) @Config(sdk=27,qualifiers="w1024dp-h600dp-land-mdpi") @GraphicsMode(GraphicsMode.Mode.NATIVE)
++public class GpsRenderTest {
++ @Test public void compactGpsPaintsNumberWithoutLocationOrLogicChanges()throws Exception{
++  org.robolectric.android.controller.ActivityController<MainActivity> ctl=Robolectric.buildActivity(MainActivity.class).setup().visible();MainActivity a=ctl.get();
++  ViewGroup root=(ViewGroup)((ViewGroup)a.findViewById(android.R.id.content)).getChildAt(0);root.setLayoutParams(new FrameLayout.LayoutParams(1024,600));
++  root.measure(1073742848,1073742424);root.layout(0,0,1024,600);shadowOf(Looper.getMainLooper()).idleFor(400,TimeUnit.MILLISECONDS);a.applyTheme(4);
++  root.measure(1073742848,1073742424);root.layout(0,0,1024,600);shadowOf(Looper.getMainLooper()).idleFor(400,TimeUnit.MILLISECONDS);root.measure(1073742848,1073742424);root.layout(0,0,1024,600);
++  TextView n=root.findViewWithTag("gps-number");assertNotNull(n);assertEquals("—",n.getText().toString());
++  Bitmap before=Bitmap.createBitmap(1024,600,Bitmap.Config.ARGB_8888);root.draw(new Canvas(before));
++  n.setText("36");root.measure(1073742848,1073742424);root.layout(0,0,1024,600);Bitmap after=Bitmap.createBitmap(1024,600,Bitmap.Config.ARGB_8888);root.draw(new Canvas(after));
++  int changed=0;for(int y=n.getTop();y<n.getBottom();y++)for(int x=n.getLeft();x<n.getRight();x++)if(before.getPixel(x,y)!=after.getPixel(x,y))changed++;
++  System.out.println("GPS number bounds="+n.getLeft()+","+n.getTop()+","+n.getWidth()+","+n.getHeight()+" changed_pixels="+changed+" layout_height="+n.getLayout().getHeight());
++  File dir=new File(System.getProperty("drivehome.output"),"../EVIDENCIAS");dir.mkdirs();try(FileOutputStream out=new FileOutputStream(new File(dir,"E_GPS_FIXTURE_36_NO_LECTURA_REAL.png"))){after.compress(Bitmap.CompressFormat.PNG,100,out);}
++  assertTrue("A visible numeric GPS value must paint pixels",changed>30);before.recycle();after.recycle();ctl.pause().stop().destroy();
++ }
++}

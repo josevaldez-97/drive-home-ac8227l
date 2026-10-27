@@ -1,0 +1,107 @@
+[
+  {
+    "text": "Ajustes de Drive Home",
+    "desc": "",
+    "bounds": "[28,22][738,70]",
+    "clickable": "false",
+    "class": "android.widget.TextView"
+  },
+  {
+    "text": "3.2.0-experimental",
+    "desc": "",
+    "bounds": "[890,28][995,63]",
+    "clickable": "false",
+    "class": "android.widget.TextView"
+  },
+  {
+    "text": "Diseño",
+    "desc": "Diseño",
+    "bounds": "[28,83][140,137]",
+    "clickable": "true",
+    "class": "android.widget.TextView"
+  },
+  {
+    "text": "Fondo",
+    "desc": "Fondo",
+    "bounds": "[150,83][262,137]",
+    "clickable": "true",
+    "class": "android.widget.TextView"
+  },
+  {
+    "text": "Accesos",
+    "desc": "Accesos",
+    "bounds": "[272,83][384,137]",
+    "clickable": "true",
+    "class": "android.widget.TextView"
+  },
+  {
+    "text": "A · CarPlay",
+    "desc": "A · CarPlay",
+    "bounds": "[28,158][343,234]",
+    "clickable": "true",
+    "class": "android.widget.TextView"
+  },
+  {
+    "text": "B · Dashboard",
+    "desc": "B · Dashboard",
+    "bounds": "[355,158][670,234]",
+    "clickable": "true",
+    "class": "android.widget.TextView"
+  },
+  {
+    "text": "C · Paginado",
+    "desc": "C · Paginado",
+    "bounds": "[682,158][997,234]",
+    "clickable": "true",
+    "class": "android.widget.TextView"
+  },
+  {
+    "text": "D · C30 Premium",
+    "desc": "D · C30 Premium",
+    "bounds": "[28,248][343,324]",
+    "clickable": "true",
+    "class": "android.widget.TextView"
+  },
+  {
+    "text": "E · C30 Digital",
+    "desc": "E · C30 Digital",
+    "bounds": "[355,248][670,324]",
+    "clickable": "true",
+    "class": "android.widget.TextView"
+  },
+  {
+    "text": "F · C30 Night",
+    "desc": "F · C30 Night",
+    "bounds": "[682,248][997,324]",
+    "clickable": "true",
+    "class": "android.widget.TextView"
+  },
+  {
+    "text": "El cambio se aplica con Guardar. Cancelar mantiene las preferencias anteriores.",
+    "desc": "",
+    "bounds": "[28,344][988,394]",
+    "clickable": "false",
+    "class": "android.widget.TextView"
+  },
+  {
+    "text": "Cancelar",
+    "desc": "Cancelar",
+    "bounds": "[28,522][168,576]",
+    "clickable": "true",
+    "class": "android.widget.TextView"
+  },
+  {
+    "text": "Restaurar fondo de Drive Home",
+    "desc": "Restaurar fondo de Drive Home",
+    "bounds": "[286,522][644,576]",
+    "clickable": "true",
+    "class": "android.widget.TextView"
+  },
+  {
+    "text": "Guardar",
+    "desc": "Guardar",
+    "bounds": "[856,522][996,576]",
+    "clickable": "true",
+    "class": "android.widget.TextView"
+  }
+]

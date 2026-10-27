@@ -1,0 +1,297 @@
+[
+  {
+    "id": "DiscouragedApi",
+    "severity": "Warning",
+    "message": "Use of this function is discouraged because resource reflection makes it harder to perform build optimizations and compile-time verification of code. It is much more efficient to retrieve resources by identifier (e.g. `R.foo.bar`) than by name (e.g. `getIdentifier(\"bar\", \"foo\", null)`)."
+  },
+  {
+    "id": "DrawAllocation",
+    "severity": "Warning",
+    "message": "Avoid object allocations during draw/layout operations (preallocate and reuse instead)"
+  },
+  {
+    "id": "DrawAllocation",
+    "severity": "Warning",
+    "message": "Avoid object allocations during draw/layout operations (preallocate and reuse instead)"
+  },
+  {
+    "id": "DrawAllocation",
+    "severity": "Warning",
+    "message": "Avoid object allocations during draw/layout operations (preallocate and reuse instead)"
+  },
+  {
+    "id": "DrawAllocation",
+    "severity": "Warning",
+    "message": "Avoid object allocations during draw/layout operations (preallocate and reuse instead)"
+  },
+  {
+    "id": "UnusedResources",
+    "severity": "Warning",
+    "message": "The resource `R.drawable.a_art_apps` appears to be unused"
+  },
+  {
+    "id": "UnusedResources",
+    "severity": "Warning",
+    "message": "The resource `R.drawable.a_art_bluetooth` appears to be unused"
+  },
+  {
+    "id": "UnusedResources",
+    "severity": "Warning",
+    "message": "The resource `R.drawable.a_art_music` appears to be unused"
+  },
+  {
+    "id": "UnusedResources",
+    "severity": "Warning",
+    "message": "The resource `R.drawable.a_art_navigation` appears to be unused"
+  },
+  {
+    "id": "UnusedResources",
+    "severity": "Warning",
+    "message": "The resource `R.drawable.a_art_radio` appears to be unused"
+  },
+  {
+    "id": "UnusedResources",
+    "severity": "Warning",
+    "message": "The resource `R.drawable.a_art_youtube` appears to be unused"
+  },
+  {
+    "id": "UnusedResources",
+    "severity": "Warning",
+    "message": "The resource `R.drawable.a_landscape` appears to be unused"
+  },
+  {
+    "id": "UnusedResources",
+    "severity": "Warning",
+    "message": "The resource `R.drawable.a_scene` appears to be unused"
+  },
+  {
+    "id": "UnusedResources",
+    "severity": "Warning",
+    "message": "The resource `R.drawable.b_art_apps` appears to be unused"
+  },
+  {
+    "id": "UnusedResources",
+    "severity": "Warning",
+    "message": "The resource `R.drawable.b_art_bluetooth` appears to be unused"
+  },
+  {
+    "id": "UnusedResources",
+    "severity": "Warning",
+    "message": "The resource `R.drawable.b_art_music` appears to be unused"
+  },
+  {
+    "id": "UnusedResources",
+    "severity": "Warning",
+    "message": "The resource `R.drawable.b_art_navigation` appears to be unused"
+  },
+  {
+    "id": "UnusedResources",
+    "severity": "Warning",
+    "message": "The resource `R.drawable.b_art_radio` appears to be unused"
+  },
+  {
+    "id": "UnusedResources",
+    "severity": "Warning",
+    "message": "The resource `R.drawable.b_art_youtube` appears to be unused"
+  },
+  {
+    "id": "UnusedResources",
+    "severity": "Warning",
+    "message": "The resource `R.drawable.b_car` appears to be unused"
+  },
+  {
+    "id": "UnusedResources",
+    "severity": "Warning",
+    "message": "The resource `R.drawable.b_landscape` appears to be unused"
+  },
+  {
+    "id": "UnusedResources",
+    "severity": "Warning",
+    "message": "The resource `R.drawable.c_art_apps` appears to be unused"
+  },
+  {
+    "id": "UnusedResources",
+    "severity": "Warning",
+    "message": "The resource `R.drawable.c_art_bluetooth` appears to be unused"
+  },
+  {
+    "id": "UnusedResources",
+    "severity": "Warning",
+    "message": "The resource `R.drawable.c_art_music` appears to be unused"
+  },
+  {
+    "id": "UnusedResources",
+    "severity": "Warning",
+    "message": "The resource `R.drawable.c_art_navigation` appears to be unused"
+  },
+  {
+    "id": "UnusedResources",
+    "severity": "Warning",
+    "message": "The resource `R.drawable.c_art_radio` appears to be unused"
+  },
+  {
+    "id": "UnusedResources",
+    "severity": "Warning",
+    "message": "The resource `R.drawable.c_art_youtube` appears to be unused"
+  },
+  {
+    "id": "UnusedResources",
+    "severity": "Warning",
+    "message": "The resource `R.drawable.c_landscape` appears to be unused"
+  },
+  {
+    "id": "UnusedResources",
+    "severity": "Warning",
+    "message": "The resource `R.drawable.d_art_apps` appears to be unused"
+  },
+  {
+    "id": "UnusedResources",
+    "severity": "Warning",
+    "message": "The resource `R.drawable.d_art_bluetooth` appears to be unused"
+  },
+  {
+    "id": "UnusedResources",
+    "severity": "Warning",
+    "message": "The resource `R.drawable.d_art_music` appears to be unused"
+  },
+  {
+    "id": "UnusedResources",
+    "severity": "Warning",
+    "message": "The resource `R.drawable.d_art_navigation` appears to be unused"
+  },
+  {
+    "id": "UnusedResources",
+    "severity": "Warning",
+    "message": "The resource `R.drawable.d_art_radio` appears to be unused"
+  },
+  {
+    "id": "UnusedResources",
+    "severity": "Warning",
+    "message": "The resource `R.drawable.d_art_youtube` appears to be unused"
+  },
+  {
+    "id": "UnusedResources",
+    "severity": "Warning",
+    "message": "The resource `R.drawable.d_car` appears to be unused"
+  },
+  {
+    "id": "UnusedResources",
+    "severity": "Warning",
+    "message": "The resource `R.drawable.d_landscape` appears to be unused"
+  },
+  {
+    "id": "UnusedResources",
+    "severity": "Warning",
+    "message": "The resource `R.drawable.d_scene` appears to be unused"
+  },
+  {
+    "id": "UnusedResources",
+    "severity": "Warning",
+    "message": "The resource `R.drawable.e_apps_bg` appears to be unused"
+  },
+  {
+    "id": "UnusedResources",
+    "severity": "Warning",
+    "message": "The resource `R.drawable.e_art_apps` appears to be unused"
+  },
+  {
+    "id": "UnusedResources",
+    "severity": "Warning",
+    "message": "The resource `R.drawable.e_art_bluetooth` appears to be unused"
+  },
+  {
+    "id": "UnusedResources",
+    "severity": "Warning",
+    "message": "The resource `R.drawable.e_art_music` appears to be unused"
+  },
+  {
+    "id": "UnusedResources",
+    "severity": "Warning",
+    "message": "The resource `R.drawable.e_art_navigation` appears to be unused"
+  },
+  {
+    "id": "UnusedResources",
+    "severity": "Warning",
+    "message": "The resource `R.drawable.e_art_radio` appears to be unused"
+  },
+  {
+    "id": "UnusedResources",
+    "severity": "Warning",
+    "message": "The resource `R.drawable.e_art_youtube` appears to be unused"
+  },
+  {
+    "id": "UnusedResources",
+    "severity": "Warning",
+    "message": "The resource `R.drawable.e_car` appears to be unused"
+  },
+  {
+    "id": "UnusedResources",
+    "severity": "Warning",
+    "message": "The resource `R.drawable.e_landscape` appears to be unused"
+  },
+  {
+    "id": "UnusedResources",
+    "severity": "Warning",
+    "message": "The resource `R.drawable.e_scene` appears to be unused"
+  },
+  {
+    "id": "UnusedResources",
+    "severity": "Warning",
+    "message": "The resource `R.drawable.f_art_apps` appears to be unused"
+  },
+  {
+    "id": "UnusedResources",
+    "severity": "Warning",
+    "message": "The resource `R.drawable.f_art_bluetooth` appears to be unused"
+  },
+  {
+    "id": "UnusedResources",
+    "severity": "Warning",
+    "message": "The resource `R.drawable.f_art_music` appears to be unused"
+  },
+  {
+    "id": "UnusedResources",
+    "severity": "Warning",
+    "message": "The resource `R.drawable.f_art_navigation` appears to be unused"
+  },
+  {
+    "id": "UnusedResources",
+    "severity": "Warning",
+    "message": "The resource `R.drawable.f_art_radio` appears to be unused"
+  },
+  {
+    "id": "UnusedResources",
+    "severity": "Warning",
+    "message": "The resource `R.drawable.f_art_youtube` appears to be unused"
+  },
+  {
+    "id": "UnusedResources",
+    "severity": "Warning",
+    "message": "The resource `R.drawable.f_car` appears to be unused"
+  },
+  {
+    "id": "UnusedResources",
+    "severity": "Warning",
+    "message": "The resource `R.drawable.f_landscape` appears to be unused"
+  },
+  {
+    "id": "UnusedResources",
+    "severity": "Warning",
+    "message": "The resource `R.drawable.f_scene` appears to be unused"
+  },
+  {
+    "id": "ViewConstructor",
+    "severity": "Warning",
+    "message": "Custom view `RailIcon` is missing constructor used by tools: `(Context)` or `(Context,AttributeSet)` or `(Context,AttributeSet,int)`"
+  },
+  {
+    "id": "SetTextI18n",
+    "severity": "Warning",
+    "message": "Do not concatenate text displayed with `setText`. Use resource string with placeholders."
+  },
+  {
+    "id": "SetTextI18n",
+    "severity": "Warning",
+    "message": "String literal in `setText` can not be translated. Use Android resources instead."
+  }
+]

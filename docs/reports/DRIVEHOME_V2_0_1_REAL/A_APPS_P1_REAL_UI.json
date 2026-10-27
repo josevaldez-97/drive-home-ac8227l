@@ -1,0 +1,252 @@
+[
+  {
+    "text": "⌂",
+    "desc": "⌂",
+    "bounds": "[12,72][54,103]"
+  },
+  {
+    "text": "A · CarPlay",
+    "desc": "",
+    "bounds": "[68,72][348,103]"
+  },
+  {
+    "text": "⋮",
+    "desc": "⋮",
+    "bounds": "[975,72][1010,103]"
+  },
+  {
+    "text": "",
+    "desc": "Inicio",
+    "bounds": "[11,115][87,188]"
+  },
+  {
+    "text": "Inicio",
+    "desc": "",
+    "bounds": "[11,158][87,184]"
+  },
+  {
+    "text": "Aplicaciones",
+    "desc": "",
+    "bounds": "[108,113][1010,149]"
+  },
+  {
+    "text": "Buscar aplicaciones…",
+    "desc": "Buscar aplicaciones",
+    "bounds": "[328,114][1005,151]"
+  },
+  {
+    "text": "",
+    "desc": "Radio FM",
+    "bounds": "[11,192][87,265]"
+  },
+  {
+    "text": "Radio FM",
+    "desc": "",
+    "bounds": "[11,235][87,261]"
+  },
+  {
+    "text": "",
+    "desc": "Música",
+    "bounds": "[11,270][87,343]"
+  },
+  {
+    "text": "Música",
+    "desc": "",
+    "bounds": "[11,313][87,339]"
+  },
+  {
+    "text": "",
+    "desc": "Bluetooth",
+    "bounds": "[11,347][87,420]"
+  },
+  {
+    "text": "Bluetooth",
+    "desc": "",
+    "bounds": "[11,390][87,416]"
+  },
+  {
+    "text": "",
+    "desc": "Navegación",
+    "bounds": "[11,425][87,498]"
+  },
+  {
+    "text": "Navegación",
+    "desc": "",
+    "bounds": "[11,468][87,494]"
+  },
+  {
+    "text": "",
+    "desc": "Apps",
+    "bounds": "[11,502][87,575]"
+  },
+  {
+    "text": "Apps",
+    "desc": "",
+    "bounds": "[11,545][87,571]"
+  },
+  {
+    "text": "",
+    "desc": "Admin. de archivos",
+    "bounds": "[119,173][240,339]"
+  },
+  {
+    "text": "Admin. de archivos",
+    "desc": "",
+    "bounds": "[119,276][240,328]"
+  },
+  {
+    "text": "",
+    "desc": "Adobe Acrobat",
+    "bounds": "[246,173][367,339]"
+  },
+  {
+    "text": "Adobe Acrobat",
+    "desc": "",
+    "bounds": "[246,276][367,328]"
+  },
+  {
+    "text": "",
+    "desc": "Ajustes",
+    "bounds": "[372,173][493,339]"
+  },
+  {
+    "text": "Ajustes",
+    "desc": "",
+    "bounds": "[372,276][493,328]"
+  },
+  {
+    "text": "",
+    "desc": "Android Auto",
+    "bounds": "[499,173][620,339]"
+  },
+  {
+    "text": "Android Auto",
+    "desc": "",
+    "bounds": "[499,276][620,328]"
+  },
+  {
+    "text": "",
+    "desc": "Botones del volante",
+    "bounds": "[625,173][746,339]"
+  },
+  {
+    "text": "Botones del volante",
+    "desc": "",
+    "bounds": "[625,276][746,328]"
+  },
+  {
+    "text": "",
+    "desc": "CarbitLink",
+    "bounds": "[752,173][873,339]"
+  },
+  {
+    "text": "CarbitLink",
+    "desc": "",
+    "bounds": "[752,276][873,328]"
+  },
+  {
+    "text": "",
+    "desc": "Chrome",
+    "bounds": "[878,173][999,339]"
+  },
+  {
+    "text": "Chrome",
+    "desc": "",
+    "bounds": "[878,276][999,328]"
+  },
+  {
+    "text": "",
+    "desc": "Configuraciones",
+    "bounds": "[119,349][240,515]"
+  },
+  {
+    "text": "Configuraciones",
+    "desc": "",
+    "bounds": "[119,452][240,504]"
+  },
+  {
+    "text": "",
+    "desc": "Configuración",
+    "bounds": "[246,349][367,515]"
+  },
+  {
+    "text": "Configuración",
+    "desc": "",
+    "bounds": "[246,452][367,504]"
+  },
+  {
+    "text": "",
+    "desc": "Contactos",
+    "bounds": "[372,349][493,515]"
+  },
+  {
+    "text": "Contactos",
+    "desc": "",
+    "bounds": "[372,452][493,504]"
+  },
+  {
+    "text": "",
+    "desc": "CPLink",
+    "bounds": "[499,349][620,515]"
+  },
+  {
+    "text": "CPLink",
+    "desc": "",
+    "bounds": "[499,452][620,504]"
+  },
+  {
+    "text": "",
+    "desc": "Entrada externa",
+    "bounds": "[625,349][746,515]"
+  },
+  {
+    "text": "Entrada externa",
+    "desc": "",
+    "bounds": "[625,452][746,504]"
+  },
+  {
+    "text": "",
+    "desc": "Galería",
+    "bounds": "[752,349][873,515]"
+  },
+  {
+    "text": "Galería",
+    "desc": "",
+    "bounds": "[752,452][873,504]"
+  },
+  {
+    "text": "",
+    "desc": "Gmail",
+    "bounds": "[878,349][999,515]"
+  },
+  {
+    "text": "Gmail",
+    "desc": "",
+    "bounds": "[878,452][999,504]"
+  },
+  {
+    "text": "‹",
+    "desc": "Página anterior",
+    "bounds": "[454,556][502,592]"
+  },
+  {
+    "text": "●",
+    "desc": "Página 1",
+    "bounds": "[502,556][540,592]"
+  },
+  {
+    "text": "○",
+    "desc": "Página 2",
+    "bounds": "[540,556][578,592]"
+  },
+  {
+    "text": "○",
+    "desc": "Página 3",
+    "bounds": "[578,556][616,592]"
+  },
+  {
+    "text": "›",
+    "desc": "Página siguiente",
+    "bounds": "[616,556][664,592]"
+  }
+]

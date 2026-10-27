@@ -1,0 +1,12 @@
+C:/Users/LOCAL_USER\Documents\Codex\2026-10-22\codex-conexi-n-adb-autoradio-android\work\drivehome_v1\AC8227L_DriveHome_v1\android-project\app\src\main\java\com\ac8227l\drivehome\MainActivity.java:48: Warning: Using setJavaScriptEnabled can introduce XSS vulnerabilities into your application, review carefully [SetJavaScriptEnabled]
+        settings.setJavaScriptEnabled(true);
+        ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+
+   Explanation for issues of type "SetJavaScriptEnabled":
+   Your code should not invoke setJavaScriptEnabled if you are not sure that
+   your app really requires JavaScript support.
+
+   https://goo.gle/SetJavaScriptEnabled
+   https://developer.android.com/training/articles/security-tips
+
+0 errors, 1 warnings

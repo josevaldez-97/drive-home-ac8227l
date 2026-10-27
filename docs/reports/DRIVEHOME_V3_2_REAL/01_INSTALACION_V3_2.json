@@ -1,0 +1,38 @@
+{
+  "updated": true,
+  "bluetooth_permission_authorized": true,
+  "notification_access_authorized": false,
+  "before": {
+    "HOME": "android/com.android.internal.app.ResolverActivity",
+    "Land": 93,
+    "AppLand": 46,
+    "package": "com.ac8227l.drivehome",
+    "versionCode": 10,
+    "versionName": "3.1.0-experimental",
+    "firstInstallTime": "2026-10-23 18:38:51",
+    "dataDir": "/data/user_de/0/com.ac8227l.drivehome"
+  },
+  "install_output": "Performing Streamed Install\r\nSuccess\r\n",
+  "after": {
+    "HOME": "android/com.android.internal.app.ResolverActivity",
+    "Land": 93,
+    "AppLand": 46,
+    "package": "com.ac8227l.drivehome",
+    "versionCode": 11,
+    "versionName": "3.2.0-experimental",
+    "firstInstallTime": "2026-10-23 18:38:51",
+    "dataDir": "/data/user_de/0/com.ac8227l.drivehome"
+  },
+  "home_resolution_unchanged": true,
+  "jancar_config_identical": true,
+  "jancar_installed": true,
+  "preferences_identical": true,
+  "permissions": [
+    "android.permission.ACCESS_FINE_LOCATION: granted=true",
+    "android.permission.BLUETOOTH: granted=true"
+  ],
+  "new_listener_system_access": false,
+  "foreground": "com.android.vending/com.google.android.finsky.activities.MainActivityPrivate",
+  "installation_verified": true,
+  "adb_disconnected": true
+}

@@ -1,0 +1,4 @@
+--------- beginning of main
+10-23 18:38:53.500 28811 28811 E         : appName=com.ac8227l.drivehome, acAppName=/system/bin/surfaceflinger
+10-23 18:38:53.500 28811 28811 E         : 0
+10-23 18:38:54.926 28811 28883 E chromium: [ERROR:gl_surface_egl.cc(289)] eglChooseConfig failed with error EGL_BAD_ATTRIBUTE

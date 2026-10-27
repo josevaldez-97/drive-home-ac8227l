@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.ac8227l.drivehome.SettingsV22Test" tests="6" skipped="0" failures="0" errors="0" timestamp="2026-10-26T21:37:08" hostname="DESKTOP-O19RUOU" time="70.928">
+  <properties/>
+  <testcase name="wallpaperDecodeBoundedPrivateAndInvalidImportKeepsConfiguration" classname="com.ac8227l.drivehome.SettingsV22Test" time="7.81"/>
+  <testcase name="draftsCancelSaveAndMigrateWithoutLosingUnknownPreferences" classname="com.ac8227l.drivehome.SettingsV22Test" time="17.669"/>
+  <testcase name="savedDraftSurvivesRecreationWithoutPrematureCommit" classname="com.ac8227l.drivehome.SettingsV22Test" time="4.324"/>
+  <testcase name="wallpaperPickerUsesSystemDocumentContractWithoutStoragePermission" classname="com.ac8227l.drivehome.SettingsV22Test" time="2.664"/>
+  <testcase name="accessChooserNeverLaunchesAndOnlySavePersists" classname="com.ac8227l.drivehome.SettingsV22Test" time="6.766"/>
+  <testcase name="everyHomeAndSettingsTabHaveNoOemOrPlayerAndKeepGpsOnlyInBE" classname="com.ac8227l.drivehome.SettingsV22Test" time="31.694"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

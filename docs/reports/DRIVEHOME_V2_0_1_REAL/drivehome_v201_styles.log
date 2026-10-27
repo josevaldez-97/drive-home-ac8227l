@@ -1,0 +1,110 @@
+{"time": "2026-10-25T10:56:00.727044+00:00", "focus": ["mResumedActivity: ActivityRecord{f9aaeb0 u0 com.ac8227l.drivehome/.MainActivity t6410}"], "jancar_pid": "1197", "drivehome_pid": "19765"}
+VALIDADO A_HOME_1_REAL
+{"time": "2026-10-25T10:56:12.745615+00:00", "focus": ["mResumedActivity: ActivityRecord{f9aaeb0 u0 com.ac8227l.drivehome/.MainActivity t6410}"], "jancar_pid": "1197", "drivehome_pid": "19765"}
+VALIDADO A_MENU_REPETICION_1
+{"time": "2026-10-25T10:56:24.405174+00:00", "focus": ["mResumedActivity: ActivityRecord{f9aaeb0 u0 com.ac8227l.drivehome/.MainActivity t6410}"], "jancar_pid": "1197", "drivehome_pid": "19765"}
+VALIDADO A_RETORNO_MENU_1
+{"time": "2026-10-25T10:56:36.317839+00:00", "focus": ["mResumedActivity: ActivityRecord{f9aaeb0 u0 com.ac8227l.drivehome/.MainActivity t6410}"], "jancar_pid": "1197", "drivehome_pid": "19765"}
+VALIDADO A_MENU_REPETICION_2
+{"time": "2026-10-25T10:56:48.328800+00:00", "focus": ["mResumedActivity: ActivityRecord{f9aaeb0 u0 com.ac8227l.drivehome/.MainActivity t6410}"], "jancar_pid": "1197", "drivehome_pid": "19765"}
+VALIDADO A_RETORNO_MENU_2
+{"time": "2026-10-25T10:57:01.945385+00:00", "focus": ["mResumedActivity: ActivityRecord{f9aaeb0 u0 com.ac8227l.drivehome/.MainActivity t6410}"], "jancar_pid": "1197", "drivehome_pid": "19765"}
+VALIDADO A_MENU_REPETICION_3
+{"time": "2026-10-25T10:57:14.863706+00:00", "focus": ["mResumedActivity: ActivityRecord{f9aaeb0 u0 com.ac8227l.drivehome/.MainActivity t6410}"], "jancar_pid": "1197", "drivehome_pid": "19765"}
+VALIDADO A_RETORNO_MENU_3
+{"time": "2026-10-25T10:57:17.382904+00:00", "focus": ["mResumedActivity: ActivityRecord{f9aaeb0 u0 com.ac8227l.drivehome/.MainActivity t6410}"], "jancar_pid": "1197", "drivehome_pid": "19765"}
+{"time": "2026-10-25T10:57:32.083888+00:00", "focus": ["mResumedActivity: ActivityRecord{f9aaeb0 u0 com.ac8227l.drivehome/.MainActivity t6410}"], "jancar_pid": "1197", "drivehome_pid": "19765"}
+VALIDADO A_APPS_P1_REAL
+{"time": "2026-10-25T10:57:44.472278+00:00", "focus": ["mResumedActivity: ActivityRecord{f9aaeb0 u0 com.ac8227l.drivehome/.MainActivity t6410}"], "jancar_pid": "1197", "drivehome_pid": "19765"}
+PAGINA_VALIDADA A NEXT
+{"time": "2026-10-25T10:57:56.877290+00:00", "focus": ["mResumedActivity: ActivityRecord{f9aaeb0 u0 com.ac8227l.drivehome/.MainActivity t6410}"], "jancar_pid": "1197", "drivehome_pid": "19765"}
+PAGINA_VALIDADA A BACK
+{"time": "2026-10-25T10:58:10.430168+00:00", "focus": ["mResumedActivity: ActivityRecord{f9aaeb0 u0 com.ac8227l.drivehome/.MainActivity t6410}"], "jancar_pid": "1197", "drivehome_pid": "19765"}
+VALIDADO A_RETORNO_APPS_REAL
+{"time": "2026-10-25T10:58:23.540473+00:00", "focus": ["mResumedActivity: ActivityRecord{f9aaeb0 u0 com.ac8227l.drivehome/.MainActivity t6410}"], "jancar_pid": "1197", "drivehome_pid": "19765"}
+VALIDADO B_MENU_REAL
+{"time": "2026-10-25T10:58:37.319948+00:00", "focus": ["mResumedActivity: ActivityRecord{f9aaeb0 u0 com.ac8227l.drivehome/.MainActivity t6410}"], "jancar_pid": "1197", "drivehome_pid": "19765"}
+VALIDADO B_HOME_REAL
+{"time": "2026-10-25T10:58:49.954524+00:00", "focus": ["mResumedActivity: ActivityRecord{f9aaeb0 u0 com.ac8227l.drivehome/.MainActivity t6410}"], "jancar_pid": "1197", "drivehome_pid": "19765"}
+VALIDADO B_APPS_P1_REAL
+{"time": "2026-10-25T10:59:02.968893+00:00", "focus": ["mResumedActivity: ActivityRecord{f9aaeb0 u0 com.ac8227l.drivehome/.MainActivity t6410}"], "jancar_pid": "1197", "drivehome_pid": "19765"}
+PAGINA_VALIDADA B NEXT
+{"time": "2026-10-25T10:59:15.792833+00:00", "focus": ["mResumedActivity: ActivityRecord{f9aaeb0 u0 com.ac8227l.drivehome/.MainActivity t6410}"], "jancar_pid": "1197", "drivehome_pid": "19765"}
+PAGINA_VALIDADA B BACK
+{"time": "2026-10-25T10:59:31.389950+00:00", "focus": ["mResumedActivity: ActivityRecord{f9aaeb0 u0 com.ac8227l.drivehome/.MainActivity t6410}"], "jancar_pid": "1197", "drivehome_pid": "19765"}
+VALIDADO B_RETORNO_APPS_REAL
+{"time": "2026-10-25T10:59:43.429136+00:00", "focus": ["mResumedActivity: ActivityRecord{f9aaeb0 u0 com.ac8227l.drivehome/.MainActivity t6410}"], "jancar_pid": "1197", "drivehome_pid": "19765"}
+VALIDADO C_MENU_REAL
+{"time": "2026-10-25T10:59:55.898328+00:00", "focus": ["mResumedActivity: ActivityRecord{f9aaeb0 u0 com.ac8227l.drivehome/.MainActivity t6410}"], "jancar_pid": "1197", "drivehome_pid": "19765"}
+VALIDADO C_HOME_REAL
+{"time": "2026-10-25T11:00:08.353879+00:00", "focus": ["mResumedActivity: ActivityRecord{f9aaeb0 u0 com.ac8227l.drivehome/.MainActivity t6410}"], "jancar_pid": "1197", "drivehome_pid": "19765"}
+VALIDADO C_APPS_P1_REAL
+{"time": "2026-10-25T11:00:24.773526+00:00", "focus": ["mResumedActivity: ActivityRecord{f9aaeb0 u0 com.ac8227l.drivehome/.MainActivity t6410}"], "jancar_pid": "1197", "drivehome_pid": "19765"}
+PAGINA_VALIDADA C NEXT
+{"time": "2026-10-25T11:00:36.914559+00:00", "focus": ["mResumedActivity: ActivityRecord{f9aaeb0 u0 com.ac8227l.drivehome/.MainActivity t6410}"], "jancar_pid": "1197", "drivehome_pid": "19765"}
+PAGINA_VALIDADA C BACK
+{"time": "2026-10-25T11:00:48.699801+00:00", "focus": ["mResumedActivity: ActivityRecord{f9aaeb0 u0 com.ac8227l.drivehome/.MainActivity t6410}"], "jancar_pid": "1197", "drivehome_pid": "19765"}
+VALIDADO C_RETORNO_APPS_REAL
+{"time": "2026-10-25T11:01:00.053892+00:00", "focus": ["mResumedActivity: ActivityRecord{f9aaeb0 u0 com.ac8227l.drivehome/.MainActivity t6410}"], "jancar_pid": "1197", "drivehome_pid": "19765"}
+VALIDADO D_MENU_REAL
+{"time": "2026-10-25T11:01:12.295643+00:00", "focus": ["mResumedActivity: ActivityRecord{f9aaeb0 u0 com.ac8227l.drivehome/.MainActivity t6410}"], "jancar_pid": "1197", "drivehome_pid": "19765"}
+VALIDADO D_HOME_REAL
+{"time": "2026-10-25T11:01:24.452460+00:00", "focus": ["mResumedActivity: ActivityRecord{f9aaeb0 u0 com.ac8227l.drivehome/.MainActivity t6410}"], "jancar_pid": "1197", "drivehome_pid": "19765"}
+VALIDADO D_APPS_P1_REAL
+{"time": "2026-10-25T11:01:36.083613+00:00", "focus": ["mResumedActivity: ActivityRecord{f9aaeb0 u0 com.ac8227l.drivehome/.MainActivity t6410}"], "jancar_pid": "1197", "drivehome_pid": "19765"}
+PAGINA_VALIDADA D NEXT
+{"time": "2026-10-25T11:01:49.596279+00:00", "focus": ["mResumedActivity: ActivityRecord{f9aaeb0 u0 com.ac8227l.drivehome/.MainActivity t6410}"], "jancar_pid": "1197", "drivehome_pid": "19765"}
+PAGINA_VALIDADA D BACK
+{"time": "2026-10-25T11:02:00.785402+00:00", "focus": ["mResumedActivity: ActivityRecord{f9aaeb0 u0 com.ac8227l.drivehome/.MainActivity t6410}"], "jancar_pid": "1197", "drivehome_pid": "19765"}
+VALIDADO D_RETORNO_APPS_REAL
+{"time": "2026-10-25T11:02:12.316946+00:00", "focus": ["mResumedActivity: ActivityRecord{f9aaeb0 u0 com.ac8227l.drivehome/.MainActivity t6410}"], "jancar_pid": "1197", "drivehome_pid": "19765"}
+VALIDADO E_MENU_REAL
+{"time": "2026-10-25T11:02:23.529318+00:00", "focus": ["mResumedActivity: ActivityRecord{f9aaeb0 u0 com.ac8227l.drivehome/.MainActivity t6410}"], "jancar_pid": "1197", "drivehome_pid": "19765"}
+VALIDADO E_HOME_REAL
+{"time": "2026-10-25T11:02:35.366855+00:00", "focus": ["mResumedActivity: ActivityRecord{f9aaeb0 u0 com.ac8227l.drivehome/.MainActivity t6410}"], "jancar_pid": "1197", "drivehome_pid": "19765"}
+VALIDADO E_APPS_P1_REAL
+{"time": "2026-10-25T11:02:47.321504+00:00", "focus": ["mResumedActivity: ActivityRecord{f9aaeb0 u0 com.ac8227l.drivehome/.MainActivity t6410}"], "jancar_pid": "1197", "drivehome_pid": "19765"}
+PAGINA_VALIDADA E NEXT
+{"time": "2026-10-25T11:03:09.346167+00:00", "focus": ["mResumedActivity: ActivityRecord{f9aaeb0 u0 com.ac8227l.drivehome/.MainActivity t6410}"], "jancar_pid": "1197", "drivehome_pid": "19765"}
+PAGINA_VALIDADA E BACK
+{"time": "2026-10-25T11:03:21.029528+00:00", "focus": ["mResumedActivity: ActivityRecord{f9aaeb0 u0 com.ac8227l.drivehome/.MainActivity t6410}"], "jancar_pid": "1197", "drivehome_pid": "19765"}
+VALIDADO E_RETORNO_APPS_REAL
+{"time": "2026-10-25T11:03:32.446753+00:00", "focus": ["mResumedActivity: ActivityRecord{f9aaeb0 u0 com.ac8227l.drivehome/.MainActivity t6410}"], "jancar_pid": "1197", "drivehome_pid": "19765"}
+VALIDADO F_MENU_REAL
+{"time": "2026-10-25T11:03:46.533732+00:00", "focus": ["mResumedActivity: ActivityRecord{f9aaeb0 u0 com.ac8227l.drivehome/.MainActivity t6410}"], "jancar_pid": "1197", "drivehome_pid": "19765"}
+VALIDADO F_HOME_REAL
+{"time": "2026-10-25T11:03:58.216600+00:00", "focus": ["mResumedActivity: ActivityRecord{f9aaeb0 u0 com.ac8227l.drivehome/.MainActivity t6410}"], "jancar_pid": "1197", "drivehome_pid": "19765"}
+VALIDADO F_APPS_P1_REAL
+{"time": "2026-10-25T11:04:11.229522+00:00", "focus": ["mResumedActivity: ActivityRecord{f9aaeb0 u0 com.ac8227l.drivehome/.MainActivity t6410}"], "jancar_pid": "1197", "drivehome_pid": "19765"}
+PAGINA_VALIDADA F NEXT
+{"time": "2026-10-25T11:04:25.502280+00:00", "focus": ["mResumedActivity: ActivityRecord{f9aaeb0 u0 com.ac8227l.drivehome/.MainActivity t6410}"], "jancar_pid": "1197", "drivehome_pid": "19765"}
+PAGINA_VALIDADA F BACK
+{"time": "2026-10-25T11:04:37.820078+00:00", "focus": ["mResumedActivity: ActivityRecord{f9aaeb0 u0 com.ac8227l.drivehome/.MainActivity t6410}"], "jancar_pid": "1197", "drivehome_pid": "19765"}
+VALIDADO F_RETORNO_APPS_REAL
+{"time": "2026-10-25T11:04:49.671154+00:00", "focus": ["mResumedActivity: ActivityRecord{f9aaeb0 u0 com.ac8227l.drivehome/.MainActivity t6410}"], "jancar_pid": "1197", "drivehome_pid": "19765"}
+VALIDADO RONDA_2_0_285183031000000_MENU
+{"time": "2026-10-25T11:05:00.783364+00:00", "focus": ["mResumedActivity: ActivityRecord{f9aaeb0 u0 com.ac8227l.drivehome/.MainActivity t6410}"], "jancar_pid": "1197", "drivehome_pid": "19765"}
+VALIDADO RONDA_2_0_285183031000000_HOME
+{"time": "2026-10-25T11:05:13.060933+00:00", "focus": ["mResumedActivity: ActivityRecord{f9aaeb0 u0 com.ac8227l.drivehome/.MainActivity t6410}"], "jancar_pid": "1197", "drivehome_pid": "19765"}
+VALIDADO RONDA_2_5_285205859000000_MENU
+{"time": "2026-10-25T11:05:24.959281+00:00", "focus": ["mResumedActivity: ActivityRecord{f9aaeb0 u0 com.ac8227l.drivehome/.MainActivity t6410}"], "jancar_pid": "1197", "drivehome_pid": "19765"}
+VALIDADO RONDA_2_5_285205859000000_HOME
+{"time": "2026-10-25T11:05:37.737456+00:00", "focus": ["mResumedActivity: ActivityRecord{f9aaeb0 u0 com.ac8227l.drivehome/.MainActivity t6410}"], "jancar_pid": "1197", "drivehome_pid": "19765"}
+VALIDADO RONDA_2_2_285231093000000_MENU
+{"time": "2026-10-25T11:05:49.059543+00:00", "focus": ["mResumedActivity: ActivityRecord{f9aaeb0 u0 com.ac8227l.drivehome/.MainActivity t6410}"], "jancar_pid": "1197", "drivehome_pid": "19765"}
+VALIDADO RONDA_2_2_285231093000000_HOME
+{"time": "2026-10-25T11:06:02.377931+00:00", "focus": ["mResumedActivity: ActivityRecord{8422cae u0 com.android.launcher3/com.jancar.launcher.act.ActLauncher t6351}"], "jancar_pid": "1197", "drivehome_pid": "19765"}
+Traceback (most recent call last):
+  File "C:/Users/LOCAL_USER\Documents\Codex\2026-10-22\codex-conexi-n-adb-autoradio-android\work\drivehome_v201_real.py", line 86, in <module>
+    click_checked('⋮',label+'_MENU','admin');click_checked(names[i],label+'_HOME','home')
+    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:/Users/LOCAL_USER\Documents\Codex\2026-10-22\codex-conexi-n-adb-autoradio-android\work\drivehome_v201_real.py", line 30, in click_checked
+    after=ui();texts=[n.get('text','') for n in after];admin=any('Administrar Drive Home' in t for t in texts);drawer=any(n.get('content-desc')=='Buscar aplicaciones' for n in after)
+          ^^^^
+  File "C:/Users/LOCAL_USER\Documents\Codex\2026-10-22\codex-conexi-n-adb-autoradio-android\work\drivehome_v201_real.py", line 24, in ui
+    guard();sh('uiautomator dump /data/local/tmp/drivehome_v201_ui.xml >/dev/null');x=ET.fromstring(sh('cat /data/local/tmp/drivehome_v201_ui.xml').strip());guard()
+                                                                                                                                                             ^^^^^^^
+  File "C:/Users/LOCAL_USER\Documents\Codex\2026-10-22\codex-conexi-n-adb-autoradio-android\work\drivehome_v201_real.py", line 22, in guard
+    def guard():assert any('com.ac8227l.drivehome/' in x for x in focus()),'Drive Home no tiene foco: detener interacción'
+                       ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: Drive Home no tiene foco: detener interacción

@@ -1,0 +1,2 @@
+Recuperación de interfaz: adb -s LOCAL_DEVICE_IP:5555 shell am start -n com.android.launcher3/com.jancar.launcher.act.ActLauncher
+La actualización autorizada utiliza install -r, sin desinstalar ni borrar datos. Ante rechazo se detiene. Para volver al binario v1.0 existe copia extraída y firmada; downgrade -r -d no está garantizado ni se ejecuta automáticamente. No desinstalar si falla. Preferencias privadas no extraídas: conservar datos mediante actualización normal. No se escriben configuraciones Jancar.

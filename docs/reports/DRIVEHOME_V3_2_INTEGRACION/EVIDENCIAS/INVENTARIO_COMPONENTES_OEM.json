@@ -1,0 +1,480 @@
+[
+  {
+    "package": "com.android.launcher3",
+    "version": "2.0.AllInOne.20240717-152709",
+    "targetSdk": 27,
+    "type": "activity",
+    "name": "com.jancar.launcher.act.ActLauncher",
+    "exported": true,
+    "exported_declared": "implicit API27",
+    "enabled": true,
+    "permission": null,
+    "actions": [
+      "android.intent.action.MAIN"
+    ],
+    "categories": [
+      "android.intent.category.HOME",
+      "android.intent.category.LAUNCHER",
+      "android.intent.category.DEFAULT",
+      "android.intent.category.MONKEY"
+    ],
+    "apk_sha256": "b00394cfaa067a4cc485d0088fed111878bccca791d440fcd7bd893c284723cd"
+  },
+  {
+    "package": "com.jancar.music",
+    "version": "1.6.8.20240709-115150",
+    "targetSdk": 29,
+    "type": "activity",
+    "name": "com.jancar.music.activity.MainActivity",
+    "exported": true,
+    "exported_declared": "implicit API27",
+    "enabled": true,
+    "permission": null,
+    "actions": [
+      "android.intent.action.MAIN",
+      "android.intent.action.VIEW"
+    ],
+    "categories": [
+      "android.intent.category.LAUNCHER",
+      "android.intent.category.DEFAULT"
+    ],
+    "apk_sha256": "5d2a20e635d8a3a8afc6f7d8b7603bcb11da10dce26c489ba4cfe51fc87dd0a7"
+  },
+  {
+    "package": "com.jancar.music",
+    "version": "1.6.8.20240709-115150",
+    "targetSdk": 29,
+    "type": "activity",
+    "name": "com.jancar.music.activity.BTMusicActivity",
+    "exported": true,
+    "exported_declared": "implicit API27",
+    "enabled": true,
+    "permission": null,
+    "actions": [
+      "android.intent.action.MAIN"
+    ],
+    "categories": [
+      "android.intent.category.LAUNCHER"
+    ],
+    "apk_sha256": "5d2a20e635d8a3a8afc6f7d8b7603bcb11da10dce26c489ba4cfe51fc87dd0a7"
+  },
+  {
+    "package": "com.jancar.radio",
+    "version": "1.6.8.20240716-151958",
+    "targetSdk": 29,
+    "type": "activity",
+    "name": "com.jancar.radio.activity.RadioMainActivity",
+    "exported": true,
+    "exported_declared": "implicit API27",
+    "enabled": true,
+    "permission": null,
+    "actions": [
+      "android.intent.action.MAIN"
+    ],
+    "categories": [
+      "android.intent.category.LAUNCHER"
+    ],
+    "apk_sha256": "b5d6d6e4e0cdd91e35661882987f3c34c4ac7b5dad344b0714bffb4088a96ce5"
+  },
+  {
+    "package": "com.jancar.radio",
+    "version": "1.6.8.20240716-151958",
+    "targetSdk": 29,
+    "type": "activity",
+    "name": "com.jancar.radio.activity.RegionSettingActivity",
+    "exported": false,
+    "exported_declared": "implicit API27",
+    "enabled": true,
+    "permission": null,
+    "actions": [],
+    "categories": [],
+    "apk_sha256": "b5d6d6e4e0cdd91e35661882987f3c34c4ac7b5dad344b0714bffb4088a96ce5"
+  },
+  {
+    "package": "com.jancar.radio",
+    "version": "1.6.8.20240716-151958",
+    "targetSdk": 29,
+    "type": "service",
+    "name": "com.jancar.radio.FmService",
+    "exported": true,
+    "exported_declared": true,
+    "enabled": true,
+    "permission": null,
+    "actions": [
+      "com.jancar.radio.IFmRadioService"
+    ],
+    "categories": [],
+    "apk_sha256": "b5d6d6e4e0cdd91e35661882987f3c34c4ac7b5dad344b0714bffb4088a96ce5"
+  },
+  {
+    "package": "com.jancar.radio",
+    "version": "1.6.8.20240716-151958",
+    "targetSdk": 29,
+    "type": "receiver",
+    "name": "com.jancar.radio.Receiver.BootCompletedBroadcastReceiver",
+    "exported": true,
+    "exported_declared": "implicit API27",
+    "enabled": true,
+    "permission": null,
+    "actions": [
+      "android.intent.action.LOCKED_BOOT_COMPLETED",
+      "android.intent.action.MY_PACKAGE_REPLACED"
+    ],
+    "categories": [],
+    "apk_sha256": "b5d6d6e4e0cdd91e35661882987f3c34c4ac7b5dad344b0714bffb4088a96ce5"
+  },
+  {
+    "package": "com.jancar.bluetooth",
+    "version": "1.6.8.20240716-151501",
+    "targetSdk": 29,
+    "type": "activity",
+    "name": "com.jancar.bluetooth.ui.MainActivity",
+    "exported": true,
+    "exported_declared": "implicit API27",
+    "enabled": true,
+    "permission": null,
+    "actions": [
+      "android.intent.action.MAIN"
+    ],
+    "categories": [
+      "android.intent.category.LAUNCHER"
+    ],
+    "apk_sha256": "3a6f70844209d287517a0b2167c6ed51ba8c0d7ed7772f2521647c6ae3739d8e"
+  },
+  {
+    "package": "com.jancar.bluetooth",
+    "version": "1.6.8.20240716-151501",
+    "targetSdk": 29,
+    "type": "activity",
+    "name": "com.jancar.bluetooth.ui.BluetoothDeviceActivity",
+    "exported": true,
+    "exported_declared": "implicit API27",
+    "enabled": true,
+    "permission": null,
+    "actions": [
+      "com.jancar.bluetoothsettings"
+    ],
+    "categories": [
+      "android.intent.category.DEFAULT"
+    ],
+    "apk_sha256": "3a6f70844209d287517a0b2167c6ed51ba8c0d7ed7772f2521647c6ae3739d8e"
+  },
+  {
+    "package": "com.jancar.bluetooth",
+    "version": "1.6.8.20240716-151501",
+    "targetSdk": 29,
+    "type": "activity",
+    "name": "com.jancar.bluetooth.ui.TranslucentActivity",
+    "exported": false,
+    "exported_declared": "implicit API27",
+    "enabled": true,
+    "permission": null,
+    "actions": [],
+    "categories": [],
+    "apk_sha256": "3a6f70844209d287517a0b2167c6ed51ba8c0d7ed7772f2521647c6ae3739d8e"
+  },
+  {
+    "package": "com.jancar.bluetooth",
+    "version": "1.6.8.20240716-151501",
+    "targetSdk": 29,
+    "type": "service",
+    "name": "com.jancar.bluetooth.services.BtAppService",
+    "exported": true,
+    "exported_declared": true,
+    "enabled": true,
+    "permission": null,
+    "actions": [],
+    "categories": [],
+    "apk_sha256": "3a6f70844209d287517a0b2167c6ed51ba8c0d7ed7772f2521647c6ae3739d8e"
+  },
+  {
+    "package": "com.jancar.bluetooth",
+    "version": "1.6.8.20240716-151501",
+    "targetSdk": 29,
+    "type": "service",
+    "name": "com.jancar.bluetooth.services.VoiceService",
+    "exported": true,
+    "exported_declared": true,
+    "enabled": true,
+    "permission": null,
+    "actions": [
+      "jancar.action.bluetooth_voice"
+    ],
+    "categories": [
+      "android.intent.category.DEFAULT"
+    ],
+    "apk_sha256": "3a6f70844209d287517a0b2167c6ed51ba8c0d7ed7772f2521647c6ae3739d8e"
+  },
+  {
+    "package": "com.jancar.bluetooth",
+    "version": "1.6.8.20240716-151501",
+    "targetSdk": 29,
+    "type": "receiver",
+    "name": "com.jancar.bluetooth.recv.BtBroadcastReceiver",
+    "exported": true,
+    "exported_declared": "implicit API27",
+    "enabled": true,
+    "permission": "com.jancar.btservice.permission",
+    "actions": [
+      "android.intent.action.BOOT_COMPLETED",
+      "com.jancar.services.ready"
+    ],
+    "categories": [],
+    "apk_sha256": "3a6f70844209d287517a0b2167c6ed51ba8c0d7ed7772f2521647c6ae3739d8e"
+  },
+  {
+    "package": "com.jancar.bluetooth",
+    "version": "1.6.8.20240716-151501",
+    "targetSdk": 29,
+    "type": "provider",
+    "name": "com.jancar.bluetooth.provider.PhoneBookProvider",
+    "exported": true,
+    "exported_declared": true,
+    "enabled": true,
+    "permission": null,
+    "actions": [],
+    "categories": [],
+    "apk_sha256": "3a6f70844209d287517a0b2167c6ed51ba8c0d7ed7772f2521647c6ae3739d8e"
+  },
+  {
+    "package": "com.jancar.services",
+    "version": "3.0.0.ac8227l_8229.e317fc8.20240620",
+    "targetSdk": 24,
+    "type": "service",
+    "name": "com.jancar.services.MainService",
+    "exported": true,
+    "exported_declared": true,
+    "enabled": true,
+    "permission": null,
+    "actions": [
+      "com.jancar.services.action.main"
+    ],
+    "categories": [],
+    "apk_sha256": "9b5198bfc3e932d7186c84a6ae4a1f65f997c325b8a8dea1c88c588c2c16fd85"
+  },
+  {
+    "package": "com.jancar.services",
+    "version": "3.0.0.ac8227l_8229.e317fc8.20240620",
+    "targetSdk": 24,
+    "type": "service",
+    "name": "com.jancar.services.audio.AudioService",
+    "exported": true,
+    "exported_declared": true,
+    "enabled": true,
+    "permission": null,
+    "actions": [
+      "com.jancar.services.action.audio"
+    ],
+    "categories": [],
+    "apk_sha256": "9b5198bfc3e932d7186c84a6ae4a1f65f997c325b8a8dea1c88c588c2c16fd85"
+  },
+  {
+    "package": "com.jancar.services",
+    "version": "3.0.0.ac8227l_8229.e317fc8.20240620",
+    "targetSdk": 24,
+    "type": "service",
+    "name": "com.jancar.services.car.CarService",
+    "exported": true,
+    "exported_declared": true,
+    "enabled": true,
+    "permission": null,
+    "actions": [
+      "com.jancar.services.action.car"
+    ],
+    "categories": [],
+    "apk_sha256": "9b5198bfc3e932d7186c84a6ae4a1f65f997c325b8a8dea1c88c588c2c16fd85"
+  },
+  {
+    "package": "com.jancar.services",
+    "version": "3.0.0.ac8227l_8229.e317fc8.20240620",
+    "targetSdk": 24,
+    "type": "service",
+    "name": "com.jancar.services.media.MediaService",
+    "exported": true,
+    "exported_declared": true,
+    "enabled": true,
+    "permission": null,
+    "actions": [
+      "com.jancar.services.action.media"
+    ],
+    "categories": [],
+    "apk_sha256": "9b5198bfc3e932d7186c84a6ae4a1f65f997c325b8a8dea1c88c588c2c16fd85"
+  },
+  {
+    "package": "com.jancar.services",
+    "version": "3.0.0.ac8227l_8229.e317fc8.20240620",
+    "targetSdk": 24,
+    "type": "service",
+    "name": "com.jancar.services.radio.RadioService",
+    "exported": true,
+    "exported_declared": true,
+    "enabled": true,
+    "permission": null,
+    "actions": [
+      "com.jancar.services.action.radio"
+    ],
+    "categories": [],
+    "apk_sha256": "9b5198bfc3e932d7186c84a6ae4a1f65f997c325b8a8dea1c88c588c2c16fd85"
+  },
+  {
+    "package": "com.jancar.services",
+    "version": "3.0.0.ac8227l_8229.e317fc8.20240620",
+    "targetSdk": 24,
+    "type": "service",
+    "name": "com.jancar.services.avin.AVInService",
+    "exported": true,
+    "exported_declared": true,
+    "enabled": true,
+    "permission": null,
+    "actions": [
+      "com.jancar.services.action.avin"
+    ],
+    "categories": [],
+    "apk_sha256": "9b5198bfc3e932d7186c84a6ae4a1f65f997c325b8a8dea1c88c588c2c16fd85"
+  },
+  {
+    "package": "com.jancar.services",
+    "version": "3.0.0.ac8227l_8229.e317fc8.20240620",
+    "targetSdk": 24,
+    "type": "service",
+    "name": "com.jancar.services.system.SystemService",
+    "exported": true,
+    "exported_declared": true,
+    "enabled": true,
+    "permission": null,
+    "actions": [
+      "com.jancar.services.action.system"
+    ],
+    "categories": [],
+    "apk_sha256": "9b5198bfc3e932d7186c84a6ae4a1f65f997c325b8a8dea1c88c588c2c16fd85"
+  },
+  {
+    "package": "com.jancar.services",
+    "version": "3.0.0.ac8227l_8229.e317fc8.20240620",
+    "targetSdk": 24,
+    "type": "service",
+    "name": "com.jancar.services.voice.VoiceService",
+    "exported": true,
+    "exported_declared": true,
+    "enabled": true,
+    "permission": null,
+    "actions": [
+      "com.jancar.services.action.voice"
+    ],
+    "categories": [],
+    "apk_sha256": "9b5198bfc3e932d7186c84a6ae4a1f65f997c325b8a8dea1c88c588c2c16fd85"
+  },
+  {
+    "package": "com.jancar.services",
+    "version": "3.0.0.ac8227l_8229.e317fc8.20240620",
+    "targetSdk": 24,
+    "type": "service",
+    "name": "com.jancar.services.dab.DABService",
+    "exported": true,
+    "exported_declared": true,
+    "enabled": true,
+    "permission": null,
+    "actions": [
+      "com.jancar.services.action.dab"
+    ],
+    "categories": [],
+    "apk_sha256": "9b5198bfc3e932d7186c84a6ae4a1f65f997c325b8a8dea1c88c588c2c16fd85"
+  },
+  {
+    "package": "com.jancar.services",
+    "version": "3.0.0.ac8227l_8229.e317fc8.20240620",
+    "targetSdk": 24,
+    "type": "service",
+    "name": "com.jancar.services.cluster.ClusterService",
+    "exported": true,
+    "exported_declared": true,
+    "enabled": true,
+    "permission": null,
+    "actions": [
+      "com.jancar.services.action.cluster"
+    ],
+    "categories": [],
+    "apk_sha256": "9b5198bfc3e932d7186c84a6ae4a1f65f997c325b8a8dea1c88c588c2c16fd85"
+  },
+  {
+    "package": "com.jancar.services",
+    "version": "3.0.0.ac8227l_8229.e317fc8.20240620",
+    "targetSdk": 24,
+    "type": "service",
+    "name": "com.jancar.services.navigation.NavigationService",
+    "exported": true,
+    "exported_declared": true,
+    "enabled": true,
+    "permission": null,
+    "actions": [
+      "com.jancar.services.action.navigation"
+    ],
+    "categories": [],
+    "apk_sha256": "9b5198bfc3e932d7186c84a6ae4a1f65f997c325b8a8dea1c88c588c2c16fd85"
+  },
+  {
+    "package": "com.jancar.services",
+    "version": "3.0.0.ac8227l_8229.e317fc8.20240620",
+    "targetSdk": 24,
+    "type": "activity",
+    "name": "com.jancar.services.TestActivity",
+    "exported": true,
+    "exported_declared": "implicit API27",
+    "enabled": true,
+    "permission": null,
+    "actions": [
+      "android.intent.action.MAIN"
+    ],
+    "categories": [
+      "android.intent.category.DEFAULT"
+    ],
+    "apk_sha256": "9b5198bfc3e932d7186c84a6ae4a1f65f997c325b8a8dea1c88c588c2c16fd85"
+  },
+  {
+    "package": "com.jancar.services",
+    "version": "3.0.0.ac8227l_8229.e317fc8.20240620",
+    "targetSdk": 24,
+    "type": "provider",
+    "name": "com.jancar.services.media.scanner.ScanProvider",
+    "exported": true,
+    "exported_declared": true,
+    "enabled": true,
+    "permission": null,
+    "actions": [],
+    "categories": [],
+    "apk_sha256": "9b5198bfc3e932d7186c84a6ae4a1f65f997c325b8a8dea1c88c588c2c16fd85"
+  },
+  {
+    "package": "com.jancar.services",
+    "version": "3.0.0.ac8227l_8229.e317fc8.20240620",
+    "targetSdk": 24,
+    "type": "receiver",
+    "name": "com.jancar.services.recv.BootCompletedReceiver",
+    "exported": true,
+    "exported_declared": "implicit API27",
+    "enabled": true,
+    "permission": null,
+    "actions": [
+      "android.intent.action.BOOT_COMPLETED",
+      "android.intent.action.TIME_SET"
+    ],
+    "categories": [],
+    "apk_sha256": "9b5198bfc3e932d7186c84a6ae4a1f65f997c325b8a8dea1c88c588c2c16fd85"
+  },
+  {
+    "package": "com.jancar.services",
+    "version": "3.0.0.ac8227l_8229.e317fc8.20240620",
+    "targetSdk": 24,
+    "type": "service",
+    "name": "com.jancar.services.system.SystemAccessibilityService",
+    "exported": true,
+    "exported_declared": "implicit API27",
+    "enabled": true,
+    "permission": "android.permission.BIND_ACCESSIBILITY_SERVICE",
+    "actions": [
+      "android.accessibilityservice.AccessibilityService"
+    ],
+    "categories": [],
+    "apk_sha256": "9b5198bfc3e932d7186c84a6ae4a1f65f997c325b8a8dea1c88c588c2c16fd85"
+  }
+]

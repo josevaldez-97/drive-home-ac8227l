@@ -1,0 +1,31 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.ac8227l.drivehome.OemIntegrationV32Test" tests="25" skipped="0" failures="0" errors="0" timestamp="2026-10-27T21:37:19" hostname="DESKTOP-O19RUOU" time="12.825">
+  <properties/>
+  <testcase name="resolveIsReadOnlyAndOriginalMusicCannotFallIntoBtActivity" classname="com.ac8227l.drivehome.OemIntegrationV32Test" time="0.262"/>
+  <testcase name="bluetoothReadsOnlyAdapterAndAggregateProfiles" classname="com.ac8227l.drivehome.OemIntegrationV32Test" time="0.141"/>
+  <testcase name="noAutomaticRelaunchOnResumeAndNoPreferredHomeWrite" classname="com.ac8227l.drivehome.OemIntegrationV32Test" time="0.232"/>
+  <testcase name="destroyedAndRemovedSessionsDoNotLeaveStaleMetadata" classname="com.ac8227l.drivehome.OemIntegrationV32Test" time="0.371"/>
+  <testcase name="blankAndLongMetadataIsBoundedAndMissingNotSimulated" classname="com.ac8227l.drivehome.OemIntegrationV32Test" time="0.124"/>
+  <testcase name="bluetoothOffAndDeniedNeverClaimConnected" classname="com.ac8227l.drivehome.OemIntegrationV32Test" time="0.112"/>
+  <testcase name="explicitEntriesRejectDisabledPrivateMissingAndProtected" classname="com.ac8227l.drivehome.OemIntegrationV32Test" time="0.154"/>
+  <testcase name="multipleCentralSessionsRemainSeparateAndThirdPartyExcluded" classname="com.ac8227l.drivehome.OemIntegrationV32Test" time="0.502"/>
+  <testcase name="pauseStopsOptionalObservationAndResumeRestoresOnlyWhileDialogOpen" classname="com.ac8227l.drivehome.OemIntegrationV32Test" time="0.992"/>
+  <testcase name="oldListenerGrantDoesNotEnableNewComponent" classname="com.ac8227l.drivehome.OemIntegrationV32Test" time="0.136"/>
+  <testcase name="realAndroidBluetoothAdapterRemainsUnmodified" classname="com.ac8227l.drivehome.OemIntegrationV32Test" time="0.176"/>
+  <testcase name="returnIsRecordedOnlyAfterSuccessfulLaunchPauseAndResume" classname="com.ac8227l.drivehome.OemIntegrationV32Test" time="0.142"/>
+  <testcase name="optInPreparesOnlyOwnComponentNotSpecialAccess" classname="com.ac8227l.drivehome.OemIntegrationV32Test" time="0.151"/>
+  <testcase name="lowRamBlocksPreparationWithoutChangingConsentOrComponent" classname="com.ac8227l.drivehome.OemIntegrationV32Test" time="0.147"/>
+  <testcase name="serviceConnectionSignalsWithoutNotificationInspection" classname="com.ac8227l.drivehome.OemIntegrationV32Test" time="0.148"/>
+  <testcase name="detachedAccessOptionCannotNavigateAfterHome" classname="com.ac8227l.drivehome.OemIntegrationV32Test" time="1.783"/>
+  <testcase name="detachedConsentCannotEnableServiceAfterHomeAndAnotherDialog" classname="com.ac8227l.drivehome.OemIntegrationV32Test" time="3.61"/>
+  <testcase name="bluetoothMissingPermissionDoesNotTouchAdapter" classname="com.ac8227l.drivehome.OemIntegrationV32Test" time="0.259"/>
+  <testcase name="metadataAndPlaybackCallbacksUseRealControllerFields" classname="com.ac8227l.drivehome.OemIntegrationV32Test" time="0.252"/>
+  <testcase name="missingSessionStateIsNeverInferredFromMetadataOrExistence" classname="com.ac8227l.drivehome.OemIntegrationV32Test" time="0.118"/>
+  <testcase name="diagnosticsIsAccessibleWithoutNewHomeControlsAndDoesNotLaunchAnything" classname="com.ac8227l.drivehome.OemIntegrationV32Test" time="2.533"/>
+  <testcase name="optionalServiceStartsDisabledProtectedAndWithoutConsent" classname="com.ac8227l.drivehome.OemIntegrationV32Test" time="0.098"/>
+  <testcase name="playbackIsExactlyPublishedAndArtworkDoesNotInventMetadata" classname="com.ac8227l.drivehome.OemIntegrationV32Test" time="0.081"/>
+  <testcase name="deniedSessionAccessClearsInsteadOfCrashing" classname="com.ac8227l.drivehome.OemIntegrationV32Test" time="0.111"/>
+  <testcase name="disconnectAndOptOutClearRowsAndUnregisterCallbacks" classname="com.ac8227l.drivehome.OemIntegrationV32Test" time="0.183"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

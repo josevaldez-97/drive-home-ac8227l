@@ -1,0 +1,16 @@
+{
+  "time": "2026-10-24T21:48:07.555109+00:00",
+  "read_only": true,
+  "installed_by_agent": false,
+  "identity": "8227L_demo/ac8227l",
+  "home": "priority=0 preferredOrder=0 match=0x108000 specificIndex=-1 isDefault=true\r\ncom.android.launcher3/com.jancar.launcher.act.ActLauncher",
+  "Land": 93,
+  "AppLand": 46,
+  "installed": [
+    "versionCode=3 minSdk=27 targetSdk=27",
+    "versionName=1.1.0",
+    "android.permission.ACCESS_FINE_LOCATION: granted=true"
+  ],
+  "jancar_pid": "1197",
+  "confirmed_original": true
+}

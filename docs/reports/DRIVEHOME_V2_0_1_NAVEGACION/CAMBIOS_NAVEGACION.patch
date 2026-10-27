@@ -1,0 +1,251 @@
+--- v2.0/app/src/main/java/com/ac8227l/drivehome/NativeDriveActivity.java
++++ v2.0.1/app/src/main/java/com/ac8227l/drivehome/NativeDriveActivity.java
+@@ -33,7 +33,8 @@
+  private String gpsStatus="GPS detenido",speed="—";private boolean gpsEnabled=false,resumed=false,ready=false,fixtureMode=false;
+  private final Handler ui=new Handler(Looper.getMainLooper());private long transitionUntil=0,createdAt,firstDrawMs;
+  private final HashMap<String,Bitmap> art=new HashMap<>();private LinearLayout dots;private TextView adminGps;
+- private float swipeX,swipeY;private boolean swiping;private String lastResult="Sin aperturas OEM";
++ private float swipeX,swipeY;private boolean swiping;
++ private int navigationEpoch=0,touchEpoch=0;private boolean blockedGesture;private String lastResult="Sin aperturas OEM";
+  private static final String[] KEYS={"radio","music","bluetooth","navigation","youtube","apps"};
+  private static final String[] LABELS={"Radio FM","Música OEM","Bluetooth OEM","Navegación","YouTube","Aplicaciones"};
+  private final Runnable tick=new Runnable(){public void run(){updateClock();if(resumed)ui.postDelayed(this,60000-System.currentTimeMillis()%60000);}};
+@@ -62,7 +63,19 @@
+  private TextView label(String text,float size,int color){TextView t=new TextView(this);t.setText(text);t.setTextSize(android.util.TypedValue.COMPLEX_UNIT_PX,size*unit());t.setTextColor(color);t.setGravity(Gravity.CENTER_VERTICAL);t.setMaxLines(2);t.setEllipsize(TextUtils.TruncateAt.END);return t;}
+  private TextView text(String s,float size,float x,float y,float w,float h){return place(root,label(s,size,Color.WHITE),x,y,w,h);}
+  private TextView button(String title,String tag,float x,float y,float w,float h,Runnable action){
+-  TextView v=label(title,18,Color.WHITE);v.setGravity(Gravity.CENTER);v.setBackground(panel(0xe0142438,0xff365577,15));v.setTag(tag);v.setContentDescription(title);v.setFocusable(true);v.setClickable(true);v.setOnClickListener(z->action.run());return place(root,v,x,y,w,h);
++  TextView v=label(title,18,Color.WHITE);v.setGravity(Gravity.CENTER);v.setBackground(panel(0xe0142438,0xff365577,15));v.setTag(tag);v.setContentDescription(title);v.setFocusable(true);v.setClickable(true);bindClick(v,tag,action);return place(root,v,x,y,w,h);
++ }
++ // A queued click may outlive the screen that created its View. Never route it.
++ private boolean currentControl(View v,int epoch){
++  if(!resumed||epoch!=navigationEpoch||SystemClock.uptimeMillis()<transitionUntil)return false;
++  for(android.view.ViewParent parent=v.getParent();parent!=null;parent=parent.getParent())if(parent==root)return true;
++  return false;
++ }
++ private void bindClick(View v,String control,Runnable action){
++  final int epoch=navigationEpoch;
++  v.setOnClickListener(clicked->{if(!currentControl(clicked,epoch))return;
++   android.util.Log.i("DriveHomeNav","screen="+screen+" epoch="+epoch+" control="+control);
++   action.run();});
+  }
+  private Bitmap bitmap(String name){Bitmap b=art.get(name);if(b==null){int id=getResources().getIdentifier(name,"drawable",getPackageName());if(id==0)return null;b=BitmapFactory.decodeResource(getResources(),id);if(b!=null)art.put(name,b);}return b;}
+  private ImageView image(String name,float x,float y,float w,float h,boolean cover){ImageView v=new ImageView(this);v.setImageBitmap(bitmap(name));v.setScaleType(cover?ImageView.ScaleType.CENTER_CROP:ImageView.ScaleType.FIT_CENTER);return place(root,v,x,y,w,h);}
+@@ -70,7 +83,7 @@
+  private void begin(int to){
+   android.view.inputmethod.InputMethodManager keyboard=(android.view.inputmethod.InputMethodManager)getSystemService(Context.INPUT_METHOD_SERVICE);
+   if(keyboard!=null&&root.getWindowToken()!=null)keyboard.hideSoftInputFromWindow(root.getWindowToken(),0);
+-  screen=to;transitionUntil=SystemClock.uptimeMillis()+350;root.removeAllViews();clocks.clear();dates.clear();gpsNumbers.clear();gpsLabels.clear();adminGps=null;pageHost=null;cachedPages.clear();
++  navigationEpoch++;root.cancelPendingInputEvents();screen=to;transitionUntil=SystemClock.uptimeMillis()+350;root.removeAllViews();clocks.clear();dates.clear();gpsNumbers.clear();gpsLabels.clear();adminGps=null;pageHost=null;cachedPages.clear();
+   root.setBackground(new GradientDrawable(GradientDrawable.Orientation.TL_BR,new int[]{0xff09223b,0xff02070f,0xff081a2c}));
+   // Separate decorative landscape crop. No complete reference sheet is displayed.
+   if(theme==1||theme==2)image(letter()+"_landscape",0,0,1024,600,true).setAlpha(.40f);
+@@ -101,12 +114,12 @@
+    if(selected)cell.setBackground(panel(0xf0063a5a,accent(),17));
+    RailIcon icon=new RailIcon(this,glyphs[i],selected?accent():Color.WHITE);FrameLayout.LayoutParams il=new FrameLayout.LayoutParams(Math.round(31*sx()),Math.round(31*sy()),Gravity.TOP|Gravity.CENTER_HORIZONTAL);il.topMargin=Math.round(10*sy());cell.addView(icon,il);
+    TextView title=label(names[i],names[i].contains("OEM")?11.5f:13.5f,selected?accent():Color.WHITE);title.setGravity(Gravity.CENTER);title.setMaxLines(1);FrameLayout.LayoutParams tl=new FrameLayout.LayoutParams(-1,Math.round(29*sy()),Gravity.BOTTOM);tl.bottomMargin=Math.round(5*sy());cell.addView(title,tl);
+-   cell.setOnClickListener(v->{if("home".equals(action))home();else if("apps".equals(action))showApps();else openTarget(action);});place(root,cell,11,y,76,ht);
++   bindClick(cell,"rail:"+action,()->{if("home".equals(action))home();else if("apps".equals(action))showApps();else openTarget(action);});place(root,cell,11,y,76,ht);
+   }
+  }
+  private void clock(float x,float y,float w,float h,float size,boolean inPanel){
+   if(inPanel){FrameLayout box=new FrameLayout(this);box.setBackground(panel(0xb2091422,0xff364958,20));place(root,box,x,y,w,h);}
+-  TextView c=text("",size,x+16,y+7,w-30,h*.65f);c.setTypeface(Typeface.DEFAULT,Typeface.BOLD);c.setTag("clock");c.setFocusable(true);c.setContentDescription("Reloj, mantener pulsado para administrar");c.setOnLongClickListener(v->{admin();return true;});c.setOnKeyListener((v,key,e)->{if(key==KeyEvent.KEYCODE_ENTER&&e.getAction()==KeyEvent.ACTION_UP){admin();return true;}return false;});clocks.add(c);
++  TextView c=text("",size,x+16,y+7,w-30,h*.65f);c.setTypeface(Typeface.DEFAULT,Typeface.BOLD);c.setTag("clock");c.setFocusable(true);c.setContentDescription("Reloj, mantener pulsado para administrar");final int epoch=navigationEpoch;c.setOnLongClickListener(v->{if(currentControl(v,epoch))admin();return true;});c.setOnKeyListener((v,key,e)->{if(key==KeyEvent.KEYCODE_ENTER&&e.getAction()==KeyEvent.ACTION_UP){if(currentControl(v,epoch))admin();return true;}return false;});clocks.add(c);
+   TextView d=text("",21,x+18,y+h*.65f,w-26,h*.27f);dates.add(d);
+  }
+  private void media(float x,float y,float w,float h){
+@@ -128,7 +141,7 @@
+   String caption=LABELS[i];if(theme==0||theme==1||theme==2||theme==4)caption=caption.replace(" OEM","");
+   TextView label=label(caption,theme==0?23:18,Color.WHITE);label.setGravity(Gravity.CENTER);label.setTypeface(Typeface.DEFAULT,Typeface.BOLD);
+   FrameLayout.LayoutParams lp=new FrameLayout.LayoutParams(-1,Math.round(h*.30f*sy()),Gravity.BOTTOM);box.addView(label,lp);
+-  box.setOnClickListener(v->{if(screen==0&&SystemClock.uptimeMillis()>=transitionUntil){if("apps".equals(key))showApps();else openTarget(key);}});place(root,box,x,y,w,h);
++  bindClick(box,"target:"+key,()->{if(screen==0){if("apps".equals(key))showApps();else openTarget(key);}});place(root,box,x,y,w,h);
+  }
+  private void gps(float x,float y,float w,float h){
+   FrameLayout box=new FrameLayout(this);box.setBackground(panel(0xa5062238,0xff087ba5,24));place(root,box,x,y,w,h);
+@@ -157,7 +170,7 @@
+  private void openPackage(String pkg){try{oem.openPackage(pkg);lastResult="App abierta";}catch(Exception e){lastResult="App no disponible";Toast.makeText(this,lastResult,Toast.LENGTH_SHORT).show();}}
+  void applyTheme(int index){config.theme(index);theme=index;home();}
+  void admin(){
+-  if(gpsEnabled){gpsEnabled=false;gps.request(false);}begin(2);header();text("Administrar Drive Home · 2.0.0",29,30,56,900,50);
++  if(gpsEnabled){gpsEnabled=false;gps.request(false);}begin(2);header();text("Administrar Drive Home · "+BuildConfig.VERSION_NAME+"",29,30,56,900,50);
+   for(int i=0;i<6;i++){final int ix=i;TextView b=button(ConfigStore.NAMES[i],"theme:"+i,30+(i%3)*325,123+(i/3)*75,310,61,()->applyTheme(ix));if(i==theme)b.setBackground(panel(0xff075984,0xff2edcff,14));}
+   adminGps=text(gpsStatus,18,30,295,900,32);updateGps();
+   button(gpsEnabled?"Detener GPS":"Activar GPS (opcional)","gps",30,342,300,48,()->{
+@@ -203,16 +216,24 @@
+     if(theme==0||theme==1||theme==4)cell.setBackground(panel(0xad102438,0xff34556c,17));
+     ImageView icon=new ImageView(this);icon.setScaleType(ImageView.ScaleType.FIT_CENTER);FrameLayout.LayoutParams il=new FrameLayout.LayoutParams(Math.round(Math.min(72,cw-15)*sx()),Math.round(86*sy()),Gravity.TOP|Gravity.CENTER_HORIZONTAL);il.topMargin=Math.round(22*sy());cell.addView(icon,il);apps.icon(e.pkg,icon);
+     TextView title=label(e.label,theme==2?14:16,Color.WHITE);title.setGravity(Gravity.CENTER);title.setMaxLines(2);FrameLayout.LayoutParams tl=new FrameLayout.LayoutParams(-1,Math.round(58*sy()),Gravity.BOTTOM);tl.bottomMargin=Math.round(12*sy());cell.addView(title,tl);
+-    cell.setOnClickListener(v->{if(!swiping&&SystemClock.uptimeMillis()>=transitionUntil)openPackage(e.pkg);});place(created,cell,x+3,y+3,cw-6,187);
++    bindClick(cell,"app",()->{if(screen==1&&!swiping)openPackage(e.pkg);});place(created,cell,x+3,y+3,cw-6,187);
+    }
+    cachedPages.put(appPage,page);if(cachedPages.size()>3){Integer eldest=cachedPages.keySet().iterator().next();cachedPages.remove(eldest);}
+   }
+   pageHost.removeAllViews();if(page.getParent()!=null)((android.view.ViewGroup)page.getParent()).removeView(page);pageHost.addView(page,new FrameLayout.LayoutParams(-1,-1));
+-  dots.removeAllViews();TextView prev=label("‹",28,accent());prev.setGravity(Gravity.CENTER);prev.setContentDescription("Página anterior");prev.setOnClickListener(v->showAppPage(appPage-1));dots.addView(prev,new LinearLayout.LayoutParams(48,40));
+-  for(int i=0;i<total;i++){final int ix=i;TextView d=label(i==appPage?"●":"○",22,accent());d.setGravity(Gravity.CENTER);d.setContentDescription("Página "+(i+1));d.setOnClickListener(v->showAppPage(ix));dots.addView(d,new LinearLayout.LayoutParams(38,40));}
+-  TextView next=label("›",28,accent());next.setGravity(Gravity.CENTER);next.setContentDescription("Página siguiente");next.setOnClickListener(v->showAppPage(appPage+1));dots.addView(next,new LinearLayout.LayoutParams(48,40));
++  dots.removeAllViews();TextView prev=label("‹",28,accent());prev.setGravity(Gravity.CENTER);prev.setContentDescription("Página anterior");bindClick(prev,"page-prev",()->showAppPage(appPage-1));dots.addView(prev,new LinearLayout.LayoutParams(48,40));
++  for(int i=0;i<total;i++){final int ix=i;TextView d=label(i==appPage?"●":"○",22,accent());d.setGravity(Gravity.CENTER);d.setContentDescription("Página "+(i+1));bindClick(d,"page-index",()->showAppPage(ix));dots.addView(d,new LinearLayout.LayoutParams(38,40));}
++  TextView next=label("›",28,accent());next.setGravity(Gravity.CENTER);next.setContentDescription("Página siguiente");bindClick(next,"page-next",()->showAppPage(appPage+1));dots.addView(next,new LinearLayout.LayoutParams(48,40));
+  }
+  @Override public boolean dispatchTouchEvent(android.view.MotionEvent e){
++  int action=e.getActionMasked();
++  if(action==MotionEvent.ACTION_DOWN){touchEpoch=navigationEpoch;blockedGesture=SystemClock.uptimeMillis()<transitionUntil;}
++  if(blockedGesture||touchEpoch!=navigationEpoch){
++   MotionEvent cancel=MotionEvent.obtain(e);cancel.setAction(MotionEvent.ACTION_CANCEL);super.dispatchTouchEvent(cancel);cancel.recycle();
++   if(action==MotionEvent.ACTION_UP||action==MotionEvent.ACTION_CANCEL){blockedGesture=false;swiping=false;}
++   return true;
++  }
++  if(action==MotionEvent.ACTION_CANCEL)swiping=false;
+   if(screen==1){if(e.getActionMasked()==MotionEvent.ACTION_DOWN){swipeX=e.getX();swipeY=e.getY();swiping=false;}
+    else if(e.getActionMasked()==MotionEvent.ACTION_MOVE&&Math.abs(e.getX()-swipeX)>45*sx()&&Math.abs(e.getX()-swipeX)>Math.abs(e.getY()-swipeY))swiping=true;
+    else if(e.getActionMasked()==MotionEvent.ACTION_UP&&swiping){MotionEvent cancel=MotionEvent.obtain(e);cancel.setAction(MotionEvent.ACTION_CANCEL);super.dispatchTouchEvent(cancel);cancel.recycle();showAppPage(appPage+(e.getX()<swipeX?1:-1));transitionUntil=SystemClock.uptimeMillis()+350;swiping=false;return true;}
+--- v2.0/app/build.gradle
++++ v2.0.1/app/build.gradle
+@@ -3,14 +3,15 @@
+ android {
+     namespace 'com.ac8227l.drivehome'
+     compileSdk 34
++    buildFeatures { buildConfig true }
+     buildToolsVersion "34.0.0"
+ 
+     defaultConfig {
+         applicationId 'com.ac8227l.drivehome'
+         minSdk 27
+         targetSdk 27
+-        versionCode 4
+-        versionName '2.0.0'
++        versionCode 5
++        versionName '2.0.1'
+     }
+ 
+     // Distribucion privada para esta unidad API 27; no se publica en Google Play.
+@@ -23,7 +24,7 @@
+             testHome.mkdirs()
+             systemProperty 'user.home', testHome.absolutePath
+             systemProperty 'robolectric.dependency.repo.url', 'https://repo.maven.apache.org/maven2'
+-            systemProperty 'drivehome.output', rootProject.file('../../outputs/DRIVEHOME_V2_0/CAPTURAS_ANDROID_LOCAL').absolutePath
++            systemProperty 'drivehome.output', rootProject.file('../../outputs/DRIVEHOME_V2_0_1_NAVEGACION/CAPTURAS_LOCALES').absolutePath
+         }
+     }
+     signingConfigs {
+--- v2.0/app/src/test/java/com/ac8227l/drivehome/VisualAndBehaviorTest.java
++++ v2.0.1/app/src/test/java/com/ac8227l/drivehome/VisualAndBehaviorTest.java
+@@ -37,7 +37,7 @@
+  private View draw(Activity a,File target)throws Exception{
+   View content=((ViewGroup)a.findViewById(android.R.id.content)).getChildAt(0);
+   content.measure(View.MeasureSpec.makeMeasureSpec(1024,View.MeasureSpec.EXACTLY),View.MeasureSpec.makeMeasureSpec(600,View.MeasureSpec.EXACTLY));content.layout(0,0,1024,600);
+-  shadowOf(Looper.getMainLooper()).idleFor(50,TimeUnit.MILLISECONDS);
++  shadowOf(Looper.getMainLooper()).idleFor(400,TimeUnit.MILLISECONDS);
+   content.measure(View.MeasureSpec.makeMeasureSpec(1024,View.MeasureSpec.EXACTLY),View.MeasureSpec.makeMeasureSpec(600,View.MeasureSpec.EXACTLY));content.layout(0,0,1024,600);
+   Bitmap image=Bitmap.createBitmap(1024,600,Bitmap.Config.ARGB_8888);content.draw(new Canvas(image));
+   if(target!=null){try(FileOutputStream stream=new FileOutputStream(target)){assertTrue(image.compress(Bitmap.CompressFormat.PNG,100,stream));}}
+--- v2.0/app/src/test/java/com/ac8227l/drivehome/TouchNavigationTest.java
++++ v2.0.1/app/src/test/java/com/ac8227l/drivehome/TouchNavigationTest.java
+@@ -0,0 +1,104 @@
++package com.ac8227l.drivehome;
++
++import android.os.Looper;
++import android.os.SystemClock;
++import android.view.*;
++import android.widget.FrameLayout;
++import java.util.*;
++import java.util.concurrent.TimeUnit;
++import org.junit.Test;
++import org.junit.runner.RunWith;
++import org.robolectric.*;
++import org.robolectric.annotation.Config;
++import org.robolectric.android.controller.ActivityController;
++import static org.robolectric.Shadows.shadowOf;
++import static org.junit.Assert.*;
++
++@RunWith(RobolectricTestRunner.class)
++@Config(sdk=27,qualifiers="w1024dp-h600dp-land-mdpi")
++public class TouchNavigationTest {
++ public static class Recording extends NativeDriveActivity {
++  final List<String> calls=new ArrayList<>();
++  @Override protected void openTarget(String key){calls.add(key);}
++ }
++ private ViewGroup layout(Recording a,int height){
++  ViewGroup root=(ViewGroup)((ViewGroup)a.findViewById(android.R.id.content)).getChildAt(0);
++  root.setLayoutParams(new FrameLayout.LayoutParams(1024,height));
++  root.measure(View.MeasureSpec.makeMeasureSpec(1024,View.MeasureSpec.EXACTLY),View.MeasureSpec.makeMeasureSpec(height,View.MeasureSpec.EXACTLY));root.layout(0,0,1024,height);
++  shadowOf(Looper.getMainLooper()).idleFor(400,TimeUnit.MILLISECONDS);
++  root.measure(View.MeasureSpec.makeMeasureSpec(1024,View.MeasureSpec.EXACTLY),View.MeasureSpec.makeMeasureSpec(height,View.MeasureSpec.EXACTLY));root.layout(0,0,1024,height);return root;
++ }
++ private void touch(ViewGroup root,View target){
++  android.graphics.Rect r=new android.graphics.Rect();target.getDrawingRect(r);root.offsetDescendantRectToMyCoords(target,r);
++  long t=SystemClock.uptimeMillis();
++  for(int action:new int[]{MotionEvent.ACTION_DOWN,MotionEvent.ACTION_UP}){
++   MotionEvent e=MotionEvent.obtain(t,t+30*action,action,r.exactCenterX(),r.exactCenterY(),0);e.setSource(InputDevice.SOURCE_TOUCHSCREEN);root.dispatchTouchEvent(e);e.recycle();
++  }shadowOf(Looper.getMainLooper()).idleFor(100,TimeUnit.MILLISECONDS);
++ }
++ @Test public void actualTouchesOpenAdminAndEachTileExclusively(){
++  ActivityController<Recording> ctl=Robolectric.buildActivity(Recording.class).setup().visible();Recording a=ctl.get();
++  for(int height:new int[]{600,534})for(int theme=0;theme<6;theme++){
++   a.applyTheme(theme);ViewGroup root=layout(a,height);touch(root,root.findViewWithTag("admin"));
++   assertEquals("admin theme="+theme+" height="+height,2,a.currentScreen());assertTrue(a.calls.isEmpty());
++   root=layout(a,height);touch(root,root.findViewWithTag("theme:"+theme));assertEquals(0,a.currentScreen());assertTrue(a.calls.isEmpty());
++   for(String key:new String[]{"radio","music","bluetooth","navigation","youtube","apps"}){
++    a.home();root=layout(a,height);a.calls.clear();touch(root,root.findViewWithTag("target:"+key));
++    if(key.equals("apps")){assertEquals(1,a.currentScreen());assertTrue(a.calls.isEmpty());}
++    else assertEquals("tile "+key+" theme="+theme+" height="+height,Collections.singletonList(key),a.calls);
++   }a.calls.clear();
++  }ctl.pause().stop().destroy();
++ }
++ @Test public void previousScreenControlCannotLaunchMusicAfterAdmin(){
++  ActivityController<Recording> ctl=Robolectric.buildActivity(Recording.class).setup().visible();Recording a=ctl.get();
++  for(int theme=0;theme<6;theme++){
++   a.applyTheme(theme);ViewGroup root=layout(a,534);View oldMusic=root.findViewWithTag("media");
++   touch(root,root.findViewWithTag("admin"));assertEquals(2,a.currentScreen());
++   oldMusic.performClick();assertTrue("Detached music callback must be rejected, theme="+theme,a.calls.isEmpty());
++  }ctl.pause().stop().destroy();
++ }
++ @Test public void everyThemeSelectionAndAuxiliaryButtonHasOnlyItsNamedAction(){
++  ActivityController<Recording> ctl=Robolectric.buildActivity(Recording.class).setup().visible();Recording a=ctl.get();
++  for(int theme=0;theme<6;theme++){
++   for(int next=0;next<6;next++){
++    a.applyTheme(theme);ViewGroup root=layout(a,534);touch(root,root.findViewWithTag("admin"));root=layout(a,534);
++    touch(root,root.findViewWithTag("theme:"+next));assertEquals(next,a.selectedTheme());assertEquals(0,a.currentScreen());assertTrue(a.calls.isEmpty());
++   }
++   a.applyTheme(theme);ViewGroup root=layout(a,534);touch(root,root.findViewWithTag("media"));assertEquals(Collections.singletonList("music"),a.calls);a.calls.clear();
++   if(theme==1){touch(root,root.findViewWithTag("navigation"));assertEquals(Collections.singletonList("navigation"),a.calls);a.calls.clear();}
++   String[] rails=theme==1||theme==2?new String[0]:theme==3?new String[]{"home","radio","music","bluetooth","navigation"}:theme==5?new String[]{"home","music","bluetooth","navigation","apps"}:new String[]{"home","radio","music","bluetooth","navigation","apps"};
++   for(int i=0;i<rails.length;i++){
++    a.home();root=layout(a,534);touch(root,root.findViewWithTag("rail"+i));String route=rails[i];
++    if(route.equals("home")||route.equals("apps")){assertTrue(a.calls.isEmpty());assertEquals(route.equals("home")?0:1,a.currentScreen());}
++    else assertEquals(Collections.singletonList(route),a.calls);a.calls.clear();
++   }
++   for(String[] route:new String[][]{{"settings","settings"},{"btcall","bluetooth"},{"jancar","jancar"},{"video","video"},{"home-admin",""}}){
++    a.admin();root=layout(a,534);touch(root,root.findViewWithTag(route[0]));assertEquals(route[0],route[1].isEmpty()?Collections.emptyList():Collections.singletonList(route[1]),a.calls);a.calls.clear();
++   }
++  }ctl.pause().stop().destroy();
++ }
++ @Test public void drawerIconsLaunchOnlyTheirOwnPackageInEveryDesign(){
++  ActivityController<Recording> ctl=Robolectric.buildActivity(Recording.class).setup().visible();Recording a=ctl.get();
++  List<AppRepository.Entry> entries=new ArrayList<>();
++  for(String key:new String[]{"radio","music"}){
++   android.content.ComponentName component=android.content.ComponentName.unflattenFromString(OemIntegration.defaultTarget(key));
++   android.content.pm.ActivityInfo info=shadowOf(a.getPackageManager()).addActivityIfNotPresent(component);info.exported=true;info.enabled=true;info.applicationInfo.enabled=true;
++   android.content.IntentFilter filter=new android.content.IntentFilter(android.content.Intent.ACTION_MAIN);filter.addCategory(android.content.Intent.CATEGORY_LAUNCHER);shadowOf(a.getPackageManager()).addIntentFilterForActivity(component,filter);
++   entries.add(new AppRepository.Entry(key,component.getPackageName()));
++  }a.fixtureApps(entries);
++  for(int theme=0;theme<6;theme++)for(AppRepository.Entry entry:entries){
++   a.applyTheme(theme);layout(a,534);a.showApps();ViewGroup root=layout(a,534);touch(root,root.findViewWithTag("app:"+entry.pkg));
++   android.content.Intent launched=shadowOf(a).getNextStartedActivity();assertNotNull(launched);assertEquals(entry.pkg,launched.getComponent().getPackageName());assertNull(shadowOf(a).getNextStartedActivity());assertTrue(a.calls.isEmpty());
++  }ctl.pause().stop().destroy();
++ }
++ @Test public void touchReleaseAcrossScreenReplacementCannotActivateNewControl(){
++  ActivityController<Recording> ctl=Robolectric.buildActivity(Recording.class).setup().visible();Recording a=ctl.get();
++  for(int theme=0;theme<6;theme++){
++   a.applyTheme(theme);ViewGroup root=layout(a,534);View media=root.findViewWithTag("media");int[] xy=new int[2];media.getLocationInWindow(xy);
++   long t=SystemClock.uptimeMillis();float x=xy[0]+media.getWidth()/2f,y=xy[1]+media.getHeight()/2f;
++   MotionEvent down=MotionEvent.obtain(t,t,MotionEvent.ACTION_DOWN,x,y,0);down.setSource(InputDevice.SOURCE_TOUCHSCREEN);a.dispatchTouchEvent(down);down.recycle();
++   a.admin();layout(a,534);
++   MotionEvent up=MotionEvent.obtain(t,t+500,MotionEvent.ACTION_UP,x,y,0);up.setSource(InputDevice.SOURCE_TOUCHSCREEN);a.dispatchTouchEvent(up);up.recycle();
++   shadowOf(Looper.getMainLooper()).idleFor(100,TimeUnit.MILLISECONDS);assertEquals(2,a.currentScreen());assertTrue(a.calls.isEmpty());
++  }ctl.pause().stop().destroy();
++ }
++}

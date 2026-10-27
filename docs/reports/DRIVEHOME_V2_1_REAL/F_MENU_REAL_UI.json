@@ -1,0 +1,92 @@
+[
+  {
+    "text": "⌂",
+    "desc": "⌂",
+    "bounds": "[12,72][54,103]"
+  },
+  {
+    "text": "E · C30 Digital",
+    "desc": "",
+    "bounds": "[68,72][348,103]"
+  },
+  {
+    "text": "⋮",
+    "desc": "⋮",
+    "bounds": "[975,72][1010,103]"
+  },
+  {
+    "text": "Administrar Drive Home · 2.1.0",
+    "desc": "",
+    "bounds": "[30,116][930,161]"
+  },
+  {
+    "text": "A · CarPlay",
+    "desc": "A · CarPlay",
+    "bounds": "[30,175][340,229]"
+  },
+  {
+    "text": "B · Dashboard",
+    "desc": "B · Dashboard",
+    "bounds": "[355,175][665,229]"
+  },
+  {
+    "text": "C · Paginado",
+    "desc": "C · Paginado",
+    "bounds": "[680,175][990,229]"
+  },
+  {
+    "text": "D · C30 Premium",
+    "desc": "D · C30 Premium",
+    "bounds": "[30,242][340,296]"
+  },
+  {
+    "text": "E · C30 Digital",
+    "desc": "E · C30 Digital",
+    "bounds": "[355,242][665,296]"
+  },
+  {
+    "text": "F · C30 Night",
+    "desc": "F · C30 Night",
+    "bounds": "[680,242][990,296]"
+  },
+  {
+    "text": "GPS detenido · — km/h",
+    "desc": "",
+    "bounds": "[30,329][930,357]"
+  },
+  {
+    "text": "Activar GPS (opcional)",
+    "desc": "Activar GPS (opcional)",
+    "bounds": "[30,370][330,413]"
+  },
+  {
+    "text": "Android Settings",
+    "desc": "Android Settings",
+    "bounds": "[350,370][650,413]"
+  },
+  {
+    "text": "Llamada Bluetooth",
+    "desc": "Llamada Bluetooth",
+    "bounds": "[675,370][985,413]"
+  },
+  {
+    "text": "Volver a Jancar",
+    "desc": "Volver a Jancar",
+    "bounds": "[30,426][330,469]"
+  },
+  {
+    "text": "Video OEM",
+    "desc": "Video OEM",
+    "bounds": "[350,426][650,469]"
+  },
+  {
+    "text": "Volver al inicio",
+    "desc": "Volver al inicio",
+    "bounds": "[675,426][985,469]"
+  },
+  {
+    "text": "API 27 · Nativo · iconos 0 KiB · primer dibujo 1318 ms\nSin sesión de música Android detectada · Sin aperturas OEM\nMetadatos/controles multimedia no autorizados; usar app OEM.",
+    "desc": "",
+    "bounds": "[32,487][990,585]"
+  }
+]

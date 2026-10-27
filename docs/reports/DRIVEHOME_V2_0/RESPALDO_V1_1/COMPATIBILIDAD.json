@@ -1,0 +1,23 @@
+{
+  "package": "com.ac8227l.drivehome",
+  "versionName": "1.1.0",
+  "versionCode": 3,
+  "minSdk": 27,
+  "targetSdk": 27,
+  "nativeLibraries": false,
+  "architecture": "Sin librerías nativas; compatible a nivel APK con ARMv7 y otras ABI",
+  "sha256": "6ba04afb3e7f19f7746b84cd119fbbc22aee8f366c1849b63f9af45f331ba120",
+  "certificateSha256": "cbbb8d675628c975d3f775a897e4548761b6864b326f28f046e971c07c80d080",
+  "sameSignatureAsV10": true,
+  "permissions": [
+    "android.permission.ACCESS_FINE_LOCATION"
+  ],
+  "lint": [
+    {
+      "id": "SetJavaScriptEnabled",
+      "severity": "Warning",
+      "message": "Using `setJavaScriptEnabled` can introduce XSS vulnerabilities into your application, review carefully"
+    }
+  ],
+  "radioAccessThisTask": false
+}

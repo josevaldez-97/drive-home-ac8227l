@@ -1,0 +1,247 @@
+[
+  {
+    "text": "⌂",
+    "desc": "⌂",
+    "bounds": "[12,72][54,103]"
+  },
+  {
+    "text": "C · Paginado",
+    "desc": "",
+    "bounds": "[68,72][348,103]"
+  },
+  {
+    "text": "⋮",
+    "desc": "⋮",
+    "bounds": "[975,72][1010,103]"
+  },
+  {
+    "text": "Aplicaciones",
+    "desc": "",
+    "bounds": "[20,113][1010,149]"
+  },
+  {
+    "text": "Buscar aplicaciones…",
+    "desc": "Buscar aplicaciones",
+    "bounds": "[240,114][1005,151]"
+  },
+  {
+    "text": "",
+    "desc": "Admin. de archivos",
+    "bounds": "[31,173][122,339]"
+  },
+  {
+    "text": "Admin. de archivos",
+    "desc": "",
+    "bounds": "[31,276][122,328]"
+  },
+  {
+    "text": "",
+    "desc": "Adobe Acrobat",
+    "bounds": "[128,173][219,339]"
+  },
+  {
+    "text": "Adobe Acrobat",
+    "desc": "",
+    "bounds": "[128,276][219,328]"
+  },
+  {
+    "text": "",
+    "desc": "Ajustes",
+    "bounds": "[226,173][317,339]"
+  },
+  {
+    "text": "Ajustes",
+    "desc": "",
+    "bounds": "[226,276][317,328]"
+  },
+  {
+    "text": "",
+    "desc": "Android Auto",
+    "bounds": "[323,173][414,339]"
+  },
+  {
+    "text": "Android Auto",
+    "desc": "",
+    "bounds": "[323,276][414,328]"
+  },
+  {
+    "text": "",
+    "desc": "Botones del volante",
+    "bounds": "[421,173][512,339]"
+  },
+  {
+    "text": "Botones del volante",
+    "desc": "",
+    "bounds": "[421,276][512,328]"
+  },
+  {
+    "text": "",
+    "desc": "CarbitLink",
+    "bounds": "[518,173][609,339]"
+  },
+  {
+    "text": "CarbitLink",
+    "desc": "",
+    "bounds": "[518,276][609,328]"
+  },
+  {
+    "text": "",
+    "desc": "Chrome",
+    "bounds": "[615,173][706,339]"
+  },
+  {
+    "text": "Chrome",
+    "desc": "",
+    "bounds": "[615,276][706,328]"
+  },
+  {
+    "text": "",
+    "desc": "Configuraciones",
+    "bounds": "[713,173][804,339]"
+  },
+  {
+    "text": "Configuraciones",
+    "desc": "",
+    "bounds": "[713,276][804,328]"
+  },
+  {
+    "text": "",
+    "desc": "Configuración",
+    "bounds": "[810,173][901,339]"
+  },
+  {
+    "text": "Configuración",
+    "desc": "",
+    "bounds": "[810,276][901,328]"
+  },
+  {
+    "text": "",
+    "desc": "Contactos",
+    "bounds": "[908,173][999,339]"
+  },
+  {
+    "text": "Contactos",
+    "desc": "",
+    "bounds": "[908,276][999,328]"
+  },
+  {
+    "text": "",
+    "desc": "CPLink",
+    "bounds": "[31,349][122,515]"
+  },
+  {
+    "text": "CPLink",
+    "desc": "",
+    "bounds": "[31,452][122,504]"
+  },
+  {
+    "text": "",
+    "desc": "Entrada externa",
+    "bounds": "[128,349][219,515]"
+  },
+  {
+    "text": "Entrada externa",
+    "desc": "",
+    "bounds": "[128,452][219,504]"
+  },
+  {
+    "text": "",
+    "desc": "Galería",
+    "bounds": "[226,349][317,515]"
+  },
+  {
+    "text": "Galería",
+    "desc": "",
+    "bounds": "[226,452][317,504]"
+  },
+  {
+    "text": "",
+    "desc": "Gmail",
+    "bounds": "[323,349][414,515]"
+  },
+  {
+    "text": "Gmail",
+    "desc": "",
+    "bounds": "[323,452][414,504]"
+  },
+  {
+    "text": "",
+    "desc": "Grabadora de sonido",
+    "bounds": "[421,349][512,515]"
+  },
+  {
+    "text": "Grabadora de sonido",
+    "desc": "",
+    "bounds": "[421,452][512,504]"
+  },
+  {
+    "text": "",
+    "desc": "Home",
+    "bounds": "[518,349][609,515]"
+  },
+  {
+    "text": "Home",
+    "desc": "",
+    "bounds": "[518,452][609,504]"
+  },
+  {
+    "text": "",
+    "desc": "Información del vehículo",
+    "bounds": "[615,349][706,515]"
+  },
+  {
+    "text": "Información del vehículo",
+    "desc": "",
+    "bounds": "[615,452][706,504]"
+  },
+  {
+    "text": "",
+    "desc": "Kick",
+    "bounds": "[713,349][804,515]"
+  },
+  {
+    "text": "Kick",
+    "desc": "",
+    "bounds": "[713,452][804,504]"
+  },
+  {
+    "text": "",
+    "desc": "KISS launcher",
+    "bounds": "[810,349][901,515]"
+  },
+  {
+    "text": "KISS launcher",
+    "desc": "",
+    "bounds": "[810,452][901,504]"
+  },
+  {
+    "text": "",
+    "desc": "Llamada BT",
+    "bounds": "[908,349][999,515]"
+  },
+  {
+    "text": "Llamada BT",
+    "desc": "",
+    "bounds": "[908,452][999,504]"
+  },
+  {
+    "text": "‹",
+    "desc": "Página anterior",
+    "bounds": "[429,556][477,592]"
+  },
+  {
+    "text": "●",
+    "desc": "Página 1",
+    "bounds": "[477,556][515,592]"
+  },
+  {
+    "text": "○",
+    "desc": "Página 2",
+    "bounds": "[515,556][553,592]"
+  },
+  {
+    "text": "›",
+    "desc": "Página siguiente",
+    "bounds": "[553,556][601,592]"
+  }
+]

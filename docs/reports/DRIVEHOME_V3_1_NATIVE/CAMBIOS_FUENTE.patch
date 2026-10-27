@@ -1,0 +1,418 @@
+--- v3.0/app\src\main\java\com\ac8227l\drivehome\AppRepository.java
++++ v3.1/app\src\main\java\com\ac8227l\drivehome\AppRepository.java
+@@ -14,30 +14,37 @@
+ import java.util.concurrent.*;
+ 
+ final class AppRepository {
+- static final class Entry {final String label,pkg,activity;Entry(String l,String p){this(l,p,null);}Entry(String l,String p,String a){label=displayLabel(l,p);pkg=p;activity=a;}String id(){return activity==null?pkg:new android.content.ComponentName(pkg,activity).flattenToString();}}
++ static final class Entry {final String label,pkg,activity;Entry(String l,String p){this(l,p,null);}Entry(String l,String p,String a){label=cleanLabel(l);pkg=p;activity=a;}String id(){return activity==null?pkg:new android.content.ComponentName(pkg,activity).flattenToString();}}
+  static String cleanLabel(String value){return (value==null?"":value).replaceAll("(?i)\\bOEM\\b", "").replaceAll("[\\t ]+", " ").trim();}
+  static String displayLabel(String label,String pkg){if("com.jancar.radio".equals(pkg))return "Radio FM";if("com.jancar.music".equals(pkg))return "Música";if("com.jancar.bluetooth".equals(pkg))return "Bluetooth";if("com.google.android.apps.maps".equals(pkg))return "Navegación";if("com.google.android.youtube".equals(pkg))return "YouTube";return cleanLabel(label);}
+  private final Context context;private final PackageManager pm;
+  private final ExecutorService worker=Executors.newSingleThreadExecutor();
+  private final Handler ui=new Handler(Looper.getMainLooper());
+  private final LruCache<String,Bitmap> icons=new LruCache<String,Bitmap>(2*1024*1024){@Override protected int sizeOf(String k,Bitmap b){return b.getByteCount();}};
+- private volatile boolean closed;
++ private volatile boolean closed;private volatile int generation;
++ private boolean loading;private int queryCount;private java.util.function.Consumer<List<Entry>> latestLoad;
++ private final Map<String,IconRequest> pendingIcons=new HashMap<>();
++ private static final class IconRequest {final List<java.lang.ref.WeakReference<ImageView>> views=new ArrayList<>();final int generation;IconRequest(int g){generation=g;}}
+  AppRepository(Context c){context=c.getApplicationContext();pm=c.getPackageManager();}
+- void load(java.util.function.Consumer<List<Entry>> done){if(closed)return;worker.execute(()->{
+-  List<Entry> rows=LauncherCatalog.load(context);
+-  ui.post(()->{if(!closed)done.accept(rows);});
+- });}
+- void icon(String pkg,ImageView target){icon(new Entry("",pkg),target);}
+- void icon(Entry entry,ImageView target){String pkg=entry.pkg,key=entry.id();
+-  target.setTag(key);Bitmap found=icons.get(key);if(found!=null){target.setImageBitmap(found);return;}
+-  target.setImageResource(android.R.drawable.sym_def_app_icon);
+-  if(closed)return;worker.execute(()->{
+-   try{Drawable d=entry.activity==null?pm.getApplicationIcon(pkg):pm.getActivityIcon(new android.content.ComponentName(pkg,entry.activity));Bitmap b=Bitmap.createBitmap(80,80,Bitmap.Config.ARGB_8888);d.setBounds(0,0,80,80);d.draw(new Canvas(b));
+-    icons.put(key,b);ui.post(()->{if(!closed&&key.equals(target.getTag()))target.setImageBitmap(b);});
+-   }catch(Exception ignored){/* default Android app icon */}
++ void load(java.util.function.Consumer<List<Entry>> done){
++  if(closed)return;latestLoad=done;if(loading)return;loading=true;final int ticket=generation;
++  worker.execute(()->{List<Entry> rows;try{rows=LauncherCatalog.load(context);}catch(RuntimeException e){rows=Collections.emptyList();}final List<Entry> result=rows;
++   ui.post(()->{loading=false;if(closed)return;if(ticket!=generation){load(latestLoad);return;}queryCount++;if(latestLoad!=null)latestLoad.accept(result);});
+   });
+  }
+- void close(){closed=true;worker.shutdownNow();ui.removeCallbacksAndMessages(null);icons.evictAll();}
+- void invalidateIcons(){icons.evictAll();}
+- int cacheBytes(){return icons.size();}
++ void icon(String pkg,ImageView target){icon(new Entry("",pkg),target);}
++ void icon(Entry entry,ImageView target){
++  String key=entry.id();target.setTag(key);Bitmap cached=icons.get(key);if(cached!=null){target.setImageBitmap(cached);return;}
++  target.setImageResource(android.R.drawable.sym_def_app_icon);if(closed)return;
++  IconRequest existing=pendingIcons.get(key);if(existing!=null){existing.views.add(new java.lang.ref.WeakReference<>(target));return;}
++  final IconRequest request=new IconRequest(generation);request.views.add(new java.lang.ref.WeakReference<>(target));pendingIcons.put(key,request);
++  worker.execute(()->{
++   Bitmap result=null;try{if(!closed&&request.generation==generation){Drawable d=entry.activity==null?pm.getApplicationIcon(entry.pkg):pm.getActivityIcon(new android.content.ComponentName(entry.pkg,entry.activity));result=Bitmap.createBitmap(80,80,Bitmap.Config.ARGB_8888);d.setBounds(0,0,80,80);d.draw(new Canvas(result));}}catch(Exception ignored){if(result!=null)result.recycle();result=null;}
++   final Bitmap image=result;
++   ui.post(()->{if(pendingIcons.get(key)!=request)return;pendingIcons.remove(key);if(closed||request.generation!=generation)return;if(image!=null){icons.put(key,image);for(java.lang.ref.WeakReference<ImageView> ref:request.views){ImageView view=ref.get();if(view!=null&&key.equals(view.getTag()))view.setImageBitmap(image);}}});
++  });
++ }
++ void close(){closed=true;generation++;latestLoad=null;pendingIcons.clear();worker.shutdownNow();ui.removeCallbacksAndMessages(null);icons.evictAll();}
++ void invalidateIcons(){generation++;pendingIcons.clear();icons.evictAll();}
++ int cacheBytes(){return icons.size();}int queries(){return queryCount;}
+ }
+--- v3.0/app\src\main\java\com\ac8227l\drivehome\NativeDriveActivity.java
++++ v3.1/app\src\main\java\com\ac8227l\drivehome\NativeDriveActivity.java
+@@ -37,11 +37,10 @@
+  private AppRepository apps;private FrameLayout root,pageHost;private int theme,screen=0,appPage=0;
+  private List<AppRepository.Entry> inventory=new ArrayList<>(),filtered=new ArrayList<>();private String appQuery="";private int appFilter=0;
+  private final List<TextView> clocks=new ArrayList<>(),dates=new ArrayList<>(),gpsNumbers=new ArrayList<>(),gpsLabels=new ArrayList<>();
+- private final LinkedHashMap<Integer,FrameLayout> cachedPages=new LinkedHashMap<>();
++ private PagedAppDrawer drawer;private AppDrawerAdapter drawerAdapter;
+  private String gpsStatus="GPS detenido",speed="—";private boolean gpsEnabled=false,resumed=false,ready=false,fixtureMode=false;
+  private final Handler ui=new Handler(Looper.getMainLooper());private long transitionUntil=0,createdAt,firstDrawMs;
+  private final HashMap<String,Bitmap> art=new HashMap<>();private LinearLayout dots;private TextView adminGps;
+- private float swipeX,swipeY;private boolean swiping;
+  private int navigationEpoch=0,touchEpoch=0;private boolean blockedGesture;private String lastResult="Sin aperturas";
+  private static final String[] KEYS={"radio","music","bluetooth","navigation","youtube","apps"};
+  private static final String[] LABELS={"Radio FM","Música","Bluetooth","Navegación","YouTube","Aplicaciones"};
+@@ -57,13 +56,13 @@
+   root.getViewTreeObserver().addOnDrawListener(()->{if(firstDrawMs==0&&ready)firstDrawMs=SystemClock.elapsedRealtime()-createdAt;});
+   if(b!=null&&b.containsKey("draft_v22")){draft=new ConfigStore.Draft(b.getString("draft_v22"));settingsTab=b.getInt("settings_tab",0);screen=2;pendingWallpaper=b.getString("pending_wallpaper");}
+  }
+- private void refreshApps(){apps.load(rows->{if(!fixtureMode){inventory=rows;if(screen==1){if(pageHost!=null)filterApps();else showApps();}}});}
++ private void refreshApps(){apps.load(rows->{if(!fixtureMode){inventory=rows;if(screen==1){if(pageHost!=null)filterApps(false);else showApps();}}});}
+  @Override protected void onStart(){super.onStart();if(!packagesWatching){IntentFilter f=new IntentFilter();f.addAction(Intent.ACTION_PACKAGE_ADDED);f.addAction(Intent.ACTION_PACKAGE_REMOVED);f.addAction(Intent.ACTION_PACKAGE_CHANGED);f.addAction(Intent.ACTION_PACKAGE_REPLACED);f.addDataScheme("package");registerReceiver(packageChanges,f);packagesWatching=true;}refreshApps();}
+  @Override protected void onStop(){if(packagesWatching){unregisterReceiver(packageChanges);packagesWatching=false;}super.onStop();}
+  @Override protected void onNewIntent(Intent intent){super.onNewIntent(intent);setIntent(intent);if(HomeController.isHomeIntent(intent))homeEntry=true;if(HomeController.isEntry(intent)){dismissTransientDialog();if(screen==2)cancelSettings();else home();}}
+  @Override protected void onResume(){super.onResume();resumed=true;gps.resume();ui.removeCallbacks(tick);ui.post(tick);if(screen==1)refreshApps();if(root!=null){root.requestLayout();root.postInvalidate();}}
+  @Override protected void onPause(){resumed=false;ui.removeCallbacks(tick);gps.pause();super.onPause();}
+- @Override protected void onDestroy(){dismissTransientDialog();ui.removeCallbacksAndMessages(null);root.removeCallbacks(renderLater);gps.pause();apps.close();wallpapers.close();art.clear();super.onDestroy();}
++ @Override protected void onDestroy(){dismissTransientDialog();if(drawer!=null)drawer.dispose();ui.removeCallbacksAndMessages(null);root.removeCallbacks(renderLater);gps.pause();apps.close();wallpapers.close();art.clear();super.onDestroy();}
+  @Override public void onRequestPermissionsResult(int c,String[] p,int[] r){super.onRequestPermissionsResult(c,p,r);if(c==41)gps.permissionResult(r.length>0&&r[0]==android.content.pm.PackageManager.PERMISSION_GRANTED);}
+  @Override public void onBackPressed(){switch(HomeController.back(screen,homeEntry||isDefaultHome())){case CANCEL_SETTINGS:cancelSettings();break;case HOME:home();break;case JANCAR:openTarget("jancar");break;case STAY:break;}}
+  @Override protected void onSaveInstanceState(Bundle state){super.onSaveInstanceState(state);state.putBoolean("home_entry_v3",homeEntry);if(draft!=null){state.putString("draft_v22",draft.encode());state.putInt("settings_tab",settingsTab);state.putString("pending_wallpaper",pendingWallpaper);}}
+@@ -97,7 +96,7 @@
+  private void begin(int to){
+   android.view.inputmethod.InputMethodManager keyboard=(android.view.inputmethod.InputMethodManager)getSystemService(Context.INPUT_METHOD_SERVICE);
+   if(keyboard!=null&&root.getWindowToken()!=null)keyboard.hideSoftInputFromWindow(root.getWindowToken(),0);
+-  navigationEpoch++;root.cancelPendingInputEvents();screen=to;transitionUntil=SystemClock.uptimeMillis()+350;root.removeAllViews();clocks.clear();dates.clear();gpsNumbers.clear();gpsLabels.clear();adminGps=null;pageHost=null;cachedPages.clear();
++  if(drawer!=null){drawer.dispose();drawer=null;drawerAdapter=null;}navigationEpoch++;root.cancelPendingInputEvents();screen=to;transitionUntil=SystemClock.uptimeMillis()+350;root.removeAllViews();clocks.clear();dates.clear();gpsNumbers.clear();gpsLabels.clear();adminGps=null;pageHost=null;
+   root.setBackground(new GradientDrawable(GradientDrawable.Orientation.TL_BR,new int[]{0xff09223b,0xff02070f,0xff081a2c}));
+   Bitmap backdrop=wallpaperBitmap(config.wallpaper());
+   if(backdrop!=null){ImageView bg=new ImageView(this);bg.setImageBitmap(backdrop);bg.setScaleType(ImageView.ScaleType.CENTER_CROP);
+@@ -270,42 +269,35 @@
+   search.addTextChangedListener(new TextWatcher(){public void beforeTextChanged(CharSequence s,int st,int c,int a){}public void onTextChanged(CharSequence s,int st,int before,int count){appQuery=s.toString().trim().toLowerCase(Locale.getDefault());filterApps();}public void afterTextChanged(Editable e){}});
+   if(theme==5){button("‹","drawer-prev",7,278,52,70,()->showAppPage(appPage-1));button("›","drawer-next",965,278,52,70,()->showAppPage(appPage+1));}
+   TextView favoriteButton=button(favoritesOnly?"★ Todas":"☆ Favoritos","favorites-filter",left,550,98,40,()->{favoritesOnly=!favoritesOnly;showApps();});favoriteButton.setContentDescription(favoritesOnly?"Mostrar todas las aplicaciones":"Mostrar favoritos");
+-  if(favoritesOnly)filterApps();else showAppPage(0);
++  final PagedAppDrawer pager=new PagedAppDrawer(this);pager.setTag("native-app-drawer");pager.configure(columns(),sx(),sy());drawer=pager;
++  final int epoch=navigationEpoch;
++  drawerAdapter=new AppDrawerAdapter(this,apps,favorites,theme,sx(),sy(),new AppDrawerAdapter.Actions(){
++   public boolean valid(View cell){return drawer==pager&&pager.idle()&&currentControl(cell,epoch)&&screen==1;}
++   public void open(AppRepository.Entry e){openEntry(e);}public void favorite(AppRepository.Entry e){favoriteDialog(e);}
++  });
++  pageHost.addView(pager,new FrameLayout.LayoutParams(-1,-1));pager.setAdapter(drawerAdapter);pager.setPageListener((page,count)->{if(drawer==pager&&screen==1){appPage=page;renderPageDots();}});
++  filterApps();
+  }
+  private void favoriteDialog(AppRepository.Entry entry){
+   final int epoch=navigationEpoch;final boolean selected=favorites.contains(entry.id());
+   activeDialog=new AlertDialog.Builder(this).setTitle(entry.label).setItems(new String[]{selected?"Quitar de favoritos":"Agregar a favoritos"},(dialog,which)->{if(!resumed||screen!=1||navigationEpoch!=epoch)return;if(!favorites.set(entry.id(),!selected))Toast.makeText(this,"No se pudo guardar el favorito",Toast.LENGTH_SHORT).show();else filterApps();}).setNegativeButton("Cancelar",null).show();
+  }
+  private void openEntry(AppRepository.Entry entry){try{if(entry.activity==null)openPackage(entry.pkg);else oem.openComponent(new android.content.ComponentName(entry.pkg,entry.activity));}catch(Exception e){Toast.makeText(this,"Aplicación no disponible",Toast.LENGTH_SHORT).show();}}
+- private void filterApps(){
++ private void filterApps(){filterApps(true);}
++ private void filterApps(boolean resetPage){
+   if(theme==4)for(int i=0;i<4;i++){View tab=root.findViewWithTag("filter:"+i);if(tab!=null)tab.setBackground(panel(i==appFilter?0xff075984:0xe0142438,i==appFilter?accent():0xff365577,14));}
+-  filtered.clear();for(AppRepository.Entry e:inventory){String key=(e.label+" "+e.pkg).toLowerCase(Locale.getDefault());if(!key.contains(appQuery))continue;boolean include=appFilter==0;
++  Set<String> selectedFavorites=favorites.all();filtered.clear();for(AppRepository.Entry e:inventory){String key=(e.label+" "+e.pkg).toLowerCase(Locale.getDefault());if(!key.contains(appQuery))continue;boolean include=appFilter==0;
+    if(appFilter==1)include=key.matches(".*(music|música|radio|video|youtube|spotify|bluetooth).*");
+    if(appFilter==2)include=key.matches(".*(maps|navi|navegación).*");
+    if(appFilter==3)try{include=(getPackageManager().getApplicationInfo(e.pkg,0).flags&android.content.pm.ApplicationInfo.FLAG_SYSTEM)!=0;}catch(Exception ignored){include=false;}
+-   if(include&&(!favoritesOnly||favorites.contains(e.id())))filtered.add(e);
+-  }cachedPages.clear();appPage=0;showAppPage(0);
++   if(include&&(!favoritesOnly||selectedFavorites.contains(e.id())))filtered.add(e);
++  }if(drawerAdapter!=null){int old=drawer.currentPage();drawer.setEmptyText(favoritesOnly?"Sin favoritos. Mantené pulsada una aplicación para agregarla.":"No hay aplicaciones para mostrar");drawerAdapter.submit(filtered);showAppPage(resetPage?0:old);}
+  }
+  private int columns(){return theme==2?10:theme==3||theme==4||theme==5?8:7;}
+- void showAppPage(int requested){
+-  if(pageHost==null)return;int cols=columns(),per=cols*2,total=Math.max(1,(filtered.size()+per-1)/per);appPage=Math.max(0,Math.min(total-1,requested));
+-  FrameLayout page=cachedPages.get(appPage);
+-  if(page==null){page=new FrameLayout(this);final FrameLayout created=page;float width=(pageHost.getLayoutParams().width)/sx();
+-   for(int i=appPage*per;i<Math.min(filtered.size(),(appPage+1)*per);i++){
+-    AppRepository.Entry e=filtered.get(i);int ix=i-appPage*per;float cw=width/cols,x=(ix%cols)*cw,y=(ix/cols)*198;
+-    FrameLayout cell=new FrameLayout(this);cell.setTag("app:"+e.pkg);cell.setContentDescription(e.label);cell.setFocusable(true);cell.setClickable(true);
+-    if(theme==0||theme==1||theme==4)cell.setBackground(panel(0xad102438,0xff34556c,17));
+-    ImageView icon=new ImageView(this);icon.setScaleType(ImageView.ScaleType.FIT_CENTER);FrameLayout.LayoutParams il=new FrameLayout.LayoutParams(Math.round(Math.min(80,cw-12)*sx()),Math.round(86*sy()),Gravity.TOP|Gravity.CENTER_HORIZONTAL);il.topMargin=Math.round(22*sy());cell.addView(icon,il);apps.icon(e,icon);
+-    TextView title=label(e.label,theme==2?15:17,Color.WHITE);title.setGravity(Gravity.CENTER);title.setMaxLines(2);FrameLayout.LayoutParams tl=new FrameLayout.LayoutParams(-1,Math.round(58*sy()),Gravity.BOTTOM);tl.bottomMargin=Math.round(12*sy());cell.addView(title,tl);
+-    final int epoch=navigationEpoch;cell.setOnLongClickListener(v->{if(!currentControl(v,epoch)||swiping)return false;favoriteDialog(e);return true;});cell.setActivated(favorites.contains(e.id()));
+-    bindClick(cell,"app",()->{if(screen==1&&!swiping)openEntry(e);});place(created,cell,x+3,y+3,cw-6,187);
+-   }
+-   if(filtered.isEmpty()){TextView empty=label(favoritesOnly?"Sin favoritos. Mantené pulsada una aplicación para agregarla.":"No hay aplicaciones para mostrar",18,Color.WHITE);place(created,empty,12,80,width-24,100);}
+-   cachedPages.put(appPage,page);if(cachedPages.size()>3){Integer eldest=cachedPages.keySet().iterator().next();cachedPages.remove(eldest);}
+-  }
+-  pageHost.removeAllViews();if(page.getParent()!=null)((android.view.ViewGroup)page.getParent()).removeView(page);pageHost.addView(page,new FrameLayout.LayoutParams(-1,-1));
++ void showAppPage(int requested){if(drawer!=null){drawer.setCurrentPage(requested,false);appPage=drawer.currentPage();renderPageDots();}}
++ private void renderPageDots(){if(dots==null||drawer==null)return;int total=drawer.pageCount();
+   dots.removeAllViews();TextView prev=label("‹",28,accent());prev.setGravity(Gravity.CENTER);prev.setContentDescription("Página anterior");bindClick(prev,"page-prev",()->showAppPage(appPage-1));dots.addView(prev,new LinearLayout.LayoutParams(48,40));
+-  for(int i=0;i<total;i++){final int ix=i;TextView d=label(i==appPage?"●":"○",22,accent());d.setGravity(Gravity.CENTER);d.setContentDescription("Página "+(i+1));bindClick(d,"page-index",()->showAppPage(ix));dots.addView(d,new LinearLayout.LayoutParams(38,40));}
++  for(int i:PageIndicators.window(appPage,total)){if(i<0){TextView gap=label("…",18,accent());gap.setGravity(Gravity.CENTER);gap.setContentDescription("Páginas intermedias");dots.addView(gap,new LinearLayout.LayoutParams(28,40));continue;}final int ix=i;TextView d=label(i==appPage?"●":"○",22,accent());d.setGravity(Gravity.CENTER);d.setContentDescription("Página "+(i+1));bindClick(d,"page-index",()->showAppPage(ix));dots.addView(d,new LinearLayout.LayoutParams(38,40));}
+   TextView next=label("›",28,accent());next.setGravity(Gravity.CENTER);next.setContentDescription("Página siguiente");bindClick(next,"page-next",()->showAppPage(appPage+1));dots.addView(next,new LinearLayout.LayoutParams(48,40));
+  }
+  @Override public boolean dispatchTouchEvent(android.view.MotionEvent e){
+@@ -313,16 +305,13 @@
+   if(action==MotionEvent.ACTION_DOWN){touchEpoch=navigationEpoch;blockedGesture=SystemClock.uptimeMillis()<transitionUntil;}
+   if(blockedGesture||touchEpoch!=navigationEpoch){
+    MotionEvent cancel=MotionEvent.obtain(e);cancel.setAction(MotionEvent.ACTION_CANCEL);super.dispatchTouchEvent(cancel);cancel.recycle();
+-   if(action==MotionEvent.ACTION_UP||action==MotionEvent.ACTION_CANCEL){blockedGesture=false;swiping=false;}
++   if(action==MotionEvent.ACTION_UP||action==MotionEvent.ACTION_CANCEL){blockedGesture=false;}
+    return true;
+   }
+-  if(action==MotionEvent.ACTION_CANCEL)swiping=false;
+-  if(screen==1){if(e.getActionMasked()==MotionEvent.ACTION_DOWN){swipeX=e.getX();swipeY=e.getY();swiping=false;}
+-   else if(e.getActionMasked()==MotionEvent.ACTION_MOVE&&Math.abs(e.getX()-swipeX)>45*sx()&&Math.abs(e.getX()-swipeX)>Math.abs(e.getY()-swipeY))swiping=true;
+-   else if(e.getActionMasked()==MotionEvent.ACTION_UP&&swiping){MotionEvent cancel=MotionEvent.obtain(e);cancel.setAction(MotionEvent.ACTION_CANCEL);super.dispatchTouchEvent(cancel);cancel.recycle();showAppPage(appPage+(e.getX()<swipeX?1:-1));transitionUntil=SystemClock.uptimeMillis()+350;swiping=false;return true;}
+-  }return super.dispatchTouchEvent(e);
++  return super.dispatchTouchEvent(e);
+  }
+  // Test hooks expose state only; no command/intent extras or exported test activity.
+  void fixtureApps(List<AppRepository.Entry> rows){fixtureMode=true;inventory=new ArrayList<>(rows);}
++ PagedAppDrawer drawerForTests(){return drawer;}AppDrawerAdapter drawerAdapterForTests(){return drawerAdapter;}
+  int selectedTheme(){return theme;}int currentScreen(){return screen;}long firstDrawMillis(){return firstDrawMs;}
+ }
+--- /dev/null
++++ v3.1/app\src\main\java\com\ac8227l\drivehome\AppDrawerAdapter.java
+@@ -0,0 +1,33 @@
++package com.ac8227l.drivehome;
++import android.content.Context;
++import android.graphics.Color;
++import android.graphics.drawable.GradientDrawable;
++import android.os.SystemClock;
++import android.text.TextUtils;
++import android.view.*;
++import android.widget.*;
++import java.util.*;
++/** Binds a single shared catalog into recycled native cells; never launches by itself. */
++final class AppDrawerAdapter extends BaseAdapter {
++ interface Actions {boolean valid(View cell);void open(AppRepository.Entry entry);void favorite(AppRepository.Entry entry);}
++ private final Context context;private final AppRepository repository;private final FavoriteStore favorites;private final Actions actions;
++ private final int theme;private final float sx,sy,unit;private List<AppRepository.Entry> rows=Collections.emptyList();private int created,bound;
++ AppDrawerAdapter(Context c,AppRepository repo,FavoriteStore f,int t,float x,float y,Actions a){context=c;repository=repo;favorites=f;theme=t;sx=x;sy=y;unit=Math.min(x,y);actions=a;}
++ void submit(List<AppRepository.Entry> next){rows=Collections.unmodifiableList(new ArrayList<>(next));notifyDataSetChanged();}
++ @Override public int getCount(){return rows.size();}@Override public AppRepository.Entry getItem(int p){return rows.get(p);}@Override public long getItemId(int p){return getItem(p).id().hashCode();}
++ @Override public View getView(int position,View convert,ViewGroup parent){Cell cell=convert instanceof Cell?(Cell)convert:new Cell();if(convert==null)created++;cell.bind(getItem(position));bound++;return cell;}
++ int createdCells(){return created;}int bindCount(){return bound;}
++ private final class Cell extends FrameLayout {
++  final ImageView icon;final TextView title;AppRepository.Entry entry;String touchId;boolean cancelled;int lastW=-1;
++  Cell(){super(context);setFocusable(true);setClickable(true);setLongClickable(true);
++   if(theme==0||theme==1||theme==4){GradientDrawable d=new GradientDrawable();d.setColor(0xad102438);d.setCornerRadius(17*unit);d.setStroke(Math.max(1,(int)unit),0xff34556c);setBackground(d);}
++   icon=new ImageView(context);icon.setScaleType(ImageView.ScaleType.FIT_CENTER);addView(icon);
++   title=new TextView(context);title.setTextColor(Color.WHITE);title.setTextSize(android.util.TypedValue.COMPLEX_UNIT_PX,(theme==2?15:17)*unit);title.setGravity(Gravity.CENTER);title.setMaxLines(2);title.setEllipsize(TextUtils.TruncateAt.END);FrameLayout.LayoutParams text=new FrameLayout.LayoutParams(-1,Math.round(58*sy),Gravity.BOTTOM);text.bottomMargin=Math.round(12*sy);addView(title,text);
++   setOnClickListener(v->{if(entry!=null&&!cancelled&&actions.valid(this))actions.open(entry);});
++   setOnLongClickListener(v->{if(entry==null||cancelled||!actions.valid(this))return false;actions.favorite(entry);return true;});
++  }
++  void bind(AppRepository.Entry value){cancelPendingInputEvents();setPressed(false);entry=value;touchId=null;cancelled=false;setTag("app:"+entry.pkg);setContentDescription(entry.label);setActivated(favorites.contains(entry.id()));title.setText(entry.label);repository.icon(entry,icon);}
++  @Override protected void onMeasure(int ws,int hs){int w=MeasureSpec.getSize(ws);if(w!=lastW){lastW=w;FrameLayout.LayoutParams image=new FrameLayout.LayoutParams(Math.round(Math.min(80,w/Math.max(.01f,sx)-6)*sx),Math.round(86*sy),Gravity.TOP|Gravity.CENTER_HORIZONTAL);image.topMargin=Math.round(22*sy);icon.setLayoutParams(image);}super.onMeasure(ws,hs);}
++  @Override public boolean onTouchEvent(MotionEvent e){int action=e.getActionMasked();if(action==MotionEvent.ACTION_DOWN){touchId=entry==null?null:entry.id();cancelled=false;}if(action==MotionEvent.ACTION_CANCEL)cancelled=true;if(action==MotionEvent.ACTION_UP&&(entry==null||!entry.id().equals(touchId))){cancelled=true;MotionEvent cancel=MotionEvent.obtain(e);cancel.setAction(MotionEvent.ACTION_CANCEL);super.onTouchEvent(cancel);cancel.recycle();return true;}return super.onTouchEvent(e);}
++ }
++}
+--- /dev/null
++++ v3.1/app\src\main\java\com\ac8227l\drivehome\PagedAppDrawer.java
+@@ -0,0 +1,99 @@
++package com.ac8227l.drivehome;
++
++import android.content.Context;
++import android.database.DataSetObserver;
++import android.os.Bundle;
++import android.os.SystemClock;
++import android.view.*;
++import android.view.accessibility.AccessibilityEvent;
++import android.view.accessibility.AccessibilityNodeInfo;
++import android.widget.*;
++import java.util.*;
++
++/** Native adapter pager: two rows, bounded recycling, horizontal snap and no web content. */
++final class PagedAppDrawer extends ViewGroup {
++ interface PageListener { void changed(int page,int count); }
++ private BaseAdapter adapter;private PageListener listener;
++ private final LinkedHashMap<Integer,FrameLayout> pages=new LinkedHashMap<>();
++ private final ArrayDeque<View> pool=new ArrayDeque<>();
++ private final OverScroller scroller;
++ private final int slop,minVelocity,maxVelocity;
++ private int columns=7,current,width,height,pointer=-1;
++ private float downX,downY,lastX;private boolean dragging,settling,disposed,multi;
++ private String emptyText="No hay aplicaciones para mostrar";
++ void setEmptyText(String value){emptyText=value;}
++ private final Runnable settleEnd=this::finishSettling;
++ private void finishSettling(){if(!disposed&&settling){scroller.abortAnimation();settling=false;scrollTo(current*width,0);populate(false);clickAfter=SystemClock.uptimeMillis()+100;sendAccessibilityEvent(AccessibilityEvent.TYPE_VIEW_SCROLLED);}}
++ private long clickAfter;private VelocityTracker velocity;
++ private float scaleX=1,scaleY=1;
++ private final DataSetObserver observer=new DataSetObserver(){@Override public void onChanged(){dataChanged();}@Override public void onInvalidated(){dataChanged();}};
++ PagedAppDrawer(Context c){super(c);setClipChildren(true);setClipToPadding(true);setFocusable(true);scroller=new OverScroller(c);ViewConfiguration v=ViewConfiguration.get(c);slop=v.getScaledTouchSlop();minVelocity=v.getScaledMinimumFlingVelocity();maxVelocity=v.getScaledMaximumFlingVelocity();setImportantForAccessibility(IMPORTANT_FOR_ACCESSIBILITY_YES);}
++ void configure(int cols,float sx,float sy){columns=cols;scaleX=sx;scaleY=sy;}
++ void setAdapter(BaseAdapter value){if(adapter!=null)adapter.unregisterDataSetObserver(observer);clearPages();pool.clear();adapter=value;if(value!=null)value.registerDataSetObserver(observer);current=0;requestLayout();}
++ void setPageListener(PageListener l){listener=l;}
++ int pageCount(){return Math.max(1,((adapter==null?0:adapter.getCount())+columns*2-1)/(columns*2));}
++ int currentPage(){return current;}
++ boolean idle(){return !disposed&&!dragging&&!settling&&SystemClock.uptimeMillis()>=clickAfter;}
++ int cachedPageCount(){return pages.size();}int pooledCells(){return pool.size();}
++ private void notifyPage(){if(listener!=null)listener.changed(current,pageCount());}
++ private void dataChanged(){if(disposed)return;abortGesture();clearPages();current=Math.min(current,pageCount()-1);scrollTo(current*width,0);populate(false);requestLayout();notifyPage();}
++ private void recycle(FrameLayout page){if(page.getParent()==this)removeView(page);while(page.getChildCount()>0){View child=page.getChildAt(0);page.removeViewAt(0);if(child.getTag()!=null&&pool.size()<columns*2*3)pool.addLast(child);}}
++ private void clearPages(){for(FrameLayout p:new ArrayList<>(pages.values()))recycle(p);pages.clear();removeAllViews();}
++ private FrameLayout obtain(int index){
++  FrameLayout page=pages.get(index);if(page!=null)return page;
++  if(pages.size()>=3){Integer victim=null;for(Integer key:pages.keySet())if(key!=current&&key!=getScrollX()/Math.max(1,width)){victim=key;break;}if(victim==null)victim=pages.keySet().iterator().next();recycle(pages.remove(victim));}
++  page=new FrameLayout(getContext());float cw=width/(float)columns;int per=columns*2,count=adapter==null?0:adapter.getCount();
++  for(int i=index*per;i<Math.min(count,(index+1)*per);i++){
++   View cell=adapter.getView(i,pool.pollFirst(),page);int slot=i-index*per;
++   FrameLayout.LayoutParams lp=new FrameLayout.LayoutParams(Math.max(1,Math.round(cw-6*scaleX)),Math.max(1,Math.round(187*scaleY)));
++   lp.leftMargin=Math.round((slot%columns)*cw+3*scaleX);lp.topMargin=Math.round((slot/columns)*198*scaleY+3*scaleY);page.addView(cell,lp);
++  }
++  if(count==0){TextView empty=new TextView(getContext());empty.setText(emptyText);empty.setTextSize(android.util.TypedValue.COMPLEX_UNIT_PX,18*Math.min(scaleX,scaleY));empty.setTextColor(0xffffffff);empty.setGravity(Gravity.CENTER);page.addView(empty,new FrameLayout.LayoutParams(-1,-1));}
++  pages.put(index,page);return page;
++ }
++ private void populate(boolean moving){
++  if(disposed||width<=0||height<=0)return;
++  int base=Math.min(pageCount()-1,Math.max(0,getScrollX()/width)),first=moving?Math.max(0,base-1):current,last=moving?Math.min(pageCount()-1,base+1):current;
++  for(int i=getChildCount()-1;i>=0;i--){View child=getChildAt(i);Integer key=null;for(Map.Entry<Integer,FrameLayout> e:pages.entrySet())if(e.getValue()==child){key=e.getKey();break;}if(key==null||key<first||key>last)removeView(child);}
++  for(int i=first;i<=last;i++){FrameLayout page=obtain(i);if(page.getParent()==null)addView(page);page.measure(MeasureSpec.makeMeasureSpec(width,MeasureSpec.EXACTLY),MeasureSpec.makeMeasureSpec(height,MeasureSpec.EXACTLY));page.layout(i*width,0,(i+1)*width,height);}
++ }
++ @Override protected void onMeasure(int ws,int hs){int w=MeasureSpec.getSize(ws),h=MeasureSpec.getSize(hs);setMeasuredDimension(w,h);if(width!=w||height!=h){abortGesture();clearPages();width=w;height=h;scrollTo(current*w,0);}populate(dragging||settling);}
++ @Override protected void onLayout(boolean changed,int l,int t,int r,int b){populate(dragging||settling);}
++ void setCurrentPage(int page,boolean animate){
++  if(disposed)return;int target=Math.max(0,Math.min(pageCount()-1,page));current=target;int end=target*width;
++  removeCallbacks(settleEnd);scroller.abortAnimation();dragging=false;
++  if(animate&&width>0&&getScrollX()!=end){settling=true;populate(true);scroller.startScroll(getScrollX(),0,end-getScrollX(),0,220);postInvalidateOnAnimation();postDelayed(settleEnd,230);}
++  else{settling=false;scrollTo(end,0);populate(false);requestLayout();}
++  notifyPage();
++ }
++ @Override public void computeScroll(){if(disposed)return;if(scroller.computeScrollOffset()){scrollTo(scroller.getCurrX(),0);populate(true);postInvalidateOnAnimation();}else if(settling){settling=false;scrollTo(current*width,0);populate(false);clickAfter=SystemClock.uptimeMillis()+100;sendAccessibilityEvent(AccessibilityEvent.TYPE_VIEW_SCROLLED);}}
++ private void start(MotionEvent e){multi=false;pointer=e.getPointerId(0);downX=lastX=e.getX();downY=e.getY();if(velocity!=null)velocity.recycle();velocity=VelocityTracker.obtain();velocity.addMovement(e);if(settling){scroller.abortAnimation();settling=false;current=Math.max(0,Math.min(pageCount()-1,Math.round(getScrollX()/(float)Math.max(1,width))));dragging=true;}else dragging=false;}
++ @Override public boolean onInterceptTouchEvent(MotionEvent e){
++  if(disposed)return false;int action=e.getActionMasked();
++  if(action==MotionEvent.ACTION_DOWN){start(e);return dragging;}
++  if(action==MotionEvent.ACTION_POINTER_DOWN){multi=true;dragging=true;return true;}
++  if(action==MotionEvent.ACTION_MOVE&&pointer>=0){int i=e.findPointerIndex(pointer);if(i<0)return false;float dx=e.getX(i)-downX,dy=e.getY(i)-downY;if(Math.abs(dx)>slop&&Math.abs(dx)>Math.abs(dy)){dragging=true;if(getParent()!=null)getParent().requestDisallowInterceptTouchEvent(true);populate(true);return true;}}
++  if(action==MotionEvent.ACTION_CANCEL){abortGesture();setCurrentPage(current,true);}
++  if(action==MotionEvent.ACTION_UP&&!dragging){if(velocity!=null){velocity.recycle();velocity=null;}pointer=-1;}
++  return dragging;
++ }
++ @Override public boolean onTouchEvent(MotionEvent e){
++  if(disposed)return false;int action=e.getActionMasked();
++  if(action==MotionEvent.ACTION_DOWN){start(e);return true;}
++  if(velocity!=null)velocity.addMovement(e);
++  if(action==MotionEvent.ACTION_POINTER_DOWN||action==MotionEvent.ACTION_POINTER_UP){multi=true;dragging=true;return true;}
++  int i=pointer<0?-1:e.findPointerIndex(pointer);
++  if(action==MotionEvent.ACTION_MOVE&&i>=0&&!multi){float x=e.getX(i);if(Math.abs(x-downX)>slop)dragging=true;if(dragging){int next=Math.round(getScrollX()+lastX-x);scrollTo(Math.max(0,Math.min((pageCount()-1)*width,next)),0);populate(true);invalidate();}lastX=x;return true;}
++  if(action==MotionEvent.ACTION_UP||action==MotionEvent.ACTION_CANCEL){
++   int target=current;float delta=i>=0?e.getX(i)-downX:0,vx=0;if(velocity!=null){velocity.computeCurrentVelocity(1000,maxVelocity);vx=velocity.getXVelocity(pointer);}
++   if(action==MotionEvent.ACTION_UP&&!multi&&dragging&&(Math.abs(delta)>width*.18f||Math.abs(delta)>slop&&Math.abs(vx)>minVelocity))target+=delta<0?1:-1;
++   if(velocity!=null){velocity.recycle();velocity=null;}pointer=-1;clickAfter=SystemClock.uptimeMillis()+320;setCurrentPage(target,true);return true;
++  }return true;
++ }
++ private void abortGesture(){removeCallbacks(settleEnd);scroller.abortAnimation();dragging=false;settling=false;pointer=-1;if(velocity!=null){velocity.recycle();velocity=null;}}
++ void dispose(){if(disposed)return;abortGesture();if(adapter!=null)adapter.unregisterDataSetObserver(observer);adapter=null;clearPages();pool.clear();listener=null;disposed=true;}
++ @Override protected void onDetachedFromWindow(){abortGesture();super.onDetachedFromWindow();}
++ @Override public boolean dispatchKeyEvent(KeyEvent e){if(e.getAction()==KeyEvent.ACTION_DOWN&&(e.getKeyCode()==KeyEvent.KEYCODE_DPAD_LEFT||e.getKeyCode()==KeyEvent.KEYCODE_DPAD_RIGHT)){setCurrentPage(current+(e.getKeyCode()==KeyEvent.KEYCODE_DPAD_RIGHT?1:-1),true);return true;}return super.dispatchKeyEvent(e);}
++ @Override public void onInitializeAccessibilityNodeInfo(AccessibilityNodeInfo info){super.onInitializeAccessibilityNodeInfo(info);info.setClassName(PagedAppDrawer.class.getName());info.setScrollable(pageCount()>1);if(current>0)info.addAction(AccessibilityNodeInfo.ACTION_SCROLL_BACKWARD);if(current<pageCount()-1)info.addAction(AccessibilityNodeInfo.ACTION_SCROLL_FORWARD);}
++ @Override public boolean performAccessibilityAction(int action,Bundle args){if(action==AccessibilityNodeInfo.ACTION_SCROLL_FORWARD&&current<pageCount()-1){setCurrentPage(current+1,true);return true;}if(action==AccessibilityNodeInfo.ACTION_SCROLL_BACKWARD&&current>0){setCurrentPage(current-1,true);return true;}return super.performAccessibilityAction(action,args);}
++}
+--- /dev/null
++++ v3.1/app\src\main\java\com\ac8227l\drivehome\PageIndicators.java
+@@ -0,0 +1,10 @@
++package com.ac8227l.drivehome;
++import java.util.*;
++/** A bounded page indicator even for hundreds of installed applications. -1 denotes a gap. */
++final class PageIndicators {
++ static List<Integer> window(int current,int count){
++  SortedSet<Integer> indexes=new TreeSet<>();
++  if(count<=7){for(int i=0;i<count;i++)indexes.add(i);}else{indexes.add(0);indexes.add(count-1);int start=Math.max(1,Math.min(count-6,current-2));for(int i=start;i<start+5;i++)indexes.add(i);}
++  List<Integer> out=new ArrayList<>();int last=-1;for(int i:indexes){if(last>=0&&i>last+1)out.add(-1);out.add(i);last=i;}return out;
++ }
++}
+--- v3.0/app/build.gradle
++++ v3.1/app/build.gradle
+@@ -10,8 +10,8 @@
+         applicationId 'com.ac8227l.drivehome'
+         minSdk 27
+         targetSdk 27
+-        versionCode 9
+-        versionName '3.0.0-experimental'
++        versionCode 10
++        versionName '3.1.0-experimental'
+     }
+ 
+     // Distribucion privada para esta unidad API 27; no se publica en Google Play.
+@@ -29,7 +29,7 @@
+                 systemProperty 'java.io.tmpdir', shortTemp.absolutePath
+             }
+             systemProperty 'robolectric.dependency.repo.url', 'https://repo.maven.apache.org/maven2'
+-            systemProperty 'drivehome.output', rootProject.file('../../outputs/DRIVEHOME_V3_0_NATIVE/CAPTURAS_LOCALES').absolutePath
++            systemProperty 'drivehome.output', rootProject.file('../../outputs/DRIVEHOME_V3_1_NATIVE/CAPTURAS_LOCALES').absolutePath
+         }
+     }
+     signingConfigs {
+--- /dev/null
++++ v3.1/app/src/test/java/com/ac8227l/drivehome/NativeDrawerV31Test.java
+@@ -0,0 +1,66 @@
++package com.ac8227l.drivehome;
++import android.app.*;
++import android.content.*;
++import android.content.pm.*;
++import android.graphics.*;
++import android.graphics.drawable.BitmapDrawable;
++import android.os.*;
++import android.view.*;
++import android.view.accessibility.AccessibilityNodeInfo;
++import android.widget.*;
++import java.util.*;
++import java.util.concurrent.TimeUnit;
++import java.io.*;
++import java.lang.reflect.Field;
++import org.json.JSONObject;
++import org.junit.*;
++import org.junit.runner.RunWith;
++import org.robolectric.*;
++import org.robolectric.annotation.*;
++import org.robolectric.android.controller.ActivityController;
++import static org.junit.Assert.*;
++import static org.robolectric.Shadows.shadowOf;
++@RunWith(RobolectricTestRunner.class) @Config(sdk=27,qualifiers="w1024dp-h600dp-land-mdpi")
++public class NativeDrawerV31Test {
++ public static class Recording extends NativeDriveActivity {final List<String> opened=new ArrayList<>();@Override protected void openTarget(String key){opened.add(key);}@Override protected boolean isDefaultHome(){return false;}}
++ private ViewGroup layout(NativeDriveActivity a){ViewGroup root=(ViewGroup)((ViewGroup)a.findViewById(android.R.id.content)).getChildAt(0);root.measure(1073742848,1073742424);root.layout(0,0,1024,600);shadowOf(Looper.getMainLooper()).idleFor(450,TimeUnit.MILLISECONDS);root.measure(1073742848,1073742424);root.layout(0,0,1024,600);return root;}
++ private List<AppRepository.Entry> entries(int count){List<AppRepository.Entry> r=new ArrayList<>();for(int i=0;i<count;i++)r.add(new AppRepository.Entry("Aplicación "+i,"com.example.app"+i));return r;}
++ private void gesture(Activity a,int terminal){long t=SystemClock.uptimeMillis();for(int action:new int[]{MotionEvent.ACTION_DOWN,MotionEvent.ACTION_MOVE,terminal}){float x=action==MotionEvent.ACTION_DOWN?850:160;MotionEvent e=MotionEvent.obtain(t,t+(action==MotionEvent.ACTION_DOWN?0:action==MotionEvent.ACTION_MOVE?100:200),action,x,320,0);a.dispatchTouchEvent(e);e.recycle();}}
++ @Test public void sixNativeDrawersKeepGridGeometrySearchAndBoundedRecycling(){
++  ActivityController<Recording> ctl=Robolectric.buildActivity(Recording.class).setup().visible();Recording a=ctl.get();layout(a);a.fixtureApps(entries(700));
++  for(int theme=0;theme<6;theme++){a.applyTheme(theme);layout(a);a.showApps();ViewGroup root=layout(a);assertTrue(root.findViewWithTag("native-app-drawer") instanceof PagedAppDrawer);PagedAppDrawer pager=a.drawerForTests();AppDrawerAdapter adapter=a.drawerAdapterForTests();int per=(theme==2?10:theme>=3?8:7)*2;for(int i=0;i<40;i++){a.showAppPage(i);layout(a);}assertTrue(pager.cachedPageCount()<=3);assertTrue("New cells must be recycled, not grow per page",adapter.createdCells()<=3*per);assertEquals(1,pager.getChildCount());ArrayList<View> search=new ArrayList<>();root.findViewsWithText(search,"Buscar aplicaciones",View.FIND_VIEWS_WITH_CONTENT_DESCRIPTION);((EditText)search.get(0)).setText("Aplicación 699");layout(a);assertEquals(1,adapter.getCount());assertEquals(0,pager.currentPage());assertNotNull(root.findViewWithTag("app:com.example.app699"));assertTrue(a.opened.isEmpty());a.onBackPressed();assertEquals(0,a.currentScreen());}
++  ctl.pause().stop().destroy();
++ }
++ @Test public void horizontalSwipeCancelsClickAndSnapsWithoutActivityGestureCode(){
++  ActivityController<Recording> ctl=Robolectric.buildActivity(Recording.class).setup().visible();Recording a=ctl.get();layout(a);a.fixtureApps(entries(80));a.showApps();layout(a);gesture(a,MotionEvent.ACTION_UP);layout(a);assertEquals(1,a.drawerForTests().currentPage());assertTrue(a.drawerForTests().idle());assertTrue(a.opened.isEmpty());assertNull(shadowOf(a).getNextStartedActivity());assertNull(layout(a).findViewWithTag("app:com.example.app0"));ctl.pause().stop().destroy();
++ }
++ @Test public void cancelledSwipeReturnsToOriginalPageAndEdgesClamp(){
++  ActivityController<Recording> ctl=Robolectric.buildActivity(Recording.class).setup().visible();Recording a=ctl.get();layout(a);a.fixtureApps(entries(30));a.showApps();layout(a);gesture(a,MotionEvent.ACTION_CANCEL);layout(a);PagedAppDrawer pager=a.drawerForTests();assertEquals(0,pager.currentPage());a.showAppPage(-5);layout(a);assertEquals(0,pager.currentPage());a.showAppPage(999);layout(a);assertEquals(pager.pageCount()-1,pager.currentPage());assertTrue(a.opened.isEmpty());ctl.pause().stop().destroy();
++ }
++ @Test public void replacingScreenDuringSwipeCannotActivateHomeOrOem(){
++  ActivityController<Recording> ctl=Robolectric.buildActivity(Recording.class).setup().visible();Recording a=ctl.get();layout(a);a.fixtureApps(entries(40));a.showApps();layout(a);long t=SystemClock.uptimeMillis();for(int action:new int[]{MotionEvent.ACTION_DOWN,MotionEvent.ACTION_MOVE}){MotionEvent e=MotionEvent.obtain(t,t+100,action,action==0?850:300,320,0);a.dispatchTouchEvent(e);e.recycle();}PagedAppDrawer old=a.drawerForTests();a.home();layout(a);MotionEvent up=MotionEvent.obtain(t,t+600,MotionEvent.ACTION_UP,160,320,0);a.dispatchTouchEvent(up);up.recycle();assertEquals(0,a.currentScreen());assertFalse(old.idle());assertTrue(a.opened.isEmpty());ctl.pause().stop().destroy();
++ }
++ @Test public void adapterUsesRealLabelsAndRebindsOriginalIconsByComponent()throws Exception{
++  Context c=RuntimeEnvironment.getApplication();AppRepository repo=new AppRepository(c);FavoriteStore favorites=new FavoriteStore(c);List<String> opened=new ArrayList<>();AppDrawerAdapter adapter=new AppDrawerAdapter(c,repo,favorites,0,1,1,new AppDrawerAdapter.Actions(){public boolean valid(View v){return true;}public void open(AppRepository.Entry e){opened.add(e.id());}public void favorite(AppRepository.Entry e){}});
++  AppRepository.Entry one=new AppRepository.Entry("Nombre del sistema","com.jancar.music","com.jancar.music.First"),two=new AppRepository.Entry("Segunda actividad","com.jancar.music","com.jancar.music.Second");assertEquals("Nombre del sistema",one.label);Field field=AppRepository.class.getDeclaredField("icons");field.setAccessible(true);android.util.LruCache<String,Bitmap> icons=(android.util.LruCache<String,Bitmap>)field.get(repo);Bitmap red=Bitmap.createBitmap(8,8,Bitmap.Config.ARGB_8888),blue=Bitmap.createBitmap(8,8,Bitmap.Config.ARGB_8888);red.eraseColor(Color.RED);blue.eraseColor(Color.BLUE);icons.put(one.id(),red);icons.put(two.id(),blue);adapter.submit(Arrays.asList(one,two));FrameLayout host=new FrameLayout(c);View first=adapter.getView(0,null,host);assertSame(red,((BitmapDrawable)((ImageView)((ViewGroup)first).getChildAt(0)).getDrawable()).getBitmap());View recycled=adapter.getView(1,first,host);assertSame(first,recycled);assertSame(blue,((BitmapDrawable)((ImageView)((ViewGroup)recycled).getChildAt(0)).getDrawable()).getBitmap());recycled.performClick();assertEquals(Collections.singletonList(two.id()),opened);repo.close();
++ }
++ @Test public void favoritesSurvivePagingSearchAndActivityRecreation(){
++  Context c=RuntimeEnvironment.getApplication();new FavoriteStore(c).set("com.example.app29",true);ActivityController<Recording> ctl=Robolectric.buildActivity(Recording.class).setup().visible();Recording a=ctl.get();layout(a);a.fixtureApps(entries(40));a.showApps();ViewGroup root=layout(a);root.findViewWithTag("favorites-filter").performClick();root=layout(a);assertNotNull(root.findViewWithTag("app:com.example.app29"));assertNull(root.findViewWithTag("app:com.example.app0"));assertTrue(a.opened.isEmpty());ctl.pause().stop().destroy();assertTrue(new FavoriteStore(c).contains("com.example.app29"));
++ }
++ @Test public void accessibilityAndDpadChangePagesWithoutLaunchingApps(){
++  ActivityController<Recording> ctl=Robolectric.buildActivity(Recording.class).setup().visible();Recording a=ctl.get();layout(a);a.fixtureApps(entries(60));a.showApps();layout(a);PagedAppDrawer pager=a.drawerForTests();assertTrue(pager.performAccessibilityAction(AccessibilityNodeInfo.ACTION_SCROLL_FORWARD,null));layout(a);assertEquals(1,pager.currentPage());pager.dispatchKeyEvent(new KeyEvent(KeyEvent.ACTION_DOWN,KeyEvent.KEYCODE_DPAD_LEFT));layout(a);assertEquals(0,pager.currentPage());assertTrue(a.opened.isEmpty());ctl.pause().stop().destroy();
++ }
++ @Test public void recycledCellRejectsReleaseAfterItsComponentChanged(){
++  Context c=RuntimeEnvironment.getApplication();AppRepository repo=new AppRepository(c);List<String> opened=new ArrayList<>();AppDrawerAdapter adapter=new AppDrawerAdapter(c,repo,new FavoriteStore(c),0,1,1,new AppDrawerAdapter.Actions(){public boolean valid(View v){return true;}public void open(AppRepository.Entry e){opened.add(e.id());}public void favorite(AppRepository.Entry e){}});adapter.submit(entries(2));FrameLayout host=new FrameLayout(c);View cell=adapter.getView(0,null,host);cell.layout(0,0,130,187);long t=SystemClock.uptimeMillis();MotionEvent down=MotionEvent.obtain(t,t,MotionEvent.ACTION_DOWN,40,40,0);cell.dispatchTouchEvent(down);down.recycle();adapter.getView(1,cell,host);MotionEvent up=MotionEvent.obtain(t,t+50,MotionEvent.ACTION_UP,40,40,0);cell.dispatchTouchEvent(up);up.recycle();shadowOf(Looper.getMainLooper()).idleFor(200,TimeUnit.MILLISECONDS);assertTrue(opened.isEmpty());repo.close();
++ }
++ @Test public void pagerStressReportsBoundedNativeAllocationNotRadioRam()throws Exception{
++  ActivityController<Recording> ctl=Robolectric.buildActivity(Recording.class).setup().visible();Recording a=ctl.get();layout(a);a.fixtureApps(entries(2000));a.showApps();layout(a);AppDrawerAdapter adapter=a.drawerAdapterForTests();long start=System.nanoTime();for(int i=0;i<100;i++){a.showAppPage(i);layout(a);}long elapsed=System.nanoTime()-start;PagedAppDrawer pager=a.drawerForTests();assertTrue(adapter.createdCells()<=42);assertTrue(pager.cachedPageCount()<=3);JSONObject stats=new JSONObject();stats.put("scope","Host JVM/Robolectric API27; not radio PSS/RSS or FPS");stats.put("catalog_fixture_entries",2000);stats.put("page_selections",100);stats.put("created_native_cells",adapter.createdCells());stats.put("bind_calls",adapter.bindCount());stats.put("cached_pages",pager.cachedPageCount());stats.put("pooled_cells",pager.pooledCells());stats.put("host_elapsed_ms",elapsed/1000000.0);stats.put("host_heap_used_bytes",Runtime.getRuntime().totalMemory()-Runtime.getRuntime().freeMemory());File out=new File(System.getProperty("drivehome.output"),"PAGER_STRESS_API27.json");out.getParentFile().mkdirs();try(FileWriter f=new FileWriter(out)){f.write(stats.toString(2));}ctl.pause().stop().destroy();
++ }
++ @Test public void pageIndicatorsStayBoundedForLargeCatalogs(){
++  assertEquals(Arrays.asList(0,1),PageIndicators.window(0,2));for(int page:new int[]{0,1,60,999}){List<Integer> result=PageIndicators.window(page,1000);assertTrue(result.size()<=9);assertTrue(result.contains(0));assertTrue(result.contains(999));assertTrue(result.contains(page));}
++ }
++ @Test public void simultaneousCatalogRefreshesAreCoalesced()throws Exception{
++  AppRepository repo=new AppRepository(RuntimeEnvironment.getApplication());java.util.concurrent.atomic.AtomicInteger calls=new java.util.concurrent.atomic.AtomicInteger();repo.load(rows->calls.incrementAndGet());repo.load(rows->calls.incrementAndGet());for(int i=0;i<100&&calls.get()==0;i++){Thread.sleep(10);shadowOf(Looper.getMainLooper()).idle();}assertEquals(1,calls.get());assertEquals(1,repo.queries());repo.close();
++ }
++
++}

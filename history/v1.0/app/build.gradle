@@ -1,0 +1,26 @@
+plugins { id 'com.android.application' }
+
+android {
+    namespace 'com.ac8227l.drivehome'
+    compileSdk 34
+    buildToolsVersion "34.0.0"
+
+    defaultConfig {
+        applicationId 'com.ac8227l.drivehome'
+        minSdk 27
+        targetSdk 27
+        versionCode 2
+        versionName '1.0.0'
+    }
+
+    // Distribucion privada para esta unidad API 27; no se publica en Google Play.
+    lint { disable 'ExpiredTargetSdkVersion' }
+    buildTypes {
+        release { minifyEnabled false }
+    }
+    compileOptions {
+        sourceCompatibility JavaVersion.VERSION_1_8
+        targetCompatibility JavaVersion.VERSION_1_8
+    }
+}
+

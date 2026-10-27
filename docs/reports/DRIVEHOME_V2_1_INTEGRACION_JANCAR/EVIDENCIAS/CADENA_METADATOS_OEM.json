@@ -1,0 +1,1024 @@
+[
+  {
+    "apk": "live_jancar.apk",
+    "method": "Lcom/jancar/sdk/media/MediaManager;->registerMediaInfoListener",
+    "matches": [],
+    "instructions_selected": [
+      {
+        "offset": 2,
+        "opcode": "0x54",
+        "field": "Lcom/jancar/sdk/media/MediaManager;->mMediaInfoListeners"
+      },
+      {
+        "offset": 6,
+        "opcode": "0x72",
+        "call": "Ljava/util/Set;->add"
+      },
+      {
+        "offset": 9,
+        "opcode": "0x70",
+        "call": "Lcom/jancar/sdk/media/MediaManager;->registerMediaInfoCallback"
+      }
+    ]
+  },
+  {
+    "apk": "live_jancar.apk",
+    "method": "Lcom/jancar/sdk/media/MediaManager;->requestMediaInfoAndStateEvent",
+    "matches": [],
+    "instructions_selected": [
+      {
+        "offset": 0,
+        "opcode": "0x54",
+        "field": "Lcom/jancar/sdk/media/MediaManager;->mMediaInterface"
+      },
+      {
+        "offset": 4,
+        "opcode": "0x72",
+        "call": "Lcom/jancar/services/media/IMedia;->requestMediaInfoAndStateEvent"
+      },
+      {
+        "offset": 9,
+        "opcode": "0x6e",
+        "call": "Landroid/os/RemoteException;->printStackTrace"
+      },
+      {
+        "offset": 13,
+        "opcode": "0x1a",
+        "string": "Service not connected"
+      },
+      {
+        "offset": 15,
+        "opcode": "0x71",
+        "call": "Lcom/jancar/sdk/utils/Logcat;->d"
+      }
+    ]
+  },
+  {
+    "apk": "live_jancar.apk",
+    "method": "Lcom/jancar/sdk/media/MediaManager;->setMediaInfo",
+    "matches": [],
+    "instructions_selected": [
+      {
+        "offset": 1,
+        "opcode": "0x54",
+        "field": "Lcom/jancar/sdk/media/MediaManager;->mMediaInterface"
+      },
+      {
+        "offset": 9,
+        "opcode": "0x70",
+        "call": "Lcom/jancar/sdk/media/IVIMedia$ArtImage;-><init>"
+      },
+      {
+        "offset": 12,
+        "opcode": "0x54",
+        "field": "Lcom/jancar/sdk/media/MediaManager;->mMediaInterface"
+      },
+      {
+        "offset": 14,
+        "opcode": "0x52",
+        "field": "Lcom/jancar/sdk/media/IVIMedia$ArtImage;->mWidth"
+      },
+      {
+        "offset": 16,
+        "opcode": "0x52",
+        "field": "Lcom/jancar/sdk/media/IVIMedia$ArtImage;->mHeight"
+      },
+      {
+        "offset": 18,
+        "opcode": "0x54",
+        "field": "Lcom/jancar/sdk/media/IVIMedia$ArtImage;->mPixels"
+      },
+      {
+        "offset": 29,
+        "opcode": "0x78",
+        "call": "Lcom/jancar/services/media/IMedia;->setMediaInfo"
+      },
+      {
+        "offset": 34,
+        "opcode": "0x6e",
+        "call": "Landroid/os/RemoteException;->printStackTrace"
+      }
+    ]
+  },
+  {
+    "apk": "live_jancar.apk",
+    "method": "Lcom/jancar/sdk/media/MediaManager$5;->onMediaChange",
+    "matches": [],
+    "instructions_selected": [
+      {
+        "offset": 1,
+        "opcode": "0x54",
+        "field": "Lcom/jancar/sdk/media/MediaManager$5;->this$0"
+      },
+      {
+        "offset": 22,
+        "opcode": "0x76",
+        "call": "Lcom/jancar/sdk/media/IVIMedia$MediaInfo;-><init>"
+      },
+      {
+        "offset": 25,
+        "opcode": "0x71",
+        "call": "Lcom/jancar/sdk/media/MediaManager;->access$2700"
+      }
+    ]
+  },
+  {
+    "apk": "live_jancar.apk",
+    "method": "Lcom/jancar/sdk/media/MediaManager$5;->onPlayStateChange",
+    "matches": [],
+    "instructions_selected": [
+      {
+        "offset": 0,
+        "opcode": "0x54",
+        "field": "Lcom/jancar/sdk/media/MediaManager$5;->this$0"
+      },
+      {
+        "offset": 4,
+        "opcode": "0x70",
+        "call": "Lcom/jancar/sdk/media/IVIMedia$MediaState;-><init>"
+      },
+      {
+        "offset": 7,
+        "opcode": "0x71",
+        "call": "Lcom/jancar/sdk/media/MediaManager;->access$2800"
+      }
+    ]
+  },
+  {
+    "apk": "drivehome_com.jancar.music.apk",
+    "method": "Lcom/jancar/music/instance/App_Music;->setMediaInfo",
+    "matches": [],
+    "instructions_selected": [
+      {
+        "offset": 0,
+        "opcode": "0x54",
+        "field": "Lcom/jancar/music/instance/App_Music;->mMediaManager"
+      },
+      {
+        "offset": 4,
+        "opcode": "0x60",
+        "field": "Lcom/jancar/music/instance/App_Music;->mMediaType"
+      },
+      {
+        "offset": 6,
+        "opcode": "0x60",
+        "field": "Lcom/jancar/music/instance/App_Music;->mFixMediaType_Music"
+      },
+      {
+        "offset": 10,
+        "opcode": "0x63",
+        "field": "Lcom/jancar/music/core/MyMediaPlayer;->bNoPlay"
+      },
+      {
+        "offset": 14,
+        "opcode": "0x54",
+        "field": "Lcom/jancar/music/instance/App_Music;->mMediaManager"
+      },
+      {
+        "offset": 16,
+        "opcode": "0x60",
+        "field": "Lcom/jancar/music/instance/App_Music;->mFixMediaType_Music"
+      },
+      {
+        "offset": 24,
+        "opcode": "0x74",
+        "call": "Lcom/jancar/sdk/media/MediaManager;->setMediaInfo"
+      },
+      {
+        "offset": 28,
+        "opcode": "0x62",
+        "field": "Lcom/jancar/music/instance/App_Music;->mPlayPath"
+      },
+      {
+        "offset": 30,
+        "opcode": "0x71",
+        "call": "Landroid/text/TextUtils;->isEmpty"
+      },
+      {
+        "offset": 36,
+        "opcode": "0x62",
+        "field": "Lcom/jancar/music/instance/App_Music;->mPlayPath"
+      },
+      {
+        "offset": 38,
+        "opcode": "0x1a",
+        "string": "/"
+      },
+      {
+        "offset": 40,
+        "opcode": "0x6e",
+        "call": "Ljava/lang/String;->lastIndexOf"
+      },
+      {
+        "offset": 46,
+        "opcode": "0x62",
+        "field": "Lcom/jancar/music/instance/App_Music;->mPlayPath"
+      },
+      {
+        "offset": 50,
+        "opcode": "0x6e",
+        "call": "Ljava/lang/String;->substring"
+      },
+      {
+        "offset": 55,
+        "opcode": "0x1a",
+        "string": ""
+      },
+      {
+        "offset": 58,
+        "opcode": "0x54",
+        "field": "Lcom/jancar/music/instance/App_Music;->mMediaManager"
+      },
+      {
+        "offset": 60,
+        "opcode": "0x60",
+        "field": "Lcom/jancar/music/instance/App_Music;->mFixMediaType_Music"
+      },
+      {
+        "offset": 62,
+        "opcode": "0x62",
+        "field": "Lcom/jancar/music/instance/App_Music;->mArtist"
+      },
+      {
+        "offset": 64,
+        "opcode": "0x62",
+        "field": "Lcom/jancar/music/instance/App_Music;->mBitmapArt"
+      },
+      {
+        "offset": 66,
+        "opcode": "0x60",
+        "field": "Lcom/jancar/music/instance/App_Music;->indexPlay"
+      },
+      {
+        "offset": 70,
+        "opcode": "0x62",
+        "field": "Lcom/jancar/music/instance/App_Music;->listPlay"
+      },
+      {
+        "offset": 72,
+        "opcode": "0x72",
+        "call": "Ljava/util/List;->size"
+      },
+      {
+        "offset": 77,
+        "opcode": "0x74",
+        "call": "Lcom/jancar/sdk/media/MediaManager;->setMediaInfo"
+      },
+      {
+        "offset": 81,
+        "opcode": "0x60",
+        "field": "Lcom/jancar/music/instance/App_Music;->mFixMediaType_Btav"
+      },
+      {
+        "offset": 85,
+        "opcode": "0x62",
+        "field": "Lcom/jancar/music/instance/App_Music;->mTitle_BtAv"
+      },
+      {
+        "offset": 87,
+        "opcode": "0x62",
+        "field": "Lcom/jancar/music/instance/App_Music;->mArtist_BtAv"
+      },
+      {
+        "offset": 100,
+        "opcode": "0x74",
+        "call": "Lcom/jancar/sdk/media/MediaManager;->setMediaInfo"
+      }
+    ]
+  },
+  {
+    "apk": "drivehome_com.jancar.music.apk",
+    "method": "Lcom/jancar/sdk/media/MediaManager;->registerMediaInfoListener",
+    "matches": [],
+    "instructions_selected": [
+      {
+        "offset": 2,
+        "opcode": "0x54",
+        "field": "Lcom/jancar/sdk/media/MediaManager;->mMediaInfoListeners"
+      },
+      {
+        "offset": 6,
+        "opcode": "0x72",
+        "call": "Ljava/util/Set;->add"
+      },
+      {
+        "offset": 9,
+        "opcode": "0x70",
+        "call": "Lcom/jancar/sdk/media/MediaManager;->registerMediaInfoCallback"
+      }
+    ]
+  },
+  {
+    "apk": "drivehome_com.jancar.music.apk",
+    "method": "Lcom/jancar/sdk/media/MediaManager;->requestMediaInfoAndStateEvent",
+    "matches": [],
+    "instructions_selected": [
+      {
+        "offset": 0,
+        "opcode": "0x54",
+        "field": "Lcom/jancar/sdk/media/MediaManager;->mMediaInterface"
+      },
+      {
+        "offset": 4,
+        "opcode": "0x72",
+        "call": "Lcom/jancar/services/media/IMedia;->requestMediaInfoAndStateEvent"
+      },
+      {
+        "offset": 9,
+        "opcode": "0x6e",
+        "call": "Landroid/os/RemoteException;->printStackTrace"
+      },
+      {
+        "offset": 13,
+        "opcode": "0x1a",
+        "string": "Service not connected"
+      },
+      {
+        "offset": 15,
+        "opcode": "0x71",
+        "call": "Lcom/jancar/sdk/utils/Logcat;->d"
+      }
+    ]
+  },
+  {
+    "apk": "drivehome_com.jancar.music.apk",
+    "method": "Lcom/jancar/sdk/media/MediaManager;->setMediaInfo",
+    "matches": [],
+    "instructions_selected": [
+      {
+        "offset": 1,
+        "opcode": "0x54",
+        "field": "Lcom/jancar/sdk/media/MediaManager;->mMediaInterface"
+      },
+      {
+        "offset": 9,
+        "opcode": "0x70",
+        "call": "Lcom/jancar/sdk/media/IVIMedia$ArtImage;-><init>"
+      },
+      {
+        "offset": 12,
+        "opcode": "0x54",
+        "field": "Lcom/jancar/sdk/media/MediaManager;->mMediaInterface"
+      },
+      {
+        "offset": 14,
+        "opcode": "0x52",
+        "field": "Lcom/jancar/sdk/media/IVIMedia$ArtImage;->mWidth"
+      },
+      {
+        "offset": 16,
+        "opcode": "0x52",
+        "field": "Lcom/jancar/sdk/media/IVIMedia$ArtImage;->mHeight"
+      },
+      {
+        "offset": 18,
+        "opcode": "0x54",
+        "field": "Lcom/jancar/sdk/media/IVIMedia$ArtImage;->mPixels"
+      },
+      {
+        "offset": 29,
+        "opcode": "0x78",
+        "call": "Lcom/jancar/services/media/IMedia;->setMediaInfo"
+      },
+      {
+        "offset": 34,
+        "opcode": "0x6e",
+        "call": "Landroid/os/RemoteException;->printStackTrace"
+      }
+    ]
+  },
+  {
+    "apk": "drivehome_com.jancar.music.apk",
+    "method": "Lcom/jancar/sdk/media/MediaManager$5;->onMediaChange",
+    "matches": [],
+    "instructions_selected": [
+      {
+        "offset": 1,
+        "opcode": "0x54",
+        "field": "Lcom/jancar/sdk/media/MediaManager$5;->this$0"
+      },
+      {
+        "offset": 22,
+        "opcode": "0x76",
+        "call": "Lcom/jancar/sdk/media/IVIMedia$MediaInfo;-><init>"
+      },
+      {
+        "offset": 25,
+        "opcode": "0x71",
+        "call": "Lcom/jancar/sdk/media/MediaManager;->access$2700"
+      }
+    ]
+  },
+  {
+    "apk": "drivehome_com.jancar.music.apk",
+    "method": "Lcom/jancar/sdk/media/MediaManager$5;->onPlayStateChange",
+    "matches": [],
+    "instructions_selected": [
+      {
+        "offset": 0,
+        "opcode": "0x54",
+        "field": "Lcom/jancar/sdk/media/MediaManager$5;->this$0"
+      },
+      {
+        "offset": 4,
+        "opcode": "0x70",
+        "call": "Lcom/jancar/sdk/media/IVIMedia$MediaState;-><init>"
+      },
+      {
+        "offset": 7,
+        "opcode": "0x71",
+        "call": "Lcom/jancar/sdk/media/MediaManager;->access$2800"
+      }
+    ]
+  },
+  {
+    "apk": "drivehome_com.jancar.radio.apk",
+    "method": "Lcom/jancar/sdk/media/MediaManager;->registerMediaInfoListener",
+    "matches": [],
+    "instructions_selected": [
+      {
+        "offset": 2,
+        "opcode": "0x54",
+        "field": "Lcom/jancar/sdk/media/MediaManager;->mMediaInfoListeners"
+      },
+      {
+        "offset": 6,
+        "opcode": "0x72",
+        "call": "Ljava/util/Set;->add"
+      },
+      {
+        "offset": 9,
+        "opcode": "0x70",
+        "call": "Lcom/jancar/sdk/media/MediaManager;->registerMediaInfoCallback"
+      }
+    ]
+  },
+  {
+    "apk": "drivehome_com.jancar.radio.apk",
+    "method": "Lcom/jancar/sdk/media/MediaManager;->requestMediaInfoAndStateEvent",
+    "matches": [],
+    "instructions_selected": [
+      {
+        "offset": 0,
+        "opcode": "0x54",
+        "field": "Lcom/jancar/sdk/media/MediaManager;->mMediaInterface"
+      },
+      {
+        "offset": 4,
+        "opcode": "0x72",
+        "call": "Lcom/jancar/services/media/IMedia;->requestMediaInfoAndStateEvent"
+      },
+      {
+        "offset": 9,
+        "opcode": "0x6e",
+        "call": "Landroid/os/RemoteException;->printStackTrace"
+      },
+      {
+        "offset": 13,
+        "opcode": "0x1a",
+        "string": "Service not connected"
+      },
+      {
+        "offset": 15,
+        "opcode": "0x71",
+        "call": "Lcom/jancar/sdk/utils/Logcat;->d"
+      }
+    ]
+  },
+  {
+    "apk": "drivehome_com.jancar.radio.apk",
+    "method": "Lcom/jancar/sdk/media/MediaManager;->setMediaInfo",
+    "matches": [],
+    "instructions_selected": [
+      {
+        "offset": 1,
+        "opcode": "0x54",
+        "field": "Lcom/jancar/sdk/media/MediaManager;->mMediaInterface"
+      },
+      {
+        "offset": 9,
+        "opcode": "0x70",
+        "call": "Lcom/jancar/sdk/media/IVIMedia$ArtImage;-><init>"
+      },
+      {
+        "offset": 12,
+        "opcode": "0x54",
+        "field": "Lcom/jancar/sdk/media/MediaManager;->mMediaInterface"
+      },
+      {
+        "offset": 14,
+        "opcode": "0x52",
+        "field": "Lcom/jancar/sdk/media/IVIMedia$ArtImage;->mWidth"
+      },
+      {
+        "offset": 16,
+        "opcode": "0x52",
+        "field": "Lcom/jancar/sdk/media/IVIMedia$ArtImage;->mHeight"
+      },
+      {
+        "offset": 18,
+        "opcode": "0x54",
+        "field": "Lcom/jancar/sdk/media/IVIMedia$ArtImage;->mPixels"
+      },
+      {
+        "offset": 29,
+        "opcode": "0x78",
+        "call": "Lcom/jancar/services/media/IMedia;->setMediaInfo"
+      },
+      {
+        "offset": 34,
+        "opcode": "0x6e",
+        "call": "Landroid/os/RemoteException;->printStackTrace"
+      }
+    ]
+  },
+  {
+    "apk": "drivehome_com.jancar.radio.apk",
+    "method": "Lcom/jancar/sdk/media/MediaManager$5;->onMediaChange",
+    "matches": [],
+    "instructions_selected": [
+      {
+        "offset": 1,
+        "opcode": "0x54",
+        "field": "Lcom/jancar/sdk/media/MediaManager$5;->this$0"
+      },
+      {
+        "offset": 22,
+        "opcode": "0x76",
+        "call": "Lcom/jancar/sdk/media/IVIMedia$MediaInfo;-><init>"
+      },
+      {
+        "offset": 25,
+        "opcode": "0x71",
+        "call": "Lcom/jancar/sdk/media/MediaManager;->access$2700"
+      }
+    ]
+  },
+  {
+    "apk": "drivehome_com.jancar.radio.apk",
+    "method": "Lcom/jancar/sdk/media/MediaManager$5;->onPlayStateChange",
+    "matches": [],
+    "instructions_selected": [
+      {
+        "offset": 0,
+        "opcode": "0x54",
+        "field": "Lcom/jancar/sdk/media/MediaManager$5;->this$0"
+      },
+      {
+        "offset": 4,
+        "opcode": "0x70",
+        "call": "Lcom/jancar/sdk/media/IVIMedia$MediaState;-><init>"
+      },
+      {
+        "offset": 7,
+        "opcode": "0x71",
+        "call": "Lcom/jancar/sdk/media/MediaManager;->access$2800"
+      }
+    ]
+  },
+  {
+    "apk": "drivehome_com.jancar.bluetooth.apk",
+    "method": "Lcom/jancar/sdk/media/MediaManager;->registerMediaInfoListener",
+    "matches": [],
+    "instructions_selected": [
+      {
+        "offset": 2,
+        "opcode": "0x54",
+        "field": "Lcom/jancar/sdk/media/MediaManager;->mMediaInfoListeners"
+      },
+      {
+        "offset": 6,
+        "opcode": "0x72",
+        "call": "Ljava/util/Set;->add"
+      },
+      {
+        "offset": 9,
+        "opcode": "0x70",
+        "call": "Lcom/jancar/sdk/media/MediaManager;->registerMediaInfoCallback"
+      }
+    ]
+  },
+  {
+    "apk": "drivehome_com.jancar.bluetooth.apk",
+    "method": "Lcom/jancar/sdk/media/MediaManager;->requestMediaInfoAndStateEvent",
+    "matches": [],
+    "instructions_selected": [
+      {
+        "offset": 0,
+        "opcode": "0x54",
+        "field": "Lcom/jancar/sdk/media/MediaManager;->mMediaInterface"
+      },
+      {
+        "offset": 4,
+        "opcode": "0x72",
+        "call": "Lcom/jancar/services/media/IMedia;->requestMediaInfoAndStateEvent"
+      },
+      {
+        "offset": 9,
+        "opcode": "0x6e",
+        "call": "Landroid/os/RemoteException;->printStackTrace"
+      },
+      {
+        "offset": 13,
+        "opcode": "0x1a",
+        "string": "Service not connected"
+      },
+      {
+        "offset": 15,
+        "opcode": "0x71",
+        "call": "Lcom/jancar/sdk/utils/Logcat;->d"
+      }
+    ]
+  },
+  {
+    "apk": "drivehome_com.jancar.bluetooth.apk",
+    "method": "Lcom/jancar/sdk/media/MediaManager;->setMediaInfo",
+    "matches": [],
+    "instructions_selected": [
+      {
+        "offset": 1,
+        "opcode": "0x54",
+        "field": "Lcom/jancar/sdk/media/MediaManager;->mMediaInterface"
+      },
+      {
+        "offset": 9,
+        "opcode": "0x70",
+        "call": "Lcom/jancar/sdk/media/IVIMedia$ArtImage;-><init>"
+      },
+      {
+        "offset": 12,
+        "opcode": "0x54",
+        "field": "Lcom/jancar/sdk/media/MediaManager;->mMediaInterface"
+      },
+      {
+        "offset": 14,
+        "opcode": "0x52",
+        "field": "Lcom/jancar/sdk/media/IVIMedia$ArtImage;->mWidth"
+      },
+      {
+        "offset": 16,
+        "opcode": "0x52",
+        "field": "Lcom/jancar/sdk/media/IVIMedia$ArtImage;->mHeight"
+      },
+      {
+        "offset": 18,
+        "opcode": "0x54",
+        "field": "Lcom/jancar/sdk/media/IVIMedia$ArtImage;->mPixels"
+      },
+      {
+        "offset": 29,
+        "opcode": "0x78",
+        "call": "Lcom/jancar/services/media/IMedia;->setMediaInfo"
+      },
+      {
+        "offset": 34,
+        "opcode": "0x6e",
+        "call": "Landroid/os/RemoteException;->printStackTrace"
+      }
+    ]
+  },
+  {
+    "apk": "drivehome_com.jancar.bluetooth.apk",
+    "method": "Lcom/jancar/sdk/media/MediaManager$5;->onMediaChange",
+    "matches": [],
+    "instructions_selected": [
+      {
+        "offset": 1,
+        "opcode": "0x54",
+        "field": "Lcom/jancar/sdk/media/MediaManager$5;->this$0"
+      },
+      {
+        "offset": 22,
+        "opcode": "0x76",
+        "call": "Lcom/jancar/sdk/media/IVIMedia$MediaInfo;-><init>"
+      },
+      {
+        "offset": 25,
+        "opcode": "0x71",
+        "call": "Lcom/jancar/sdk/media/MediaManager;->access$2700"
+      }
+    ]
+  },
+  {
+    "apk": "drivehome_com.jancar.bluetooth.apk",
+    "method": "Lcom/jancar/sdk/media/MediaManager$5;->onPlayStateChange",
+    "matches": [],
+    "instructions_selected": [
+      {
+        "offset": 0,
+        "opcode": "0x54",
+        "field": "Lcom/jancar/sdk/media/MediaManager$5;->this$0"
+      },
+      {
+        "offset": 4,
+        "opcode": "0x70",
+        "call": "Lcom/jancar/sdk/media/IVIMedia$MediaState;-><init>"
+      },
+      {
+        "offset": 7,
+        "opcode": "0x71",
+        "call": "Lcom/jancar/sdk/media/MediaManager;->access$2800"
+      }
+    ]
+  },
+  {
+    "apk": "recovery_ivi-services.apk",
+    "method": "Lcom/jancar/services/media/MediaCtrl;->requestMediaInfoAndStateEvent",
+    "matches": [],
+    "instructions_selected": [
+      {
+        "offset": 0,
+        "opcode": "0x71",
+        "call": "Lorg/greenrobot/eventbus/EventBus;->getDefault"
+      },
+      {
+        "offset": 8,
+        "opcode": "0x70",
+        "call": "Lcom/jancar/services/media/MediaService$EventMediaControl;-><init>"
+      },
+      {
+        "offset": 11,
+        "opcode": "0x6e",
+        "call": "Lorg/greenrobot/eventbus/EventBus;->post"
+      }
+    ]
+  },
+  {
+    "apk": "recovery_ivi-services.apk",
+    "method": "Lcom/jancar/services/media/MediaCtrl;->setMediaInfo",
+    "matches": [],
+    "instructions_selected": [
+      {
+        "offset": 2,
+        "opcode": "0x71",
+        "call": "Lcom/jancar/sdk/system/IVIConfig;->getMediaChangeMinTime"
+      },
+      {
+        "offset": 21,
+        "opcode": "0x76",
+        "call": "Lcom/jancar/sdk/media/IVIMedia$MediaInfo;-><init>"
+      },
+      {
+        "offset": 24,
+        "opcode": "0x62",
+        "field": "Lcom/jancar/services/media/MediaCtrl;->sMediaInfo"
+      },
+      {
+        "offset": 26,
+        "opcode": "0x6e",
+        "call": "Lcom/jancar/sdk/media/IVIMedia$MediaInfo;->equals"
+      },
+      {
+        "offset": 34,
+        "opcode": "0x70",
+        "call": "Ljava/lang/StringBuilder;-><init>"
+      },
+      {
+        "offset": 37,
+        "opcode": "0x1a",
+        "string": "mediaInfo is not changed:"
+      },
+      {
+        "offset": 39,
+        "opcode": "0x6e",
+        "call": "Ljava/lang/StringBuilder;->append"
+      },
+      {
+        "offset": 43,
+        "opcode": "0x6e",
+        "call": "Lcom/jancar/sdk/media/IVIMedia$MediaInfo;->toString"
+      },
+      {
+        "offset": 47,
+        "opcode": "0x6e",
+        "call": "Ljava/lang/StringBuilder;->append"
+      },
+      {
+        "offset": 51,
+        "opcode": "0x6e",
+        "call": "Ljava/lang/StringBuilder;->toString"
+      },
+      {
+        "offset": 55,
+        "opcode": "0x71",
+        "call": "Lcom/jancar/sdk/utils/Logcat;->w"
+      },
+      {
+        "offset": 59,
+        "opcode": "0x69",
+        "field": "Lcom/jancar/services/media/MediaCtrl;->sMediaInfo"
+      },
+      {
+        "offset": 61,
+        "opcode": "0x71",
+        "call": "Lorg/greenrobot/eventbus/EventBus;->getDefault"
+      },
+      {
+        "offset": 65,
+        "opcode": "0x6e",
+        "call": "Lorg/greenrobot/eventbus/EventBus;->post"
+      }
+    ]
+  },
+  {
+    "apk": "recovery_ivi-services.apk",
+    "method": "Lcom/jancar/services/media/MediaCtrl;->setMediaInfo",
+    "matches": [],
+    "instructions_selected": [
+      {
+        "offset": 3,
+        "opcode": "0x70",
+        "call": "Lcom/jancar/sdk/media/IVIMedia$ArtImage;-><init>"
+      },
+      {
+        "offset": 6,
+        "opcode": "0x52",
+        "field": "Lcom/jancar/sdk/media/IVIMedia$ArtImage;->mWidth"
+      },
+      {
+        "offset": 8,
+        "opcode": "0x52",
+        "field": "Lcom/jancar/sdk/media/IVIMedia$ArtImage;->mHeight"
+      },
+      {
+        "offset": 10,
+        "opcode": "0x54",
+        "field": "Lcom/jancar/sdk/media/IVIMedia$ArtImage;->mPixels"
+      },
+      {
+        "offset": 19,
+        "opcode": "0x77",
+        "call": "Lcom/jancar/services/media/MediaCtrl;->setMediaInfo"
+      }
+    ]
+  },
+  {
+    "apk": "recovery_ivi-services.apk",
+    "method": "Lcom/jancar/sdk/media/MediaManager;->registerMediaInfoListener",
+    "matches": [],
+    "instructions_selected": [
+      {
+        "offset": 2,
+        "opcode": "0x54",
+        "field": "Lcom/jancar/sdk/media/MediaManager;->mMediaInfoListeners"
+      },
+      {
+        "offset": 6,
+        "opcode": "0x72",
+        "call": "Ljava/util/Set;->add"
+      },
+      {
+        "offset": 9,
+        "opcode": "0x70",
+        "call": "Lcom/jancar/sdk/media/MediaManager;->registerMediaInfoCallback"
+      }
+    ]
+  },
+  {
+    "apk": "recovery_ivi-services.apk",
+    "method": "Lcom/jancar/sdk/media/MediaManager;->requestMediaInfoAndStateEvent",
+    "matches": [],
+    "instructions_selected": [
+      {
+        "offset": 0,
+        "opcode": "0x54",
+        "field": "Lcom/jancar/sdk/media/MediaManager;->mMediaInterface"
+      },
+      {
+        "offset": 4,
+        "opcode": "0x72",
+        "call": "Lcom/jancar/services/media/IMedia;->requestMediaInfoAndStateEvent"
+      },
+      {
+        "offset": 9,
+        "opcode": "0x6e",
+        "call": "Landroid/os/RemoteException;->printStackTrace"
+      },
+      {
+        "offset": 13,
+        "opcode": "0x1a",
+        "string": "Service not connected"
+      },
+      {
+        "offset": 15,
+        "opcode": "0x71",
+        "call": "Lcom/jancar/sdk/utils/Logcat;->d"
+      }
+    ]
+  },
+  {
+    "apk": "recovery_ivi-services.apk",
+    "method": "Lcom/jancar/sdk/media/MediaManager;->setMediaInfo",
+    "matches": [],
+    "instructions_selected": [
+      {
+        "offset": 1,
+        "opcode": "0x54",
+        "field": "Lcom/jancar/sdk/media/MediaManager;->mMediaInterface"
+      },
+      {
+        "offset": 9,
+        "opcode": "0x70",
+        "call": "Lcom/jancar/sdk/media/IVIMedia$ArtImage;-><init>"
+      },
+      {
+        "offset": 12,
+        "opcode": "0x54",
+        "field": "Lcom/jancar/sdk/media/MediaManager;->mMediaInterface"
+      },
+      {
+        "offset": 14,
+        "opcode": "0x52",
+        "field": "Lcom/jancar/sdk/media/IVIMedia$ArtImage;->mWidth"
+      },
+      {
+        "offset": 16,
+        "opcode": "0x52",
+        "field": "Lcom/jancar/sdk/media/IVIMedia$ArtImage;->mHeight"
+      },
+      {
+        "offset": 18,
+        "opcode": "0x54",
+        "field": "Lcom/jancar/sdk/media/IVIMedia$ArtImage;->mPixels"
+      },
+      {
+        "offset": 29,
+        "opcode": "0x78",
+        "call": "Lcom/jancar/services/media/IMedia;->setMediaInfo"
+      },
+      {
+        "offset": 34,
+        "opcode": "0x6e",
+        "call": "Landroid/os/RemoteException;->printStackTrace"
+      }
+    ]
+  },
+  {
+    "apk": "recovery_ivi-services.apk",
+    "method": "Lcom/jancar/sdk/media/MediaManager$5;->onMediaChange",
+    "matches": [],
+    "instructions_selected": [
+      {
+        "offset": 1,
+        "opcode": "0x54",
+        "field": "Lcom/jancar/sdk/media/MediaManager$5;->this$0"
+      },
+      {
+        "offset": 22,
+        "opcode": "0x76",
+        "call": "Lcom/jancar/sdk/media/IVIMedia$MediaInfo;-><init>"
+      },
+      {
+        "offset": 25,
+        "opcode": "0x71",
+        "call": "Lcom/jancar/sdk/media/MediaManager;->access$2700"
+      }
+    ]
+  },
+  {
+    "apk": "recovery_ivi-services.apk",
+    "method": "Lcom/jancar/sdk/media/MediaManager$5;->onPlayStateChange",
+    "matches": [],
+    "instructions_selected": [
+      {
+        "offset": 0,
+        "opcode": "0x54",
+        "field": "Lcom/jancar/sdk/media/MediaManager$5;->this$0"
+      },
+      {
+        "offset": 4,
+        "opcode": "0x70",
+        "call": "Lcom/jancar/sdk/media/IVIMedia$MediaState;-><init>"
+      },
+      {
+        "offset": 7,
+        "opcode": "0x71",
+        "call": "Lcom/jancar/sdk/media/MediaManager;->access$2800"
+      }
+    ]
+  },
+  {
+    "apk": "recovery_ivi-services.apk",
+    "method": "Lcom/jancar/services/media/MediaService$2;->requestMediaInfoAndStateEvent",
+    "matches": [],
+    "instructions_selected": [
+      {
+        "offset": 0,
+        "opcode": "0x71",
+        "call": "Lcom/jancar/services/media/MediaCtrl;->requestMediaInfoAndStateEvent"
+      }
+    ]
+  },
+  {
+    "apk": "recovery_ivi-services.apk",
+    "method": "Lcom/jancar/services/media/MediaService$2;->setMediaInfo",
+    "matches": [],
+    "instructions_selected": [
+      {
+        "offset": 0,
+        "opcode": "0x77",
+        "call": "Lcom/jancar/services/media/MediaCtrl;->setMediaInfo"
+      }
+    ]
+  }
+]

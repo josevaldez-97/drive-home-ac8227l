@@ -1,0 +1,501 @@
+--- v3.1/app\src\main\AndroidManifest.xml
++++ v3.2/app\src\main\AndroidManifest.xml
+@@ -1,6 +1,8 @@
+ <?xml version="1.0" encoding="utf-8"?>
+ <manifest xmlns:android="http://schemas.android.com/apk/res/android">
+     <uses-permission android:name="android.permission.ACCESS_FINE_LOCATION" />
++    <uses-permission android:name="android.permission.BLUETOOTH" android:maxSdkVersion="30" />
++    <uses-feature android:name="android.hardware.bluetooth" android:required="false" />
+     <uses-feature android:name="android.hardware.location.gps" android:required="false" />
+     <application
+         android:label="@string/app_name"
+@@ -26,5 +28,11 @@
+                 <category android:name="android.intent.category.DEFAULT" />
+             </intent-filter>
+         </activity>
++        <!-- New component, disabled by default. Never inherits the old v2.1 listener identity. -->
++        <service android:name=".OemSessionAccessService" android:label="Consulta multimedia de Drive Home"
++            android:enabled="false" android:exported="true"
++            android:permission="android.permission.BIND_NOTIFICATION_LISTENER_SERVICE">
++            <intent-filter><action android:name="android.service.notification.NotificationListenerService" /></intent-filter>
++        </service>
+     </application>
+ </manifest>
+--- v3.1/app\src\main\java\com\ac8227l\drivehome\NativeDriveActivity.java
++++ v3.2/app\src\main\java\com\ac8227l\drivehome\NativeDriveActivity.java
+@@ -29,7 +29,7 @@
+ /** Real Android controls, separated artwork and live state. No WebView/remote content. */
+ public class NativeDriveActivity extends Activity {
+  protected ConfigStore config;protected OemIntegration oem;private GpsSpeed gps;
+- private AlertDialog activeDialog;
++ private AlertDialog activeDialog;private OemDiagnostics diagnostics;
+  private void dismissTransientDialog(){if(activeDialog!=null){activeDialog.dismiss();activeDialog=null;}}
+  private FavoriteStore favorites;private boolean favoritesOnly,homeEntry,packagesWatching;
+  private final BroadcastReceiver packageChanges=new BroadcastReceiver(){@Override public void onReceive(Context c,Intent i){apps.invalidateIcons();refreshApps();}};
+@@ -47,7 +47,7 @@
+  private final Runnable tick=new Runnable(){public void run(){updateClock();if(resumed)ui.postDelayed(this,60000-System.currentTimeMillis()%60000);}};
+  private final Runnable renderLater=()->{if(ready)render();};
+  @Override public void onCreate(Bundle b){
+-  super.onCreate(b);createdAt=SystemClock.elapsedRealtime();config=new ConfigStore(this);wallpapers=new WallpaperStore(this);theme=config.theme();oem=new OemIntegration(this);apps=new AppRepository(this);
++  super.onCreate(b);createdAt=SystemClock.elapsedRealtime();config=new ConfigStore(this);wallpapers=new WallpaperStore(this);theme=config.theme();oem=new OemIntegration(this);diagnostics=new OemDiagnostics(this,oem);apps=new AppRepository(this);
+   favorites=new FavoriteStore(this);homeEntry=HomeController.isHomeIntent(getIntent())||(b!=null&&b.getBoolean("home_entry_v3"));
+   gps=new GpsSpeed(this,s->{try{JSONObject j=new JSONObject(s);gpsStatus=j.optString("status","Sin señal GPS");speed=j.has("kmh")?String.valueOf(j.getInt("kmh")):"—";updateGps();}catch(Exception ignored){}});
+   gpsEnabled=config.gpsEnabled();gps.request(gpsEnabled);
+@@ -59,10 +59,10 @@
+  private void refreshApps(){apps.load(rows->{if(!fixtureMode){inventory=rows;if(screen==1){if(pageHost!=null)filterApps(false);else showApps();}}});}
+  @Override protected void onStart(){super.onStart();if(!packagesWatching){IntentFilter f=new IntentFilter();f.addAction(Intent.ACTION_PACKAGE_ADDED);f.addAction(Intent.ACTION_PACKAGE_REMOVED);f.addAction(Intent.ACTION_PACKAGE_CHANGED);f.addAction(Intent.ACTION_PACKAGE_REPLACED);f.addDataScheme("package");registerReceiver(packageChanges,f);packagesWatching=true;}refreshApps();}
+  @Override protected void onStop(){if(packagesWatching){unregisterReceiver(packageChanges);packagesWatching=false;}super.onStop();}
+- @Override protected void onNewIntent(Intent intent){super.onNewIntent(intent);setIntent(intent);if(HomeController.isHomeIntent(intent))homeEntry=true;if(HomeController.isEntry(intent)){dismissTransientDialog();if(screen==2)cancelSettings();else home();}}
+- @Override protected void onResume(){super.onResume();resumed=true;gps.resume();ui.removeCallbacks(tick);ui.post(tick);if(screen==1)refreshApps();if(root!=null){root.requestLayout();root.postInvalidate();}}
+- @Override protected void onPause(){resumed=false;ui.removeCallbacks(tick);gps.pause();super.onPause();}
+- @Override protected void onDestroy(){dismissTransientDialog();if(drawer!=null)drawer.dispose();ui.removeCallbacksAndMessages(null);root.removeCallbacks(renderLater);gps.pause();apps.close();wallpapers.close();art.clear();super.onDestroy();}
++ @Override protected void onNewIntent(Intent intent){super.onNewIntent(intent);setIntent(intent);if(HomeController.isHomeIntent(intent))homeEntry=true;if(HomeController.isEntry(intent)){diagnostics.close();dismissTransientDialog();if(screen==2)cancelSettings();else home();}}
++ @Override protected void onResume(){super.onResume();resumed=true;oem.onHostResumed();diagnostics.onResume();gps.resume();ui.removeCallbacks(tick);ui.post(tick);if(screen==1)refreshApps();if(root!=null){root.requestLayout();root.postInvalidate();}}
++ @Override protected void onPause(){oem.onHostPaused();diagnostics.onPause();resumed=false;ui.removeCallbacks(tick);gps.pause();super.onPause();}
++ @Override protected void onDestroy(){diagnostics.close();dismissTransientDialog();if(drawer!=null)drawer.dispose();ui.removeCallbacksAndMessages(null);root.removeCallbacks(renderLater);gps.pause();apps.close();wallpapers.close();art.clear();super.onDestroy();}
+  @Override public void onRequestPermissionsResult(int c,String[] p,int[] r){super.onRequestPermissionsResult(c,p,r);if(c==41)gps.permissionResult(r.length>0&&r[0]==android.content.pm.PackageManager.PERMISSION_GRANTED);}
+  @Override public void onBackPressed(){switch(HomeController.back(screen,homeEntry||isDefaultHome())){case CANCEL_SETTINGS:cancelSettings();break;case HOME:home();break;case JANCAR:openTarget("jancar");break;case STAY:break;}}
+  @Override protected void onSaveInstanceState(Bundle state){super.onSaveInstanceState(state);state.putBoolean("home_entry_v3",homeEntry);if(draft!=null){state.putString("draft_v22",draft.encode());state.putInt("settings_tab",settingsTab);state.putString("pending_wallpaper",pendingWallpaper);}}
+@@ -202,7 +202,8 @@
+    button("Ajustes de Android","settings",28,350,315,54,()->openTarget("settings"));
+    button(gpsEnabled?"Desactivar GPS automático":"Activar GPS automático","gps",355,350,315,54,this::toggleGps);
+    button("Volver al inicio","home-admin",682,350,315,54,this::cancelSettings);
+-   adminGps=text(gpsStatus,17,28,423,960,42);updateGps();
++   adminGps=text(gpsStatus,17,28,423,630,42);updateGps();
++   button("Integración con Jancar","oem-diagnostics",682,423,315,48,()->diagnostics.open());
+   }
+   button("Cancelar","cancel",28,522,140,54,this::cancelSettings);
+   button("Restaurar fondo de Drive Home","wall-reset",286,522,358,54,()->{draft.wallpaper="theme";settingsTab=1;drawSettings();});
+--- /dev/null
++++ v3.2/app\src\main\java\com\ac8227l\drivehome\OemBluetoothProbe.java
+@@ -0,0 +1,43 @@
++package com.ac8227l.drivehome;
++import android.Manifest;
++import android.bluetooth.*;
++import android.content.Context;
++import android.content.pm.PackageManager;
++import android.os.Build;
++/** Read-only Android stack snapshot. Never enumerates devices, names, addresses or phonebook. */
++final class OemBluetoothProbe {
++ interface Source {boolean permitted();boolean present();int state();int profile(int profile);}
++ static final class Snapshot {
++  final String status;final Integer adapterState,a2dp,headset;
++  Snapshot(String s,Integer a,Integer b,Integer h){status=s;adapterState=a;a2dp=b;headset=h;}
++  private static String profileName(Integer n){if(n==null)return "no consultado";switch(n){case BluetoothProfile.STATE_CONNECTED:return "conectado";case BluetoothProfile.STATE_CONNECTING:return "conectando";case BluetoothProfile.STATE_DISCONNECTING:return "desconectando";case BluetoothProfile.STATE_DISCONNECTED:return "desconectado";default:return "desconocido";}}
++  String describe(){return "Bluetooth Android: "+status+"\nA2DP: "+profileName(a2dp)+" · HFP: "+profileName(headset)+"\nLa pila Android puede diferir del módulo Bluetooth de Jancar.";}
++ }
++ static Snapshot read(Source source){
++  try{
++   if(!source.permitted())return new Snapshot("sin permiso de consulta",null,null,null);
++   if(!source.present())return new Snapshot("adaptador no expuesto",null,null,null);
++   int state=source.state();
++   if(state!=BluetoothAdapter.STATE_ON)return new Snapshot(state==BluetoothAdapter.STATE_OFF?"apagado":state==BluetoothAdapter.STATE_TURNING_ON?"encendiéndose":state==BluetoothAdapter.STATE_TURNING_OFF?"apagándose":"estado desconocido",state,null,null);
++   return new Snapshot("encendido",state,source.profile(BluetoothProfile.A2DP),source.profile(BluetoothProfile.HEADSET));
++  }catch(SecurityException e){return new Snapshot("acceso denegado",null,null,null);}catch(RuntimeException e){return new Snapshot("consulta no disponible",null,null,null);}
++ }
++ // The compileSdk34 annotation requires CONNECT; API27-30 uses the legacy BLUETOOTH permission.
++ // Keep the suppression on this legacy call only, and reject modern SDKs and revoked permission.
++ @android.annotation.SuppressLint("MissingPermission")
++ private static int legacyProfile(Context c,BluetoothAdapter adapter,int profile){
++  if(Build.VERSION.SDK_INT>=31||c.checkSelfPermission(Manifest.permission.BLUETOOTH)!=PackageManager.PERMISSION_GRANTED)throw new SecurityException("Legacy Bluetooth query denied");
++  return adapter.getProfileConnectionState(profile);
++ }
++ static Snapshot read(Context c){
++  if(Build.VERSION.SDK_INT>=31)return new Snapshot("consulta no implementada para Android31+",null,null,null);
++  return read(new Source(){
++  BluetoothAdapter adapter;
++  public boolean permitted(){return c.checkSelfPermission(Manifest.permission.BLUETOOTH)==PackageManager.PERMISSION_GRANTED;}
++  public boolean present(){BluetoothManager m=(BluetoothManager)c.getSystemService(Context.BLUETOOTH_SERVICE);adapter=m==null?null:m.getAdapter();return adapter!=null;}
++  public int state(){return adapter.getState();}public int profile(int p){
++   // Check at the call site too: permission may have changed since the snapshot began.
++   return legacyProfile(c,adapter,p);
++  }
++ });}
++}
+--- /dev/null
++++ v3.2/app\src\main\java\com\ac8227l\drivehome\OemDiagnostics.java
+@@ -0,0 +1,46 @@
++package com.ac8227l.drivehome;
++import android.app.*;
++import android.content.*;
++import android.graphics.Color;
++import android.widget.*;
++/** Separate diagnostics, not part of any HOME renderer. No metadata saved to disk or logcat. */
++final class OemDiagnostics {
++ private final Activity activity;private final OemIntegration integration;private final OemMediaObserver media;
++ private AlertDialog dialog,consentDialog;private TextView content;private boolean resumed;private int generation;
++ OemDiagnostics(Activity a,OemIntegration i){activity=a;integration=i;media=new OemMediaObserver(a,this::render);}
++ void open(){
++  if(dialog!=null&&dialog.isShowing())return;
++  generation++;
++  content=new TextView(activity);content.setTextColor(Color.WHITE);content.setTextSize(16);content.setPadding(24,12,24,12);
++  ScrollView scroll=new ScrollView(activity);scroll.addView(content);
++  dialog=new AlertDialog.Builder(activity).setTitle("Integración con Jancar · consulta").setView(scroll).setPositiveButton("Cerrar",null).setNegativeButton("Actualizar",null).setNeutralButton("Acceso a sesiones…",null).create();
++  final AlertDialog opened=dialog;dialog.setOnDismissListener(d->{generation++;media.stop();if(consentDialog!=null)consentDialog.dismiss();content=null;dialog=null;});dialog.show();
++  dialog.getButton(AlertDialog.BUTTON_NEGATIVE).setOnClickListener(v->{if(resumed&&dialog==opened&&opened.isShowing()){media.refresh();render();}});
++  dialog.getButton(AlertDialog.BUTTON_NEUTRAL).setOnClickListener(v->{if(resumed&&dialog==opened&&opened.isShowing())accessOptions();});
++  if(resumed)media.start();render();
++ }
++ void onResume(){resumed=true;if(dialog!=null&&dialog.isShowing())media.start();}
++ void onPause(){generation++;if(consentDialog!=null)consentDialog.dismiss();resumed=false;media.stop();render();}
++ void close(){if(consentDialog!=null){consentDialog.dismiss();consentDialog=null;}if(dialog!=null)dialog.dismiss();media.stop();}
++ private void render(){
++  if(content==null)return;if(!resumed){content.setText("Consulta pausada. Se actualizará al volver a Drive Home.");return;}
++  StringBuilder b=new StringBuilder("Solo lectura · sin comandos multimedia ni del vehículo\n\n");
++  for(String k:new String[]{"radio","music","bluetooth","jancar"})b.append(k.equals("radio")?"Radio FM":k.equals("music")?"Música":k.equals("bluetooth")?"Bluetooth":"Jancar").append(": ").append(OemEntryProbe.inspect(integration,k,"")).append("\n\n");
++  OemNavigationState.Return returned=integration.navigation.lastReturn();
++  b.append(returned==null?"Retorno de aplicaciones: aún no observado":("Retorno a Drive Home observado tras abrir "+returned.launched.flattenToShortString()+". No prueba qué pantalla estuvo visible fuera de la app.")).append("\n\n");
++  b.append(OemBluetoothProbe.read(activity).describe()).append("\n\n").append(media.status());
++  for(OemMediaSnapshot row:media.snapshots())b.append("\n\n").append(row.describe());
++  b.append("\n\nNo se deduce reproducción, conexión telefónica o independencia de Jancar de la sola existencia de procesos o servicios.");content.setText(b);
++ }
++ private boolean active(int epoch){return epoch==generation&&resumed&&dialog!=null&&dialog.isShowing();}
++ private void accessOptions(){
++  final int expected=generation;if(!active(expected))return;
++  String[] options={"Preparar consulta opcional","Abrir acceso en Android","Desactivar consulta opcional"};
++  consentDialog=new AlertDialog.Builder(activity).setTitle("Acceso especial opcional").setItems(options,(d,index)->{
++   if(!active(expected))return;
++   if(index==0){consentDialog=new AlertDialog.Builder(activity).setTitle("Consulta de sesiones Android").setMessage("Android permitiría recibir notificaciones, aunque Drive Home no analiza ni guarda su contenido. Esta consulta solo lee sesiones multimedia de Jancar. Preparar habilita únicamente el servicio propio; el acceso debe concederse manualmente en Android. No se activa automáticamente.").setNegativeButton("Cancelar",null).setPositiveButton("Preparar",(dd,w)->{if(!active(expected))return;if(!media.setOptIn(true))Toast.makeText(activity,"No disponible; no se habilitó la consulta",Toast.LENGTH_LONG).show();render();}).show();}
++   else if(index==1){if(!media.optedIn()){Toast.makeText(activity,"Primero revisá y aceptá Preparar consulta opcional",Toast.LENGTH_LONG).show();return;}try{activity.startActivity(new Intent(android.provider.Settings.ACTION_NOTIFICATION_LISTENER_SETTINGS));}catch(ActivityNotFoundException|SecurityException e){Toast.makeText(activity,"Android no ofrece esta pantalla",Toast.LENGTH_LONG).show();}}
++   else{if(!media.setOptIn(false))Toast.makeText(activity,"No se pudo desactivar la consulta",Toast.LENGTH_LONG).show();render();}
++  }).setNegativeButton("Cancelar",null).show();
++ }
++}
+--- /dev/null
++++ v3.2/app\src\main\java\com\ac8227l\drivehome\OemEntryProbe.java
+@@ -0,0 +1,11 @@
++package com.ac8227l.drivehome;
++import android.content.Intent;
++/** Availability is not proof of audible playback or of an activity rendering correctly. */
++final class OemEntryProbe {
++ static String inspect(OemIntegration integration,String key,String configured){
++  try{Intent i=integration.resolve(key,configured);return i.getComponent().flattenToShortString()+" · entrada pública disponible";}
++  catch(android.content.pm.PackageManager.NameNotFoundException e){return "No instalada o entrada ausente";}
++  catch(SecurityException e){return "Entrada desactivada, privada o sin permiso";}
++  catch(Exception e){return "Sin entrada pública disponible";}
++ }
++}
+--- v3.1/app\src\main\java\com\ac8227l\drivehome\OemIntegration.java
++++ v3.2/app\src\main\java\com\ac8227l\drivehome\OemIntegration.java
+@@ -9,6 +9,9 @@
+ /** Public entry activities only. No OEM SDK, broadcasts, extras or vehicle commands. */
+ public final class OemIntegration {
+     private final Activity activity;
++    final OemNavigationState navigation=new OemNavigationState();
++    void onHostPaused(){navigation.paused(android.os.SystemClock.elapsedRealtime());}
++    void onHostResumed(){navigation.resumed(android.os.SystemClock.elapsedRealtime());}
+     public OemIntegration(Activity activity) { this.activity = activity; }
+     public static String defaultTarget(String key) {
+         switch (key) {
+@@ -29,10 +32,10 @@
+         ActivityInfo info = pm.getActivityInfo(intent.getComponent(), 0);
+         if (!info.exported || !info.enabled || !info.applicationInfo.enabled)
+             throw new SecurityException("Componente no exportado o desactivado");
+-        if (info.permission != null && pm.checkPermission(info.permission, activity.getPackageName()) != PackageManager.PERMISSION_GRANTED)
++        if (info.permission != null && !info.permission.isEmpty() && pm.checkPermission(info.permission, activity.getPackageName()) != PackageManager.PERMISSION_GRANTED)
+             throw new SecurityException("Permiso requerido no disponible");
+     }
+-    public void open(String key, String configured) throws Exception {
++    public Intent resolve(String key, String configured) throws Exception {
+         // YouTube and recovery always use known official packages; never a browser substitute.
+         String target = "youtube".equals(key) || "jancar".equals(key) ? defaultTarget(key) : configured;
+         if (target == null || target.trim().isEmpty()) target = defaultTarget(key);
+@@ -45,17 +48,25 @@
+             intent = activity.getPackageManager().getLaunchIntentForPackage(target);
+         }
+         check(intent);
++        return intent;
++    }
++    public void open(String key,String configured) throws Exception {
++        Intent intent=resolve(key,configured);
+         intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
++        launch(intent);
++    }
++    private void launch(Intent intent){
+         activity.startActivity(intent);
++        navigation.launched(intent.getComponent());
+     }
+     public void openPackage(String pkg) throws Exception {
+         Intent intent = activity.getPackageManager().getLaunchIntentForPackage(pkg);
+         check(intent);
+         intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_RESET_TASK_IF_NEEDED);
+-        activity.startActivity(intent);
++        launch(intent);
+     }
+     public void openComponent(ComponentName component) throws Exception {
+         Intent intent=Intent.makeMainActivity(component);check(intent);
+-        intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_RESET_TASK_IF_NEEDED);activity.startActivity(intent);
++        intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_RESET_TASK_IF_NEEDED);launch(intent);
+     }
+ }
+--- /dev/null
++++ v3.2/app\src\main\java\com\ac8227l\drivehome\OemMediaObserver.java
+@@ -0,0 +1,66 @@
++package com.ac8227l.drivehome;
++import android.app.ActivityManager;
++import android.content.*;
++import android.content.pm.PackageManager;
++import android.media.session.*;
++import android.os.*;
++import java.util.*;
++/** Read-only public MediaController adapter. No transport, media keys, OEM Binder or polling. */
++final class OemMediaObserver {
++ private final Context context;private final MediaSessionManager manager;private final ComponentName access;
++ private final Handler main=new Handler(Looper.getMainLooper());private final Runnable changed;
++ private boolean running,registered;private String status="Consulta de sesiones desactivada";
++ private final List<Handle> handles=new ArrayList<>();private List<OemMediaSnapshot> snapshots=Collections.emptyList();
++ private final Set<MediaSession.Token> destroyed=new HashSet<>();
++ private final MediaSessionManager.OnActiveSessionsChangedListener sessionChanges=controllers->refresh();
++ private final Runnable availability=()->main.post(this::refresh);
++ OemMediaObserver(Context c,Runnable changed){context=c.getApplicationContext();this.changed=changed;manager=(MediaSessionManager)c.getSystemService(Context.MEDIA_SESSION_SERVICE);access=new ComponentName(context,OemSessionAccessService.class);}
++ boolean optedIn(){return context.getSharedPreferences("oem_integration_v32",0).getBoolean("session_consent",false);}
++ boolean supported(){ActivityManager a=(ActivityManager)context.getSystemService(Context.ACTIVITY_SERVICE);return Build.VERSION.SDK_INT>29||a!=null&&!a.isLowRamDevice();}
++ boolean setOptIn(boolean enabled){
++  if(enabled&&!supported())return false;
++  boolean old=optedIn();
++  if(!context.getSharedPreferences("oem_integration_v32",0).edit().putBoolean("session_consent",enabled).commit())return false;
++  try{context.getPackageManager().setComponentEnabledSetting(access,enabled?PackageManager.COMPONENT_ENABLED_STATE_ENABLED:PackageManager.COMPONENT_ENABLED_STATE_DISABLED,PackageManager.DONT_KILL_APP);}
++  catch(RuntimeException e){context.getSharedPreferences("oem_integration_v32",0).edit().putBoolean("session_consent",old).commit();return false;}
++  refresh();return true;
++ }
++ void start(){if(running)return;running=true;OemSessionAccessService.observers.add(availability);refresh();}
++ void stop(){running=false;OemSessionAccessService.observers.remove(availability);main.removeCallbacksAndMessages(null);clear();destroyed.clear();status="Consulta detenida";}
++ String status(){return status;}
++ List<OemMediaSnapshot> snapshots(){return snapshots;}
++ boolean running(){return running;}
++ private void clear(){
++  if(registered){try{manager.removeOnActiveSessionsChangedListener(sessionChanges);}catch(RuntimeException ignored){}registered=false;}
++  releaseHandles();snapshots=Collections.emptyList();
++ }
++ private void releaseHandles(){for(Handle h:handles)h.release();handles.clear();}
++ void refresh(){
++  if(!running)return;
++  if(!supported()||!optedIn()||!OemSessionAccessService.connected||manager==null){clear();status=!supported()?"Android low-RAM: consulta no disponible":!optedIn()?"Consulta de sesiones desactivada":"Falta acceso manual a notificaciones en Android";changed.run();return;}
++  try{
++   List<MediaController> controllers=manager.getActiveSessions(access);
++   if(!registered){manager.addOnActiveSessionsChangedListener(sessionChanges,access,main);registered=true;}
++   releaseHandles();
++   Set<MediaSession.Token> present=new HashSet<>();Map<String,Integer> counts=new HashMap<>();
++   for(MediaController c:controllers){present.add(c.getSessionToken());String p=c.getPackageName();if(!OemMediaSnapshot.PACKAGES.contains(p)||destroyed.contains(c.getSessionToken()))continue;int ordinal=counts.containsKey(p)?counts.get(p)+1:1;counts.put(p,ordinal);Handle h=new Handle(c,ordinal);handles.add(h);c.registerCallback(h.callback,main);}
++   destroyed.retainAll(present);publish();
++  }catch(RuntimeException e){clear();status="Sesiones no accesibles o acceso revocado";changed.run();}
++ }
++ private void publish(){
++  if(!running)return;
++  try{List<OemMediaSnapshot> rows=new ArrayList<>();for(Handle h:handles)if(!h.dead)rows.add(OemMediaSnapshot.from(h.controller.getPackageName(),h.ordinal,h.controller.getMetadata(),h.controller.getPlaybackState()));snapshots=Collections.unmodifiableList(rows);status=rows.isEmpty()?"No hay sesiones de Jancar accesibles":"Sesiones publicadas; no equivalen a audio audible";}
++  catch(RuntimeException e){clear();status="Datos de sesión no disponibles";}
++  changed.run();
++ }
++ private final class Handle {
++  final MediaController controller;final int ordinal;boolean dead;
++  final MediaController.Callback callback=new MediaController.Callback(){
++   @Override public void onMetadataChanged(android.media.MediaMetadata m){publish();}
++   @Override public void onPlaybackStateChanged(PlaybackState s){publish();}
++   @Override public void onSessionDestroyed(){dead=true;destroyed.add(controller.getSessionToken());publish();}
++  };
++  Handle(MediaController c,int n){controller=c;ordinal=n;}
++  void release(){try{controller.unregisterCallback(callback);}catch(RuntimeException ignored){}}
++ }
++}
+--- /dev/null
++++ v3.2/app\src\main\java\com\ac8227l\drivehome\OemMediaSnapshot.java
+@@ -0,0 +1,23 @@
++package com.ac8227l.drivehome;
++import android.media.MediaMetadata;
++import android.media.session.PlaybackState;
++import java.util.*;
++/** Genuine session data only, in memory. Central-service sessions are not assigned to FM or Music. */
++final class OemMediaSnapshot {
++ static final Set<String> PACKAGES=Collections.unmodifiableSet(new HashSet<>(Arrays.asList("com.jancar.services","com.jancar.music","com.jancar.radio","com.jancar.bluetooth","com.android.bluetooth")));
++ final String source,title,artist,state;final int ordinal;final boolean hasArtwork;
++ private OemMediaSnapshot(String p,int n,String t,String a,String s,boolean art){source=p;ordinal=n;title=t;artist=a;state=s;hasArtwork=art;}
++ private static String safe(String s){return s==null?null:s.substring(0,Math.min(200,s.length()));}
++ static OemMediaSnapshot from(String source,int ordinal,MediaMetadata metadata,PlaybackState playback){
++  if(!PACKAGES.contains(source))throw new IllegalArgumentException("Fuente fuera del alcance");
++  String state="no publicado";
++  if(playback!=null){switch(playback.getState()){
++   case PlaybackState.STATE_PLAYING:state="reproduciendo";break;case PlaybackState.STATE_PAUSED:state="pausado";break;
++   case PlaybackState.STATE_STOPPED:state="detenido";break;case PlaybackState.STATE_BUFFERING:state="cargando";break;
++   case PlaybackState.STATE_CONNECTING:state="conectando";break;case PlaybackState.STATE_ERROR:state="error publicado";break;
++   default:state="sin estado de reproducción conocido";
++  }}
++  return new OemMediaSnapshot(source,ordinal,metadata==null?null:safe(metadata.getString(MediaMetadata.METADATA_KEY_TITLE)),metadata==null?null:safe(metadata.getString(MediaMetadata.METADATA_KEY_ARTIST)),state,metadata!=null&&(metadata.getBitmap(MediaMetadata.METADATA_KEY_ART)!=null||metadata.getBitmap(MediaMetadata.METADATA_KEY_ALBUM_ART)!=null));
++ }
++ String describe(){return source+" · sesión "+ordinal+("com.jancar.services".equals(source)?" (fuente FM/Música no identificada)":"")+"\nEstado: "+state+"\nTítulo: "+(title==null||title.trim().isEmpty()?"no publicado":title)+"\nArtista: "+(artist==null||artist.trim().isEmpty()?"no publicado":artist)+"\nCarátula bitmap: "+(hasArtwork?"publicada (no mostrada)":"no publicada");}
++}
+--- /dev/null
++++ v3.2/app\src\main\java\com\ac8227l\drivehome\OemNavigationState.java
+@@ -0,0 +1,15 @@
++package com.ac8227l.drivehome;
++import android.content.ComponentName;
++/** Tracks this activity's lifecycle, never infers the foreground package or drives HOME. */
++final class OemNavigationState {
++ static final class Return {
++  final ComponentName launched; final long awayMillis;
++  Return(ComponentName c,long ms){launched=c;awayMillis=ms;}
++ }
++ private ComponentName pending;private long pausedAt;private boolean left;
++ private Return lastReturn;
++ void launched(ComponentName c){pending=c;left=false;}
++ void paused(long now){if(pending!=null&&!left){pausedAt=now;left=true;}}
++ void resumed(long now){if(pending!=null&&left){lastReturn=new Return(pending,Math.max(0,now-pausedAt));pending=null;left=false;}}
++ Return lastReturn(){return lastReturn;}
++}
+--- /dev/null
++++ v3.2/app\src\main\java\com\ac8227l\drivehome\OemSessionAccessService.java
+@@ -0,0 +1,12 @@
++package com.ac8227l.drivehome;
++import android.service.notification.NotificationListenerService;
++import java.util.concurrent.CopyOnWriteArraySet;
++/** Access gate only; does not inspect, persist or export notification content. Disabled in manifest. */
++public final class OemSessionAccessService extends NotificationListenerService {
++ static volatile boolean connected;
++ static final CopyOnWriteArraySet<Runnable> observers=new CopyOnWriteArraySet<>();
++ private static void signal(boolean value){connected=value;for(Runnable r:observers)r.run();}
++ @Override public void onListenerConnected(){super.onListenerConnected();signal(true);}
++ @Override public void onListenerDisconnected(){signal(false);super.onListenerDisconnected();}
++ @Override public void onDestroy(){signal(false);super.onDestroy();}
++}
+--- v3.1/app/build.gradle
++++ v3.2/app/build.gradle
+@@ -10,8 +10,8 @@
+         applicationId 'com.ac8227l.drivehome'
+         minSdk 27
+         targetSdk 27
+-        versionCode 10
+-        versionName '3.1.0-experimental'
++        versionCode 11
++        versionName '3.2.0-experimental'
+     }
+ 
+     // Distribucion privada para esta unidad API 27; no se publica en Google Play.
+@@ -29,7 +29,7 @@
+                 systemProperty 'java.io.tmpdir', shortTemp.absolutePath
+             }
+             systemProperty 'robolectric.dependency.repo.url', 'https://repo.maven.apache.org/maven2'
+-            systemProperty 'drivehome.output', rootProject.file('../../outputs/DRIVEHOME_V3_1_NATIVE/CAPTURAS_LOCALES').absolutePath
++            systemProperty 'drivehome.output', rootProject.file('../../outputs/DRIVEHOME_V3_2_INTEGRACION/CAPTURAS_LOCALES').absolutePath
+         }
+     }
+     signingConfigs {
+--- /dev/null
++++ v3.2/app/src/test/java/com/ac8227l/drivehome/OemIntegrationV32Test.java
+@@ -0,0 +1,118 @@
++package com.ac8227l.drivehome;
++import android.app.*;
++import android.bluetooth.*;
++import android.content.*;
++import android.content.pm.*;
++import android.graphics.Bitmap;
++import android.media.*;
++import android.media.session.*;
++import android.media.session.MediaController;
++import android.os.*;
++import android.view.*;
++import android.widget.*;
++import org.junit.*;
++import org.junit.runner.RunWith;
++import org.robolectric.*;
++import org.robolectric.annotation.*;
++import org.robolectric.android.controller.ActivityController;
++import org.robolectric.shadows.ShadowMediaSessionManager;
++import java.util.*;
++import java.util.concurrent.TimeUnit;
++import static org.junit.Assert.*;
++import static org.robolectric.Shadows.shadowOf;
++@RunWith(RobolectricTestRunner.class) @Config(sdk=27,qualifiers="w1024dp-h600dp-land-mdpi")
++public class OemIntegrationV32Test {
++ private Application app(){return RuntimeEnvironment.getApplication();}
++ private ComponentName listener(){return new ComponentName(app(),OemSessionAccessService.class);}
++ private ActivityInfo entry(String key)throws Exception{
++  ComponentName c=ComponentName.unflattenFromString(OemIntegration.defaultTarget(key));ActivityInfo i=shadowOf(app().getPackageManager()).addActivityIfNotPresent(c);i.exported=true;i.enabled=true;i.applicationInfo.enabled=true;return i;
++ }
++ private OemMediaObserver observer(){return new OemMediaObserver(app(),()->{});}
++ private MediaSessionManager manager(){return (MediaSessionManager)app().getSystemService(Context.MEDIA_SESSION_SERVICE);}
++ private MediaController session(String pkg,String tag){MediaSession s=new MediaSession(app(),tag);MediaController c=s.getController();shadowOf(c).setPackageName(pkg);return c;}
++ private void authorize(OemMediaObserver o){assertTrue(o.setOptIn(true));OemSessionAccessService.connected=true;}
++ @Before public void reset(){OemSessionAccessService.connected=false;OemSessionAccessService.observers.clear();shadowOf((ActivityManager)app().getSystemService(Context.ACTIVITY_SERVICE)).setIsLowRamDevice(false);}
++ @After public void cleanup(){OemSessionAccessService.connected=false;OemSessionAccessService.observers.clear();}
++ @Test public void optionalServiceStartsDisabledProtectedAndWithoutConsent()throws Exception{
++  ServiceInfo s=app().getPackageManager().getServiceInfo(listener(),PackageManager.MATCH_DISABLED_COMPONENTS);
++  assertFalse(s.enabled);assertTrue(s.exported);assertEquals("android.permission.BIND_NOTIFICATION_LISTENER_SERVICE",s.permission);assertFalse(observer().optedIn());
++  OemMediaObserver o=observer();o.start();assertTrue(o.snapshots().isEmpty());assertEquals("Consulta de sesiones desactivada",o.status());assertEquals(PackageManager.COMPONENT_ENABLED_STATE_DEFAULT,app().getPackageManager().getComponentEnabledSetting(listener()));o.stop();
++ }
++ @Test public void resolveIsReadOnlyAndOriginalMusicCannotFallIntoBtActivity()throws Exception{
++  Activity a=Robolectric.buildActivity(Activity.class).setup().get();entry("music");OemIntegration o=new OemIntegration(a);Intent i=o.resolve("music","");assertEquals(ComponentName.unflattenFromString(OemIntegration.defaultTarget("music")),i.getComponent());assertNull(shadowOf(a).getNextStartedActivity());assertNull(o.navigation.lastReturn());assertFalse(i.hasCategory(Intent.CATEGORY_HOME));assertNull(i.getExtras());
++ }
++ @Test public void explicitEntriesRejectDisabledPrivateMissingAndProtected()throws Exception{
++  Activity a=Robolectric.buildActivity(Activity.class).setup().get();OemIntegration o=new OemIntegration(a);
++  assertThrows(Exception.class,()->o.open("radio",""));ActivityInfo i=entry("radio");i.enabled=false;assertThrows(Exception.class,()->o.open("radio",""));i.enabled=true;i.applicationInfo.enabled=false;assertThrows(Exception.class,()->o.open("radio",""));i.applicationInfo.enabled=true;i.exported=false;assertThrows(SecurityException.class,()->o.open("radio",""));i.exported=true;i.permission="android.permission.MANAGE_USERS";assertThrows(SecurityException.class,()->o.open("radio",""));assertNull(shadowOf(a).getNextStartedActivity());
++ }
++ @Test public void returnIsRecordedOnlyAfterSuccessfulLaunchPauseAndResume()throws Exception{
++  Activity a=Robolectric.buildActivity(Activity.class).setup().get();entry("music");OemIntegration o=new OemIntegration(a);o.open("music","");o.onHostResumed();assertNull(o.navigation.lastReturn());o.onHostPaused();o.onHostResumed();assertEquals(ComponentName.unflattenFromString(OemIntegration.defaultTarget("music")),o.navigation.lastReturn().launched);assertTrue(o.navigation.lastReturn().awayMillis>=0);
++ }
++ @Test public void noAutomaticRelaunchOnResumeAndNoPreferredHomeWrite()throws Exception{
++  Activity a=Robolectric.buildActivity(Activity.class).setup().get();entry("radio");OemIntegration o=new OemIntegration(a);o.open("radio","");assertNotNull(shadowOf(a).getNextStartedActivity());o.onHostPaused();o.onHostResumed();o.onHostResumed();assertNull(shadowOf(a).getNextStartedActivity());assertFalse(app().getSharedPreferences("drivehome",0).contains("preferred_home"));
++ }
++ @Test public void missingSessionStateIsNeverInferredFromMetadataOrExistence(){
++  MediaMetadata m=new MediaMetadata.Builder().putString(MediaMetadata.METADATA_KEY_TITLE,"Fixture real del test").build();OemMediaSnapshot s=OemMediaSnapshot.from("com.jancar.services",1,m,null);assertEquals("no publicado",s.state);assertNull(s.artist);assertFalse(s.hasArtwork);assertTrue(s.describe().contains("fuente FM/Música no identificada"));
++ }
++ @Test public void playbackIsExactlyPublishedAndArtworkDoesNotInventMetadata(){
++  Bitmap image=Bitmap.createBitmap(4,4,Bitmap.Config.ARGB_8888);MediaMetadata m=new MediaMetadata.Builder().putString(MediaMetadata.METADATA_KEY_ARTIST,"Artista de prueba").putBitmap(MediaMetadata.METADATA_KEY_ART,image).build();PlaybackState state=new PlaybackState.Builder().setState(PlaybackState.STATE_PAUSED,0,0).build();OemMediaSnapshot s=OemMediaSnapshot.from("com.jancar.music",1,m,state);assertEquals("pausado",s.state);assertNull(s.title);assertTrue(s.hasArtwork);assertThrows(IllegalArgumentException.class,()->OemMediaSnapshot.from("com.example.private",1,m,state));
++ }
++ @Test public void blankAndLongMetadataIsBoundedAndMissingNotSimulated(){
++  char[] chars=new char[2000];Arrays.fill(chars,'x');OemMediaSnapshot s=OemMediaSnapshot.from("com.jancar.radio",1,new MediaMetadata.Builder().putString(MediaMetadata.METADATA_KEY_TITLE,new String(chars)).putString(MediaMetadata.METADATA_KEY_ARTIST,"").build(),null);assertEquals(200,s.title.length());assertTrue(s.describe().contains("Artista: no publicado"));
++ }
++ @Test public void oldListenerGrantDoesNotEnableNewComponent(){
++  android.provider.Settings.Secure.putString(app().getContentResolver(),"enabled_notification_listeners","com.ac8227l.drivehome/com.ac8227l.drivehome.MediaNotificationAccess");OemSessionAccessService.connected=true;OemMediaObserver o=observer();o.start();assertFalse(o.optedIn());assertTrue(o.snapshots().isEmpty());o.stop();
++ }
++ @Test public void optInPreparesOnlyOwnComponentNotSpecialAccess(){
++  String original=android.provider.Settings.Secure.getString(app().getContentResolver(),"enabled_notification_listeners");OemMediaObserver o=observer();assertTrue(o.setOptIn(true));assertEquals(PackageManager.COMPONENT_ENABLED_STATE_ENABLED,app().getPackageManager().getComponentEnabledSetting(listener()));assertEquals(original,android.provider.Settings.Secure.getString(app().getContentResolver(),"enabled_notification_listeners"));o.start();assertTrue(o.snapshots().isEmpty());assertTrue(o.status().contains("Falta acceso manual"));o.stop();
++ }
++ @Test public void lowRamBlocksPreparationWithoutChangingConsentOrComponent(){
++  shadowOf((ActivityManager)app().getSystemService(Context.ACTIVITY_SERVICE)).setIsLowRamDevice(true);OemMediaObserver o=observer();assertFalse(o.setOptIn(true));assertFalse(o.optedIn());assertEquals(0,app().getPackageManager().getComponentEnabledSetting(listener()));o.start();assertTrue(o.status().contains("low-RAM"));o.stop();
++ }
++ @Test public void multipleCentralSessionsRemainSeparateAndThirdPartyExcluded(){
++  MediaController a=session("com.jancar.services","one"),b=session("com.jancar.services","two"),outside=session("com.example.private","three");shadowOf(manager()).addController(a);shadowOf(manager()).addController(b);shadowOf(manager()).addController(outside);OemMediaObserver o=observer();authorize(o);o.start();assertEquals(2,o.snapshots().size());assertNotEquals(o.snapshots().get(0).ordinal,o.snapshots().get(1).ordinal);assertEquals("no publicado",o.snapshots().get(0).state);assertThrows(UnsupportedOperationException.class,()->o.snapshots().clear());assertTrue(shadowOf(outside).getCallbacks().isEmpty());o.stop();assertTrue(shadowOf(a).getCallbacks().isEmpty());assertTrue(o.snapshots().isEmpty());
++ }
++ @Test public void metadataAndPlaybackCallbacksUseRealControllerFields(){
++  MediaController c=session("com.jancar.music","local");shadowOf(manager()).addController(c);OemMediaObserver o=observer();authorize(o);o.start();MediaMetadata m=new MediaMetadata.Builder().putString(MediaMetadata.METADATA_KEY_TITLE,"Archivo USB fixture").putString(MediaMetadata.METADATA_KEY_ARTIST,"Artista fixture").build();shadowOf(c).setMetadata(m);shadowOf(c).executeOnMetadataChanged(m);PlaybackState p=new PlaybackState.Builder().setState(PlaybackState.STATE_PLAYING,0,1).build();shadowOf(c).setPlaybackState(p);shadowOf(c).executeOnPlaybackStateChanged(p);shadowOf(Looper.getMainLooper()).idle();assertEquals("Archivo USB fixture",o.snapshots().get(0).title);assertEquals("Artista fixture",o.snapshots().get(0).artist);assertEquals("reproduciendo",o.snapshots().get(0).state);o.stop();
++ }
++ @Test public void destroyedAndRemovedSessionsDoNotLeaveStaleMetadata(){
++  MediaController c=session("com.jancar.music","local");shadowOf(c).setMetadata(new MediaMetadata.Builder().putString(MediaMetadata.METADATA_KEY_TITLE,"Temporal").build());shadowOf(manager()).addController(c);OemMediaObserver o=observer();authorize(o);o.start();assertEquals(1,o.snapshots().size());shadowOf(c).executeOnSessionDestroyed();shadowOf(Looper.getMainLooper()).idle();assertTrue(o.snapshots().isEmpty());o.refresh();assertTrue(o.snapshots().isEmpty());shadowOf(manager()).clearControllers();shadowOf(Looper.getMainLooper()).idle();assertTrue(o.snapshots().isEmpty());o.stop();
++ }
++ @Test public void disconnectAndOptOutClearRowsAndUnregisterCallbacks(){
++  MediaController c=session("com.jancar.radio","fm");shadowOf(manager()).addController(c);OemMediaObserver o=observer();authorize(o);o.start();assertFalse(o.snapshots().isEmpty());OemSessionAccessService.connected=false;o.refresh();assertTrue(o.snapshots().isEmpty());assertTrue(shadowOf(c).getCallbacks().isEmpty());assertTrue(o.setOptIn(false));assertEquals(PackageManager.COMPONENT_ENABLED_STATE_DISABLED,app().getPackageManager().getComponentEnabledSetting(listener()));o.stop();assertTrue(OemSessionAccessService.observers.isEmpty());
++ }
++ @Test @Config(shadows=DeniedManager.class) public void deniedSessionAccessClearsInsteadOfCrashing(){
++  OemMediaObserver o=observer();authorize(o);o.start();assertTrue(o.snapshots().isEmpty());assertTrue(o.status().contains("revocado"));o.stop();
++ }
++ @Implements(MediaSessionManager.class) public static class DeniedManager extends ShadowMediaSessionManager {
++  @Implementation protected List<MediaController> getActiveSessions(ComponentName c){throw new SecurityException("Test revoke");}
++ }
++ private static class Bt implements OemBluetoothProbe.Source {
++  boolean permit=true,present=true;int state=BluetoothAdapter.STATE_ON,reads;
++  public boolean permitted(){return permit;}public boolean present(){return present;}public int state(){reads++;return state;}public int profile(int p){reads++;return p==BluetoothProfile.A2DP?BluetoothProfile.STATE_CONNECTED:BluetoothProfile.STATE_DISCONNECTED;}
++ }
++ @Test public void bluetoothReadsOnlyAdapterAndAggregateProfiles(){Bt s=new Bt();OemBluetoothProbe.Snapshot snapshot=OemBluetoothProbe.read(s);assertEquals(Integer.valueOf(BluetoothProfile.STATE_CONNECTED),snapshot.a2dp);assertEquals(Integer.valueOf(BluetoothProfile.STATE_DISCONNECTED),snapshot.headset);assertTrue(snapshot.describe().contains("puede diferir"));assertEquals(3,s.reads);}
++ @Test public void bluetoothMissingPermissionDoesNotTouchAdapter(){Bt s=new Bt();s.permit=false;assertEquals("sin permiso de consulta",OemBluetoothProbe.read(s).status);assertEquals(0,s.reads);s.permit=true;s.present=false;assertNull(OemBluetoothProbe.read(s).adapterState);assertEquals(0,s.reads);}
++ @Test public void bluetoothOffAndDeniedNeverClaimConnected(){Bt s=new Bt();s.state=BluetoothAdapter.STATE_OFF;assertNull(OemBluetoothProbe.read(s).a2dp);assertEquals(1,s.reads);OemBluetoothProbe.Snapshot r=OemBluetoothProbe.read(new Bt(){@Override public int state(){throw new SecurityException();}});assertEquals("acceso denegado",r.status);assertNull(r.a2dp);}
++ @Test public void realAndroidBluetoothAdapterRemainsUnmodified(){
++  shadowOf(app()).grantPermissions(android.Manifest.permission.BLUETOOTH);BluetoothAdapter a=BluetoothAdapter.getDefaultAdapter();shadowOf(a).setState(BluetoothAdapter.STATE_ON);shadowOf(a).setProfileConnectionState(BluetoothProfile.A2DP,BluetoothProfile.STATE_CONNECTED);OemBluetoothProbe.Snapshot s=OemBluetoothProbe.read(app());assertEquals(Integer.valueOf(BluetoothProfile.STATE_CONNECTED),s.a2dp);assertEquals(BluetoothAdapter.STATE_ON,a.getState());assertFalse(a.isDiscovering());
++ }
++ private ViewGroup layout(NativeDriveActivity a){ViewGroup root=(ViewGroup)((ViewGroup)a.findViewById(android.R.id.content)).getChildAt(0);root.measure(1073742848,1073742424);root.layout(0,0,1024,600);shadowOf(Looper.getMainLooper()).idleFor(450,TimeUnit.MILLISECONDS);root.measure(1073742848,1073742424);root.layout(0,0,1024,600);return root;}
++ @Test public void diagnosticsIsAccessibleWithoutNewHomeControlsAndDoesNotLaunchAnything(){
++  ActivityController<NativeDriveActivity> ctl=Robolectric.buildActivity(NativeDriveActivity.class).setup().visible();NativeDriveActivity a=ctl.get();layout(a);for(int theme=0;theme<6;theme++){a.applyTheme(theme);ViewGroup r=layout(a);assertNull(r.findViewWithTag("oem-diagnostics"));a.admin();r=layout(a);r.findViewWithTag("settings-tab:2").performClick();r=layout(a);assertNotNull(r.findViewWithTag("oem-diagnostics"));r.findViewWithTag("oem-diagnostics").performClick();AlertDialog d=org.robolectric.shadows.ShadowAlertDialog.getLatestAlertDialog();assertTrue(d.isShowing());assertNull(shadowOf(a).getNextStartedActivity());assertFalse(new OemMediaObserver(a,()->{}).optedIn());d.dismiss();a.onBackPressed();}ctl.pause().stop().destroy();assertTrue(OemSessionAccessService.observers.isEmpty());
++ }
++ @Test public void pauseStopsOptionalObservationAndResumeRestoresOnlyWhileDialogOpen(){
++  ActivityController<NativeDriveActivity> ctl=Robolectric.buildActivity(NativeDriveActivity.class).setup().visible();NativeDriveActivity a=ctl.get();layout(a);a.admin();ViewGroup r=layout(a);r.findViewWithTag("settings-tab:2").performClick();r=layout(a);r.findViewWithTag("oem-diagnostics").performClick();assertEquals(1,OemSessionAccessService.observers.size());ctl.pause();assertTrue(OemSessionAccessService.observers.isEmpty());ctl.resume();assertEquals(1,OemSessionAccessService.observers.size());a.onNewIntent(new Intent(Intent.ACTION_MAIN).addCategory(Intent.CATEGORY_HOME));layout(a);assertTrue(OemSessionAccessService.observers.isEmpty());assertEquals(0,a.currentScreen());ctl.pause().stop().destroy();
++ }
++ @Test public void serviceConnectionSignalsWithoutNotificationInspection(){
++  final int[] changed={0};Runnable r=()->changed[0]++;OemSessionAccessService.observers.add(r);OemSessionAccessService s=Robolectric.buildService(OemSessionAccessService.class).create().get();s.onListenerConnected();assertTrue(OemSessionAccessService.connected);s.onListenerDisconnected();assertFalse(OemSessionAccessService.connected);assertEquals(2,changed[0]);s.onDestroy();
++ }
++ private AlertDialog openDiagnostic(NativeDriveActivity a){a.admin();ViewGroup r=layout(a);r.findViewWithTag("settings-tab:2").performClick();r=layout(a);r.findViewWithTag("oem-diagnostics").performClick();return org.robolectric.shadows.ShadowAlertDialog.getLatestAlertDialog();}
++ @Test public void detachedConsentCannotEnableServiceAfterHomeAndAnotherDialog(){
++  ActivityController<NativeDriveActivity> ctl=Robolectric.buildActivity(NativeDriveActivity.class).setup().visible();NativeDriveActivity a=ctl.get();layout(a);AlertDialog diagnostic=openDiagnostic(a);diagnostic.getButton(AlertDialog.BUTTON_NEUTRAL).performClick();AlertDialog options=org.robolectric.shadows.ShadowAlertDialog.getLatestAlertDialog();options.getListView().performItemClick(null,0,0);AlertDialog consent=org.robolectric.shadows.ShadowAlertDialog.getLatestAlertDialog();View stale=consent.getButton(AlertDialog.BUTTON_POSITIVE);a.onNewIntent(new Intent(Intent.ACTION_MAIN).addCategory(Intent.CATEGORY_HOME));layout(a);openDiagnostic(a);stale.performClick();shadowOf(Looper.getMainLooper()).idle();assertFalse(new OemMediaObserver(a,()->{}).optedIn());assertEquals(0,a.getPackageManager().getComponentEnabledSetting(new ComponentName(a,OemSessionAccessService.class)));assertNull(shadowOf(a).getNextStartedActivity());ctl.pause().stop().destroy();
++ }
++ @Test public void detachedAccessOptionCannotNavigateAfterHome(){
++  ActivityController<NativeDriveActivity> ctl=Robolectric.buildActivity(NativeDriveActivity.class).setup().visible();NativeDriveActivity a=ctl.get();layout(a);OemMediaObserver permission=new OemMediaObserver(a,()->{});assertTrue(permission.setOptIn(true));AlertDialog diagnostic=openDiagnostic(a);diagnostic.getButton(AlertDialog.BUTTON_NEUTRAL).performClick();AlertDialog options=org.robolectric.shadows.ShadowAlertDialog.getLatestAlertDialog();a.onNewIntent(new Intent(Intent.ACTION_MAIN).addCategory(Intent.CATEGORY_HOME));layout(a);openDiagnostic(a);options.getListView().performItemClick(null,1,1);shadowOf(Looper.getMainLooper()).idle();assertNull(shadowOf(a).getNextStartedActivity());permission.setOptIn(false);ctl.pause().stop().destroy();
++ }
++
++}

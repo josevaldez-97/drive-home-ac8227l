@@ -1,0 +1,6 @@
+--------- beginning of main
+
+10-24 17:14:57.588 28844 28906 E [EGL-ERROR]: __egl_platform_cancel_buffers:644: surface->num_buffers(4)
+
+10-24 17:15:24.882 28844 28906 E [EGL-ERROR]: __egl_platform_cancel_buffers:644: surface->num_buffers(4)
+

@@ -1,0 +1,222 @@
+[
+  {
+    "text": "⌂",
+    "desc": "⌂",
+    "bounds": "[12,72][54,103]"
+  },
+  {
+    "text": "F · C30 Night",
+    "desc": "",
+    "bounds": "[68,72][348,103]"
+  },
+  {
+    "text": "⋮",
+    "desc": "⋮",
+    "bounds": "[975,72][1010,103]"
+  },
+  {
+    "text": "Aplicaciones",
+    "desc": "",
+    "bounds": "[75,113][950,149]"
+  },
+  {
+    "text": "Buscar aplicaciones…",
+    "desc": "Buscar aplicaciones",
+    "bounds": "[295,114][945,151]"
+  },
+  {
+    "text": "‹",
+    "desc": "‹",
+    "bounds": "[7,313][59,375]"
+  },
+  {
+    "text": "",
+    "desc": "Admin. de archivos",
+    "bounds": "[86,173][187,339]"
+  },
+  {
+    "text": "Admin. de archivos",
+    "desc": "",
+    "bounds": "[86,276][187,328]"
+  },
+  {
+    "text": "",
+    "desc": "Adobe Acrobat",
+    "bounds": "[193,173][294,339]"
+  },
+  {
+    "text": "Adobe Acrobat",
+    "desc": "",
+    "bounds": "[193,276][294,328]"
+  },
+  {
+    "text": "",
+    "desc": "Ajustes",
+    "bounds": "[301,173][402,339]"
+  },
+  {
+    "text": "Ajustes",
+    "desc": "",
+    "bounds": "[301,276][402,328]"
+  },
+  {
+    "text": "",
+    "desc": "Android Auto",
+    "bounds": "[408,173][509,339]"
+  },
+  {
+    "text": "Android Auto",
+    "desc": "",
+    "bounds": "[408,276][509,328]"
+  },
+  {
+    "text": "",
+    "desc": "Botones del volante",
+    "bounds": "[516,173][617,339]"
+  },
+  {
+    "text": "Botones del volante",
+    "desc": "",
+    "bounds": "[516,276][617,328]"
+  },
+  {
+    "text": "",
+    "desc": "CarbitLink",
+    "bounds": "[623,173][724,339]"
+  },
+  {
+    "text": "CarbitLink",
+    "desc": "",
+    "bounds": "[623,276][724,328]"
+  },
+  {
+    "text": "",
+    "desc": "Chrome",
+    "bounds": "[730,173][831,339]"
+  },
+  {
+    "text": "Chrome",
+    "desc": "",
+    "bounds": "[730,276][831,328]"
+  },
+  {
+    "text": "",
+    "desc": "Configuraciones",
+    "bounds": "[838,173][939,339]"
+  },
+  {
+    "text": "Configuraciones",
+    "desc": "",
+    "bounds": "[838,276][939,328]"
+  },
+  {
+    "text": "",
+    "desc": "Configuración",
+    "bounds": "[86,349][187,515]"
+  },
+  {
+    "text": "Configuración",
+    "desc": "",
+    "bounds": "[86,452][187,504]"
+  },
+  {
+    "text": "",
+    "desc": "Contactos",
+    "bounds": "[193,349][294,515]"
+  },
+  {
+    "text": "Contactos",
+    "desc": "",
+    "bounds": "[193,452][294,504]"
+  },
+  {
+    "text": "",
+    "desc": "CPLink",
+    "bounds": "[301,349][402,515]"
+  },
+  {
+    "text": "CPLink",
+    "desc": "",
+    "bounds": "[301,452][402,504]"
+  },
+  {
+    "text": "",
+    "desc": "Entrada externa",
+    "bounds": "[408,349][509,515]"
+  },
+  {
+    "text": "Entrada externa",
+    "desc": "",
+    "bounds": "[408,452][509,504]"
+  },
+  {
+    "text": "",
+    "desc": "Galería",
+    "bounds": "[516,349][617,515]"
+  },
+  {
+    "text": "Galería",
+    "desc": "",
+    "bounds": "[516,452][617,504]"
+  },
+  {
+    "text": "",
+    "desc": "Gmail",
+    "bounds": "[623,349][724,515]"
+  },
+  {
+    "text": "Gmail",
+    "desc": "",
+    "bounds": "[623,452][724,504]"
+  },
+  {
+    "text": "",
+    "desc": "Grabadora de sonido",
+    "bounds": "[730,349][831,515]"
+  },
+  {
+    "text": "Grabadora de sonido",
+    "desc": "",
+    "bounds": "[730,452][831,504]"
+  },
+  {
+    "text": "",
+    "desc": "Home",
+    "bounds": "[838,349][939,515]"
+  },
+  {
+    "text": "Home",
+    "desc": "",
+    "bounds": "[838,452][939,504]"
+  },
+  {
+    "text": "›",
+    "desc": "›",
+    "bounds": "[965,313][1017,375]"
+  },
+  {
+    "text": "‹",
+    "desc": "Página anterior",
+    "bounds": "[407,556][455,592]"
+  },
+  {
+    "text": "●",
+    "desc": "Página 1",
+    "bounds": "[455,556][493,592]"
+  },
+  {
+    "text": "○",
+    "desc": "Página 2",
+    "bounds": "[493,556][531,592]"
+  },
+  {
+    "text": "○",
+    "desc": "Página 3",
+    "bounds": "[531,556][569,592]"
+  },
+  {
+    "text": "›",
+    "desc": "Página siguiente",
+    "bounds": "[569,556][617,592]"
+  }
+]

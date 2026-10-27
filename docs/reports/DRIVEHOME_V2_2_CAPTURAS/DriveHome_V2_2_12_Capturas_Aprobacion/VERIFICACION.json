@@ -1,0 +1,14 @@
+{
+  "png_count": 12,
+  "resolution": "1024x600",
+  "missing_gallery_files": [],
+  "javascript_syntax_ok": true,
+  "home_assets_copied_unchanged": true,
+  "settings": "Common settings screen; selected design A-F",
+  "render_type": "Local UI proposal, not device or browser screenshot",
+  "android_source_changes": false,
+  "compiled": false,
+  "installed": false,
+  "adb_executed": false,
+  "browser_runtime_verified": false
+}

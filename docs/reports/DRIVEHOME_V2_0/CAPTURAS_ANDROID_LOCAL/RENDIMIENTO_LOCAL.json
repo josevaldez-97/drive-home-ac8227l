@@ -1,0 +1,13 @@
+{
+  "host_activity_setup_and_first_render_ms": 17030.6886,
+  "A_home_draw_ms": 893.6141,
+  "B_home_draw_ms": 812.0203,
+  "C_home_draw_ms": 523.9366,
+  "D_home_draw_ms": 476.083,
+  "E_home_draw_ms": 441.504,
+  "F_home_draw_ms": 464.4791,
+  "scope": "Host JVM Windows \/ Robolectric Native Graphics API27. Not real radio timing or RAM.",
+  "native_view_screenshots": 12,
+  "host_java_heap_used_bytes": 91060352,
+  "host_java_heap_committed_bytes": 127926272
+}

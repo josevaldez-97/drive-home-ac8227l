@@ -1,0 +1,16 @@
+--------- beginning of main
+
+10-25 07:58:05.646 19765 19765 I DriveHomeNav: screen=1 epoch=10 control=home
+
+10-25 07:58:18.866 19765 19765 I DriveHomeNav: screen=0 epoch=11 control=admin
+
+10-25 07:58:32.322 19765 19765 I DriveHomeNav: screen=2 epoch=12 control=theme:1
+
+10-25 07:58:44.640 19765 19765 I DriveHomeNav: screen=0 epoch=13 control=target:apps
+
+10-25 07:59:26.897 19765 19765 I DriveHomeNav: screen=1 epoch=14 control=home
+
+10-25 07:59:38.265 19765 19765 I DriveHomeNav: screen=0 epoch=15 control=admin
+
+10-25 07:59:51.352 19765 19765 I DriveHomeNav: screen=2 epoch=16 control=theme:2
+

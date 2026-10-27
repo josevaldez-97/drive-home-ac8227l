@@ -1,0 +1,287 @@
+[
+  {
+    "text": "⌂",
+    "desc": "⌂",
+    "bounds": "[12,72][54,103]"
+  },
+  {
+    "text": "E · C30 Digital",
+    "desc": "",
+    "bounds": "[68,72][348,103]"
+  },
+  {
+    "text": "⋮",
+    "desc": "⋮",
+    "bounds": "[975,72][1010,103]"
+  },
+  {
+    "text": "",
+    "desc": "Inicio",
+    "bounds": "[11,115][87,188]"
+  },
+  {
+    "text": "Inicio",
+    "desc": "",
+    "bounds": "[11,158][87,184]"
+  },
+  {
+    "text": "Buscar aplicaciones…",
+    "desc": "Buscar aplicaciones",
+    "bounds": "[113,114][533,151]"
+  },
+  {
+    "text": "Todas",
+    "desc": "Todas",
+    "bounds": "[550,115][658,151]"
+  },
+  {
+    "text": "Multimedia",
+    "desc": "Multimedia",
+    "bounds": "[663,115][771,151]"
+  },
+  {
+    "text": "Navegación",
+    "desc": "Navegación",
+    "bounds": "[776,115][884,151]"
+  },
+  {
+    "text": "Sistema",
+    "desc": "Sistema",
+    "bounds": "[889,115][997,151]"
+  },
+  {
+    "text": "",
+    "desc": "Radio FM",
+    "bounds": "[11,192][87,265]"
+  },
+  {
+    "text": "Radio FM",
+    "desc": "",
+    "bounds": "[11,235][87,261]"
+  },
+  {
+    "text": "",
+    "desc": "Música",
+    "bounds": "[11,270][87,343]"
+  },
+  {
+    "text": "Música",
+    "desc": "",
+    "bounds": "[11,313][87,339]"
+  },
+  {
+    "text": "",
+    "desc": "Bluetooth",
+    "bounds": "[11,347][87,420]"
+  },
+  {
+    "text": "Bluetooth",
+    "desc": "",
+    "bounds": "[11,390][87,416]"
+  },
+  {
+    "text": "",
+    "desc": "Navegación",
+    "bounds": "[11,425][87,498]"
+  },
+  {
+    "text": "Navegación",
+    "desc": "",
+    "bounds": "[11,468][87,494]"
+  },
+  {
+    "text": "",
+    "desc": "Apps",
+    "bounds": "[11,502][87,575]"
+  },
+  {
+    "text": "Apps",
+    "desc": "",
+    "bounds": "[11,545][87,571]"
+  },
+  {
+    "text": "",
+    "desc": "Admin. de archivos",
+    "bounds": "[119,173][224,339]"
+  },
+  {
+    "text": "Admin. de archivos",
+    "desc": "",
+    "bounds": "[119,276][224,328]"
+  },
+  {
+    "text": "",
+    "desc": "Adobe Acrobat",
+    "bounds": "[230,173][335,339]"
+  },
+  {
+    "text": "Adobe Acrobat",
+    "desc": "",
+    "bounds": "[230,276][335,328]"
+  },
+  {
+    "text": "",
+    "desc": "Ajustes",
+    "bounds": "[341,173][446,339]"
+  },
+  {
+    "text": "Ajustes",
+    "desc": "",
+    "bounds": "[341,276][446,328]"
+  },
+  {
+    "text": "",
+    "desc": "Android Auto",
+    "bounds": "[451,173][556,339]"
+  },
+  {
+    "text": "Android Auto",
+    "desc": "",
+    "bounds": "[451,276][556,328]"
+  },
+  {
+    "text": "",
+    "desc": "Botones del volante",
+    "bounds": "[562,173][667,339]"
+  },
+  {
+    "text": "Botones del volante",
+    "desc": "",
+    "bounds": "[562,276][667,328]"
+  },
+  {
+    "text": "",
+    "desc": "CarbitLink",
+    "bounds": "[673,173][778,339]"
+  },
+  {
+    "text": "CarbitLink",
+    "desc": "",
+    "bounds": "[673,276][778,328]"
+  },
+  {
+    "text": "",
+    "desc": "Chrome",
+    "bounds": "[784,173][889,339]"
+  },
+  {
+    "text": "Chrome",
+    "desc": "",
+    "bounds": "[784,276][889,328]"
+  },
+  {
+    "text": "",
+    "desc": "Configuraciones",
+    "bounds": "[894,173][999,339]"
+  },
+  {
+    "text": "Configuraciones",
+    "desc": "",
+    "bounds": "[894,276][999,328]"
+  },
+  {
+    "text": "",
+    "desc": "Configuración",
+    "bounds": "[119,349][224,515]"
+  },
+  {
+    "text": "Configuración",
+    "desc": "",
+    "bounds": "[119,452][224,504]"
+  },
+  {
+    "text": "",
+    "desc": "Contactos",
+    "bounds": "[230,349][335,515]"
+  },
+  {
+    "text": "Contactos",
+    "desc": "",
+    "bounds": "[230,452][335,504]"
+  },
+  {
+    "text": "",
+    "desc": "CPLink",
+    "bounds": "[341,349][446,515]"
+  },
+  {
+    "text": "CPLink",
+    "desc": "",
+    "bounds": "[341,452][446,504]"
+  },
+  {
+    "text": "",
+    "desc": "Entrada externa",
+    "bounds": "[451,349][556,515]"
+  },
+  {
+    "text": "Entrada externa",
+    "desc": "",
+    "bounds": "[451,452][556,504]"
+  },
+  {
+    "text": "",
+    "desc": "Galería",
+    "bounds": "[562,349][667,515]"
+  },
+  {
+    "text": "Galería",
+    "desc": "",
+    "bounds": "[562,452][667,504]"
+  },
+  {
+    "text": "",
+    "desc": "Gmail",
+    "bounds": "[673,349][778,515]"
+  },
+  {
+    "text": "Gmail",
+    "desc": "",
+    "bounds": "[673,452][778,504]"
+  },
+  {
+    "text": "",
+    "desc": "Grabadora de sonido",
+    "bounds": "[784,349][889,515]"
+  },
+  {
+    "text": "Grabadora de sonido",
+    "desc": "",
+    "bounds": "[784,452][889,504]"
+  },
+  {
+    "text": "",
+    "desc": "Home",
+    "bounds": "[894,349][999,515]"
+  },
+  {
+    "text": "Home",
+    "desc": "",
+    "bounds": "[894,452][999,504]"
+  },
+  {
+    "text": "‹",
+    "desc": "Página anterior",
+    "bounds": "[454,556][502,592]"
+  },
+  {
+    "text": "●",
+    "desc": "Página 1",
+    "bounds": "[502,556][540,592]"
+  },
+  {
+    "text": "○",
+    "desc": "Página 2",
+    "bounds": "[540,556][578,592]"
+  },
+  {
+    "text": "○",
+    "desc": "Página 3",
+    "bounds": "[578,556][616,592]"
+  },
+  {
+    "text": "›",
+    "desc": "Página siguiente",
+    "bounds": "[616,556][664,592]"
+  }
+]

@@ -1,0 +1,105 @@
+{
+  "date": "2026-10-26",
+  "package": "com.ac8227l.drivehome",
+  "versionName": "3.0.0-experimental",
+  "versionCode": 9,
+  "minSdk": 27,
+  "targetSdk": 27,
+  "compileSdk": 34,
+  "APK_sha256": "cde2a3c0963d69f56f1b77593b1c4648c08690b7dfe4d1072ff71b35ab2b0273",
+  "APK_bytes": 2501167,
+  "certificate_sha256": "cbbb8d675628c975d3f775a897e4548761b6864b326f28f046e971c07c80d080",
+  "same_signature_as_v221": true,
+  "v221_backup_sha256": "6e9fa628134743e98fafc3a63641f56b0e2400a6fc28edcb503717946dc7191f",
+  "permissions": [
+    "android.permission.ACCESS_FINE_LOCATION"
+  ],
+  "native_libraries": [],
+  "test_suites": [
+    {
+      "name": "com.ac8227l.drivehome.EnvironmentTest",
+      "tests": "1",
+      "failures": "0",
+      "errors": "0",
+      "skipped": "0"
+    },
+    {
+      "name": "com.ac8227l.drivehome.GpsLifecycleTest",
+      "tests": "8",
+      "failures": "0",
+      "errors": "0",
+      "skipped": "0"
+    },
+    {
+      "name": "com.ac8227l.drivehome.GpsRenderTest",
+      "tests": "1",
+      "failures": "0",
+      "errors": "0",
+      "skipped": "0"
+    },
+    {
+      "name": "com.ac8227l.drivehome.HomeNativeV3Test",
+      "tests": "11",
+      "failures": "0",
+      "errors": "0",
+      "skipped": "0"
+    },
+    {
+      "name": "com.ac8227l.drivehome.OemIntegrationTest",
+      "tests": "3",
+      "failures": "0",
+      "errors": "0",
+      "skipped": "0"
+    },
+    {
+      "name": "com.ac8227l.drivehome.PreferencesDiagnosticTest",
+      "tests": "1",
+      "failures": "0",
+      "errors": "0",
+      "skipped": "0"
+    },
+    {
+      "name": "com.ac8227l.drivehome.SettingsV22Test",
+      "tests": "6",
+      "failures": "0",
+      "errors": "0",
+      "skipped": "0"
+    },
+    {
+      "name": "com.ac8227l.drivehome.TouchNavigationTest",
+      "tests": "5",
+      "failures": "0",
+      "errors": "0",
+      "skipped": "0"
+    },
+    {
+      "name": "com.ac8227l.drivehome.VisualAndBehaviorTest",
+      "tests": "3",
+      "failures": "0",
+      "errors": "0",
+      "skipped": "0"
+    }
+  ],
+  "total_tests": 39,
+  "failures": 0,
+  "home_candidate": true,
+  "auto_start": false,
+  "lint_errors": 0,
+  "lint_warnings": 64,
+  "screenshots_native_views": 30,
+  "main_files_changed": [
+    "app/src/main/AndroidManifest.xml",
+    "app/src/main/java/com/ac8227l/drivehome/AppRepository.java",
+    "app/src/main/java/com/ac8227l/drivehome/NativeDriveActivity.java",
+    "app/src/main/java/com/ac8227l/drivehome/OemIntegration.java",
+    "app/src/main/assets/licenses/BRICKS_MIT.txt",
+    "app/src/main/assets/licenses/NOTICE.txt",
+    "app/src/main/java/com/ac8227l/drivehome/FavoriteStore.java",
+    "app/src/main/java/com/ac8227l/drivehome/HomeController.java",
+    "app/src/main/java/com/ac8227l/drivehome/LauncherCatalog.java"
+  ],
+  "main_files_identical": 62,
+  "adb_executed": false,
+  "installed": false,
+  "physical_GPS_verified": false
+}

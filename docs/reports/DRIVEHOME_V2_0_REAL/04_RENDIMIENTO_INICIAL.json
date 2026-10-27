@@ -1,0 +1,21 @@
+{
+  "focus": [
+    "mResumedActivity: ActivityRecord{c1f4f5d u0 com.ac8227l.drivehome/.MainActivity t6391}"
+  ],
+  "memory": [
+    "Native Heap     8343     8312        0       21    11776     9636     2139",
+    "Dalvik Heap      840      828        0       26     2732     1196     1536",
+    "TOTAL    69402    20792    25756       57    14508    10832     3675",
+    "Java Heap:     3564",
+    "Native Heap:     8312",
+    "Graphics:     7920",
+    "TOTAL:    69402       TOTAL SWAP PSS:       57"
+  ],
+  "available": [
+    "MemTotal:        2097152 kB",
+    "MemFree:          110276 kB",
+    "MemAvailable:    1127524 kB"
+  ],
+  "youtube": "package:/data/app/com.google.android.youtube-FSvAk3rHrj8S7guKZVZXEw==/base.apk\r\npackage:/data/app/com.google.android.youtube-FSvAk3rHrj8S7guKZVZXEw==/split_config.armeabi_v7a.apk\r\npackage:/data/app/com.google.android.youtube-FSvAk3rHrj8S7guKZVZXEw==/split_config.es.apk\r\npackage:/data/app/com.google.android.youtube-FSvAk3rHrj8S7guKZVZXEw==/split_config.mdpi.apk\r\npackage:/data/app/com.google.android.youtube-FSvAk3rHrj8S7guKZVZXEw==/split_config.pt.apk",
+  "gps_providers": "gps,network"
+}

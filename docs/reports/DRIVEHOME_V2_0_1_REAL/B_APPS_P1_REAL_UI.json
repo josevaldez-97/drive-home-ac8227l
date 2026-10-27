@@ -1,0 +1,192 @@
+[
+  {
+    "text": "⌂",
+    "desc": "⌂",
+    "bounds": "[12,72][54,103]"
+  },
+  {
+    "text": "B · Dashboard",
+    "desc": "",
+    "bounds": "[68,72][348,103]"
+  },
+  {
+    "text": "⋮",
+    "desc": "⋮",
+    "bounds": "[975,72][1010,103]"
+  },
+  {
+    "text": "Aplicaciones",
+    "desc": "",
+    "bounds": "[20,113][1010,149]"
+  },
+  {
+    "text": "Buscar aplicaciones…",
+    "desc": "Buscar aplicaciones",
+    "bounds": "[240,114][1005,151]"
+  },
+  {
+    "text": "",
+    "desc": "Admin. de archivos",
+    "bounds": "[31,173][164,339]"
+  },
+  {
+    "text": "Admin. de archivos",
+    "desc": "",
+    "bounds": "[31,276][164,328]"
+  },
+  {
+    "text": "",
+    "desc": "Adobe Acrobat",
+    "bounds": "[170,173][303,339]"
+  },
+  {
+    "text": "Adobe Acrobat",
+    "desc": "",
+    "bounds": "[170,276][303,328]"
+  },
+  {
+    "text": "",
+    "desc": "Ajustes",
+    "bounds": "[309,173][442,339]"
+  },
+  {
+    "text": "Ajustes",
+    "desc": "",
+    "bounds": "[309,276][442,328]"
+  },
+  {
+    "text": "",
+    "desc": "Android Auto",
+    "bounds": "[448,173][581,339]"
+  },
+  {
+    "text": "Android Auto",
+    "desc": "",
+    "bounds": "[448,276][581,328]"
+  },
+  {
+    "text": "",
+    "desc": "Botones del volante",
+    "bounds": "[588,173][721,339]"
+  },
+  {
+    "text": "Botones del volante",
+    "desc": "",
+    "bounds": "[588,276][721,328]"
+  },
+  {
+    "text": "",
+    "desc": "CarbitLink",
+    "bounds": "[727,173][860,339]"
+  },
+  {
+    "text": "CarbitLink",
+    "desc": "",
+    "bounds": "[727,276][860,328]"
+  },
+  {
+    "text": "",
+    "desc": "Chrome",
+    "bounds": "[866,173][999,339]"
+  },
+  {
+    "text": "Chrome",
+    "desc": "",
+    "bounds": "[866,276][999,328]"
+  },
+  {
+    "text": "",
+    "desc": "Configuraciones",
+    "bounds": "[31,349][164,515]"
+  },
+  {
+    "text": "Configuraciones",
+    "desc": "",
+    "bounds": "[31,452][164,504]"
+  },
+  {
+    "text": "",
+    "desc": "Configuración",
+    "bounds": "[170,349][303,515]"
+  },
+  {
+    "text": "Configuración",
+    "desc": "",
+    "bounds": "[170,452][303,504]"
+  },
+  {
+    "text": "",
+    "desc": "Contactos",
+    "bounds": "[309,349][442,515]"
+  },
+  {
+    "text": "Contactos",
+    "desc": "",
+    "bounds": "[309,452][442,504]"
+  },
+  {
+    "text": "",
+    "desc": "CPLink",
+    "bounds": "[448,349][581,515]"
+  },
+  {
+    "text": "CPLink",
+    "desc": "",
+    "bounds": "[448,452][581,504]"
+  },
+  {
+    "text": "",
+    "desc": "Entrada externa",
+    "bounds": "[588,349][721,515]"
+  },
+  {
+    "text": "Entrada externa",
+    "desc": "",
+    "bounds": "[588,452][721,504]"
+  },
+  {
+    "text": "",
+    "desc": "Galería",
+    "bounds": "[727,349][860,515]"
+  },
+  {
+    "text": "Galería",
+    "desc": "",
+    "bounds": "[727,452][860,504]"
+  },
+  {
+    "text": "",
+    "desc": "Gmail",
+    "bounds": "[866,349][999,515]"
+  },
+  {
+    "text": "Gmail",
+    "desc": "",
+    "bounds": "[866,452][999,504]"
+  },
+  {
+    "text": "‹",
+    "desc": "Página anterior",
+    "bounds": "[410,556][458,592]"
+  },
+  {
+    "text": "●",
+    "desc": "Página 1",
+    "bounds": "[458,556][496,592]"
+  },
+  {
+    "text": "○",
+    "desc": "Página 2",
+    "bounds": "[496,556][534,592]"
+  },
+  {
+    "text": "○",
+    "desc": "Página 3",
+    "bounds": "[534,556][572,592]"
+  },
+  {
+    "text": "›",
+    "desc": "Página siguiente",
+    "bounds": "[572,556][620,592]"
+  }
+]

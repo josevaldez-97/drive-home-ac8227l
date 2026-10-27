@@ -1,0 +1,1 @@
+GPS_CONVERSION_9_CHECKS_OK (no GPS hardware tested)

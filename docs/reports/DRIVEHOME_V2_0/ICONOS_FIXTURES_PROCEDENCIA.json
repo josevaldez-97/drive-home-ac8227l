@@ -1,0 +1,167 @@
+[
+  {
+    "package": "com.mediatek.filemanager",
+    "source": "DRIVEHOME_V1_1_REAL\\05_APPS_PAGINA_1.png",
+    "box": [
+      84,
+      247,
+      148,
+      311
+    ],
+    "scope": "Fixture local: recorte de icono mostrado por PackageManager en la prueba previa; no recurso dentro del APK v2."
+  },
+  {
+    "package": "com.adobe.reader",
+    "source": "DRIVEHOME_V1_1_REAL\\05_APPS_PAGINA_1.png",
+    "box": [
+      243,
+      247,
+      307,
+      311
+    ],
+    "scope": "Fixture local: recorte de icono mostrado por PackageManager en la prueba previa; no recurso dentro del APK v2."
+  },
+  {
+    "package": "com.jancar.settings",
+    "source": "DRIVEHOME_V1_1_REAL\\05_APPS_PAGINA_1.png",
+    "box": [
+      401,
+      247,
+      465,
+      311
+    ],
+    "scope": "Fixture local: recorte de icono mostrado por PackageManager en la prueba previa; no recurso dentro del APK v2."
+  },
+  {
+    "package": "net.easyconn",
+    "source": "DRIVEHOME_V1_1_REAL\\05_APPS_PAGINA_1.png",
+    "box": [
+      719,
+      247,
+      783,
+      311
+    ],
+    "scope": "Fixture local: recorte de icono mostrado por PackageManager en la prueba previa; no recurso dentro del APK v2."
+  },
+  {
+    "package": "com.android.chrome",
+    "source": "DRIVEHOME_V1_1_REAL\\05_APPS_PAGINA_1.png",
+    "box": [
+      878,
+      247,
+      942,
+      311
+    ],
+    "scope": "Fixture local: recorte de icono mostrado por PackageManager en la prueba previa; no recurso dentro del APK v2."
+  },
+  {
+    "package": "com.android.settings",
+    "source": "DRIVEHOME_V1_1_REAL\\05_APPS_PAGINA_1.png",
+    "box": [
+      243,
+      400,
+      307,
+      464
+    ],
+    "scope": "Fixture local: recorte de icono mostrado por PackageManager en la prueba previa; no recurso dentro del APK v2."
+  },
+  {
+    "package": "com.jancar.audiosettings",
+    "source": "DRIVEHOME_V1_1_REAL\\05_APPS_PAGINA_1.png",
+    "box": [
+      401,
+      400,
+      465,
+      464
+    ],
+    "scope": "Fixture local: recorte de icono mostrado por PackageManager en la prueba previa; no recurso dentro del APK v2."
+  },
+  {
+    "package": "com.android.contacts",
+    "source": "DRIVEHOME_V1_1_REAL\\05_APPS_PAGINA_1.png",
+    "box": [
+      560,
+      400,
+      624,
+      464
+    ],
+    "scope": "Fixture local: recorte de icono mostrado por PackageManager en la prueba previa; no recurso dentro del APK v2."
+  },
+  {
+    "package": "com.jancar.gallery",
+    "source": "DRIVEHOME_V1_1_REAL\\05_APPS_PAGINA_2.png",
+    "box": [
+      84,
+      247,
+      148,
+      311
+    ],
+    "scope": "Fixture local: recorte de icono mostrado por PackageManager en la prueba previa; no recurso dentro del APK v2."
+  },
+  {
+    "package": "com.google.android.gm",
+    "source": "DRIVEHOME_V1_1_REAL\\05_APPS_PAGINA_2.png",
+    "box": [
+      243,
+      247,
+      307,
+      311
+    ],
+    "scope": "Fixture local: recorte de icono mostrado por PackageManager en la prueba previa; no recurso dentro del APK v2."
+  },
+  {
+    "package": "com.android.vending",
+    "source": "DRIVEHOME_V1_1_REAL\\05_APPS_PAGINA_2.png",
+    "box": [
+      401,
+      247,
+      465,
+      311
+    ],
+    "scope": "Fixture local: recorte de icono mostrado por PackageManager en la prueba previa; no recurso dentro del APK v2."
+  },
+  {
+    "package": "com.android.soundrecorder",
+    "source": "DRIVEHOME_V1_1_REAL\\05_APPS_PAGINA_2.png",
+    "box": [
+      560,
+      247,
+      624,
+      311
+    ],
+    "scope": "Fixture local: recorte de icono mostrado por PackageManager en la prueba previa; no recurso dentro del APK v2."
+  },
+  {
+    "package": "com.kick.mobile",
+    "source": "DRIVEHOME_V1_1_REAL\\05_APPS_PAGINA_2.png",
+    "box": [
+      84,
+      400,
+      148,
+      464
+    ],
+    "scope": "Fixture local: recorte de icono mostrado por PackageManager en la prueba previa; no recurso dentro del APK v2."
+  },
+  {
+    "package": "fr.neamar.kiss",
+    "source": "DRIVEHOME_V1_1_REAL\\05_APPS_PAGINA_2.png",
+    "box": [
+      243,
+      400,
+      307,
+      464
+    ],
+    "scope": "Fixture local: recorte de icono mostrado por PackageManager en la prueba previa; no recurso dentro del APK v2."
+  },
+  {
+    "package": "com.google.android.apps.maps",
+    "source": "DRIVEHOME_V1_1_REAL\\05_APPS_PAGINA_2.png",
+    "box": [
+      719,
+      400,
+      783,
+      464
+    ],
+    "scope": "Fixture local: recorte de icono mostrado por PackageManager en la prueba previa; no recurso dentro del APK v2."
+  }
+]

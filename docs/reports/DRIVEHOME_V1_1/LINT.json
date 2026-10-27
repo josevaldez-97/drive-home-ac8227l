@@ -1,0 +1,7 @@
+[
+  {
+    "id": "SetJavaScriptEnabled",
+    "severity": "Warning",
+    "message": "Using `setJavaScriptEnabled` can introduce XSS vulnerabilities into your application, review carefully"
+  }
+]

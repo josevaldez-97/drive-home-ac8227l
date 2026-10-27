@@ -1,0 +1,10 @@
+--------- beginning of main
+
+E/        (23840): appName=com.ac8227l.drivehome, acAppName=/system/bin/surfaceflinger
+
+E/        (23840): 0
+
+E/[EGL-ERROR](23840): __egl_platform_cancel_buffers:644: surface->num_buffers(4)
+
+E/[EGL-ERROR](23840): __egl_platform_cancel_buffers:644: surface->num_buffers(4)
+

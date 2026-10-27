@@ -1,0 +1,18 @@
+{
+  "HOME": "com.android.launcher3/com.jancar.launcher.act.ActLauncher",
+  "Land": 93,
+  "AppLand": 46,
+  "package": "com.ac8227l.drivehome",
+  "versionCode": 8,
+  "versionName": "2.2.1",
+  "firstInstallTime": "2026-10-23 18:38:51",
+  "dataDir": "/data/user_de/0/com.ac8227l.drivehome",
+  "foreground": "com.android.launcher3/com.jancar.launcher.act.ActLauncher",
+  "updated": true,
+  "install_mode": "adb install -r; sin desinstalar ni borrar datos",
+  "same_firstInstallTime": true,
+  "same_dataDir": true,
+  "jancar_opened_only_if_needed": true,
+  "drivehome_opened": false,
+  "functional_tests": false
+}

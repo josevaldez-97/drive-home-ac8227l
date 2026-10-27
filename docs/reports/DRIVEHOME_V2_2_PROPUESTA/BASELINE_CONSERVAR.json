@@ -1,0 +1,22 @@
+{
+  "GpsSpeed.java": {
+    "identical_v201_v21": true,
+    "sha256_v21": "4b7518132b66023e53fe11cb6a3efcb03be13bcd5d7e531c146877a4da381df1"
+  },
+  "SpeedValue.java": {
+    "identical_v201_v21": true,
+    "sha256_v21": "daf2eb0eaf7871bea3dfff82d8d2142cc38a87ca9f06d0da7d620d68150e2c26"
+  },
+  "GpsDialView.java": {
+    "identical_v201_v21": true,
+    "sha256_v21": "7d04e0b7708844edb2c353137635558590eff0f71124a7da83fa774a6427e215"
+  },
+  "ConfigStore.java": {
+    "identical_v201_v21": true,
+    "sha256_v21": "1c831349688fb6d4375285795ec30b1c0c4b9437503046d7af60bbea21c618be"
+  },
+  "OemIntegration.java": {
+    "identical_v201_v21": true,
+    "sha256_v21": "ca36a2ae1115170cfcf87f1f327b125163c693a432f0eb78477f9239ed0959c1"
+  }
+}

@@ -1,0 +1,479 @@
+[
+  {
+    "archivo": "00_ESTADO_PREVIO.json",
+    "time": "2026-10-25T10:52:46.276885+00:00",
+    "focus": [
+      "mResumedActivity: ActivityRecord{4ab371d u0 com.ac8227l.drivehome/.MainActivity t6408}"
+    ],
+    "jancar_pid": "1197",
+    "drivehome_pid": "14491"
+  },
+  {
+    "archivo": "02_INICIO_REAL.json",
+    "time": "2026-10-25T10:53:48.673215+00:00",
+    "focus": [
+      "mResumedActivity: ActivityRecord{f9aaeb0 u0 com.ac8227l.drivehome/.MainActivity t6410}"
+    ],
+    "jancar_pid": "1197",
+    "drivehome_pid": "19765"
+  },
+  {
+    "archivo": "03_MENU_1_REAL.json",
+    "time": "2026-10-25T10:54:41.224673+00:00",
+    "focus": [
+      "mResumedActivity: ActivityRecord{f9aaeb0 u0 com.ac8227l.drivehome/.MainActivity t6410}"
+    ],
+    "jancar_pid": "1197",
+    "drivehome_pid": "19765"
+  },
+  {
+    "archivo": "99_JANCAR_FINAL.json",
+    "time": "2026-10-25T11:07:32.143576+00:00",
+    "focus": [
+      "mResumedActivity: ActivityRecord{8422cae u0 com.android.launcher3/com.jancar.launcher.act.ActLauncher t6351}"
+    ],
+    "jancar_pid": "1197",
+    "drivehome_pid": "23840"
+  },
+  {
+    "archivo": "A_APPS_BACK_REAL.json",
+    "time": "2026-10-25T10:57:56.877290+00:00",
+    "focus": [
+      "mResumedActivity: ActivityRecord{f9aaeb0 u0 com.ac8227l.drivehome/.MainActivity t6410}"
+    ],
+    "jancar_pid": "1197",
+    "drivehome_pid": "19765"
+  },
+  {
+    "archivo": "A_APPS_NEXT_REAL.json",
+    "time": "2026-10-25T10:57:44.472278+00:00",
+    "focus": [
+      "mResumedActivity: ActivityRecord{f9aaeb0 u0 com.ac8227l.drivehome/.MainActivity t6410}"
+    ],
+    "jancar_pid": "1197",
+    "drivehome_pid": "19765"
+  },
+  {
+    "archivo": "A_APPS_P1_REAL.json",
+    "time": "2026-10-25T10:57:32.083888+00:00",
+    "focus": [
+      "mResumedActivity: ActivityRecord{f9aaeb0 u0 com.ac8227l.drivehome/.MainActivity t6410}"
+    ],
+    "jancar_pid": "1197",
+    "drivehome_pid": "19765"
+  },
+  {
+    "archivo": "A_HOME_1_REAL.json",
+    "time": "2026-10-25T10:56:00.727044+00:00",
+    "focus": [
+      "mResumedActivity: ActivityRecord{f9aaeb0 u0 com.ac8227l.drivehome/.MainActivity t6410}"
+    ],
+    "jancar_pid": "1197",
+    "drivehome_pid": "19765"
+  },
+  {
+    "archivo": "A_HOME_REAL.json",
+    "time": "2026-10-25T10:57:17.382904+00:00",
+    "focus": [
+      "mResumedActivity: ActivityRecord{f9aaeb0 u0 com.ac8227l.drivehome/.MainActivity t6410}"
+    ],
+    "jancar_pid": "1197",
+    "drivehome_pid": "19765"
+  },
+  {
+    "archivo": "A_MENU_REPETICION_1.json",
+    "time": "2026-10-25T10:56:12.745615+00:00",
+    "focus": [
+      "mResumedActivity: ActivityRecord{f9aaeb0 u0 com.ac8227l.drivehome/.MainActivity t6410}"
+    ],
+    "jancar_pid": "1197",
+    "drivehome_pid": "19765"
+  },
+  {
+    "archivo": "A_MENU_REPETICION_2.json",
+    "time": "2026-10-25T10:56:36.317839+00:00",
+    "focus": [
+      "mResumedActivity: ActivityRecord{f9aaeb0 u0 com.ac8227l.drivehome/.MainActivity t6410}"
+    ],
+    "jancar_pid": "1197",
+    "drivehome_pid": "19765"
+  },
+  {
+    "archivo": "A_MENU_REPETICION_3.json",
+    "time": "2026-10-25T10:57:01.945385+00:00",
+    "focus": [
+      "mResumedActivity: ActivityRecord{f9aaeb0 u0 com.ac8227l.drivehome/.MainActivity t6410}"
+    ],
+    "jancar_pid": "1197",
+    "drivehome_pid": "19765"
+  },
+  {
+    "archivo": "A_RETORNO_APPS_REAL.json",
+    "time": "2026-10-25T10:58:10.430168+00:00",
+    "focus": [
+      "mResumedActivity: ActivityRecord{f9aaeb0 u0 com.ac8227l.drivehome/.MainActivity t6410}"
+    ],
+    "jancar_pid": "1197",
+    "drivehome_pid": "19765"
+  },
+  {
+    "archivo": "A_RETORNO_MENU_1.json",
+    "time": "2026-10-25T10:56:24.405174+00:00",
+    "focus": [
+      "mResumedActivity: ActivityRecord{f9aaeb0 u0 com.ac8227l.drivehome/.MainActivity t6410}"
+    ],
+    "jancar_pid": "1197",
+    "drivehome_pid": "19765"
+  },
+  {
+    "archivo": "A_RETORNO_MENU_2.json",
+    "time": "2026-10-25T10:56:48.328800+00:00",
+    "focus": [
+      "mResumedActivity: ActivityRecord{f9aaeb0 u0 com.ac8227l.drivehome/.MainActivity t6410}"
+    ],
+    "jancar_pid": "1197",
+    "drivehome_pid": "19765"
+  },
+  {
+    "archivo": "A_RETORNO_MENU_3.json",
+    "time": "2026-10-25T10:57:14.863706+00:00",
+    "focus": [
+      "mResumedActivity: ActivityRecord{f9aaeb0 u0 com.ac8227l.drivehome/.MainActivity t6410}"
+    ],
+    "jancar_pid": "1197",
+    "drivehome_pid": "19765"
+  },
+  {
+    "archivo": "B_APPS_BACK_REAL.json",
+    "time": "2026-10-25T10:59:15.792833+00:00",
+    "focus": [
+      "mResumedActivity: ActivityRecord{f9aaeb0 u0 com.ac8227l.drivehome/.MainActivity t6410}"
+    ],
+    "jancar_pid": "1197",
+    "drivehome_pid": "19765"
+  },
+  {
+    "archivo": "B_APPS_NEXT_REAL.json",
+    "time": "2026-10-25T10:59:02.968893+00:00",
+    "focus": [
+      "mResumedActivity: ActivityRecord{f9aaeb0 u0 com.ac8227l.drivehome/.MainActivity t6410}"
+    ],
+    "jancar_pid": "1197",
+    "drivehome_pid": "19765"
+  },
+  {
+    "archivo": "B_APPS_P1_REAL.json",
+    "time": "2026-10-25T10:58:49.954524+00:00",
+    "focus": [
+      "mResumedActivity: ActivityRecord{f9aaeb0 u0 com.ac8227l.drivehome/.MainActivity t6410}"
+    ],
+    "jancar_pid": "1197",
+    "drivehome_pid": "19765"
+  },
+  {
+    "archivo": "B_HOME_REAL.json",
+    "time": "2026-10-25T10:58:37.319948+00:00",
+    "focus": [
+      "mResumedActivity: ActivityRecord{f9aaeb0 u0 com.ac8227l.drivehome/.MainActivity t6410}"
+    ],
+    "jancar_pid": "1197",
+    "drivehome_pid": "19765"
+  },
+  {
+    "archivo": "B_MENU_REAL.json",
+    "time": "2026-10-25T10:58:23.540473+00:00",
+    "focus": [
+      "mResumedActivity: ActivityRecord{f9aaeb0 u0 com.ac8227l.drivehome/.MainActivity t6410}"
+    ],
+    "jancar_pid": "1197",
+    "drivehome_pid": "19765"
+  },
+  {
+    "archivo": "B_RETORNO_APPS_REAL.json",
+    "time": "2026-10-25T10:59:31.389950+00:00",
+    "focus": [
+      "mResumedActivity: ActivityRecord{f9aaeb0 u0 com.ac8227l.drivehome/.MainActivity t6410}"
+    ],
+    "jancar_pid": "1197",
+    "drivehome_pid": "19765"
+  },
+  {
+    "archivo": "C_APPS_BACK_REAL.json",
+    "time": "2026-10-25T11:00:36.914559+00:00",
+    "focus": [
+      "mResumedActivity: ActivityRecord{f9aaeb0 u0 com.ac8227l.drivehome/.MainActivity t6410}"
+    ],
+    "jancar_pid": "1197",
+    "drivehome_pid": "19765"
+  },
+  {
+    "archivo": "C_APPS_NEXT_REAL.json",
+    "time": "2026-10-25T11:00:24.773526+00:00",
+    "focus": [
+      "mResumedActivity: ActivityRecord{f9aaeb0 u0 com.ac8227l.drivehome/.MainActivity t6410}"
+    ],
+    "jancar_pid": "1197",
+    "drivehome_pid": "19765"
+  },
+  {
+    "archivo": "C_APPS_P1_REAL.json",
+    "time": "2026-10-25T11:00:08.353879+00:00",
+    "focus": [
+      "mResumedActivity: ActivityRecord{f9aaeb0 u0 com.ac8227l.drivehome/.MainActivity t6410}"
+    ],
+    "jancar_pid": "1197",
+    "drivehome_pid": "19765"
+  },
+  {
+    "archivo": "C_HOME_REAL.json",
+    "time": "2026-10-25T10:59:55.898328+00:00",
+    "focus": [
+      "mResumedActivity: ActivityRecord{f9aaeb0 u0 com.ac8227l.drivehome/.MainActivity t6410}"
+    ],
+    "jancar_pid": "1197",
+    "drivehome_pid": "19765"
+  },
+  {
+    "archivo": "C_MENU_REAL.json",
+    "time": "2026-10-25T10:59:43.429136+00:00",
+    "focus": [
+      "mResumedActivity: ActivityRecord{f9aaeb0 u0 com.ac8227l.drivehome/.MainActivity t6410}"
+    ],
+    "jancar_pid": "1197",
+    "drivehome_pid": "19765"
+  },
+  {
+    "archivo": "C_RETORNO_APPS_REAL.json",
+    "time": "2026-10-25T11:00:48.699801+00:00",
+    "focus": [
+      "mResumedActivity: ActivityRecord{f9aaeb0 u0 com.ac8227l.drivehome/.MainActivity t6410}"
+    ],
+    "jancar_pid": "1197",
+    "drivehome_pid": "19765"
+  },
+  {
+    "archivo": "D_APPS_BACK_REAL.json",
+    "time": "2026-10-25T11:01:49.596279+00:00",
+    "focus": [
+      "mResumedActivity: ActivityRecord{f9aaeb0 u0 com.ac8227l.drivehome/.MainActivity t6410}"
+    ],
+    "jancar_pid": "1197",
+    "drivehome_pid": "19765"
+  },
+  {
+    "archivo": "D_APPS_NEXT_REAL.json",
+    "time": "2026-10-25T11:01:36.083613+00:00",
+    "focus": [
+      "mResumedActivity: ActivityRecord{f9aaeb0 u0 com.ac8227l.drivehome/.MainActivity t6410}"
+    ],
+    "jancar_pid": "1197",
+    "drivehome_pid": "19765"
+  },
+  {
+    "archivo": "D_APPS_P1_REAL.json",
+    "time": "2026-10-25T11:01:24.452460+00:00",
+    "focus": [
+      "mResumedActivity: ActivityRecord{f9aaeb0 u0 com.ac8227l.drivehome/.MainActivity t6410}"
+    ],
+    "jancar_pid": "1197",
+    "drivehome_pid": "19765"
+  },
+  {
+    "archivo": "D_HOME_REAL.json",
+    "time": "2026-10-25T11:01:12.295643+00:00",
+    "focus": [
+      "mResumedActivity: ActivityRecord{f9aaeb0 u0 com.ac8227l.drivehome/.MainActivity t6410}"
+    ],
+    "jancar_pid": "1197",
+    "drivehome_pid": "19765"
+  },
+  {
+    "archivo": "D_MENU_REAL.json",
+    "time": "2026-10-25T11:01:00.053892+00:00",
+    "focus": [
+      "mResumedActivity: ActivityRecord{f9aaeb0 u0 com.ac8227l.drivehome/.MainActivity t6410}"
+    ],
+    "jancar_pid": "1197",
+    "drivehome_pid": "19765"
+  },
+  {
+    "archivo": "D_RETORNO_APPS_REAL.json",
+    "time": "2026-10-25T11:02:00.785402+00:00",
+    "focus": [
+      "mResumedActivity: ActivityRecord{f9aaeb0 u0 com.ac8227l.drivehome/.MainActivity t6410}"
+    ],
+    "jancar_pid": "1197",
+    "drivehome_pid": "19765"
+  },
+  {
+    "archivo": "E_APPS_BACK_REAL.json",
+    "time": "2026-10-25T11:03:09.346167+00:00",
+    "focus": [
+      "mResumedActivity: ActivityRecord{f9aaeb0 u0 com.ac8227l.drivehome/.MainActivity t6410}"
+    ],
+    "jancar_pid": "1197",
+    "drivehome_pid": "19765"
+  },
+  {
+    "archivo": "E_APPS_NEXT_REAL.json",
+    "time": "2026-10-25T11:02:47.321504+00:00",
+    "focus": [
+      "mResumedActivity: ActivityRecord{f9aaeb0 u0 com.ac8227l.drivehome/.MainActivity t6410}"
+    ],
+    "jancar_pid": "1197",
+    "drivehome_pid": "19765"
+  },
+  {
+    "archivo": "E_APPS_P1_REAL.json",
+    "time": "2026-10-25T11:02:35.366855+00:00",
+    "focus": [
+      "mResumedActivity: ActivityRecord{f9aaeb0 u0 com.ac8227l.drivehome/.MainActivity t6410}"
+    ],
+    "jancar_pid": "1197",
+    "drivehome_pid": "19765"
+  },
+  {
+    "archivo": "E_HOME_REAL.json",
+    "time": "2026-10-25T11:02:23.529318+00:00",
+    "focus": [
+      "mResumedActivity: ActivityRecord{f9aaeb0 u0 com.ac8227l.drivehome/.MainActivity t6410}"
+    ],
+    "jancar_pid": "1197",
+    "drivehome_pid": "19765"
+  },
+  {
+    "archivo": "E_MENU_REAL.json",
+    "time": "2026-10-25T11:02:12.316946+00:00",
+    "focus": [
+      "mResumedActivity: ActivityRecord{f9aaeb0 u0 com.ac8227l.drivehome/.MainActivity t6410}"
+    ],
+    "jancar_pid": "1197",
+    "drivehome_pid": "19765"
+  },
+  {
+    "archivo": "E_RETORNO_APPS_REAL.json",
+    "time": "2026-10-25T11:03:21.029528+00:00",
+    "focus": [
+      "mResumedActivity: ActivityRecord{f9aaeb0 u0 com.ac8227l.drivehome/.MainActivity t6410}"
+    ],
+    "jancar_pid": "1197",
+    "drivehome_pid": "19765"
+  },
+  {
+    "archivo": "F_APPS_BACK_REAL.json",
+    "time": "2026-10-25T11:04:25.502280+00:00",
+    "focus": [
+      "mResumedActivity: ActivityRecord{f9aaeb0 u0 com.ac8227l.drivehome/.MainActivity t6410}"
+    ],
+    "jancar_pid": "1197",
+    "drivehome_pid": "19765"
+  },
+  {
+    "archivo": "F_APPS_NEXT_REAL.json",
+    "time": "2026-10-25T11:04:11.229522+00:00",
+    "focus": [
+      "mResumedActivity: ActivityRecord{f9aaeb0 u0 com.ac8227l.drivehome/.MainActivity t6410}"
+    ],
+    "jancar_pid": "1197",
+    "drivehome_pid": "19765"
+  },
+  {
+    "archivo": "F_APPS_P1_REAL.json",
+    "time": "2026-10-25T11:03:58.216600+00:00",
+    "focus": [
+      "mResumedActivity: ActivityRecord{f9aaeb0 u0 com.ac8227l.drivehome/.MainActivity t6410}"
+    ],
+    "jancar_pid": "1197",
+    "drivehome_pid": "19765"
+  },
+  {
+    "archivo": "F_HOME_REAL.json",
+    "time": "2026-10-25T11:03:46.533732+00:00",
+    "focus": [
+      "mResumedActivity: ActivityRecord{f9aaeb0 u0 com.ac8227l.drivehome/.MainActivity t6410}"
+    ],
+    "jancar_pid": "1197",
+    "drivehome_pid": "19765"
+  },
+  {
+    "archivo": "F_MENU_REAL.json",
+    "time": "2026-10-25T11:03:32.446753+00:00",
+    "focus": [
+      "mResumedActivity: ActivityRecord{f9aaeb0 u0 com.ac8227l.drivehome/.MainActivity t6410}"
+    ],
+    "jancar_pid": "1197",
+    "drivehome_pid": "19765"
+  },
+  {
+    "archivo": "F_RETORNO_APPS_REAL.json",
+    "time": "2026-10-25T11:04:37.820078+00:00",
+    "focus": [
+      "mResumedActivity: ActivityRecord{f9aaeb0 u0 com.ac8227l.drivehome/.MainActivity t6410}"
+    ],
+    "jancar_pid": "1197",
+    "drivehome_pid": "19765"
+  },
+  {
+    "archivo": "INCIDENTE_ESTILOS_REAL.json",
+    "time": "2026-10-25T11:06:02.377931+00:00",
+    "focus": [
+      "mResumedActivity: ActivityRecord{8422cae u0 com.android.launcher3/com.jancar.launcher.act.ActLauncher t6351}"
+    ],
+    "jancar_pid": "1197",
+    "drivehome_pid": "19765"
+  },
+  {
+    "archivo": "RONDA_2_0_285183031000000_HOME.json",
+    "time": "2026-10-25T11:05:00.783364+00:00",
+    "focus": [
+      "mResumedActivity: ActivityRecord{f9aaeb0 u0 com.ac8227l.drivehome/.MainActivity t6410}"
+    ],
+    "jancar_pid": "1197",
+    "drivehome_pid": "19765"
+  },
+  {
+    "archivo": "RONDA_2_0_285183031000000_MENU.json",
+    "time": "2026-10-25T11:04:49.671154+00:00",
+    "focus": [
+      "mResumedActivity: ActivityRecord{f9aaeb0 u0 com.ac8227l.drivehome/.MainActivity t6410}"
+    ],
+    "jancar_pid": "1197",
+    "drivehome_pid": "19765"
+  },
+  {
+    "archivo": "RONDA_2_2_285231093000000_HOME.json",
+    "time": "2026-10-25T11:05:49.059543+00:00",
+    "focus": [
+      "mResumedActivity: ActivityRecord{f9aaeb0 u0 com.ac8227l.drivehome/.MainActivity t6410}"
+    ],
+    "jancar_pid": "1197",
+    "drivehome_pid": "19765"
+  },
+  {
+    "archivo": "RONDA_2_2_285231093000000_MENU.json",
+    "time": "2026-10-25T11:05:37.737456+00:00",
+    "focus": [
+      "mResumedActivity: ActivityRecord{f9aaeb0 u0 com.ac8227l.drivehome/.MainActivity t6410}"
+    ],
+    "jancar_pid": "1197",
+    "drivehome_pid": "19765"
+  },
+  {
+    "archivo": "RONDA_2_5_285205859000000_HOME.json",
+    "time": "2026-10-25T11:05:24.959281+00:00",
+    "focus": [
+      "mResumedActivity: ActivityRecord{f9aaeb0 u0 com.ac8227l.drivehome/.MainActivity t6410}"
+    ],
+    "jancar_pid": "1197",
+    "drivehome_pid": "19765"
+  },
+  {
+    "archivo": "RONDA_2_5_285205859000000_MENU.json",
+    "time": "2026-10-25T11:05:13.060933+00:00",
+    "focus": [
+      "mResumedActivity: ActivityRecord{f9aaeb0 u0 com.ac8227l.drivehome/.MainActivity t6410}"
+    ],
+    "jancar_pid": "1197",
+    "drivehome_pid": "19765"
+  }
+]

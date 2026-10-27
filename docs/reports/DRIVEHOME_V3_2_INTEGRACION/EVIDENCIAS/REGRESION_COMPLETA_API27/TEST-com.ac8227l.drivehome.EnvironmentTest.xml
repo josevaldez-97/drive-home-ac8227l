@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.ac8227l.drivehome.EnvironmentTest" tests="1" skipped="0" failures="0" errors="0" timestamp="2026-10-27T21:34:50" hostname="DESKTOP-O19RUOU" time="41.829">
+  <properties/>
+  <testcase name="nativeCanvasWorks" classname="com.ac8227l.drivehome.EnvironmentTest" time="41.829"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

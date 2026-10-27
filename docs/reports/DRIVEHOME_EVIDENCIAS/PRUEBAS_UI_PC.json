@@ -1,0 +1,17 @@
+{
+  "engine": "156.0.8078.47",
+  "viewport": "1024x600",
+  "tests": [
+    "CarPlay",
+    "Dashboard",
+    "admin pulsacion larga Pointer",
+    "cambio de estilo",
+    "persistencia estilo tras recarga",
+    "busqueda Apps",
+    "regreso desde overlay",
+    "admin fallback sin PointerEvent",
+    "persistencia destino",
+    "Guardar visible"
+  ],
+  "errors": []
+}

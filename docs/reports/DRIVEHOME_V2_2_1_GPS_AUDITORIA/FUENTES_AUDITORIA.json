@@ -1,0 +1,176 @@
+{
+  "date": "2026-10-26",
+  "method": "Inspección estática mediante GitHub; no se compilaron, ejecutaron ni copiaron proyectos externos.",
+  "repositories": [
+    {
+      "repository": "dimskiy/BricksOpenLauncher",
+      "commit": "f66e039bae8b85c2534f83b593490c1633234f86",
+      "tree_truncated": false,
+      "license_files": [
+        "LICENSE"
+      ],
+      "files": [
+        {
+          "path": "LICENSE",
+          "git_blob_sha": "3c67cc7beac1b51fb562ea8ee599144e3dee256f",
+          "url": "https://github.com/dimskiy/BricksOpenLauncher/blob/f66e039bae8b85c2534f83b593490c1633234f86/LICENSE",
+          "reviewed": true
+        },
+        {
+          "path": "README.md",
+          "git_blob_sha": "54db85a3bc6114b4966f09b253301c13f73f595b",
+          "url": "https://github.com/dimskiy/BricksOpenLauncher/blob/f66e039bae8b85c2534f83b593490c1633234f86/README.md",
+          "reviewed": false
+        },
+        {
+          "path": "app/build.gradle",
+          "git_blob_sha": "f52482cd2145ed00873b2e656d630587fa8fb674",
+          "url": "https://github.com/dimskiy/BricksOpenLauncher/blob/f66e039bae8b85c2534f83b593490c1633234f86/app/build.gradle",
+          "reviewed": true
+        },
+        {
+          "path": "app/src/main/AndroidManifest.xml",
+          "git_blob_sha": "e2862a601362ee1d5cf185fc690e17b1a881f168",
+          "url": "https://github.com/dimskiy/BricksOpenLauncher/blob/f66e039bae8b85c2534f83b593490c1633234f86/app/src/main/AndroidManifest.xml",
+          "reviewed": true
+        },
+        {
+          "path": "app/src/main/java/in/evilcorp/bricksopenlauncher/presentation/HomeStubActivity.kt",
+          "git_blob_sha": "e60ba2f6ec574ec4203a43536dcc7ef0dc166ab8",
+          "url": "https://github.com/dimskiy/BricksOpenLauncher/blob/f66e039bae8b85c2534f83b593490c1633234f86/app/src/main/java/in/evilcorp/bricksopenlauncher/presentation/HomeStubActivity.kt",
+          "reviewed": true
+        },
+        {
+          "path": "app/src/main/java/in/evilcorp/bricksopenlauncher/presentation/MainActivity.kt",
+          "git_blob_sha": "8cf026e007916f82e9103123145c5fe6642df46b",
+          "url": "https://github.com/dimskiy/BricksOpenLauncher/blob/f66e039bae8b85c2534f83b593490c1633234f86/app/src/main/java/in/evilcorp/bricksopenlauncher/presentation/MainActivity.kt",
+          "reviewed": true
+        },
+        {
+          "path": "app/src/main/java/in/evilcorp/bricksopenlauncher/repository/ShortcutsRepository.kt",
+          "git_blob_sha": "8a4fba6a1d40d2ec4ada1ac858c20c59c70ab6dd",
+          "url": "https://github.com/dimskiy/BricksOpenLauncher/blob/f66e039bae8b85c2534f83b593490c1633234f86/app/src/main/java/in/evilcorp/bricksopenlauncher/repository/ShortcutsRepository.kt",
+          "reviewed": true
+        },
+        {
+          "path": "app/src/main/java/in/evilcorp/bricksopenlauncher/repository/storage/AppPackageStorageImpl.kt",
+          "git_blob_sha": "582ec8ccf6e87d3ecbd0131abf26fa6978e1c059",
+          "url": "https://github.com/dimskiy/BricksOpenLauncher/blob/f66e039bae8b85c2534f83b593490c1633234f86/app/src/main/java/in/evilcorp/bricksopenlauncher/repository/storage/AppPackageStorageImpl.kt",
+          "reviewed": true
+        },
+        {
+          "path": "overlay_controls/src/main/AndroidManifest.xml",
+          "git_blob_sha": "dbd7497173f0302a4f19b64d9cdd90026fc82dd9",
+          "url": "https://github.com/dimskiy/BricksOpenLauncher/blob/f66e039bae8b85c2534f83b593490c1633234f86/overlay_controls/src/main/AndroidManifest.xml",
+          "reviewed": true
+        }
+      ]
+    },
+    {
+      "repository": "komkovla/openlauncher-audi",
+      "commit": "3e7ebe2458725d57f488b4cb937bd0f2262903e4",
+      "tree_truncated": false,
+      "license_files": [],
+      "files": [
+        {
+          "path": "README.md",
+          "git_blob_sha": "fa085f63f1ee67770c794e95afd188a78e5e9986",
+          "url": "https://github.com/komkovla/openlauncher-audi/blob/3e7ebe2458725d57f488b4cb937bd0f2262903e4/README.md",
+          "reviewed": true
+        },
+        {
+          "path": "app/build.gradle.kts",
+          "git_blob_sha": "1ca7dc4375dc81a4394221c9b554cb9176d1438a",
+          "url": "https://github.com/komkovla/openlauncher-audi/blob/3e7ebe2458725d57f488b4cb937bd0f2262903e4/app/build.gradle.kts",
+          "reviewed": true
+        },
+        {
+          "path": "app/src/main/AndroidManifest.xml",
+          "git_blob_sha": "bbe3376708921ec91afd57b6576c5d48af763134",
+          "url": "https://github.com/komkovla/openlauncher-audi/blob/3e7ebe2458725d57f488b4cb937bd0f2262903e4/app/src/main/AndroidManifest.xml",
+          "reviewed": true
+        },
+        {
+          "path": "app/src/main/java/com/openlauncher/app/MainActivity.kt",
+          "git_blob_sha": "fb1c5fba0dffcfdbecb487896dd1558721ea374a",
+          "url": "https://github.com/komkovla/openlauncher-audi/blob/3e7ebe2458725d57f488b4cb937bd0f2262903e4/app/src/main/java/com/openlauncher/app/MainActivity.kt",
+          "reviewed": true
+        },
+        {
+          "path": "app/src/main/java/com/openlauncher/app/data/SettingsRepository.kt",
+          "git_blob_sha": "b1608a83b90a87c6513a079ab5d9874f8ddac4fb",
+          "url": "https://github.com/komkovla/openlauncher-audi/blob/3e7ebe2458725d57f488b4cb937bd0f2262903e4/app/src/main/java/com/openlauncher/app/data/SettingsRepository.kt",
+          "reviewed": true
+        },
+        {
+          "path": "app/src/main/java/com/openlauncher/app/viewmodel/LauncherViewModel.kt",
+          "git_blob_sha": "e14da8b2445c8a5c424a5990dbf836383609ac3e",
+          "url": "https://github.com/komkovla/openlauncher-audi/blob/3e7ebe2458725d57f488b4cb937bd0f2262903e4/app/src/main/java/com/openlauncher/app/viewmodel/LauncherViewModel.kt",
+          "reviewed": true
+        }
+      ]
+    },
+    {
+      "repository": "wpfyorg/car-launcher",
+      "commit": "ed4fbe0886af6222d8b596818945f27260b44f4b",
+      "tree_truncated": false,
+      "license_files": [],
+      "files": [
+        {
+          "path": "README.md",
+          "git_blob_sha": "26a3e57d99dcc453c691580d32fe783c7baccdd5",
+          "url": "https://github.com/wpfyorg/car-launcher/blob/ed4fbe0886af6222d8b596818945f27260b44f4b/README.md",
+          "reviewed": true
+        },
+        {
+          "path": "app/build.gradle.kts",
+          "git_blob_sha": "e33462460f9239f4185ab16b394357dac212fa25",
+          "url": "https://github.com/wpfyorg/car-launcher/blob/ed4fbe0886af6222d8b596818945f27260b44f4b/app/build.gradle.kts",
+          "reviewed": true
+        },
+        {
+          "path": "app/src/main/AndroidManifest.xml",
+          "git_blob_sha": "b3904bf271415cf473fa409a09e3f8d0af945f8a",
+          "url": "https://github.com/wpfyorg/car-launcher/blob/ed4fbe0886af6222d8b596818945f27260b44f4b/app/src/main/AndroidManifest.xml",
+          "reviewed": true
+        },
+        {
+          "path": "app/src/main/java/org/wpfy/carlauncher/CarLauncherApp.kt",
+          "git_blob_sha": "c154ce98ae3900ad55bbbbed6b3e3f2950749b5d",
+          "url": "https://github.com/wpfyorg/car-launcher/blob/ed4fbe0886af6222d8b596818945f27260b44f4b/app/src/main/java/org/wpfy/carlauncher/CarLauncherApp.kt",
+          "reviewed": true
+        },
+        {
+          "path": "app/src/main/java/org/wpfy/carlauncher/MainActivity.kt",
+          "git_blob_sha": "4760a834299652413410444dc6b36fd871c9de60",
+          "url": "https://github.com/wpfyorg/car-launcher/blob/ed4fbe0886af6222d8b596818945f27260b44f4b/app/src/main/java/org/wpfy/carlauncher/MainActivity.kt",
+          "reviewed": true
+        },
+        {
+          "path": "app/src/main/java/org/wpfy/carlauncher/data/persistence/PinnedAppsRepository.kt",
+          "git_blob_sha": "007cc03be16ac2d3df703b5b1c3c33de76fc2476",
+          "url": "https://github.com/wpfyorg/car-launcher/blob/ed4fbe0886af6222d8b596818945f27260b44f4b/app/src/main/java/org/wpfy/carlauncher/data/persistence/PinnedAppsRepository.kt",
+          "reviewed": true
+        },
+        {
+          "path": "app/src/main/java/org/wpfy/carlauncher/data/settings/SettingsRepository.kt",
+          "git_blob_sha": "b8a6d3de955669cc42b973d26455547eca489cea",
+          "url": "https://github.com/wpfyorg/car-launcher/blob/ed4fbe0886af6222d8b596818945f27260b44f4b/app/src/main/java/org/wpfy/carlauncher/data/settings/SettingsRepository.kt",
+          "reviewed": false
+        },
+        {
+          "path": "app/src/main/java/org/wpfy/carlauncher/launcher/AppCatalog.kt",
+          "git_blob_sha": "7d1db694f267e97f8a4bd89fe258c219e15c361b",
+          "url": "https://github.com/wpfyorg/car-launcher/blob/ed4fbe0886af6222d8b596818945f27260b44f4b/app/src/main/java/org/wpfy/carlauncher/launcher/AppCatalog.kt",
+          "reviewed": true
+        },
+        {
+          "path": "app/src/main/java/org/wpfy/carlauncher/launcher/AppLauncher.kt",
+          "git_blob_sha": "cbb79c8af653bcf54f2fb48c29cf6cae2a5d8d47",
+          "url": "https://github.com/wpfyorg/car-launcher/blob/ed4fbe0886af6222d8b596818945f27260b44f4b/app/src/main/java/org/wpfy/carlauncher/launcher/AppLauncher.kt",
+          "reviewed": true
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,58 @@
+[
+  {
+    "clase": "com.ac8227l.drivehome.EnvironmentTest",
+    "tests": 1,
+    "omitidos": 0,
+    "casos": [
+      "nativeCanvasWorks"
+    ]
+  },
+  {
+    "clase": "com.ac8227l.drivehome.MediaIntegrationTest",
+    "tests": 9,
+    "omitidos": 0,
+    "casos": [
+      "missingMetadataAndStateNeverFabricatePlayback",
+      "staleTokenAndSessionLossCannotRetargetCommands",
+      "androidVolumeMovesOneStepAndClamps",
+      "unsupportedActionsAndUnknownStatesAreDisabled",
+      "realMetadataBitmapAndUpdatesAreReadWithoutUris",
+      "preparingNotificationAccessRequiresExplicitConfirmation",
+      "notificationServiceIsDisabledAndProtectedByAndroid",
+      "sixDesignsHaveOneSharedPolicyAndNoUnannouncedTransport",
+      "explicitSelectionAndSupportedActionsOnly"
+    ]
+  },
+  {
+    "clase": "com.ac8227l.drivehome.OemIntegrationTest",
+    "tests": 3,
+    "omitidos": 0,
+    "casos": [
+      "privateOrPermissionProtectedEntryIsRejected",
+      "publicOemComponentsAndNoExtras",
+      "youtubeUsesOnlyOfficialPackageNoBrowserFallback"
+    ]
+  },
+  {
+    "clase": "com.ac8227l.drivehome.TouchNavigationTest",
+    "tests": 5,
+    "omitidos": 0,
+    "casos": [
+      "actualTouchesOpenAdminAndEachTileExclusively",
+      "drawerIconsLaunchOnlyTheirOwnPackageInEveryDesign",
+      "everyThemeSelectionAndAuxiliaryButtonHasOnlyItsNamedAction",
+      "touchReleaseAcrossScreenReplacementCannotActivateNewControl",
+      "previousScreenControlCannotLaunchMusicAfterAdmin"
+    ]
+  },
+  {
+    "clase": "com.ac8227l.drivehome.VisualAndBehaviorTest",
+    "tests": 3,
+    "omitidos": 0,
+    "casos": [
+      "sixStylesTwelveScreensAndSafeNavigation",
+      "gpsQualityRejectsInvalidReadings",
+      "swipeCancelsCellClickAndBackReturnsHome"
+    ]
+  }
+]

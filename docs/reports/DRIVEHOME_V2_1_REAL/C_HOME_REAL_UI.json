@@ -1,0 +1,137 @@
+[
+  {
+    "text": "⌂",
+    "desc": "⌂",
+    "bounds": "[12,72][54,103]"
+  },
+  {
+    "text": "C · Paginado",
+    "desc": "",
+    "bounds": "[68,72][348,103]"
+  },
+  {
+    "text": "16:40",
+    "desc": "",
+    "bounds": "[860,72][966,103]"
+  },
+  {
+    "text": "⋮",
+    "desc": "⋮",
+    "bounds": "[975,72][1010,103]"
+  },
+  {
+    "text": "16:40",
+    "desc": "Reloj, mantener pulsado para administrar",
+    "bounds": "[36,124][356,238]"
+  },
+  {
+    "text": "lun., 26 oct. 2026",
+    "desc": "",
+    "bounds": "[38,232][362,279]"
+  },
+  {
+    "text": "Multimedia OEM",
+    "desc": "",
+    "bounds": "[671,131][985,163]"
+  },
+  {
+    "text": "Acceso multimedia desactivado",
+    "desc": "",
+    "bounds": "[671,164][985,187]"
+  },
+  {
+    "text": "Decoración",
+    "desc": "",
+    "bounds": "[561,265][661,281]"
+  },
+  {
+    "text": "‹",
+    "desc": "Canción anterior",
+    "bounds": "[671,250][727,280]"
+  },
+  {
+    "text": "▶",
+    "desc": "Reproducir o pausar",
+    "bounds": "[731,250][787,280]"
+  },
+  {
+    "text": "›",
+    "desc": "Canción siguiente",
+    "bounds": "[791,250][847,280]"
+  },
+  {
+    "text": "⋯",
+    "desc": "Panel multimedia y volumen",
+    "bounds": "[851,250][907,280]"
+  },
+  {
+    "text": "OEM",
+    "desc": "Abrir reproductor OEM",
+    "bounds": "[911,250][967,280]"
+  },
+  {
+    "text": "",
+    "desc": "Radio FM",
+    "bounds": "[23,324][178,536]"
+  },
+  {
+    "text": "Radio FM",
+    "desc": "",
+    "bounds": "[23,472][178,536]"
+  },
+  {
+    "text": "",
+    "desc": "Música OEM",
+    "bounds": "[188,324][343,536]"
+  },
+  {
+    "text": "Música",
+    "desc": "",
+    "bounds": "[188,472][343,536]"
+  },
+  {
+    "text": "",
+    "desc": "Bluetooth OEM",
+    "bounds": "[353,324][508,536]"
+  },
+  {
+    "text": "Bluetooth",
+    "desc": "",
+    "bounds": "[353,472][508,536]"
+  },
+  {
+    "text": "",
+    "desc": "Navegación",
+    "bounds": "[518,324][673,536]"
+  },
+  {
+    "text": "Navegación",
+    "desc": "",
+    "bounds": "[518,472][673,536]"
+  },
+  {
+    "text": "",
+    "desc": "YouTube",
+    "bounds": "[683,324][838,536]"
+  },
+  {
+    "text": "YouTube",
+    "desc": "",
+    "bounds": "[683,472][838,536]"
+  },
+  {
+    "text": "",
+    "desc": "Aplicaciones",
+    "bounds": "[848,324][1003,536]"
+  },
+  {
+    "text": "Aplicaciones",
+    "desc": "",
+    "bounds": "[848,472][1003,536]"
+  },
+  {
+    "text": "●    ○",
+    "desc": "●    ○",
+    "bounds": "[430,553][590,583]"
+  }
+]

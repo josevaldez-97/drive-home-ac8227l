@@ -1,0 +1,8 @@
+--------- beginning of main
+
+10-25 08:07:07.375 23840 23840 I DriveHomeNav: screen=0 epoch=1 control=home
+
+10-25 08:07:08.268 23840 23840 I DriveHomeNav: screen=0 epoch=2 control=rail:music
+
+10-25 08:07:26.075 23840 23840 I DriveHomeNav: screen=0 epoch=2 control=rail:apps
+

@@ -1,0 +1,21 @@
+{
+  "date": "2026-10-26",
+  "artifact": "Propuesta HTML; no APK v2.2",
+  "javascript_syntax_ok": true,
+  "javascript_output": "",
+  "missing_local_assets": [],
+  "duplicate_ids": false,
+  "missing_queried_ids": [],
+  "six_design_names": true,
+  "gps_files_identical_v201_v21": true,
+  "adb_commands_executed": false,
+  "android_source_modified": false,
+  "apk_compiled_or_installed": false,
+  "visual_browser_check": "Blocked by browser security policy: file:// protocol not allowed. No alternate route attempted. Runtime/layout and touch behavior remain unverified.",
+  "panorama_review": "Generated image inspected; continuous road/car scene. Per-design crops and exact vehicle fidelity pending.",
+  "revision": "Eliminación completa de paneles multimedia A–F",
+  "no_multimedia_component": true,
+  "six_local_renders_1024x600": true,
+  "local_ui_render_review": "Se inspeccionó la lámina local A–F; sin paneles multimedia. Renderizado desde geometría compartida, no navegador ni APK.",
+  "gps_source_hashes_unchanged": true
+}

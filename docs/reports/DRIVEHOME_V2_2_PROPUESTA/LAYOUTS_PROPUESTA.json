@@ -1,0 +1,134 @@
+[
+  {
+    "name": "A · CarPlay",
+    "rail": true,
+    "clock": [
+      112,
+      60,
+      350,
+      150,
+      82
+    ],
+    "grid": [
+      112,
+      350,
+      895,
+      235,
+      3
+    ],
+    "shift": -105,
+    "note": "Reloj amplio y mosaico 3×2; la zona superior derecha queda libre para el paisaje."
+  },
+  {
+    "name": "B · Dashboard",
+    "clock": [
+      28,
+      72,
+      350,
+      170,
+      88
+    ],
+    "gps": [
+      710,
+      65,
+      285,
+      340
+    ],
+    "grid": [
+      20,
+      450,
+      984,
+      137,
+      6
+    ],
+    "shift": -20,
+    "note": "Reloj a la izquierda, velocímetro a la derecha y panorama central despejado."
+  },
+  {
+    "name": "C · Paginado",
+    "clock": [
+      300,
+      55,
+      430,
+      165,
+      98
+    ],
+    "grid": [
+      23,
+      425,
+      980,
+      140,
+      6
+    ],
+    "pages": true,
+    "shift": -30,
+    "note": "Reloj centrado, paisaje abierto y fila horizontal con entrada al cajón paginado."
+  },
+  {
+    "name": "D · C30 Premium",
+    "rail": true,
+    "clock": [
+      112,
+      65,
+      355,
+      170,
+      84
+    ],
+    "grid": [
+      104,
+      440,
+      903,
+      145,
+      6
+    ],
+    "shift": -12,
+    "note": "Reloj lateral y accesos bajos; el C30 ocupa el centro sin tarjeta superpuesta."
+  },
+  {
+    "name": "E · C30 Digital",
+    "rail": true,
+    "clock": [
+      108,
+      58,
+      310,
+      150,
+      74
+    ],
+    "gps": [
+      110,
+      215,
+      260,
+      220
+    ],
+    "grid": [
+      104,
+      450,
+      903,
+      137,
+      6
+    ],
+    "shift": -20,
+    "note": "Reloj y GPS agrupados a la izquierda; centro y derecha libres para el automóvil."
+  },
+  {
+    "name": "F · C30 Night",
+    "rail": true,
+    "clock": [
+      680,
+      68,
+      325,
+      175,
+      84
+    ],
+    "grid": [
+      104,
+      455,
+      903,
+      132,
+      6
+    ],
+    "shift": -15,
+    "night": true,
+    "note": "Reloj a la derecha, fondo nocturno protagonista y accesos discretos en la base."
+  }
+]

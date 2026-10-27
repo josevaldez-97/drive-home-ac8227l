@@ -1,0 +1,14 @@
+{
+  "HOME": "com.android.launcher3/com.jancar.launcher.act.ActLauncher",
+  "Land": 93,
+  "AppLand": 46,
+  "versionCode": 6,
+  "versionName": "2.1.0",
+  "firstInstallTime": "2026-10-23 18:38:51",
+  "device": "8227L_demo/ac8227l",
+  "package": "com.ac8227l.drivehome",
+  "certificate_sha256": "cbbb8d675628c975d3f775a897e4548761b6864b326f28f046e971c07c80d080",
+  "installed_backup": "DriveHome_v2.1.0_INSTALADA_RESPALDO_20261026T215802Z.apk",
+  "installed_apk_sha256": "c2e4ff1744f0e3a391b9b010958b1e7153faae7f8c6b7a5e00b2340a3a20df8f",
+  "new_apk_sha256": "be817e7462c678c7c3862e3c47b1905a7a3e8b1668c91ceefce012a78119338e"
+}

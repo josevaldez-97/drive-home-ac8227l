@@ -1,0 +1,6 @@
+{
+  "control": "Acceso en Android…",
+  "bounds": "[680,200][990,237]",
+  "expected_package": "com.android.settings",
+  "time": "2026-10-26T19:43:37.771776+00:00"
+}

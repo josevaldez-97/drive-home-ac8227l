@@ -1,0 +1,47 @@
+[
+  {
+    "method": "Lcom/jancar/services/media/JancarMediaSession;-><init>",
+    "calls": [
+      {
+        "offset": 16,
+        "opcode": "0x70",
+        "call": "Landroid/media/session/MediaSession;-><init>"
+      },
+      {
+        "offset": 26,
+        "opcode": "0x6e",
+        "call": "Landroid/media/session/MediaSession;->setCallback"
+      }
+    ]
+  },
+  {
+    "method": "Lcom/jancar/services/media/JancarMediaSession;->close",
+    "calls": [
+      {
+        "offset": 24,
+        "opcode": "0x6e",
+        "call": "Landroid/media/session/MediaSession;->setActive"
+      }
+    ]
+  },
+  {
+    "method": "Lcom/jancar/services/media/JancarMediaSession;->open",
+    "calls": [
+      {
+        "offset": 145,
+        "opcode": "0x6e",
+        "call": "Landroid/media/session/MediaSession;->setActive"
+      }
+    ]
+  },
+  {
+    "method": "Lcom/jancar/services/media/JancarMediaSession;->stop",
+    "calls": [
+      {
+        "offset": 36,
+        "opcode": "0x6e",
+        "call": "Landroid/media/session/MediaSession;->setActive"
+      }
+    ]
+  }
+]

@@ -1,0 +1,177 @@
+[
+  {
+    "text": "⌂",
+    "desc": "⌂",
+    "bounds": "[12,72][54,103]"
+  },
+  {
+    "text": "B · Dashboard",
+    "desc": "",
+    "bounds": "[68,72][348,103]"
+  },
+  {
+    "text": "16:39",
+    "desc": "",
+    "bounds": "[860,72][966,103]"
+  },
+  {
+    "text": "⋮",
+    "desc": "⋮",
+    "bounds": "[975,72][1010,103]"
+  },
+  {
+    "text": "16:39",
+    "desc": "Reloj, mantener pulsado para administrar",
+    "bounds": "[26,126][251,217]"
+  },
+  {
+    "text": "Sin ruta vinculada",
+    "desc": "",
+    "bounds": "[661,169][993,196]"
+  },
+  {
+    "text": "lun., 26 oct. 2026",
+    "desc": "",
+    "bounds": "[28,211][257,249]"
+  },
+  {
+    "text": "Clima no disponible",
+    "desc": "",
+    "bounds": "[28,372][253,409]"
+  },
+  {
+    "text": "VELOCIDAD GPS",
+    "desc": "",
+    "bounds": "[295,125][613,146]"
+  },
+  {
+    "text": "➤  Navegación",
+    "desc": "",
+    "bounds": "[661,127][993,163]"
+  },
+  {
+    "text": "—",
+    "desc": "",
+    "bounds": "[294,177][614,298]"
+  },
+  {
+    "text": "Abrir mapas",
+    "desc": "Abrir mapas",
+    "bounds": "[661,216][993,246]"
+  },
+  {
+    "text": "km/h",
+    "desc": "",
+    "bounds": "[294,291][614,321]"
+  },
+  {
+    "text": "GPS detenido",
+    "desc": "",
+    "bounds": "[293,354][615,381]"
+  },
+  {
+    "text": "Sin lectura de CANBUS",
+    "desc": "",
+    "bounds": "[295,434][613,454]"
+  },
+  {
+    "text": "Multimedia OEM",
+    "desc": "",
+    "bounds": "[742,282][996,314]"
+  },
+  {
+    "text": "Acceso multimedia desactivado",
+    "desc": "",
+    "bounds": "[742,315][996,338]"
+  },
+  {
+    "text": "Decoración",
+    "desc": "",
+    "bounds": "[656,434][737,450]"
+  },
+  {
+    "text": "‹",
+    "desc": "Canción anterior",
+    "bounds": "[742,418][787,448]"
+  },
+  {
+    "text": "▶",
+    "desc": "Reproducir o pausar",
+    "bounds": "[791,418][836,448]"
+  },
+  {
+    "text": "›",
+    "desc": "Canción siguiente",
+    "bounds": "[840,418][885,448]"
+  },
+  {
+    "text": "⋯",
+    "desc": "Panel multimedia y volumen",
+    "bounds": "[888,418][933,448]"
+  },
+  {
+    "text": "OEM",
+    "desc": "Abrir reproductor OEM",
+    "bounds": "[937,418][982,448]"
+  },
+  {
+    "text": "",
+    "desc": "Radio FM",
+    "bounds": "[15,473][172,590]"
+  },
+  {
+    "text": "Radio FM",
+    "desc": "",
+    "bounds": "[15,555][172,590]"
+  },
+  {
+    "text": "",
+    "desc": "Música OEM",
+    "bounds": "[182,473][339,590]"
+  },
+  {
+    "text": "Música",
+    "desc": "",
+    "bounds": "[182,555][339,590]"
+  },
+  {
+    "text": "",
+    "desc": "Bluetooth OEM",
+    "bounds": "[350,473][507,590]"
+  },
+  {
+    "text": "Bluetooth",
+    "desc": "",
+    "bounds": "[350,555][507,590]"
+  },
+  {
+    "text": "",
+    "desc": "Navegación",
+    "bounds": "[517,473][674,590]"
+  },
+  {
+    "text": "Navegación",
+    "desc": "",
+    "bounds": "[517,555][674,590]"
+  },
+  {
+    "text": "",
+    "desc": "YouTube",
+    "bounds": "[684,473][841,590]"
+  },
+  {
+    "text": "YouTube",
+    "desc": "",
+    "bounds": "[684,555][841,590]"
+  },
+  {
+    "text": "",
+    "desc": "Aplicaciones",
+    "bounds": "[852,473][1009,590]"
+  },
+  {
+    "text": "Aplicaciones",
+    "desc": "",
+    "bounds": "[852,555][1009,590]"
+  }
+]

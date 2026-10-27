@@ -1,0 +1,18 @@
+package: name='com.ac8227l.drivehome' versionCode='2' versionName='1.0.0' platformBuildVersionName='14' platformBuildVersionCode='34' compileSdkVersion='34' compileSdkVersionCodename='14'
+sdkVersion:'27'
+targetSdkVersion:'27'
+application-label:'Drive Home AC8227L'
+application-icon-160:'res/drawable/ic_drive_home.xml'
+application: label='Drive Home AC8227L' icon='res/drawable/ic_drive_home.xml'
+application-debuggable
+launchable-activity: name='com.ac8227l.drivehome.MainActivity'  label='' icon=''
+feature-group: label=''
+  uses-feature: name='android.hardware.faketouch'
+  uses-implied-feature: name='android.hardware.faketouch' reason='default feature for all apps'
+  uses-feature: name='android.hardware.screen.landscape'
+  uses-implied-feature: name='android.hardware.screen.landscape' reason='one or more activities have specified a landscape orientation'
+main
+supports-screens: 'small' 'normal' 'large' 'xlarge'
+supports-any-density: 'true'
+locales: '--_--'
+densities: '160'

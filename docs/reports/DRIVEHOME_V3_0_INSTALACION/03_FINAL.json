@@ -1,0 +1,24 @@
+{
+  "HOME": "android/com.android.internal.app.ResolverActivity",
+  "Land": 93,
+  "AppLand": 46,
+  "package": "com.ac8227l.drivehome",
+  "versionCode": 9,
+  "versionName": "3.0.0-experimental",
+  "firstInstallTime": "2026-10-23 18:38:51",
+  "dataDir": "/data/user_de/0/com.ac8227l.drivehome",
+  "home_candidates": [
+    "com.ac8227l.drivehome/com.ac8227l.drivehome.MainActivity",
+    "com.android.launcher3/com.jancar.launcher.act.ActLauncher",
+    "com.android.settings/com.android.settings.FallbackHome"
+  ],
+  "drivehome_is_home_candidate": true,
+  "default_is_jancar": false,
+  "same_firstInstallTime": true,
+  "same_dataDir": true,
+  "physical_home_tested": false,
+  "drivehome_opened": false,
+  "additional_tests": false,
+  "foreground": "com.android.launcher3/com.jancar.launcher.act.ActLauncher",
+  "jancar_explicitly_shown": false
+}

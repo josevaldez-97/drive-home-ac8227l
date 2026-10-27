@@ -1,0 +1,26 @@
+[
+  {
+    "name": "platforms_android-34",
+    "url": "https://dl.google.com/android/repository/platform-34-ext7_r02.zip",
+    "sha1": "f09b07da8aea238a81b71d6fedb815e13aa13e58",
+    "kind": "platforms;android-34"
+  },
+  {
+    "name": "build-tools_34.0.0",
+    "url": "https://dl.google.com/android/repository/build-tools_r34-windows.zip",
+    "sha1": "62cfde1b6fcc3ad12a4d2ba1b537e752768bfd47",
+    "kind": "build-tools;34.0.0"
+  },
+  {
+    "name": "jdk17",
+    "url": "https://aka.ms/download-jdk/microsoft-jdk-17.0.17-windows-x64.zip",
+    "sha256": "7bf59e0bab043c1869303aff89ce9c76982561ec9a0d74ae868ac65468822466",
+    "kind": "jdk"
+  },
+  {
+    "name": "gradle8.4",
+    "url": "https://downloads.gradle.org/distributions/gradle-8.4-bin.zip",
+    "sha256": "3e1af3ae886920c3ac87f7a91f816c0c7c436f276a6eefdb3da152100fef72ae",
+    "kind": "gradle"
+  }
+]

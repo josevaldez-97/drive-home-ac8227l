@@ -1,0 +1,6 @@
+{
+  "vehiculo": "Usuario confirmó estacionado y disponible para observar",
+  "fluidez_iconos": "Sí, fluidos e iconos correctos",
+  "control_manual_en_evento": "Sí, presioné un control",
+  "limite": "No se identificó el control exacto; no se presume que todas las entradas posteriores fueran automáticas."
+}

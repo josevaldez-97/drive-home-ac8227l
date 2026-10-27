@@ -1,0 +1,192 @@
+[
+  {
+    "text": "⌂",
+    "desc": "⌂",
+    "bounds": "[12,72][54,103]"
+  },
+  {
+    "text": "E · C30 Digital",
+    "desc": "",
+    "bounds": "[68,72][348,103]"
+  },
+  {
+    "text": "08:03",
+    "desc": "",
+    "bounds": "[860,72][966,103]"
+  },
+  {
+    "text": "⋮",
+    "desc": "⋮",
+    "bounds": "[975,72][1010,103]"
+  },
+  {
+    "text": "",
+    "desc": "Inicio",
+    "bounds": "[11,115][87,188]"
+  },
+  {
+    "text": "Inicio",
+    "desc": "",
+    "bounds": "[11,158][87,184]"
+  },
+  {
+    "text": "",
+    "desc": "Radio FM",
+    "bounds": "[11,192][87,265]"
+  },
+  {
+    "text": "Radio FM",
+    "desc": "",
+    "bounds": "[11,235][87,261]"
+  },
+  {
+    "text": "",
+    "desc": "Música",
+    "bounds": "[11,270][87,343]"
+  },
+  {
+    "text": "Música",
+    "desc": "",
+    "bounds": "[11,313][87,339]"
+  },
+  {
+    "text": "",
+    "desc": "Bluetooth",
+    "bounds": "[11,347][87,420]"
+  },
+  {
+    "text": "Bluetooth",
+    "desc": "",
+    "bounds": "[11,390][87,416]"
+  },
+  {
+    "text": "08:03",
+    "desc": "Reloj, mantener pulsado para administrar",
+    "bounds": "[117,130][348,286]"
+  },
+  {
+    "text": "dom., 25 oct. 2026",
+    "desc": "",
+    "bounds": "[119,280][354,345]"
+  },
+  {
+    "text": "VELOCIDAD GPS",
+    "desc": "",
+    "bounds": "[389,126][642,147]"
+  },
+  {
+    "text": "—",
+    "desc": "",
+    "bounds": "[388,160][643,247]"
+  },
+  {
+    "text": "km/h",
+    "desc": "",
+    "bounds": "[388,242][643,272]"
+  },
+  {
+    "text": "GPS detenido",
+    "desc": "",
+    "bounds": "[387,287][644,314]"
+  },
+  {
+    "text": "Sin lectura de CANBUS",
+    "desc": "",
+    "bounds": "[389,337][642,357]"
+  },
+  {
+    "text": "Multimedia OEM",
+    "desc": "",
+    "bounds": "[771,137][993,169]"
+  },
+  {
+    "text": "Metadatos no disponibles",
+    "desc": "",
+    "bounds": "[771,170][993,193]"
+  },
+  {
+    "text": "Abrir reproductor OEM",
+    "desc": "Abrir reproductor OEM",
+    "bounds": "[771,321][980,351]"
+  },
+  {
+    "text": "",
+    "desc": "Navegación",
+    "bounds": "[11,425][87,498]"
+  },
+  {
+    "text": "Navegación",
+    "desc": "",
+    "bounds": "[11,468][87,494]"
+  },
+  {
+    "text": "",
+    "desc": "Apps",
+    "bounds": "[11,502][87,575]"
+  },
+  {
+    "text": "Apps",
+    "desc": "",
+    "bounds": "[11,545][87,571]"
+  },
+  {
+    "text": "",
+    "desc": "Radio FM",
+    "bounds": "[101,401][244,586]"
+  },
+  {
+    "text": "Radio FM",
+    "desc": "",
+    "bounds": "[101,530][244,586]"
+  },
+  {
+    "text": "",
+    "desc": "Música OEM",
+    "bounds": "[254,401][397,586]"
+  },
+  {
+    "text": "Música",
+    "desc": "",
+    "bounds": "[254,530][397,586]"
+  },
+  {
+    "text": "",
+    "desc": "Bluetooth OEM",
+    "bounds": "[406,401][549,586]"
+  },
+  {
+    "text": "Bluetooth",
+    "desc": "",
+    "bounds": "[406,530][549,586]"
+  },
+  {
+    "text": "",
+    "desc": "Navegación",
+    "bounds": "[559,401][702,586]"
+  },
+  {
+    "text": "Navegación",
+    "desc": "",
+    "bounds": "[559,530][702,586]"
+  },
+  {
+    "text": "",
+    "desc": "YouTube",
+    "bounds": "[711,401][854,586]"
+  },
+  {
+    "text": "YouTube",
+    "desc": "",
+    "bounds": "[711,530][854,586]"
+  },
+  {
+    "text": "",
+    "desc": "Aplicaciones",
+    "bounds": "[864,401][1007,586]"
+  },
+  {
+    "text": "Aplicaciones",
+    "desc": "",
+    "bounds": "[864,530][1007,586]"
+  }
+]

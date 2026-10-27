@@ -1,0 +1,13 @@
+{
+  "modelo": "8227L_demo",
+  "hardware": "ac8227l",
+  "HOME_inicial": "priority=0 preferredOrder=0 match=0x108000 specificIndex=-1 isDefault=true\r\ncom.android.launcher3/com.jancar.launcher.act.ActLauncher\r\n",
+  "Land": 93,
+  "AppLand": 46,
+  "paquete_preexistente": false,
+  "instalacion": "Performing Streamed Install\r\nSuccess\r\n",
+  "apertura": "Starting: Intent { cmp=com.ac8227l.drivehome/.MainActivity }\r\n",
+  "foco_drive": [
+    "mResumedActivity: ActivityRecord{5470013 u0 com.ac8227l.drivehome/.MainActivity t6354}"
+  ]
+}

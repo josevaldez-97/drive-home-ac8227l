@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.ac8227l.drivehome.MediaIntegrationTest" tests="9" skipped="0" failures="0" errors="0" timestamp="2026-10-26T19:19:50" hostname="DESKTOP-O19RUOU" time="27.333">
+  <properties/>
+  <testcase name="missingMetadataAndStateNeverFabricatePlayback" classname="com.ac8227l.drivehome.MediaIntegrationTest" time="5.65"/>
+  <testcase name="staleTokenAndSessionLossCannotRetargetCommands" classname="com.ac8227l.drivehome.MediaIntegrationTest" time="0.238"/>
+  <testcase name="androidVolumeMovesOneStepAndClamps" classname="com.ac8227l.drivehome.MediaIntegrationTest" time="0.438"/>
+  <testcase name="unsupportedActionsAndUnknownStatesAreDisabled" classname="com.ac8227l.drivehome.MediaIntegrationTest" time="0.226"/>
+  <testcase name="realMetadataBitmapAndUpdatesAreReadWithoutUris" classname="com.ac8227l.drivehome.MediaIntegrationTest" time="0.579"/>
+  <testcase name="preparingNotificationAccessRequiresExplicitConfirmation" classname="com.ac8227l.drivehome.MediaIntegrationTest" time="10.97"/>
+  <testcase name="notificationServiceIsDisabledAndProtectedByAndroid" classname="com.ac8227l.drivehome.MediaIntegrationTest" time="0.273"/>
+  <testcase name="sixDesignsHaveOneSharedPolicyAndNoUnannouncedTransport" classname="com.ac8227l.drivehome.MediaIntegrationTest" time="8.789"/>
+  <testcase name="explicitSelectionAndSupportedActionsOnly" classname="com.ac8227l.drivehome.MediaIntegrationTest" time="0.167"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

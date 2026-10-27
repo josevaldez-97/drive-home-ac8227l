@@ -1,0 +1,2 @@
+Recuperar interfaz sin cambiar HOME: adb -s LOCAL_DEVICE_IP:5555 shell am start -n com.android.launcher3/com.jancar.launcher.act.ActLauncher
+Actualización únicamente install -r, conserva datos. Respaldo binario v2.0 extraído y firma verificada. Preferencias privadas no extraídas. No se ejecuta downgrade: install -r -d puede ser rechazado; nunca desinstalar ni borrar datos para forzarlo. No escribir Land/AppLand.

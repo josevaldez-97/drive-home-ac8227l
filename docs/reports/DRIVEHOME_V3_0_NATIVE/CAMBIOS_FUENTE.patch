@@ -1,0 +1,402 @@
+--- v2.2.1/app\src\main\AndroidManifest.xml
++++ v3.0/app\src\main\AndroidManifest.xml
+@@ -8,9 +8,11 @@
+         android:allowBackup="false"
+         android:usesCleartextTraffic="false"
+         android:theme="@android:style/Theme.Material.NoActionBar">
+-        <!-- Una APP NORMAL: nunca declara la categoría HOME ni sustituye Jancar. -->
++        <!-- HOME candidate only: no preferred-activity writes or boot receiver. -->
+         <activity android:name=".MainActivity"
+             android:exported="true"
++            android:launchMode="singleTask"
++            android:clearTaskOnLaunch="true"
+             android:screenOrientation="landscape"
+             android:windowSoftInputMode="adjustPan|stateAlwaysHidden"
+             android:configChanges="orientation|screenSize|keyboardHidden">
+@@ -18,6 +20,11 @@
+                 <action android:name="android.intent.action.MAIN" />
+                 <category android:name="android.intent.category.LAUNCHER" />
+             </intent-filter>
++            <intent-filter>
++                <action android:name="android.intent.action.MAIN" />
++                <category android:name="android.intent.category.HOME" />
++                <category android:name="android.intent.category.DEFAULT" />
++            </intent-filter>
+         </activity>
+     </application>
+ </manifest>
+--- v2.2.1/app\src\main\java\com\ac8227l\drivehome\AppRepository.java
++++ v3.0/app\src\main\java\com\ac8227l\drivehome\AppRepository.java
+@@ -14,7 +14,7 @@
+ import java.util.concurrent.*;
+ 
+ final class AppRepository {
+- static final class Entry {final String label,pkg;Entry(String l,String p){label=displayLabel(l,p);pkg=p;}}
++ static final class Entry {final String label,pkg,activity;Entry(String l,String p){this(l,p,null);}Entry(String l,String p,String a){label=displayLabel(l,p);pkg=p;activity=a;}String id(){return activity==null?pkg:new android.content.ComponentName(pkg,activity).flattenToString();}}
+  static String cleanLabel(String value){return (value==null?"":value).replaceAll("(?i)\\bOEM\\b", "").replaceAll("[\\t ]+", " ").trim();}
+  static String displayLabel(String label,String pkg){if("com.jancar.radio".equals(pkg))return "Radio FM";if("com.jancar.music".equals(pkg))return "Música";if("com.jancar.bluetooth".equals(pkg))return "Bluetooth";if("com.google.android.apps.maps".equals(pkg))return "Navegación";if("com.google.android.youtube".equals(pkg))return "YouTube";return cleanLabel(label);}
+  private final Context context;private final PackageManager pm;
+@@ -23,25 +23,21 @@
+  private final LruCache<String,Bitmap> icons=new LruCache<String,Bitmap>(2*1024*1024){@Override protected int sizeOf(String k,Bitmap b){return b.getByteCount();}};
+  private volatile boolean closed;
+  AppRepository(Context c){context=c.getApplicationContext();pm=c.getPackageManager();}
+- void load(java.util.function.Consumer<List<Entry>> done){worker.execute(()->{
+-  List<Entry> rows=new ArrayList<>();Set<String> seen=new HashSet<>();
+-  for(ResolveInfo r:pm.queryIntentActivities(new Intent(Intent.ACTION_MAIN).addCategory(Intent.CATEGORY_LAUNCHER),0)){
+-   if(r.activityInfo==null||!r.activityInfo.exported||!r.activityInfo.enabled||!r.activityInfo.applicationInfo.enabled)continue;
+-   String p=r.activityInfo.packageName;if(p.equals(context.getPackageName())||!seen.add(p))continue;
+-   rows.add(new Entry(r.loadLabel(pm).toString(),p));
+-  }
+-  rows.sort(Comparator.comparing(e->e.label.toLowerCase(Locale.getDefault())));
++ void load(java.util.function.Consumer<List<Entry>> done){if(closed)return;worker.execute(()->{
++  List<Entry> rows=LauncherCatalog.load(context);
+   ui.post(()->{if(!closed)done.accept(rows);});
+  });}
+- void icon(String pkg,ImageView target){
+-  target.setTag(pkg);Bitmap found=icons.get(pkg);if(found!=null){target.setImageBitmap(found);return;}
++ void icon(String pkg,ImageView target){icon(new Entry("",pkg),target);}
++ void icon(Entry entry,ImageView target){String pkg=entry.pkg,key=entry.id();
++  target.setTag(key);Bitmap found=icons.get(key);if(found!=null){target.setImageBitmap(found);return;}
+   target.setImageResource(android.R.drawable.sym_def_app_icon);
+   if(closed)return;worker.execute(()->{
+-   try{Drawable d=pm.getApplicationIcon(pkg);Bitmap b=Bitmap.createBitmap(80,80,Bitmap.Config.ARGB_8888);d.setBounds(0,0,80,80);d.draw(new Canvas(b));
+-    icons.put(pkg,b);ui.post(()->{if(!closed&&pkg.equals(target.getTag()))target.setImageBitmap(b);});
++   try{Drawable d=entry.activity==null?pm.getApplicationIcon(pkg):pm.getActivityIcon(new android.content.ComponentName(pkg,entry.activity));Bitmap b=Bitmap.createBitmap(80,80,Bitmap.Config.ARGB_8888);d.setBounds(0,0,80,80);d.draw(new Canvas(b));
++    icons.put(key,b);ui.post(()->{if(!closed&&key.equals(target.getTag()))target.setImageBitmap(b);});
+    }catch(Exception ignored){/* default Android app icon */}
+   });
+  }
+  void close(){closed=true;worker.shutdownNow();ui.removeCallbacksAndMessages(null);icons.evictAll();}
++ void invalidateIcons(){icons.evictAll();}
+  int cacheBytes(){return icons.size();}
+ }
+--- v2.2.1/app\src\main\java\com\ac8227l\drivehome\NativeDriveActivity.java
++++ v3.0/app\src\main\java\com\ac8227l\drivehome\NativeDriveActivity.java
+@@ -3,6 +3,9 @@
+ import android.app.Activity;
+ import android.app.AlertDialog;
+ import android.content.Context;
++import android.content.Intent;
++import android.content.IntentFilter;
++import android.content.BroadcastReceiver;
+ import android.graphics.Color;
+ import android.graphics.Typeface;
+ import android.graphics.Bitmap;
+@@ -26,6 +29,11 @@
+ /** Real Android controls, separated artwork and live state. No WebView/remote content. */
+ public class NativeDriveActivity extends Activity {
+  protected ConfigStore config;protected OemIntegration oem;private GpsSpeed gps;
++ private AlertDialog activeDialog;
++ private void dismissTransientDialog(){if(activeDialog!=null){activeDialog.dismiss();activeDialog=null;}}
++ private FavoriteStore favorites;private boolean favoritesOnly,homeEntry,packagesWatching;
++ private final BroadcastReceiver packageChanges=new BroadcastReceiver(){@Override public void onReceive(Context c,Intent i){apps.invalidateIcons();refreshApps();}};
++ protected boolean isDefaultHome(){return HomeController.isDefault(this);}
+  private AppRepository apps;private FrameLayout root,pageHost;private int theme,screen=0,appPage=0;
+  private List<AppRepository.Entry> inventory=new ArrayList<>(),filtered=new ArrayList<>();private String appQuery="";private int appFilter=0;
+  private final List<TextView> clocks=new ArrayList<>(),dates=new ArrayList<>(),gpsNumbers=new ArrayList<>(),gpsLabels=new ArrayList<>();
+@@ -41,21 +49,24 @@
+  private final Runnable renderLater=()->{if(ready)render();};
+  @Override public void onCreate(Bundle b){
+   super.onCreate(b);createdAt=SystemClock.elapsedRealtime();config=new ConfigStore(this);wallpapers=new WallpaperStore(this);theme=config.theme();oem=new OemIntegration(this);apps=new AppRepository(this);
++  favorites=new FavoriteStore(this);homeEntry=HomeController.isHomeIntent(getIntent())||(b!=null&&b.getBoolean("home_entry_v3"));
+   gps=new GpsSpeed(this,s->{try{JSONObject j=new JSONObject(s);gpsStatus=j.optString("status","Sin señal GPS");speed=j.has("kmh")?String.valueOf(j.getInt("kmh")):"—";updateGps();}catch(Exception ignored){}});
+   gpsEnabled=config.gpsEnabled();gps.request(gpsEnabled);
+   root=new FrameLayout(this){@Override protected void onSizeChanged(int w,int h,int ow,int oh){super.onSizeChanged(w,h,ow,oh);if(w>0&&h>0){ready=true;removeCallbacks(renderLater);post(renderLater);}}};
+   root.setFitsSystemWindows(true);root.setBackgroundColor(Color.rgb(2,8,17));setContentView(root);
+   root.getViewTreeObserver().addOnDrawListener(()->{if(firstDrawMs==0&&ready)firstDrawMs=SystemClock.elapsedRealtime()-createdAt;});
+   if(b!=null&&b.containsKey("draft_v22")){draft=new ConfigStore.Draft(b.getString("draft_v22"));settingsTab=b.getInt("settings_tab",0);screen=2;pendingWallpaper=b.getString("pending_wallpaper");}
+-  refreshApps();
+  }
+  private void refreshApps(){apps.load(rows->{if(!fixtureMode){inventory=rows;if(screen==1){if(pageHost!=null)filterApps();else showApps();}}});}
++ @Override protected void onStart(){super.onStart();if(!packagesWatching){IntentFilter f=new IntentFilter();f.addAction(Intent.ACTION_PACKAGE_ADDED);f.addAction(Intent.ACTION_PACKAGE_REMOVED);f.addAction(Intent.ACTION_PACKAGE_CHANGED);f.addAction(Intent.ACTION_PACKAGE_REPLACED);f.addDataScheme("package");registerReceiver(packageChanges,f);packagesWatching=true;}refreshApps();}
++ @Override protected void onStop(){if(packagesWatching){unregisterReceiver(packageChanges);packagesWatching=false;}super.onStop();}
++ @Override protected void onNewIntent(Intent intent){super.onNewIntent(intent);setIntent(intent);if(HomeController.isHomeIntent(intent))homeEntry=true;if(HomeController.isEntry(intent)){dismissTransientDialog();if(screen==2)cancelSettings();else home();}}
+  @Override protected void onResume(){super.onResume();resumed=true;gps.resume();ui.removeCallbacks(tick);ui.post(tick);if(screen==1)refreshApps();if(root!=null){root.requestLayout();root.postInvalidate();}}
+  @Override protected void onPause(){resumed=false;ui.removeCallbacks(tick);gps.pause();super.onPause();}
+- @Override protected void onDestroy(){ui.removeCallbacksAndMessages(null);root.removeCallbacks(renderLater);gps.pause();apps.close();wallpapers.close();art.clear();super.onDestroy();}
++ @Override protected void onDestroy(){dismissTransientDialog();ui.removeCallbacksAndMessages(null);root.removeCallbacks(renderLater);gps.pause();apps.close();wallpapers.close();art.clear();super.onDestroy();}
+  @Override public void onRequestPermissionsResult(int c,String[] p,int[] r){super.onRequestPermissionsResult(c,p,r);if(c==41)gps.permissionResult(r.length>0&&r[0]==android.content.pm.PackageManager.PERMISSION_GRANTED);}
+- @Override public void onBackPressed(){if(screen==2)cancelSettings();else if(screen!=0)home();else openTarget("jancar");}
+- @Override protected void onSaveInstanceState(Bundle state){super.onSaveInstanceState(state);if(draft!=null){state.putString("draft_v22",draft.encode());state.putInt("settings_tab",settingsTab);state.putString("pending_wallpaper",pendingWallpaper);}}
++ @Override public void onBackPressed(){switch(HomeController.back(screen,homeEntry||isDefaultHome())){case CANCEL_SETTINGS:cancelSettings();break;case HOME:home();break;case JANCAR:openTarget("jancar");break;case STAY:break;}}
++ @Override protected void onSaveInstanceState(Bundle state){super.onSaveInstanceState(state);state.putBoolean("home_entry_v3",homeEntry);if(draft!=null){state.putString("draft_v22",draft.encode());state.putInt("settings_tab",settingsTab);state.putString("pending_wallpaper",pendingWallpaper);}}
+  private float sx(){return root.getWidth()/1024f;}private float sy(){return root.getHeight()/600f;}
+  private float unit(){return Math.min(sx(),sy());}
+  private int accent(){return Color.rgb(10,185,255);}
+@@ -205,13 +216,13 @@
+  }
+  private void chooseAssociation(String key){
+   final ConfigStore.Draft selected=draft;List<AppRepository.Entry> entries=new ArrayList<>(inventory);List<String> names=new ArrayList<>();names.add("Aplicación original");for(AppRepository.Entry e:entries)names.add(e.label);
+-  new AlertDialog.Builder(this).setTitle("Aplicación para "+simpleName(key)).setItems(names.toArray(new String[0]),(dialog,which)->{
++  activeDialog=new AlertDialog.Builder(this).setTitle("Aplicación para "+simpleName(key)).setItems(names.toArray(new String[0]),(dialog,which)->{
+    if(draft!=selected||screen!=2)return;if(which==0)draft.targets.remove(key);else draft.targets.put(key,entries.get(which-1).pkg);drawSettings();
+   }).setNegativeButton("Cancelar",null).show();
+  }
+  private void toggleGps(){
+   if(gpsEnabled){if(config.gpsEnabled(false)){gpsEnabled=false;gps.request(false);}else Toast.makeText(this,"No se pudo guardar GPS",Toast.LENGTH_SHORT).show();drawSettings();return;}
+-  new AlertDialog.Builder(this).setTitle("Lectura GPS opcional").setMessage("Solo velocidad mientras Drive Home está visible. No se guardan coordenadas. ¿Activar esta lectura?").setNegativeButton("Cancelar",null).setPositiveButton("Activar",(d,w)->{if(config.gpsEnabled(true)){gpsEnabled=true;gps.request(true);gps.requestPermissionFromUser();}else Toast.makeText(this,"No se pudo guardar GPS",Toast.LENGTH_SHORT).show();drawSettings();}).show();
++  activeDialog=new AlertDialog.Builder(this).setTitle("Lectura GPS opcional").setMessage("Solo velocidad mientras Drive Home está visible. No se guardan coordenadas. ¿Activar esta lectura?").setNegativeButton("Cancelar",null).setPositiveButton("Activar",(d,w)->{if(config.gpsEnabled(true)){gpsEnabled=true;gps.request(true);gps.requestPermissionFromUser();}else Toast.makeText(this,"No se pudo guardar GPS",Toast.LENGTH_SHORT).show();drawSettings();}).show();
+  }
+  private void saveSettings(){
+   if(wallpaperBusy){Toast.makeText(this,"Esperá a que termine la imagen",Toast.LENGTH_SHORT).show();return;}
+@@ -238,7 +249,7 @@
+  private void previewWallpaper(){
+   if(draft==null)return;Bitmap b=wallpaperBitmap(draft.wallpaper);ImageView view=new ImageView(this);view.setImageBitmap(b);view.setScaleType(ImageView.ScaleType.CENTER_CROP);view.setMinimumHeight(Math.round(260*unit()));
+   if(b==null)view.setBackgroundColor(0xff102b45);
+-  new AlertDialog.Builder(this).setTitle("Vista previa · fondo horizontal").setView(view).setPositiveButton("Cerrar",null).show();
++  activeDialog=new AlertDialog.Builder(this).setTitle("Vista previa · fondo horizontal").setView(view).setPositiveButton("Cerrar",null).show();
+  }
+  private static String simpleName(String key){for(int i=0;i<KEYS.length;i++)if(KEYS[i].equals(key))return LABELS[i];return key;}
+  private Bitmap wallpaperBitmap(String selected){
+@@ -258,15 +269,21 @@
+   dots=place(root,new LinearLayout(this),left+100,550,width-200,40);dots.setGravity(Gravity.CENTER);dots.setOrientation(LinearLayout.HORIZONTAL);
+   search.addTextChangedListener(new TextWatcher(){public void beforeTextChanged(CharSequence s,int st,int c,int a){}public void onTextChanged(CharSequence s,int st,int before,int count){appQuery=s.toString().trim().toLowerCase(Locale.getDefault());filterApps();}public void afterTextChanged(Editable e){}});
+   if(theme==5){button("‹","drawer-prev",7,278,52,70,()->showAppPage(appPage-1));button("›","drawer-next",965,278,52,70,()->showAppPage(appPage+1));}
+-  showAppPage(0);
+- }
++  TextView favoriteButton=button(favoritesOnly?"★ Todas":"☆ Favoritos","favorites-filter",left,550,98,40,()->{favoritesOnly=!favoritesOnly;showApps();});favoriteButton.setContentDescription(favoritesOnly?"Mostrar todas las aplicaciones":"Mostrar favoritos");
++  if(favoritesOnly)filterApps();else showAppPage(0);
++ }
++ private void favoriteDialog(AppRepository.Entry entry){
++  final int epoch=navigationEpoch;final boolean selected=favorites.contains(entry.id());
++  activeDialog=new AlertDialog.Builder(this).setTitle(entry.label).setItems(new String[]{selected?"Quitar de favoritos":"Agregar a favoritos"},(dialog,which)->{if(!resumed||screen!=1||navigationEpoch!=epoch)return;if(!favorites.set(entry.id(),!selected))Toast.makeText(this,"No se pudo guardar el favorito",Toast.LENGTH_SHORT).show();else filterApps();}).setNegativeButton("Cancelar",null).show();
++ }
++ private void openEntry(AppRepository.Entry entry){try{if(entry.activity==null)openPackage(entry.pkg);else oem.openComponent(new android.content.ComponentName(entry.pkg,entry.activity));}catch(Exception e){Toast.makeText(this,"Aplicación no disponible",Toast.LENGTH_SHORT).show();}}
+  private void filterApps(){
+   if(theme==4)for(int i=0;i<4;i++){View tab=root.findViewWithTag("filter:"+i);if(tab!=null)tab.setBackground(panel(i==appFilter?0xff075984:0xe0142438,i==appFilter?accent():0xff365577,14));}
+   filtered.clear();for(AppRepository.Entry e:inventory){String key=(e.label+" "+e.pkg).toLowerCase(Locale.getDefault());if(!key.contains(appQuery))continue;boolean include=appFilter==0;
+    if(appFilter==1)include=key.matches(".*(music|música|radio|video|youtube|spotify|bluetooth).*");
+    if(appFilter==2)include=key.matches(".*(maps|navi|navegación).*");
+    if(appFilter==3)try{include=(getPackageManager().getApplicationInfo(e.pkg,0).flags&android.content.pm.ApplicationInfo.FLAG_SYSTEM)!=0;}catch(Exception ignored){include=false;}
+-   if(include)filtered.add(e);
++   if(include&&(!favoritesOnly||favorites.contains(e.id())))filtered.add(e);
+   }cachedPages.clear();appPage=0;showAppPage(0);
+  }
+  private int columns(){return theme==2?10:theme==3||theme==4||theme==5?8:7;}
+@@ -278,10 +295,12 @@
+     AppRepository.Entry e=filtered.get(i);int ix=i-appPage*per;float cw=width/cols,x=(ix%cols)*cw,y=(ix/cols)*198;
+     FrameLayout cell=new FrameLayout(this);cell.setTag("app:"+e.pkg);cell.setContentDescription(e.label);cell.setFocusable(true);cell.setClickable(true);
+     if(theme==0||theme==1||theme==4)cell.setBackground(panel(0xad102438,0xff34556c,17));
+-    ImageView icon=new ImageView(this);icon.setScaleType(ImageView.ScaleType.FIT_CENTER);FrameLayout.LayoutParams il=new FrameLayout.LayoutParams(Math.round(Math.min(80,cw-12)*sx()),Math.round(86*sy()),Gravity.TOP|Gravity.CENTER_HORIZONTAL);il.topMargin=Math.round(22*sy());cell.addView(icon,il);apps.icon(e.pkg,icon);
++    ImageView icon=new ImageView(this);icon.setScaleType(ImageView.ScaleType.FIT_CENTER);FrameLayout.LayoutParams il=new FrameLayout.LayoutParams(Math.round(Math.min(80,cw-12)*sx()),Math.round(86*sy()),Gravity.TOP|Gravity.CENTER_HORIZONTAL);il.topMargin=Math.round(22*sy());cell.addView(icon,il);apps.icon(e,icon);
+     TextView title=label(e.label,theme==2?15:17,Color.WHITE);title.setGravity(Gravity.CENTER);title.setMaxLines(2);FrameLayout.LayoutParams tl=new FrameLayout.LayoutParams(-1,Math.round(58*sy()),Gravity.BOTTOM);tl.bottomMargin=Math.round(12*sy());cell.addView(title,tl);
+-    bindClick(cell,"app",()->{if(screen==1&&!swiping)openPackage(e.pkg);});place(created,cell,x+3,y+3,cw-6,187);
++    final int epoch=navigationEpoch;cell.setOnLongClickListener(v->{if(!currentControl(v,epoch)||swiping)return false;favoriteDialog(e);return true;});cell.setActivated(favorites.contains(e.id()));
++    bindClick(cell,"app",()->{if(screen==1&&!swiping)openEntry(e);});place(created,cell,x+3,y+3,cw-6,187);
+    }
++   if(filtered.isEmpty()){TextView empty=label(favoritesOnly?"Sin favoritos. Mantené pulsada una aplicación para agregarla.":"No hay aplicaciones para mostrar",18,Color.WHITE);place(created,empty,12,80,width-24,100);}
+    cachedPages.put(appPage,page);if(cachedPages.size()>3){Integer eldest=cachedPages.keySet().iterator().next();cachedPages.remove(eldest);}
+   }
+   pageHost.removeAllViews();if(page.getParent()!=null)((android.view.ViewGroup)page.getParent()).removeView(page);pageHost.addView(page,new FrameLayout.LayoutParams(-1,-1));
+--- v2.2.1/app\src\main\java\com\ac8227l\drivehome\OemIntegration.java
++++ v3.0/app\src\main\java\com\ac8227l\drivehome\OemIntegration.java
+@@ -51,6 +51,11 @@
+     public void openPackage(String pkg) throws Exception {
+         Intent intent = activity.getPackageManager().getLaunchIntentForPackage(pkg);
+         check(intent);
++        intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_RESET_TASK_IF_NEEDED);
+         activity.startActivity(intent);
+     }
++    public void openComponent(ComponentName component) throws Exception {
++        Intent intent=Intent.makeMainActivity(component);check(intent);
++        intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_RESET_TASK_IF_NEEDED);activity.startActivity(intent);
++    }
+ }
+--- /dev/null
++++ v3.0/app\src\main\assets\licenses\BRICKS_MIT.txt
+@@ -0,0 +1,21 @@
++MIT License
++
++Copyright (c) 2021 Vadim Sinitskiy
++
++Permission is hereby granted, free of charge, to any person obtaining a copy
++of this software and associated documentation files (the "Software"), to deal
++in the Software without restriction, including without limitation the rights
++to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
++copies of the Software, and to permit persons to whom the Software is
++furnished to do so, subject to the following conditions:
++
++The above copyright notice and this permission notice shall be included in all
++copies or substantial portions of the Software.
++
++THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
++IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
++FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
++AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
++LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
++OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
++SOFTWARE.
+--- /dev/null
++++ v3.0/app\src\main\assets\licenses\NOTICE.txt
+@@ -0,0 +1 @@
++Drive Home 3.0 uses a Java adaptation of AppPackageStorageImpl.kt from BricksOpenLauncher, copyright (c) 2021 Vadim Sinitskiy, MIT. Revision f66e039bae8b85c2534f83b593490c1633234f86. No MirrorLink, Rx, Dagger, GPL or unlicensed launcher code is bundled. Android SDK license and test dependency notices remain applicable separately.
+--- /dev/null
++++ v3.0/app\src\main\java\com\ac8227l\drivehome\FavoriteStore.java
+@@ -0,0 +1,18 @@
++package com.ac8227l.drivehome;
++import android.content.Context;
++import android.content.SharedPreferences;
++import java.util.*;
++/** Separate key preserves all v2 configuration and GPS preferences. */
++final class FavoriteStore {
++ private final SharedPreferences prefs;
++ FavoriteStore(Context c){prefs=c.getSharedPreferences("drivehome",0);}
++ Set<String> all(){return Collections.unmodifiableSet(new HashSet<>(prefs.getStringSet("favorites_v3",Collections.emptySet())));}
++ boolean contains(String id){return all().contains(id);}
++ boolean set(String id,boolean enabled){
++  if(id==null||!id.matches("[A-Za-z0-9_.$]+(?:/[A-Za-z0-9_.$]+)?"))return false;
++  Set<String> before=new HashSet<>(all()),next=new HashSet<>(before);
++  if(enabled){if(next.size()>=128&&!next.contains(id))return false;next.add(id);}else next.remove(id);
++  if(prefs.edit().putStringSet("favorites_v3",next).commit())return true;
++  prefs.edit().putStringSet("favorites_v3",before).commit();return false;
++ }
++}
+--- /dev/null
++++ v3.0/app\src\main\java\com\ac8227l\drivehome\HomeController.java
+@@ -0,0 +1,12 @@
++package com.ac8227l.drivehome;
++import android.content.Context;
++import android.content.Intent;
++import android.content.pm.ResolveInfo;
++/** Policy only: never changes preferred activities or intercepts hardware keys. */
++final class HomeController {
++ enum Back { CANCEL_SETTINGS, HOME, STAY, JANCAR }
++ static boolean isHomeIntent(Intent i){return i!=null&&Intent.ACTION_MAIN.equals(i.getAction())&&i.hasCategory(Intent.CATEGORY_HOME);}
++ static boolean isEntry(Intent i){return isHomeIntent(i)||i!=null&&Intent.ACTION_MAIN.equals(i.getAction())&&i.hasCategory(Intent.CATEGORY_LAUNCHER);}
++ static boolean isDefault(Context c){ResolveInfo r=c.getPackageManager().resolveActivity(new Intent(Intent.ACTION_MAIN).addCategory(Intent.CATEGORY_HOME),0);return r!=null&&r.activityInfo!=null&&c.getPackageName().equals(r.activityInfo.packageName);}
++ static Back back(int screen,boolean home){return screen==2?Back.CANCEL_SETTINGS:screen==1?Back.HOME:home?Back.STAY:Back.JANCAR;}
++}
+--- /dev/null
++++ v3.0/app\src\main\java\com\ac8227l\drivehome\LauncherCatalog.java
+@@ -0,0 +1,28 @@
++/* Adapted from BricksOpenLauncher AppPackageStorageImpl.kt (MIT).
++ * Copyright (c) 2021 Vadim Sinitskiy. See assets/licenses/BRICKS_MIT.txt.
++ * Drive Home changes: Java port, component identity, security filtering,
++ * lazy icons, deterministic locale ordering, no Rx/Dagger/MirrorLink.
++ */
++package com.ac8227l.drivehome;
++import android.content.ComponentName;
++import android.content.Context;
++import android.content.Intent;
++import android.content.pm.*;
++import java.util.*;
++import java.text.Collator;
++final class LauncherCatalog {
++ static List<AppRepository.Entry> load(Context context){
++  PackageManager pm=context.getPackageManager();List<AppRepository.Entry> rows=new ArrayList<>();Set<String> seen=new HashSet<>();
++  Intent listIntent=new Intent(Intent.ACTION_MAIN).addCategory(Intent.CATEGORY_LAUNCHER);
++  for(ResolveInfo info:pm.queryIntentActivities(listIntent,0)){
++   ActivityInfo a=info.activityInfo;
++   if(a==null||a.applicationInfo==null||!a.enabled||!a.applicationInfo.enabled||!a.exported||context.getPackageName().equals(a.packageName))continue;
++   if(a.permission!=null&&pm.checkPermission(a.permission,context.getPackageName())!=PackageManager.PERMISSION_GRANTED)continue;
++   ComponentName c=new ComponentName(a.packageName,a.name);
++   if(!seen.add(c.flattenToString()))continue;
++   try{rows.add(new AppRepository.Entry(info.loadLabel(pm).toString(),a.packageName,a.name));}catch(RuntimeException ignored){ }
++  }
++  Collator collator=Collator.getInstance();rows.sort((a,b)->{int cmp=collator.compare(a.label,b.label);return cmp!=0?cmp:a.id().compareTo(b.id());});
++  return Collections.unmodifiableList(rows);
++ }
++}
+--- v2.2.1/app/build.gradle
++++ v3.0/app/build.gradle
+@@ -10,8 +10,8 @@
+         applicationId 'com.ac8227l.drivehome'
+         minSdk 27
+         targetSdk 27
+-        versionCode 8
+-        versionName '2.2.1'
++        versionCode 9
++        versionName '3.0.0-experimental'
+     }
+ 
+     // Distribucion privada para esta unidad API 27; no se publica en Google Play.
+@@ -29,7 +29,7 @@
+                 systemProperty 'java.io.tmpdir', shortTemp.absolutePath
+             }
+             systemProperty 'robolectric.dependency.repo.url', 'https://repo.maven.apache.org/maven2'
+-            systemProperty 'drivehome.output', rootProject.file('../../outputs/DRIVEHOME_V2_2_1_GPS_AUDITORIA/CAPTURAS_LOCALES').absolutePath
++            systemProperty 'drivehome.output', rootProject.file('../../outputs/DRIVEHOME_V3_0_NATIVE/CAPTURAS_LOCALES').absolutePath
+         }
+     }
+     signingConfigs {
+--- /dev/null
++++ v3.0/app/src/test/java/com/ac8227l/drivehome/HomeNativeV3Test.java
+@@ -0,0 +1,68 @@
++package com.ac8227l.drivehome;
++import android.app.*;
++import android.content.*;
++import android.content.pm.*;
++import android.os.*;
++import android.view.*;
++import android.widget.*;
++import java.util.*;
++import java.util.concurrent.TimeUnit;
++import org.junit.*;
++import org.junit.runner.RunWith;
++import org.robolectric.*;
++import org.robolectric.android.controller.ActivityController;
++import org.robolectric.annotation.*;
++import static org.junit.Assert.*;
++import static org.robolectric.Shadows.shadowOf;
++@RunWith(RobolectricTestRunner.class) @Config(sdk=27,qualifiers="w1024dp-h600dp-land-mdpi")
++public class HomeNativeV3Test {
++ public static class Recording extends NativeDriveActivity {
++  boolean defaultHome;final List<String> calls=new ArrayList<>();
++  @Override protected boolean isDefaultHome(){return defaultHome;}
++  @Override protected void openTarget(String key){calls.add(key);}
++ }
++ private ViewGroup layout(NativeDriveActivity a){ViewGroup root=(ViewGroup)((ViewGroup)a.findViewById(android.R.id.content)).getChildAt(0);root.measure(1073742848,1073742424);root.layout(0,0,1024,600);shadowOf(Looper.getMainLooper()).idleFor(400,TimeUnit.MILLISECONDS);root.measure(1073742848,1073742424);root.layout(0,0,1024,600);return root;}
++ private ActivityInfo info(String pkg,String cls,boolean exported){ApplicationInfo app=new ApplicationInfo();app.packageName=pkg;app.enabled=true;ActivityInfo a=new ActivityInfo();a.packageName=pkg;a.name=cls;a.exported=exported;a.enabled=true;a.applicationInfo=app;return a;}
++ private ResolveInfo resolve(ActivityInfo a){ResolveInfo r=new ResolveInfo();r.activityInfo=a;r.nonLocalizedLabel=a.name;return r;}
++ @Test public void compiledManifestResolvesHomeAndPreservesLauncherEntry()throws Exception{
++  Context c=RuntimeEnvironment.getApplication();PackageManager pm=c.getPackageManager();ComponentName component=new ComponentName(c,MainActivity.class);ActivityInfo a=pm.getActivityInfo(component,0);assertTrue(a.exported);assertEquals(ActivityInfo.LAUNCH_SINGLE_TASK,a.launchMode);
++  Intent home=new Intent(Intent.ACTION_MAIN).addCategory(Intent.CATEGORY_HOME);
++  List<ResolveInfo> matches=pm.queryIntentActivities(home,PackageManager.MATCH_DEFAULT_ONLY);assertTrue(matches.stream().anyMatch(r->r.activityInfo.name.equals(MainActivity.class.getName())));
++  assertNotNull(pm.getLaunchIntentForPackage(c.getPackageName()));
++ }
++ @Test public void homeIntentAndBackPolicyDoNotLaunchJancarOrFinish(){
++  ActivityController<Recording> ctl=Robolectric.buildActivity(Recording.class,new Intent(Intent.ACTION_MAIN).addCategory(Intent.CATEGORY_HOME)).setup().visible();Recording a=ctl.get();layout(a);a.showApps();layout(a);a.onBackPressed();assertEquals(0,a.currentScreen());a.onBackPressed();assertFalse(a.isFinishing());assertTrue(a.calls.isEmpty());a.admin();layout(a);a.onBackPressed();assertEquals(0,a.currentScreen());assertTrue(a.calls.isEmpty());ctl.pause().stop().destroy();
++ }
++ @Test public void ordinaryAppBackRetainsExplicitJancarRecoveryAndDefaultHomeStays(){
++  ActivityController<Recording> ctl=Robolectric.buildActivity(Recording.class).setup().visible();Recording a=ctl.get();layout(a);a.onBackPressed();assertEquals(Collections.singletonList("jancar"),a.calls);a.calls.clear();a.defaultHome=true;a.onBackPressed();assertTrue(a.calls.isEmpty());assertFalse(a.isFinishing());ctl.pause().stop().destroy();
++ }
++ @Test public void repeatedHomeIntentsCancelDraftAndInvalidateStaleControls(){
++  ActivityController<Recording> ctl=Robolectric.buildActivity(Recording.class).setup().visible();Recording a=ctl.get();layout(a);for(int i=0;i<6;i++){a.applyTheme(i);ViewGroup root=layout(a);View oldRadio=root.findViewWithTag("target:radio");a.admin();root=layout(a);root.findViewWithTag("theme:"+((i+1)%6)).performClick();a.onNewIntent(new Intent(Intent.ACTION_MAIN).addCategory(Intent.CATEGORY_HOME));layout(a);assertEquals(i,a.selectedTheme());assertEquals(0,a.currentScreen());oldRadio.performClick();assertTrue(a.calls.isEmpty());a.onBackPressed();assertTrue(a.calls.isEmpty());}ctl.pause().stop().destroy();
++ }
++ @Test public void returningFromOemPreservesActivityAndSelectedStyle(){
++  ActivityController<Recording> ctl=Robolectric.buildActivity(Recording.class).setup().visible();Recording a=ctl.get();layout(a);a.applyTheme(4);layout(a);a.openTarget("radio");ctl.pause().stop();ctl.start().resume().visible();layout(a);assertSame(a,ctl.get());assertEquals(4,a.selectedTheme());assertEquals(Collections.singletonList("radio"),a.calls);a.onNewIntent(new Intent(Intent.ACTION_MAIN).addCategory(Intent.CATEGORY_HOME));layout(a);assertEquals(4,a.selectedTheme());assertEquals(0,a.currentScreen());ctl.pause().stop().destroy();
++ }
++ @Test public void migrationKeepsGpsThemeWallpaperAssociationsAndUnknownFields()throws Exception{
++  Context c=RuntimeEnvironment.getApplication();c.getSharedPreferences("drivehome",0).edit().putString("launcher_config_v1","{\"theme\":\"digital\",\"wallpaper_v22\":\"night\",\"targets\":{\"music\":\"com.example.music\"},\"future\":42}").putBoolean("gps_auto_enabled_v221",false).commit();
++  FavoriteStore f=new FavoriteStore(c);assertTrue(f.set("com.jancar.radio/com.jancar.radio.activity.RadioMainActivity",true));ConfigStore config=new ConfigStore(c);assertEquals(4,config.theme());assertEquals("night",config.wallpaper());assertEquals("com.example.music",config.target("music"));assertFalse(config.gpsEnabled());assertTrue(config.save(config.draft()));assertEquals(42,new org.json.JSONObject(c.getSharedPreferences("drivehome",0).getString("launcher_config_v1","")).getInt("future"));assertTrue(new FavoriteStore(c).contains("com.jancar.radio/com.jancar.radio.activity.RadioMainActivity"));
++ }
++ @Test public void favoritesLongPressPersistsFiltersAndNeverLaunchesAnApp(){
++  ActivityController<Recording> ctl=Robolectric.buildActivity(Recording.class).setup().visible();Recording a=ctl.get();layout(a);a.fixtureApps(Arrays.asList(new AppRepository.Entry("Radio FM","com.jancar.radio"),new AppRepository.Entry("Música","com.jancar.music")));a.showApps();ViewGroup root=layout(a);assertTrue(root.findViewWithTag("app:com.jancar.radio").performLongClick());AlertDialog d=(AlertDialog)org.robolectric.shadows.ShadowAlertDialog.getLatestAlertDialog();assertNotNull(d);shadowOf(d).clickOnItem(0);root=layout(a);assertTrue(new FavoriteStore(a).contains("com.jancar.radio"));root.findViewWithTag("favorites-filter").performClick();root=layout(a);assertNotNull(root.findViewWithTag("app:com.jancar.radio"));assertNull(root.findViewWithTag("app:com.jancar.music"));assertTrue(a.calls.isEmpty());assertNull(shadowOf(a).getNextStartedActivity());ctl.pause().stop().destroy();assertTrue(new FavoriteStore(RuntimeEnvironment.getApplication()).contains("com.jancar.radio"));
++ }
++ @Test public void catalogKeepsDistinctComponentsAndRejectsPrivateDisabledAndSelf(){
++  Context c=RuntimeEnvironment.getApplication();PackageManager pm=c.getPackageManager();Intent query=new Intent(Intent.ACTION_MAIN).addCategory(Intent.CATEGORY_LAUNCHER);
++  List<ResolveInfo> list=new ArrayList<>();list.add(resolve(info("com.example.multi","com.example.multi.First",true)));list.add(resolve(info("com.example.multi","com.example.multi.Second",true)));list.add(resolve(info("com.example.hidden","com.example.hidden.Private",false)));ActivityInfo off=info("com.example.off","com.example.off.Main",true);off.enabled=false;list.add(resolve(off));list.add(resolve(info(c.getPackageName(),MainActivity.class.getName(),true)));
++  for(ResolveInfo r:list)shadowOf(pm).addResolveInfoForIntent(query,r);
++  List<AppRepository.Entry> apps=LauncherCatalog.load(c);assertEquals(2,apps.stream().filter(e->e.pkg.equals("com.example.multi")).count());assertFalse(apps.stream().anyMatch(e->e.pkg.equals("com.example.hidden")||e.pkg.equals("com.example.off")||e.pkg.equals(c.getPackageName())));assertNotEquals(apps.get(0).id(),apps.get(1).id());
++ }
++ @Test public void exportedComponentLaunchUsesItsExactTaskWithoutHomeChange()throws Exception{
++  ActivityController<Activity> ctl=Robolectric.buildActivity(Activity.class).setup();Activity a=ctl.get();ActivityInfo ai=info("com.example.player","com.example.player.Second",true);PackageInfo p=new PackageInfo();p.packageName=ai.packageName;p.applicationInfo=ai.applicationInfo;p.activities=new ActivityInfo[]{ai};shadowOf(a.getPackageManager()).installPackage(p);OemIntegration integration=new OemIntegration(a);ComponentName component=new ComponentName(ai.packageName,ai.name);integration.openComponent(component);Intent launch=shadowOf(a).getNextStartedActivity();assertEquals(component,launch.getComponent());assertTrue((launch.getFlags()&Intent.FLAG_ACTIVITY_NEW_TASK)!=0);assertFalse(launch.hasCategory(Intent.CATEGORY_HOME));assertNull(shadowOf(a).getNextStartedActivity());ctl.pause().stop().destroy();
++ }
++ @Test public void favoritesRejectIntentUrisAndDoNotExposeMutablePreferences(){
++  FavoriteStore f=new FavoriteStore(RuntimeEnvironment.getApplication());assertFalse(f.set("intent://unsafe#Intent;end",true));assertTrue(f.set("com.example.app",true));assertThrows(UnsupportedOperationException.class,()->f.all().clear());assertTrue(f.contains("com.example.app"));assertTrue(f.set("com.example.app",false));assertFalse(f.contains("com.example.app"));
++ }
++ @Test public void newHomeClosesTransientFavoriteDialogWithoutSaving(){
++  ActivityController<Recording> ctl=Robolectric.buildActivity(Recording.class).setup().visible();Recording a=ctl.get();layout(a);a.fixtureApps(Collections.singletonList(new AppRepository.Entry("Radio FM","com.jancar.radio")));a.showApps();ViewGroup root=layout(a);root.findViewWithTag("app:com.jancar.radio").performLongClick();AlertDialog dialog=(AlertDialog)org.robolectric.shadows.ShadowAlertDialog.getLatestAlertDialog();assertTrue(dialog.isShowing());a.onNewIntent(new Intent(Intent.ACTION_MAIN).addCategory(Intent.CATEGORY_HOME));layout(a);assertFalse(dialog.isShowing());assertEquals(0,a.currentScreen());assertFalse(new FavoriteStore(a).contains("com.jancar.radio"));assertTrue(a.calls.isEmpty());ctl.pause().stop().destroy();
++ }
++
++}
+--- v2.2.1/app/src/test/java/com/ac8227l/drivehome/VisualAndBehaviorTest.java
++++ v3.0/app/src/test/java/com/ac8227l/drivehome/VisualAndBehaviorTest.java
+@@ -31,6 +31,7 @@
+ @GraphicsMode(GraphicsMode.Mode.NATIVE)
+ public class VisualAndBehaviorTest {
+  public static class RecordingActivity extends NativeDriveActivity {
++  @Override protected boolean isDefaultHome(){return false;}
+   final List<String> calls=new ArrayList<>();
+   @Override protected void openTarget(String key){calls.add(key);}
+  }

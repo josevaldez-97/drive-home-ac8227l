@@ -1,0 +1,13 @@
+{
+  "HOME": "com.android.launcher3/com.jancar.launcher.act.ActLauncher",
+  "Land": 93,
+  "AppLand": 46,
+  "versionCode": 7,
+  "versionName": "2.2.0",
+  "firstInstallTime": "2026-10-23 18:38:51",
+  "package": "com.ac8227l.drivehome",
+  "updated": true,
+  "app_opened": false,
+  "tests_executed": false,
+  "result": "Performing Streamed Install\r\nSuccess"
+}

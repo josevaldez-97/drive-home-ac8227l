@@ -1,0 +1,13 @@
+{
+  "getprop ro.product.model": "8227L_demo",
+  "getprop ro.hardware": "ac8227l",
+  "cmd package resolve-activity --brief -a android.intent.action.MAIN -c android.intent.category.HOME": "priority=0 preferredOrder=0 match=0x108000 specificIndex=-1 isDefault=true\r\ncom.android.launcher3/com.jancar.launcher.act.ActLauncher",
+  "pidof com.android.launcher3": "1197",
+  "pm list packages com.ac8227l.drivehome": "",
+  "sha256sum /jancar/config/ivi-launcher.json /jancar/config/ivi-customer.ini /jancar/config/ivi-settings.ini": "68786fff7c4d7808c2e002d484b300d309f08034155c83fb3ad95058bdcbf4ba  /jancar/config/ivi-launcher.json\r\nec4e44aa742619a4644f935a0e2d86f53136e3f6b25204447028702eca3cf94e  /jancar/config/ivi-customer.ini\r\ndb800f819f4d5760b83a244df8116cf64401ea7b9ba26d21468b71c01139b296  /jancar/config/ivi-settings.ini",
+  "utc": "2026-10-23T21:27:43.319799+00:00",
+  "devices_authorized": 1,
+  "Land": 93,
+  "AppLand": 46,
+  "installation_performed": false
+}

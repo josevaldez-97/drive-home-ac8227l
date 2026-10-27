@@ -1,0 +1,29 @@
+{
+  "updated": false,
+  "before": {
+    "HOME": "android/com.android.internal.app.ResolverActivity",
+    "Land": 93,
+    "AppLand": 46,
+    "package": "com.ac8227l.drivehome",
+    "versionCode": 9,
+    "versionName": "3.0.0-experimental",
+    "firstInstallTime": "2026-10-23 18:38:51",
+    "dataDir": "/data/user_de/0/com.ac8227l.drivehome"
+  },
+  "backup": "DriveHome_v3.0_RESPALDO_20261027T202448Z.apk",
+  "signature_compatible": true,
+  "apk31_sha256": "848fb5d68465d96cbf0a08caf4df4e8402f8b7a48568e525098d1a668b327597",
+  "open_jancar": "Starting: Intent { cmp=com.android.launcher3/com.jancar.launcher.act.ActLauncher }\r\n",
+  "foreground": "com.android.launcher3/com.jancar.launcher.act.ActLauncher",
+  "final": {
+    "HOME": "android/com.android.internal.app.ResolverActivity",
+    "Land": 93,
+    "AppLand": 46,
+    "package": "com.ac8227l.drivehome",
+    "versionCode": 9,
+    "versionName": "3.0.0-experimental",
+    "firstInstallTime": "2026-10-23 18:38:51",
+    "dataDir": "/data/user_de/0/com.ac8227l.drivehome"
+  },
+  "reason": "Instalacion pendiente: HOME resuelve al selector Android; requiere seleccion manual de Jancar."
+}

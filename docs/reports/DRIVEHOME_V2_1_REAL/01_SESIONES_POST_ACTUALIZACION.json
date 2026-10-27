@@ -1,0 +1,30 @@
+{
+  "focus": [
+    "mResumedActivity: ActivityRecord{5816d39 u0 com.android.launcher3/com.jancar.launcher.act.ActLauncher t1}"
+  ],
+  "time": "2026-10-26T19:38:08.035029+00:00",
+  "sessions": [
+    {
+      "package": "com.android.bluetooth",
+      "active": true,
+      "metadata_size": 0
+    },
+    {
+      "package": "com.jancar.services",
+      "active": false,
+      "metadata_size": 0
+    },
+    {
+      "package": "com.jancar.services",
+      "active": false,
+      "metadata_size": 0
+    }
+  ],
+  "own_notification_access": false,
+  "low_ram_property": "",
+  "permissions": [
+    "android.permission.ACCESS_FINE_LOCATION: granted=true",
+    "android.permission.MODIFY_AUDIO_SETTINGS: granted=true"
+  ],
+  "metadata_saved": "No titles, artists, URIs, contacts or tokens; only publication/state/action counts"
+}

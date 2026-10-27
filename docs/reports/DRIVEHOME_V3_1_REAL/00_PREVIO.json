@@ -1,0 +1,21 @@
+{
+  "HOME": "android/com.android.internal.app.ResolverActivity",
+  "Land": 93,
+  "AppLand": 46,
+  "package": "com.ac8227l.drivehome",
+  "versionCode": 9,
+  "versionName": "3.0.0-experimental",
+  "firstInstallTime": "2026-10-23 18:38:51",
+  "dataDir": "/data/user_de/0/com.ac8227l.drivehome",
+  "model": "8227L_demo",
+  "hardware": "ac8227l",
+  "foreground": "com.ac8227l.drivehome/.MainActivity",
+  "gps_providers": "gps,network",
+  "gps_permission": [
+    "android.permission.ACCESS_FINE_LOCATION: granted=true"
+  ],
+  "preferences": {
+    "theme": "night",
+    "wallpaper": "theme"
+  }
+}

@@ -1,0 +1,12 @@
+{
+  "fecha_cierre": "2026-10-24T19:42:24.872974+00:00",
+  "retorno": "Starting: Intent { cmp=com.android.launcher3/com.jancar.launcher.act.ActLauncher }\r\n",
+  "home": "priority=0 preferredOrder=0 match=0x108000 specificIndex=-1 isDefault=true\r\ncom.android.launcher3/com.jancar.launcher.act.ActLauncher\r\n",
+  "Land": 93,
+  "AppLand": 46,
+  "pid_jancar": "1197",
+  "foco": [
+    "mResumedActivity: ActivityRecord{8422cae u0 com.android.launcher3/com.jancar.launcher.act.ActLauncher t6351}"
+  ],
+  "correcto": true
+}

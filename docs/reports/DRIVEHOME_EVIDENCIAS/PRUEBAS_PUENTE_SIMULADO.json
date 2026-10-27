@@ -1,0 +1,14 @@
+{
+  "scope": "Puente Java simulado en navegador; no ejecuta codigo Android ni abre OEM",
+  "tests": [
+    "6 claves de acceso",
+    "5 toques abren administracion",
+    "retorno Jancar envia clave",
+    "cerrar envia exit",
+    "estilo persiste con API simulada",
+    "cajon usa listApps simulado",
+    "etiquetas HTML escapadas",
+    "launchPackage envia paquete"
+  ],
+  "errors": []
+}

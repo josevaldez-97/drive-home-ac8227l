@@ -1,0 +1,85 @@
+{
+  "package": "com.ac8227l.drivehome",
+  "versionName": "2.2.0",
+  "versionCode": 7,
+  "minSdk": 27,
+  "targetSdk": 27,
+  "compileSdk": 34,
+  "APK_size": 2489563,
+  "APK_sha256": "be817e7462c678c7c3862e3c47b1905a7a3e8b1668c91ceefce012a78119338e",
+  "certificate_sha256": "cbbb8d675628c975d3f775a897e4548761b6864b326f28f046e971c07c80d080",
+  "matches_last_verified_installed_v21_backup": true,
+  "permissions": [
+    "android.permission.ACCESS_FINE_LOCATION"
+  ],
+  "native_libraries": [],
+  "ARMv7": "No native ABI restriction; API27 local tests. Physical unit not tested.",
+  "tests": [
+    {
+      "suite": "com.ac8227l.drivehome.EnvironmentTest",
+      "tests": 1,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "suite": "com.ac8227l.drivehome.OemIntegrationTest",
+      "tests": 3,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "suite": "com.ac8227l.drivehome.PreferencesDiagnosticTest",
+      "tests": 1,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "suite": "com.ac8227l.drivehome.SettingsV22Test",
+      "tests": 6,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "suite": "com.ac8227l.drivehome.TouchNavigationTest",
+      "tests": 5,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "suite": "com.ac8227l.drivehome.VisualAndBehaviorTest",
+      "tests": 3,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "suite": "com.ac8227l.drivehome.GpsRenderTest",
+      "tests": 1,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "run": "additional targeted test, same unchanged APK production classes"
+    }
+  ],
+  "total_tests": 20,
+  "test_failures": 0,
+  "lint_errors": 0,
+  "lint_warnings": 62,
+  "native_view_captures": 30,
+  "gps_and_oem_router_unchanged": true,
+  "installed": false,
+  "adb_executed": false,
+  "reference": "12 approved proposal captures; not physical validation",
+  "full_suite_tests": 19,
+  "gps_numeric_pixel_test": {
+    "changed_pixels": 661,
+    "layout_height": 49,
+    "view_height": 77,
+    "value": "36 (unit fixture, no real location)"
+  }
+}

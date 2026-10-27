@@ -1,0 +1,18 @@
+{
+  "home": "priority=0 preferredOrder=0 match=0x108000 specificIndex=-1 isDefault=true\r\ncom.android.launcher3/com.jancar.launcher.act.ActLauncher",
+  "Land": 93,
+  "AppLand": 46,
+  "gps_proveedores_habilitados": "gps,network",
+  "ubicacion_permiso": [
+    "android.permission.ACCESS_FINE_LOCATION",
+    "android.permission.ACCESS_FINE_LOCATION: granted=true"
+  ],
+  "drivehome_version": [
+    "versionCode=3 minSdk=27 targetSdk=27",
+    "versionName=1.1.0"
+  ],
+  "procesos_oem": "775 1061 1144 1197 1573 29974",
+  "focus": [
+    "mResumedActivity: ActivityRecord{8422cae u0 com.android.launcher3/com.jancar.launcher.act.ActLauncher t6351}"
+  ]
+}

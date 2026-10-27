@@ -1,0 +1,9 @@
+[
+  "app\\build.gradle",
+  "app\\src\\main\\AndroidManifest.xml",
+  "app\\src\\main\\java\\com\\ac8227l\\drivehome\\AndroidMediaBridge.java",
+  "app\\src\\main\\java\\com\\ac8227l\\drivehome\\MediaModel.java",
+  "app\\src\\main\\java\\com\\ac8227l\\drivehome\\MediaNotificationAccess.java",
+  "app\\src\\main\\java\\com\\ac8227l\\drivehome\\NativeDriveActivity.java",
+  "app\\src\\test\\java\\com\\ac8227l\\drivehome\\MediaIntegrationTest.java"
+]

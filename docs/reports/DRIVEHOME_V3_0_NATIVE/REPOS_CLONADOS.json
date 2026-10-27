@@ -1,0 +1,22 @@
+[
+  {
+    "repository": "dimskiy/BricksOpenLauncher",
+    "commit": "f66e039bae8b85c2534f83b593490c1633234f86",
+    "windows_checkout": "source only; Audi screenshots with trailing space excluded"
+  },
+  {
+    "repository": "jdvne/carlauncher",
+    "commit": "81939adccfb8bed310efe87b4421f34999b0aaaf",
+    "windows_checkout": "source only; Audi screenshots with trailing space excluded"
+  },
+  {
+    "repository": "komkovla/openlauncher-audi",
+    "commit": "3e7ebe2458725d57f488b4cb937bd0f2262903e4",
+    "windows_checkout": "source only; Audi screenshots with trailing space excluded"
+  },
+  {
+    "repository": "OpenLauncherTeam/openlauncher",
+    "commit": "d86d23e14f8a045efad41fa5dd1de3c6250b4541",
+    "windows_checkout": "source only; Audi screenshots with trailing space excluded"
+  }
+]

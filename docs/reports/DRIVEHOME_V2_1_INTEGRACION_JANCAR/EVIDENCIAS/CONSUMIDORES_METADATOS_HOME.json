@@ -1,0 +1,241 @@
+[
+  {
+    "method": "Lcom/jancar/app/MediaBox;-><init>",
+    "matches": [],
+    "instructions_selected": [
+      {
+        "offset": 0,
+        "opcode": "0x70",
+        "call": "Ljava/lang/Object;-><init>"
+      },
+      {
+        "offset": 4,
+        "opcode": "0x59",
+        "field": "Lcom/jancar/app/MediaBox;->mMediaType"
+      },
+      {
+        "offset": 6,
+        "opcode": "0x59",
+        "field": "Lcom/jancar/app/MediaBox;->mLastMusicType"
+      },
+      {
+        "offset": 9,
+        "opcode": "0x59",
+        "field": "Lcom/jancar/app/MediaBox;->mMediaState"
+      },
+      {
+        "offset": 11,
+        "opcode": "0x1a",
+        "string": ""
+      },
+      {
+        "offset": 13,
+        "opcode": "0x5b",
+        "field": "Lcom/jancar/app/MediaBox;->mTitle"
+      },
+      {
+        "offset": 15,
+        "opcode": "0x5b",
+        "field": "Lcom/jancar/app/MediaBox;->mArtist"
+      },
+      {
+        "offset": 17,
+        "opcode": "0x1a",
+        "string": "FM"
+      },
+      {
+        "offset": 19,
+        "opcode": "0x5b",
+        "field": "Lcom/jancar/app/MediaBox;->mRadioBand"
+      },
+      {
+        "offset": 21,
+        "opcode": "0x1a",
+        "string": "108.00"
+      },
+      {
+        "offset": 23,
+        "opcode": "0x5b",
+        "field": "Lcom/jancar/app/MediaBox;->mRadioFreq"
+      },
+      {
+        "offset": 26,
+        "opcode": "0x5b",
+        "field": "Lcom/jancar/app/MediaBox;->mBitmap"
+      },
+      {
+        "offset": 28,
+        "opcode": "0x5b",
+        "field": "Lcom/jancar/app/MediaBox;->mContext"
+      },
+      {
+        "offset": 30,
+        "opcode": "0x5b",
+        "field": "Lcom/jancar/app/MediaBox;->mActLauncher"
+      },
+      {
+        "offset": 32,
+        "opcode": "0x54",
+        "field": "Lcom/jancar/app/MediaBox;->mMediaManager"
+      },
+      {
+        "offset": 38,
+        "opcode": "0x70",
+        "call": "Lcom/jancar/sdk/media/MediaManager;-><init>"
+      },
+      {
+        "offset": 41,
+        "opcode": "0x5b",
+        "field": "Lcom/jancar/app/MediaBox;->mMediaManager"
+      },
+      {
+        "offset": 43,
+        "opcode": "0x6e",
+        "call": "Lcom/jancar/sdk/media/MediaManager;->registerMediaInfoListener"
+      }
+    ]
+  },
+  {
+    "method": "Lcom/jancar/app/MediaBox;->disconnect",
+    "matches": [],
+    "instructions_selected": [
+      {
+        "offset": 0,
+        "opcode": "0x54",
+        "field": "Lcom/jancar/app/MediaBox;->mMediaManager"
+      },
+      {
+        "offset": 4,
+        "opcode": "0x6e",
+        "call": "Lcom/jancar/sdk/media/MediaManager;->disconnect"
+      },
+      {
+        "offset": 8,
+        "opcode": "0x5b",
+        "field": "Lcom/jancar/app/MediaBox;->mMediaManager"
+      },
+      {
+        "offset": 10,
+        "opcode": "0x1a",
+        "string": ""
+      },
+      {
+        "offset": 12,
+        "opcode": "0x5b",
+        "field": "Lcom/jancar/app/MediaBox;->mTitle"
+      },
+      {
+        "offset": 14,
+        "opcode": "0x5b",
+        "field": "Lcom/jancar/app/MediaBox;->mArtist"
+      },
+      {
+        "offset": 16,
+        "opcode": "0x5b",
+        "field": "Lcom/jancar/app/MediaBox;->mBitmap"
+      }
+    ]
+  },
+  {
+    "method": "Lcom/jancar/app/MediaBox;->doNext",
+    "matches": [],
+    "instructions_selected": [
+      {
+        "offset": 0,
+        "opcode": "0x54",
+        "field": "Lcom/jancar/app/MediaBox;->mMediaManager"
+      },
+      {
+        "offset": 6,
+        "opcode": "0x54",
+        "field": "Lcom/jancar/app/MediaBox;->mTitle"
+      },
+      {
+        "offset": 8,
+        "opcode": "0x71",
+        "call": "Landroid/text/TextUtils;->isEmpty"
+      },
+      {
+        "offset": 14,
+        "opcode": "0x54",
+        "field": "Lcom/jancar/app/MediaBox;->mActLauncher"
+      },
+      {
+        "offset": 16,
+        "opcode": "0x54",
+        "field": "Lcom/jancar/app/MediaBox;->mContext"
+      },
+      {
+        "offset": 18,
+        "opcode": "0x1a",
+        "string": "com.jancar.music"
+      },
+      {
+        "offset": 20,
+        "opcode": "0x6e",
+        "call": "Lcom/jancar/launcher/instance/Act_Launcher;->jumpApp"
+      },
+      {
+        "offset": 23,
+        "opcode": "0x54",
+        "field": "Lcom/jancar/app/MediaBox;->mMediaManager"
+      },
+      {
+        "offset": 25,
+        "opcode": "0x6e",
+        "call": "Lcom/jancar/sdk/media/MediaManager;->next"
+      }
+    ]
+  },
+  {
+    "method": "Lcom/jancar/app/MediaBox;->doPrev",
+    "matches": [],
+    "instructions_selected": [
+      {
+        "offset": 0,
+        "opcode": "0x54",
+        "field": "Lcom/jancar/app/MediaBox;->mMediaManager"
+      },
+      {
+        "offset": 6,
+        "opcode": "0x54",
+        "field": "Lcom/jancar/app/MediaBox;->mTitle"
+      },
+      {
+        "offset": 8,
+        "opcode": "0x71",
+        "call": "Landroid/text/TextUtils;->isEmpty"
+      },
+      {
+        "offset": 14,
+        "opcode": "0x54",
+        "field": "Lcom/jancar/app/MediaBox;->mActLauncher"
+      },
+      {
+        "offset": 16,
+        "opcode": "0x54",
+        "field": "Lcom/jancar/app/MediaBox;->mContext"
+      },
+      {
+        "offset": 18,
+        "opcode": "0x1a",
+        "string": "com.jancar.music"
+      },
+      {
+        "offset": 20,
+        "opcode": "0x6e",
+        "call": "Lcom/jancar/launcher/instance/Act_Launcher;->jumpApp"
+      },
+      {
+        "offset": 23,
+        "opcode": "0x54",
+        "field": "Lcom/jancar/app/MediaBox;->mMediaManager"
+      },
+      {
+        "offset": 25,
+        "opcode": "0x6e",
+        "call": "Lcom/jancar/sdk/media/MediaManager;->prev"
+      }
+    ]
+  }
+]

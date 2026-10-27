@@ -1,0 +1,198 @@
+[
+  {
+    "file": "DriveHome_AC8227L_v1.0_debug.apk",
+    "local_reference": "outputs/DriveHome_AC8227L_v1.0_debug.apk",
+    "bytes": 33453,
+    "sha256": "e854e6fd11748d473fa45275d121bd6fd5b819f0d015a3a22a7894dee06517ee",
+    "uploaded": false
+  },
+  {
+    "file": "DriveHome_AC8227L_v1.1_debug.apk",
+    "local_reference": "outputs/DRIVEHOME_V1_1/DriveHome_AC8227L_v1.1_debug.apk",
+    "bytes": 44302,
+    "sha256": "6ba04afb3e7f19f7746b84cd119fbbc22aee8f366c1849b63f9af45f331ba120",
+    "uploaded": false
+  },
+  {
+    "file": "DriveHome_v1.0_INSTALADA_RESPALDO.apk",
+    "local_reference": "outputs/DRIVEHOME_V1_1_REAL/DriveHome_v1.0_INSTALADA_RESPALDO.apk",
+    "bytes": 33453,
+    "sha256": "e854e6fd11748d473fa45275d121bd6fd5b819f0d015a3a22a7894dee06517ee",
+    "uploaded": false
+  },
+  {
+    "file": "DriveHome_AC8227L_v1.0_debug.apk",
+    "local_reference": "outputs/DRIVEHOME_V1_ESTABLE_RESPALDO/DriveHome_AC8227L_v1.0_debug.apk",
+    "bytes": 33453,
+    "sha256": "e854e6fd11748d473fa45275d121bd6fd5b819f0d015a3a22a7894dee06517ee",
+    "uploaded": false
+  },
+  {
+    "file": "DriveHome_AC8227L_v2.0_debug.apk",
+    "local_reference": "outputs/DRIVEHOME_V2_0/DriveHome_AC8227L_v2.0_debug.apk",
+    "bytes": 391612,
+    "sha256": "e5e84db55b3f16108c0079a5c05416c3f1f6ae112779ed5cb8b593ec2f21ac0a",
+    "uploaded": false
+  },
+  {
+    "file": "DriveHome_AC8227L_v2.0.1_debug.apk",
+    "local_reference": "outputs/DRIVEHOME_V2_0_1_NAVEGACION/DriveHome_AC8227L_v2.0.1_debug.apk",
+    "bytes": 352428,
+    "sha256": "c0df3d163ea7ddbbd1ba3f00d13fb1915f05217ff24e31e9729ac23c19bb5caf",
+    "uploaded": false
+  },
+  {
+    "file": "DriveHome_v2.0_INSTALADA_RESPALDO.apk",
+    "local_reference": "outputs/DRIVEHOME_V2_0_1_REAL/DriveHome_v2.0_INSTALADA_RESPALDO.apk",
+    "bytes": 391612,
+    "sha256": "e5e84db55b3f16108c0079a5c05416c3f1f6ae112779ed5cb8b593ec2f21ac0a",
+    "uploaded": false
+  },
+  {
+    "file": "DriveHome_v1.1_INSTALADA_RESPALDO.apk",
+    "local_reference": "outputs/DRIVEHOME_V2_0_REAL/DriveHome_v1.1_INSTALADA_RESPALDO.apk",
+    "bytes": 44302,
+    "sha256": "6ba04afb3e7f19f7746b84cd119fbbc22aee8f366c1849b63f9af45f331ba120",
+    "uploaded": false
+  },
+  {
+    "file": "DriveHome_AC8227L_v2.1.0_experimental.apk",
+    "local_reference": "outputs/DRIVEHOME_V2_1_INTEGRACION_JANCAR/DriveHome_AC8227L_v2.1.0_experimental.apk",
+    "bytes": 401699,
+    "sha256": "c2e4ff1744f0e3a391b9b010958b1e7153faae7f8c6b7a5e00b2340a3a20df8f",
+    "uploaded": false
+  },
+  {
+    "file": "DriveHome_v2.0.1_INSTALADA_RESPALDO.apk",
+    "local_reference": "outputs/DRIVEHOME_V2_1_REAL/DriveHome_v2.0.1_INSTALADA_RESPALDO.apk",
+    "bytes": 352428,
+    "sha256": "c0df3d163ea7ddbbd1ba3f00d13fb1915f05217ff24e31e9729ac23c19bb5caf",
+    "uploaded": false
+  },
+  {
+    "file": "DriveHome_AC8227L_v2.2.1_debug.apk",
+    "local_reference": "outputs/DRIVEHOME_V2_2_1_GPS_AUDITORIA/DriveHome_AC8227L_v2.2.1_debug.apk",
+    "bytes": 2491160,
+    "sha256": "6e9fa628134743e98fafc3a63641f56b0e2400a6fc28edcb503717946dc7191f",
+    "uploaded": false
+  },
+  {
+    "file": "DriveHome_v2.2.0_INSTALADA_RESPALDO_20261027T015026Z.apk",
+    "local_reference": "outputs/DRIVEHOME_V2_2_1_INSTALACION/DriveHome_v2.2.0_INSTALADA_RESPALDO_20261027T015026Z.apk",
+    "bytes": 2489563,
+    "sha256": "be817e7462c678c7c3862e3c47b1905a7a3e8b1668c91ceefce012a78119338e",
+    "uploaded": false
+  },
+  {
+    "file": "DriveHome_AC8227L_v2.2.0_debug.apk",
+    "local_reference": "outputs/DRIVEHOME_V2_2_IMPLEMENTACION/DriveHome_AC8227L_v2.2.0_debug.apk",
+    "bytes": 2489563,
+    "sha256": "be817e7462c678c7c3862e3c47b1905a7a3e8b1668c91ceefce012a78119338e",
+    "uploaded": false
+  },
+  {
+    "file": "DriveHome_v2.1.0_INSTALADA_RESPALDO_20261026T215802Z.apk",
+    "local_reference": "outputs/DRIVEHOME_V2_2_INSTALACION/DriveHome_v2.1.0_INSTALADA_RESPALDO_20261026T215802Z.apk",
+    "bytes": 401699,
+    "sha256": "c2e4ff1744f0e3a391b9b010958b1e7153faae7f8c6b7a5e00b2340a3a20df8f",
+    "uploaded": false
+  },
+  {
+    "file": "DriveHome_v2.2.1_INSTALADA_RESPALDO_20261027T024456Z.apk",
+    "local_reference": "outputs/DRIVEHOME_V3_0_INSTALACION/DriveHome_v2.2.1_INSTALADA_RESPALDO_20261027T024456Z.apk",
+    "bytes": 2491160,
+    "sha256": "6e9fa628134743e98fafc3a63641f56b0e2400a6fc28edcb503717946dc7191f",
+    "uploaded": false
+  },
+  {
+    "file": "DriveHome_AC8227L_v3.0.0_experimental.apk",
+    "local_reference": "outputs/DRIVEHOME_V3_0_NATIVE/DriveHome_AC8227L_v3.0.0_experimental.apk",
+    "bytes": 2501167,
+    "sha256": "cde2a3c0963d69f56f1b77593b1c4648c08690b7dfe4d1072ff71b35ab2b0273",
+    "uploaded": false
+  },
+  {
+    "file": "DriveHome_AC8227L_v3.1.0_experimental.apk",
+    "local_reference": "outputs/DRIVEHOME_V3_1_NATIVE/DriveHome_AC8227L_v3.1.0_experimental.apk",
+    "bytes": 2465900,
+    "sha256": "848fb5d68465d96cbf0a08caf4df4e8402f8b7a48568e525098d1a668b327597",
+    "uploaded": false
+  },
+  {
+    "file": "DriveHome_v3.0_PRE_ACTUALIZACION_20261027T203011Z.apk",
+    "local_reference": "outputs/DRIVEHOME_V3_1_REAL/DriveHome_v3.0_PRE_ACTUALIZACION_20261027T203011Z.apk",
+    "bytes": 2501167,
+    "sha256": "cde2a3c0963d69f56f1b77593b1c4648c08690b7dfe4d1072ff71b35ab2b0273",
+    "uploaded": false
+  },
+  {
+    "file": "DriveHome_v3.0_RESPALDO_20261027T202448Z.apk",
+    "local_reference": "outputs/DRIVEHOME_V3_1_REAL/DriveHome_v3.0_RESPALDO_20261027T202448Z.apk",
+    "bytes": 2501167,
+    "sha256": "cde2a3c0963d69f56f1b77593b1c4648c08690b7dfe4d1072ff71b35ab2b0273",
+    "uploaded": false
+  },
+  {
+    "file": "DriveHome_AC8227L_v3.2.0_experimental.apk",
+    "local_reference": "outputs/DRIVEHOME_V3_2_INTEGRACION/DriveHome_AC8227L_v3.2.0_experimental.apk",
+    "bytes": 2536522,
+    "sha256": "7b1f5fc41d0e06e550936da4f85e06b8b0950ce7de464cdab8b924cb946ce9fb",
+    "uploaded": false
+  },
+  {
+    "file": "DriveHome_v3.1_INSTALADA_RESPALDO_20261027T215854Z.apk",
+    "local_reference": "outputs/DRIVEHOME_V3_2_REAL/DriveHome_v3.1_INSTALADA_RESPALDO_20261027T215854Z.apk",
+    "bytes": 2465900,
+    "sha256": "848fb5d68465d96cbf0a08caf4df4e8402f8b7a48568e525098d1a668b327597",
+    "uploaded": false
+  },
+  {
+    "file": "DriveHome_AC8227L_v1.1_debug.apk",
+    "local_reference": "outputs/DRIVEHOME_V2_0/RESPALDO_V1_1/DriveHome_AC8227L_v1.1_debug.apk",
+    "bytes": 44302,
+    "sha256": "6ba04afb3e7f19f7746b84cd119fbbc22aee8f366c1849b63f9af45f331ba120",
+    "uploaded": false
+  },
+  {
+    "file": "DriveHome_AC8227L_v2.2.0_debug.apk",
+    "local_reference": "outputs/DRIVEHOME_V2_2_1_GPS_AUDITORIA/RESPALDOS/DriveHome_AC8227L_v2.2.0_debug.apk",
+    "bytes": 2489563,
+    "sha256": "be817e7462c678c7c3862e3c47b1905a7a3e8b1668c91ceefce012a78119338e",
+    "uploaded": false
+  },
+  {
+    "file": "DriveHome_AC8227L_v2.1.0_experimental.apk",
+    "local_reference": "outputs/DRIVEHOME_V2_2_IMPLEMENTACION/RESPALDOS/DriveHome_AC8227L_v2.1.0_experimental.apk",
+    "bytes": 401699,
+    "sha256": "c2e4ff1744f0e3a391b9b010958b1e7153faae7f8c6b7a5e00b2340a3a20df8f",
+    "uploaded": false
+  },
+  {
+    "file": "DriveHome_v2.0.1_INSTALADA_RESPALDO.apk",
+    "local_reference": "outputs/DRIVEHOME_V2_2_IMPLEMENTACION/RESPALDOS/DriveHome_v2.0.1_INSTALADA_RESPALDO.apk",
+    "bytes": 352428,
+    "sha256": "c0df3d163ea7ddbbd1ba3f00d13fb1915f05217ff24e31e9729ac23c19bb5caf",
+    "uploaded": false
+  },
+  {
+    "file": "DriveHome_AC8227L_v2.2.1_debug.apk",
+    "local_reference": "outputs/DRIVEHOME_V3_0_NATIVE/RESPALDOS/DriveHome_AC8227L_v2.2.1_debug.apk",
+    "bytes": 2491160,
+    "sha256": "6e9fa628134743e98fafc3a63641f56b0e2400a6fc28edcb503717946dc7191f",
+    "uploaded": false
+  },
+  {
+    "file": "DriveHome_AC8227L_v3.0.0_experimental.apk",
+    "local_reference": "outputs/DRIVEHOME_V3_1_NATIVE/RESPALDOS/DriveHome_AC8227L_v3.0.0_experimental.apk",
+    "bytes": 2501167,
+    "sha256": "cde2a3c0963d69f56f1b77593b1c4648c08690b7dfe4d1072ff71b35ab2b0273",
+    "uploaded": false
+  },
+  {
+    "file": "DriveHome_AC8227L_v3.1.0_experimental.apk",
+    "local_reference": "outputs/DRIVEHOME_V3_2_INTEGRACION/RESPALDOS/DriveHome_AC8227L_v3.1.0_experimental.apk",
+    "bytes": 2465900,
+    "sha256": "848fb5d68465d96cbf0a08caf4df4e8402f8b7a48568e525098d1a668b327597",
+    "uploaded": false
+  }
+]

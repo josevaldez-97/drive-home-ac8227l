@@ -1,0 +1,270 @@
+--- v2.2.0/app\src\main\java\com\ac8227l\drivehome\ConfigStore.java
++++ v2.2.1/app\src\main\java\com\ac8227l\drivehome\ConfigStore.java
+@@ -24,6 +24,8 @@
+  private JSONObject read(){try{return new JSONObject(prefs.getString("launcher_config_v1","{}"));}catch(Exception e){return new JSONObject();}}
+  Draft draft(){return new Draft(prefs.getString("launcher_config_v1","{}"));}
+  boolean save(Draft d){if(d.theme<0||d.theme>=THEMES.length)return false;String previous=prefs.getString("launcher_config_v1","{}");if(prefs.edit().putString("launcher_config_v1",d.encode()).commit())return true;prefs.edit().putString("launcher_config_v1",previous).commit();return false;}
++ boolean gpsEnabled(){return prefs.getBoolean("gps_auto_enabled_v221",true);}
++ boolean gpsEnabled(boolean enabled){boolean previous=gpsEnabled();if(prefs.edit().putBoolean("gps_auto_enabled_v221",enabled).commit())return true;prefs.edit().putBoolean("gps_auto_enabled_v221",previous).commit();return false;}
+  int theme(){return draft().theme;}
+  void theme(int index){if(index<0||index>=THEMES.length)throw new IllegalArgumentException();Draft d=draft();d.theme=index;if(!save(d))throw new IllegalStateException("No se pudo guardar");}
+  String target(String key){JSONObject t=read().optJSONObject("targets");return t==null?"":t.optString(key,"");}
+--- v2.2.0/app\src\main\java\com\ac8227l\drivehome\GpsSpeed.java
++++ v2.2.1/app\src\main\java\com\ac8227l\drivehome\GpsSpeed.java
+@@ -3,6 +3,10 @@
+ import android.Manifest;
+ import android.app.Activity;
+ import android.content.pm.PackageManager;
++import android.content.BroadcastReceiver;
++import android.content.Context;
++import android.content.Intent;
++import android.content.IntentFilter;
+ import android.location.Location;
+ import android.location.LocationListener;
+ import android.location.LocationManager;
+@@ -19,11 +23,17 @@
+     private final Output output;
+     private final LocationManager manager;
+     private final Handler handler = new Handler(Looper.getMainLooper());
+-    private boolean requested, resumed, listening;
++    private boolean requested, resumed, listening, watchingProviders;
++    private final BroadcastReceiver providers = new BroadcastReceiver() {
++        @Override public void onReceive(Context c, Intent i) { if (resumed && requested) start(); }
++    };
+     private Location last;
+     private String failure = "Sin señal GPS";
+     private final Runnable tick = new Runnable() {
+-        @Override public void run() { publish(); if (listening) handler.postDelayed(this, 1000); }
++        @Override public void run() {
++            if (activity.checkSelfPermission(Manifest.permission.ACCESS_FINE_LOCATION) != PackageManager.PERMISSION_GRANTED) { stop(); failure = "Permiso de ubicación necesario"; publish(); return; }
++            publish(); if (listening) handler.postDelayed(this, 1000);
++        }
+     };
+     GpsSpeed(Activity activity, Output output) {
+         this.activity = activity; this.output = output;
+@@ -32,53 +42,67 @@
+     void request(boolean enabled) {
+         requested = enabled;
+         if (!enabled) { stop(); return; }
+-        if (activity.checkSelfPermission(Manifest.permission.ACCESS_FINE_LOCATION) != PackageManager.PERMISSION_GRANTED) {
+-            failure = "Permiso de ubicación necesario"; publish();
+-            activity.requestPermissions(new String[]{Manifest.permission.ACCESS_FINE_LOCATION}, 41);
+-        } else start();
++        start();
+     }
+-    void resume() { resumed = true; if (requested) start(); }
+-    void pause() { resumed = false; stop(); }
++    // Automatic lifecycle entry never prompts for or grants a permission.
++    private boolean hasPermission() { return activity.checkSelfPermission(Manifest.permission.ACCESS_FINE_LOCATION) == PackageManager.PERMISSION_GRANTED; }
++    void requestPermissionFromUser() {
++        if (requested && !hasPermission()) activity.requestPermissions(new String[]{Manifest.permission.ACCESS_FINE_LOCATION}, 41);
++    }
++    void resume() {
++        resumed = true;
++        if (!watchingProviders) {
++            activity.registerReceiver(providers, new IntentFilter(LocationManager.PROVIDERS_CHANGED_ACTION));
++            watchingProviders = true;
++        }
++        if (requested) start();
++    }
++    void pause() {
++        resumed = false;
++        if (watchingProviders) { activity.unregisterReceiver(providers); watchingProviders = false; }
++        stop();
++    }
+     void permissionResult(boolean granted) {
+         if (granted && requested) start();
+         else { failure = "Ubicación no autorizada"; publish(); }
+     }
+     private void start() {
+-        if (!requested || !resumed || listening) return;
+-        if (activity.checkSelfPermission(Manifest.permission.ACCESS_FINE_LOCATION) != PackageManager.PERMISSION_GRANTED) return;
++        if (!requested || !resumed) return;
++        if (activity.checkSelfPermission(Manifest.permission.ACCESS_FINE_LOCATION) != PackageManager.PERMISSION_GRANTED) { stop(); failure = "Permiso de ubicación necesario"; publish(); return; }
+         try {
+             if (manager == null || !manager.isProviderEnabled(LocationManager.GPS_PROVIDER)) {
+-                failure = "GPS desactivado o no disponible"; publish(); return;
++                last = null; failure = "GPS desactivado o no disponible"; publish(); return;
+             }
++            if (listening) return;
+             failure = "Sin señal GPS"; last = null;
+             manager.requestLocationUpdates(LocationManager.GPS_PROVIDER, 1000, 0, this, Looper.getMainLooper());
+             listening = true; handler.post(tick);
+-        } catch (RuntimeException e) { failure = "GPS no disponible"; publish(); }
++        } catch (SecurityException e) { stop(); failure = "Permiso de ubicación necesario"; publish(); } catch (RuntimeException e) { failure = "GPS no disponible"; publish(); }
+     }
+     private void stop() {
+         handler.removeCallbacks(tick);
+-        if (manager != null && listening) manager.removeUpdates(this);
++        if (manager != null && listening) { try { manager.removeUpdates(this); } catch (SecurityException ignored) { } }
+         listening = false; last = null;
+         failure = "GPS detenido"; publish();
+     }
+     private void publish() {
+         try {
+             JSONObject state = new JSONObject(); String status = failure;
+-            if (last != null) {
++            if (last != null && resumed && requested && listening && hasPermission() && manager.isProviderEnabled(LocationManager.GPS_PROVIDER)) {
+                 long age = (SystemClock.elapsedRealtimeNanos() - last.getElapsedRealtimeNanos()) / 1000000L;
+-                if (age < 0 || age > 5000) status = "Lectura antigua";
++                if (age < 0 || age > 5000) status = "Sin señal GPS";
+                 else {
+                     Integer speed = SpeedValue.qualified(last.getSpeed(), last.hasSpeed(), last.isFromMockProvider(), age,
+                         System.currentTimeMillis()-last.getTime(), last.hasAccuracy(), last.getAccuracy(),
+                         last.hasSpeedAccuracy(), last.hasSpeedAccuracy()?last.getSpeedAccuracyMetersPerSecond():0);
+                     if (speed != null) { state.put("kmh", speed); status = "GPS · km/h"; }
+-                    else status = "GPS sin velocidad/precisión válida";
++                    else status = "Sin señal GPS";
+                 }
+             }
+             state.put("status", status); output.update(state.toString());
+         } catch (Exception ignored) { }
+     }
+-    @Override public void onLocationChanged(Location location) { last = new Location(location); publish(); }
++    @Override public void onLocationChanged(Location location) { if (!requested || !resumed || !listening) return; last = new Location(location); publish(); }
+     @Override public void onProviderDisabled(String provider) { last = null; failure = "GPS desactivado"; publish(); }
+     @Override public void onProviderEnabled(String provider) { last = null; failure = "Sin señal GPS"; publish(); }
+     @Override public void onStatusChanged(String provider, int status, Bundle extras) { }
+--- v2.2.0/app\src\main\java\com\ac8227l\drivehome\NativeDriveActivity.java
++++ v2.2.1/app\src\main\java\com\ac8227l\drivehome\NativeDriveActivity.java
+@@ -42,6 +42,7 @@
+  @Override public void onCreate(Bundle b){
+   super.onCreate(b);createdAt=SystemClock.elapsedRealtime();config=new ConfigStore(this);wallpapers=new WallpaperStore(this);theme=config.theme();oem=new OemIntegration(this);apps=new AppRepository(this);
+   gps=new GpsSpeed(this,s->{try{JSONObject j=new JSONObject(s);gpsStatus=j.optString("status","Sin señal GPS");speed=j.has("kmh")?String.valueOf(j.getInt("kmh")):"—";updateGps();}catch(Exception ignored){}});
++  gpsEnabled=config.gpsEnabled();gps.request(gpsEnabled);
+   root=new FrameLayout(this){@Override protected void onSizeChanged(int w,int h,int ow,int oh){super.onSizeChanged(w,h,ow,oh);if(w>0&&h>0){ready=true;removeCallbacks(renderLater);post(renderLater);}}};
+   root.setFitsSystemWindows(true);root.setBackgroundColor(Color.rgb(2,8,17));setContentView(root);
+   root.getViewTreeObserver().addOnDrawListener(()->{if(firstDrawMs==0&&ready)firstDrawMs=SystemClock.elapsedRealtime()-createdAt;});
+@@ -97,7 +98,6 @@
+  }
+  private void render(){if(screen==1)showApps();else if(screen==2)drawSettings();else home();}
+  void home(){
+-  if(gpsEnabled&&theme!=1&&theme!=4){gpsEnabled=false;gps.request(false);}
+   begin(0);art.keySet().removeIf(k->!k.startsWith(letter()+"_")&&!k.equals("c30_panorama")&&!k.equals(config.wallpaper()));
+   if(theme==0)homeA();else if(theme==1)homeB();else if(theme==2)homeC();else homeCar();
+   updateClock();updateGps();
+@@ -166,7 +166,7 @@
+  void applyTheme(int index){config.theme(index);theme=index;home();}
+  private ConfigStore.Draft draft;private int settingsTab=0;private WallpaperStore wallpapers;private String pendingWallpaper;private boolean wallpaperBusy;
+  void admin(){
+-  if(gpsEnabled){gpsEnabled=false;gps.request(false);}draft=config.draft();settingsTab=0;drawSettings();
++  draft=config.draft();settingsTab=0;drawSettings();
+  }
+  private void drawSettings(){
+   if(draft==null)draft=config.draft();begin(2);
+@@ -190,7 +190,7 @@
+    button("YouTube\nAplicación oficial","access:youtube",355,248,315,76,()->Toast.makeText(this,"YouTube conserva su aplicación oficial",Toast.LENGTH_SHORT).show());
+    button("Volver a Jancar","jancar",682,248,315,76,()->openTarget("jancar"));
+    button("Ajustes de Android","settings",28,350,315,54,()->openTarget("settings"));
+-   button(gpsEnabled?"Detener GPS":"Activar GPS (opcional)","gps",355,350,315,54,this::toggleGps);
++   button(gpsEnabled?"Desactivar GPS automático":"Activar GPS automático","gps",355,350,315,54,this::toggleGps);
+    button("Volver al inicio","home-admin",682,350,315,54,this::cancelSettings);
+    adminGps=text(gpsStatus,17,28,423,960,42);updateGps();
+   }
+@@ -210,8 +210,8 @@
+   }).setNegativeButton("Cancelar",null).show();
+  }
+  private void toggleGps(){
+-  if(gpsEnabled){gpsEnabled=false;gps.request(false);drawSettings();return;}
+-  new AlertDialog.Builder(this).setTitle("Lectura GPS opcional").setMessage("Solo velocidad mientras Drive Home está visible. No se guardan coordenadas. ¿Activar esta lectura?").setNegativeButton("Cancelar",null).setPositiveButton("Activar",(d,w)->{gpsEnabled=true;gps.request(true);drawSettings();}).show();
++  if(gpsEnabled){if(config.gpsEnabled(false)){gpsEnabled=false;gps.request(false);}else Toast.makeText(this,"No se pudo guardar GPS",Toast.LENGTH_SHORT).show();drawSettings();return;}
++  new AlertDialog.Builder(this).setTitle("Lectura GPS opcional").setMessage("Solo velocidad mientras Drive Home está visible. No se guardan coordenadas. ¿Activar esta lectura?").setNegativeButton("Cancelar",null).setPositiveButton("Activar",(d,w)->{if(config.gpsEnabled(true)){gpsEnabled=true;gps.request(true);gps.requestPermissionFromUser();}else Toast.makeText(this,"No se pudo guardar GPS",Toast.LENGTH_SHORT).show();drawSettings();}).show();
+  }
+  private void saveSettings(){
+   if(wallpaperBusy){Toast.makeText(this,"Esperá a que termine la imagen",Toast.LENGTH_SHORT).show();return;}
+@@ -247,7 +247,7 @@
+  }
+ 
+  void showApps(){
+-  if(gpsEnabled){gpsEnabled=false;gps.request(false);}begin(1);appPage=0;filtered=new ArrayList<>(inventory);header();
++  begin(1);appPage=0;filtered=new ArrayList<>(inventory);header();
+   boolean side=theme==0||theme==3||theme==4;if(side)rail(true);
+   float left=side?108:theme==5?75:20;float width=(theme==5?950:1010)-left;appQuery="";appFilter=0;
+   if(theme!=4)text("Aplicaciones",26,left,53,width,40);
+--- v2.2.0/app/build.gradle
++++ v2.2.1/app/build.gradle
+@@ -10,8 +10,8 @@
+         applicationId 'com.ac8227l.drivehome'
+         minSdk 27
+         targetSdk 27
+-        versionCode 7
+-        versionName '2.2.0'
++        versionCode 8
++        versionName '2.2.1'
+     }
+ 
+     // Distribucion privada para esta unidad API 27; no se publica en Google Play.
+@@ -29,7 +29,7 @@
+                 systemProperty 'java.io.tmpdir', shortTemp.absolutePath
+             }
+             systemProperty 'robolectric.dependency.repo.url', 'https://repo.maven.apache.org/maven2'
+-            systemProperty 'drivehome.output', rootProject.file('../../outputs/DRIVEHOME_V2_2_IMPLEMENTACION/CAPTURAS_LOCALES').absolutePath
++            systemProperty 'drivehome.output', rootProject.file('../../outputs/DRIVEHOME_V2_2_1_GPS_AUDITORIA/CAPTURAS_LOCALES').absolutePath
+         }
+     }
+     signingConfigs {
+--- /dev/null
++++ v2.2.1/app/src/test/java/com/ac8227l/drivehome/GpsLifecycleTest.java
+@@ -0,0 +1,62 @@
++package com.ac8227l.drivehome;
++
++import android.Manifest;
++import android.app.Activity;
++import android.content.Context;
++import android.content.Intent;
++import android.location.Location;
++import android.location.LocationListener;
++import android.location.LocationManager;
++import android.os.Looper;
++import android.os.SystemClock;
++import org.json.JSONObject;
++import org.junit.Test;
++import org.junit.runner.RunWith;
++import org.robolectric.*;
++import org.robolectric.annotation.*;
++import org.robolectric.android.controller.ActivityController;
++import org.robolectric.shadows.ShadowLocationManager;
++import java.util.concurrent.TimeUnit;
++import static org.junit.Assert.*;
++import static org.robolectric.Shadows.shadowOf;
++
++/** Synthetic locations only: these tests do not demonstrate a real satellite fix. */
++@RunWith(RobolectricTestRunner.class) @Config(sdk=27,qualifiers="w1024dp-h600dp-land-mdpi")
++public class GpsLifecycleTest {
++ public static class Host extends Activity { }
++ private ShadowLocationManager manager(Context c){return shadowOf((LocationManager)c.getSystemService(Context.LOCATION_SERVICE));}
++ private void permit(){shadowOf(RuntimeEnvironment.getApplication()).grantPermissions(Manifest.permission.ACCESS_FINE_LOCATION);}
++ private Location fix(){Location l=new Location(LocationManager.GPS_PROVIDER);l.setTime(System.currentTimeMillis());l.setElapsedRealtimeNanos(SystemClock.elapsedRealtimeNanos());l.setAccuracy(5);l.setSpeed(10);return l;}
++ @Test public void automaticResumeIsIdempotentAndPauseRemovesListenerAndLateCallbacks()throws Exception{
++  permit();ActivityController<Host> c=Robolectric.buildActivity(Host.class).setup();Host a=c.get();ShadowLocationManager lm=manager(a);lm.setProviderEnabled("gps",true);String[] state={"{}"};GpsSpeed gps=new GpsSpeed(a,s->state[0]=s);
++  gps.request(true);assertTrue(lm.getLocationUpdateListeners().isEmpty());gps.resume();gps.resume();gps.request(true);assertEquals(1,lm.getLocationUpdateListeners().size());
++  gps.onLocationChanged(fix());assertEquals(36,new JSONObject(state[0]).getInt("kmh"));gps.pause();assertTrue(lm.getLocationUpdateListeners().isEmpty());gps.onLocationChanged(fix());assertFalse(new JSONObject(state[0]).has("kmh"));
++  gps.resume();assertEquals(1,lm.getLocationUpdateListeners().size());assertFalse(new JSONObject(state[0]).has("kmh"));gps.pause();gps.pause();c.pause().stop().destroy();
++ }
++ @Test public void missingPermissionNeverPromptsAutomatically()throws Exception{
++  shadowOf(RuntimeEnvironment.getApplication()).denyPermissions(Manifest.permission.ACCESS_FINE_LOCATION);ActivityController<Host> c=Robolectric.buildActivity(Host.class).setup();Host a=c.get();manager(a).setProviderEnabled("gps",true);String[] state={"{}"};GpsSpeed gps=new GpsSpeed(a,s->state[0]=s);gps.request(true);gps.resume();assertTrue(manager(a).getLocationUpdateListeners().isEmpty());assertNull(shadowOf(a).getLastRequestedPermission());assertEquals("Permiso de ubicación necesario",new JSONObject(state[0]).getString("status"));gps.pause();c.pause().stop().destroy();
++ }
++ @Test public void missingProviderIsNotEnabledAndRecoversAfterExternalProviderChange()throws Exception{
++  permit();ActivityController<Host> c=Robolectric.buildActivity(Host.class).setup();Host a=c.get();ShadowLocationManager lm=manager(a);lm.setProviderEnabled("gps",false);String[] state={"{}"};GpsSpeed gps=new GpsSpeed(a,s->state[0]=s);gps.request(true);gps.resume();assertFalse(((LocationManager)a.getSystemService(Context.LOCATION_SERVICE)).isProviderEnabled("gps"));assertTrue(lm.getLocationUpdateListeners().isEmpty());assertFalse(new JSONObject(state[0]).has("kmh"));
++  // Changing the shadow is a test fixture, never production setLocationEnabled.
++  lm.setProviderEnabled("gps",true);a.sendBroadcast(new Intent(LocationManager.PROVIDERS_CHANGED_ACTION));shadowOf(Looper.getMainLooper()).idle();assertEquals(1,lm.getLocationUpdateListeners().size());gps.pause();c.pause().stop().destroy();
++ }
++ @Test public void staleAndInvalidSpeedBecomeNoSignalWithoutFabricatedZero()throws Exception{
++  permit();ActivityController<Host> c=Robolectric.buildActivity(Host.class).setup();Host a=c.get();manager(a).setProviderEnabled("gps",true);String[] state={"{}"};GpsSpeed gps=new GpsSpeed(a,s->state[0]=s);gps.request(true);gps.resume();gps.onLocationChanged(fix());assertEquals(36,new JSONObject(state[0]).getInt("kmh"));
++  shadowOf(Looper.getMainLooper()).idleFor(6,TimeUnit.SECONDS);assertEquals("Sin señal GPS",new JSONObject(state[0]).getString("status"));assertFalse(new JSONObject(state[0]).has("kmh"));Location invalid=fix();invalid.removeSpeed();gps.onLocationChanged(invalid);assertEquals("Sin señal GPS",new JSONObject(state[0]).getString("status"));assertFalse(new JSONObject(state[0]).has("kmh"));gps.pause();c.pause().stop().destroy();
++ }
++ @Test public void disablingPersistsAndDraftSaveCannotReenableGps(){
++  Context context=RuntimeEnvironment.getApplication();ConfigStore store=new ConfigStore(context);assertTrue(store.gpsEnabled());assertTrue(store.gpsEnabled(false));ConfigStore.Draft d=store.draft();d.theme=4;d.wallpaper="plain";assertTrue(store.save(d));assertFalse(new ConfigStore(context).gpsEnabled());assertTrue(store.gpsEnabled(true));assertTrue(new ConfigStore(context).gpsEnabled());
++ }
++ @Test public void sixThemesSettingsDrawersAndWallpapersKeepSameListener(){
++  permit();ShadowLocationManager lm=manager(RuntimeEnvironment.getApplication());lm.setProviderEnabled("gps",true);ActivityController<NativeDriveActivity> c=Robolectric.buildActivity(NativeDriveActivity.class).setup();NativeDriveActivity a=c.get();assertEquals(1,lm.getLocationUpdateListeners().size());LocationListener first=lm.getLocationUpdateListeners().get(0);
++  for(int i=0;i<6;i++){a.applyTheme(i);a.admin();a.showApps();ConfigStore store=new ConfigStore(a);ConfigStore.Draft d=store.draft();d.wallpaper=i%2==0?"plain":"night";assertTrue(store.save(d));assertEquals(1,lm.getLocationUpdateListeners().size());assertSame(first,lm.getLocationUpdateListeners().get(0));}
++  c.pause();assertTrue(lm.getLocationUpdateListeners().isEmpty());c.resume();assertEquals(1,lm.getLocationUpdateListeners().size());c.pause().stop().destroy();
++ }
++ @Test public void activityRecreationHonorsSavedDisabledPreference(){
++  permit();ShadowLocationManager lm=manager(RuntimeEnvironment.getApplication());lm.setProviderEnabled("gps",true);ConfigStore store=new ConfigStore(RuntimeEnvironment.getApplication());assertTrue(store.gpsEnabled(false));ActivityController<NativeDriveActivity> c=Robolectric.buildActivity(NativeDriveActivity.class).setup();assertTrue(lm.getLocationUpdateListeners().isEmpty());c.pause().stop().destroy();assertTrue(store.gpsEnabled(true));c=Robolectric.buildActivity(NativeDriveActivity.class).setup();assertEquals(1,lm.getLocationUpdateListeners().size());c.pause().stop().destroy();assertTrue(lm.getLocationUpdateListeners().isEmpty());
++ }
++ @Test public void revokedPermissionStopsUpdatesAndRemovesSpeed()throws Exception{
++  permit();ActivityController<Host> c=Robolectric.buildActivity(Host.class).setup();Host a=c.get();manager(a).setProviderEnabled("gps",true);String[] state={"{}"};GpsSpeed gps=new GpsSpeed(a,s->state[0]=s);gps.request(true);gps.resume();gps.onLocationChanged(fix());shadowOf(RuntimeEnvironment.getApplication()).denyPermissions(Manifest.permission.ACCESS_FINE_LOCATION);shadowOf(Looper.getMainLooper()).idleFor(2,TimeUnit.SECONDS);assertTrue(manager(a).getLocationUpdateListeners().isEmpty());assertFalse(new JSONObject(state[0]).has("kmh"));gps.pause();c.pause().stop().destroy();
++ }
++}

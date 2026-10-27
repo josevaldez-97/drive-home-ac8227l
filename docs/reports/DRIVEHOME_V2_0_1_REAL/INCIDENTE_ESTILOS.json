@@ -1,0 +1,6 @@
+{
+  "error": "Drive Home no tiene foco: detener interacción",
+  "focus": [
+    "mResumedActivity: ActivityRecord{8422cae u0 com.android.launcher3/com.jancar.launcher.act.ActLauncher t6351}"
+  ]
+}

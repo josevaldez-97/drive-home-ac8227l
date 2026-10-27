@@ -1,0 +1,60 @@
+{
+  "A": {
+    "total": 3,
+    "verificadas": [
+      1,
+      2
+    ],
+    "pendientes": [
+      3
+    ]
+  },
+  "B": {
+    "total": 3,
+    "verificadas": [
+      1,
+      2
+    ],
+    "pendientes": [
+      3
+    ]
+  },
+  "C": {
+    "total": 2,
+    "verificadas": [
+      1,
+      2
+    ],
+    "pendientes": []
+  },
+  "D": {
+    "total": 3,
+    "verificadas": [
+      1,
+      2
+    ],
+    "pendientes": [
+      3
+    ]
+  },
+  "E": {
+    "total": 3,
+    "verificadas": [
+      1,
+      2
+    ],
+    "pendientes": [
+      3
+    ]
+  },
+  "F": {
+    "total": 3,
+    "verificadas": [
+      1,
+      2
+    ],
+    "pendientes": [
+      3
+    ]
+  }
+}

@@ -1,0 +1,117 @@
+[
+  {
+    "tag": "manifest",
+    "attrs": {
+      "versionCode": 6,
+      "versionName": "2.1.0",
+      "compileSdkVersion": 34,
+      "compileSdkVersionCodename": "14",
+      "package": "com.ac8227l.drivehome",
+      "platformBuildVersionCode": 34,
+      "platformBuildVersionName": 14
+    },
+    "children": [
+      {
+        "tag": "uses-sdk",
+        "attrs": {
+          "minSdkVersion": 27,
+          "targetSdkVersion": 27
+        },
+        "children": []
+      },
+      {
+        "tag": "uses-permission",
+        "attrs": {
+          "name": "android.permission.ACCESS_FINE_LOCATION"
+        },
+        "children": []
+      },
+      {
+        "tag": "uses-permission",
+        "attrs": {
+          "name": "android.permission.MODIFY_AUDIO_SETTINGS"
+        },
+        "children": []
+      },
+      {
+        "tag": "uses-feature",
+        "attrs": {
+          "name": "android.hardware.location.gps",
+          "required": false
+        },
+        "children": []
+      },
+      {
+        "tag": "application",
+        "attrs": {
+          "theme": 16974382,
+          "label": 2130837504,
+          "icon": 2130772019,
+          "debuggable": true,
+          "allowBackup": false,
+          "extractNativeLibs": false,
+          "usesCleartextTraffic": false
+        },
+        "children": [
+          {
+            "tag": "service",
+            "attrs": {
+              "label": "Drive Home: sesiones multimedia",
+              "name": "com.ac8227l.drivehome.MediaNotificationAccess",
+              "permission": "android.permission.BIND_NOTIFICATION_LISTENER_SERVICE",
+              "enabled": false,
+              "exported": true
+            },
+            "children": [
+              {
+                "tag": "intent-filter",
+                "attrs": {},
+                "children": [
+                  {
+                    "tag": "action",
+                    "attrs": {
+                      "name": "android.service.notification.NotificationListenerService"
+                    },
+                    "children": []
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "tag": "activity",
+            "attrs": {
+              "name": "com.ac8227l.drivehome.MainActivity",
+              "exported": true,
+              "screenOrientation": 0,
+              "configChanges": 1184,
+              "windowSoftInputMode": 35
+            },
+            "children": [
+              {
+                "tag": "intent-filter",
+                "attrs": {},
+                "children": [
+                  {
+                    "tag": "action",
+                    "attrs": {
+                      "name": "android.intent.action.MAIN"
+                    },
+                    "children": []
+                  },
+                  {
+                    "tag": "category",
+                    "attrs": {
+                      "name": "android.intent.category.LAUNCHER"
+                    },
+                    "children": []
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      }
+    ]
+  }
+]

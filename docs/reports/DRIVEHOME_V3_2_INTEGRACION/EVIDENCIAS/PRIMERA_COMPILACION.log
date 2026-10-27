@@ -1,0 +1,828 @@
+To honour the JVM settings for this build a single-use Daemon process will be forked. For more on this, please refer to https://docs.gradle.org/8.4/userguide/gradle_daemon.html#sec:disabling_the_daemon in the Gradle documentation.
+Daemon will be stopped at the end of the build 
+WARNING: platform-tools package is not installed.
+> Task :app:preBuild UP-TO-DATE
+> Task :app:preDebugBuild UP-TO-DATE
+> Task :app:mergeDebugNativeDebugMetadata NO-SOURCE
+> Task :app:generateDebugBuildConfig
+> Task :app:javaPreCompileDebug
+> Task :app:checkDebugAarMetadata
+> Task :app:generateDebugResValues
+> Task :app:mapDebugSourceSetPaths
+> Task :app:generateDebugResources
+> Task :app:mergeDebugResources
+> Task :app:packageDebugResources
+> Task :app:createDebugCompatibleScreenManifests
+> Task :app:extractDeepLinksDebug
+> Task :app:parseDebugLocalResources
+> Task :app:processDebugMainManifest
+> Task :app:processDebugManifest
+> Task :app:mergeDebugShaders
+> Task :app:compileDebugShaders NO-SOURCE
+> Task :app:generateDebugAssets UP-TO-DATE
+> Task :app:mergeDebugAssets
+> Task :app:processDebugJavaRes NO-SOURCE
+> Task :app:compressDebugAssets
+> Task :app:processDebugManifestForPackage
+> Task :app:mergeDebugJavaResource
+> Task :app:checkDebugDuplicateClasses
+> Task :app:desugarDebugFileDependencies
+> Task :app:mergeExtDexDebug
+> Task :app:mergeDebugJniLibFolders
+> Task :app:mergeDebugNativeLibs NO-SOURCE
+> Task :app:stripDebugDebugSymbols NO-SOURCE
+> Task :app:validateSigningDebug
+> Task :app:mergeLibDexDebug
+> Task :app:writeDebugAppMetadata
+> Task :app:writeDebugSigningConfigVersions
+> Task :app:preDebugUnitTestBuild UP-TO-DATE
+> Task :app:javaPreCompileDebugUnitTest
+> Task :app:processDebugUnitTestJavaRes
+> Task :app:extractProguardFiles
+> Task :app:preDebugAndroidTestBuild SKIPPED
+> Task :app:generateDebugAndroidTestResValues
+> Task :app:processDebugResources
+> Task :app:compileDebugJavaWithJavac
+Note: Some input files use or override a deprecated API.
+Note: Recompile with -Xlint:deprecation for details.
+
+> Task :app:dexBuilderDebug
+> Task :app:packageDebugUnitTestForUnitTest
+> Task :app:bundleDebugClassesToRuntimeJar
+> Task :app:generateDebugUnitTestConfig
+> Task :app:bundleDebugClassesToCompileJar
+> Task :app:mergeProjectDexDebug
+
+> Task :app:compileDebugUnitTestJavaWithJavac
+C:/Users/LOCAL_USER\Documents\Codex\2026-10-22\codex-conexi-n-adb-autoradio-android\work\DriveHome_AC8227L_v3.2-integration\app\src\test\java\com\ac8227l\drivehome\OemIntegrationV32Test.java:31: error: reference to MediaController is ambiguous
+ private MediaController session(String pkg,String tag){MediaSession s=new MediaSession(app(),tag);MediaController c=s.getController();shadowOf(c).setPackageName(pkg);return c;}
+         ^
+  both class android.widget.MediaController in android.widget and class android.media.session.MediaController in android.media.session match
+C:/Users/LOCAL_USER\Documents\Codex\2026-10-22\codex-conexi-n-adb-autoradio-android\work\DriveHome_AC8227L_v3.2-integration\app\src\test\java\com\ac8227l\drivehome\OemIntegrationV32Test.java:87: error: reference to MediaController is ambiguous
+  @Implementation protected List<MediaController> getActiveSessions(ComponentName c){throw new SecurityException("Test revoke");}
+                                 ^
+  both class android.widget.MediaController in android.widget and class android.media.session.MediaController in android.media.session match
+C:/Users/LOCAL_USER\Documents\Codex\2026-10-22\codex-conexi-n-adb-autoradio-android\work\DriveHome_AC8227L_v3.2-integration\app\src\test\java\com\ac8227l\drivehome\OemIntegrationV32Test.java:31: error: reference to MediaController is ambiguous
+ private MediaController session(String pkg,String tag){MediaSession s=new MediaSession(app(),tag);MediaController c=s.getController();shadowOf(c).setPackageName(pkg);return c;}
+                                                                                                   ^
+  both class android.widget.MediaController in android.widget and class android.media.session.MediaController in android.media.session match
+C:/Users/LOCAL_USER\Documents\Codex\2026-10-22\codex-conexi-n-adb-autoradio-android\work\DriveHome_AC8227L_v3.2-integration\app\src\test\java\com\ac8227l\drivehome\OemIntegrationV32Test.java:72: error: reference to MediaController is ambiguous
+  MediaController a=session("com.jancar.services","one"),b=session("com.jancar.services","two"),outside=session("com.example.private","three");shadowOf(manager()).addController(a);shadowOf(manager()).addController(b);shadowOf(manager()).addController(outside);OemMediaObserver o=observer();authorize(o);o.start();assertEquals(2,o.snapshots().size());assertNotEquals(o.snapshots().get(0).ordinal,o.snapshots().get(1).ordinal);assertEquals("no publicado",o.snapshots().get(0).state);assertThrows(UnsupportedOperationException.class,()->o.snapshots().clear());assertTrue(shadowOf(outside).getCallbacks().isEmpty());o.stop();assertTrue(shadowOf(a).getCallbacks().isEmpty());assertTrue(o.snapshots().isEmpty());
+  ^
+  both class android.widget.MediaController in android.widget and class android.media.session.MediaController in android.media.session match
+C:/Users/LOCAL_USER\Documents\Codex\2026-10-22\codex-conexi-n-adb-autoradio-android\work\DriveHome_AC8227L_v3.2-integration\app\src\test\java\com\ac8227l\drivehome\OemIntegrationV32Test.java:75: error: reference to MediaController is ambiguous
+  MediaController c=session("com.jancar.music","local");shadowOf(manager()).addController(c);OemMediaObserver o=observer();authorize(o);o.start();MediaMetadata m=new MediaMetadata.Builder().putString(MediaMetadata.METADATA_KEY_TITLE,"Archivo USB fixture").putString(MediaMetadata.METADATA_KEY_ARTIST,"Artista fixture").build();shadowOf(c).setMetadata(m);shadowOf(c).executeOnMetadataChanged(m);PlaybackState p=new PlaybackState.Builder().setState(PlaybackState.STATE_PLAYING,0,1).build();shadowOf(c).setPlaybackState(p);shadowOf(c).executeOnPlaybackStateChanged(p);shadowOf(Looper.getMainLooper()).idle();assertEquals("Archivo USB fixture",o.snapshots().get(0).title);assertEquals("Artista fixture",o.snapshots().get(0).artist);assertEquals("reproduciendo",o.snapshots().get(0).state);o.stop();
+  ^
+  both class android.widget.MediaController in android.widget and class android.media.session.MediaController in android.media.session match
+C:/Users/LOCAL_USER\Documents\Codex\2026-10-22\codex-conexi-n-adb-autoradio-android\work\DriveHome_AC8227L_v3.2-integration\app\src\test\java\com\ac8227l\drivehome\OemIntegrationV32Test.java:78: error: reference to MediaController is ambiguous
+  MediaController c=session("com.jancar.music","local");shadowOf(c).setMetadata(new MediaMetadata.Builder().putString(MediaMetadata.METADATA_KEY_TITLE,"Temporal").build());shadowOf(manager()).addController(c);OemMediaObserver o=observer();authorize(o);o.start();assertEquals(1,o.snapshots().size());shadowOf(c).executeOnSessionDestroyed();shadowOf(Looper.getMainLooper()).idle();assertTrue(o.snapshots().isEmpty());o.refresh();assertTrue(o.snapshots().isEmpty());shadowOf(manager()).clearControllers();shadowOf(Looper.getMainLooper()).idle();assertTrue(o.snapshots().isEmpty());o.stop();
+  ^
+  both class android.widget.MediaController in android.widget and class android.media.session.MediaController in android.media.session match
+C:/Users/LOCAL_USER\Documents\Codex\2026-10-22\codex-conexi-n-adb-autoradio-android\work\DriveHome_AC8227L_v3.2-integration\app\src\test\java\com\ac8227l\drivehome\OemIntegrationV32Test.java:81: error: reference to MediaController is ambiguous
+  MediaController c=session("com.jancar.radio","fm");shadowOf(manager()).addController(c);OemMediaObserver o=observer();authorize(o);o.start();assertFalse(o.snapshots().isEmpty());OemSessionAccessService.connected=false;o.refresh();assertTrue(o.snapshots().isEmpty());assertTrue(shadowOf(c).getCallbacks().isEmpty());assertTrue(o.setOptIn(false));assertEquals(PackageManager.COMPONENT_ENABLED_STATE_DISABLED,app().getPackageManager().getComponentEnabledSetting(listener()));o.stop();assertTrue(OemSessionAccessService.observers.isEmpty());
+  ^
+  both class android.widget.MediaController in android.widget and class android.media.session.MediaController in android.media.session match
+C:/Users/LOCAL_USER\Documents\Codex\2026-10-22\codex-conexi-n-adb-autoradio-android\work\DriveHome_AC8227L_v3.2-integration\app\src\test\java\com\ac8227l\drivehome\OemIntegrationV32Test.java:97: error: no suitable method found for shadowOf(Context)
+  shadowOf(app()).grantPermissions(android.Manifest.permission.BLUETOOTH);BluetoothAdapter a=BluetoothAdapter.getDefaultAdapter();shadowOf(a).setState(BluetoothAdapter.STATE_ON);shadowOf(a).setProfileConnectionState(BluetoothProfile.A2DP,BluetoothProfile.STATE_CONNECTED);OemBluetoothProbe.Snapshot s=OemBluetoothProbe.read(app());assertEquals(Integer.valueOf(BluetoothProfile.STATE_CONNECTED),s.a2dp);assertEquals(BluetoothAdapter.STATE_ON,a.getState());assertFalse(a.isDiscovering());
+  ^
+    method Shadows.shadowOf(SystemClock) is not applicable
+      (argument mismatch; Context cannot be converted to SystemClock)
+    method Shadows.shadowOf(MessageQueue) is not applicable
+      (argument mismatch; Context cannot be converted to MessageQueue)
+    method Shadows.shadowOf(Message) is not applicable
+      (argument mismatch; Context cannot be converted to Message)
+    method Shadows.shadowOf(Looper) is not applicable
+      (argument mismatch; Context cannot be converted to Looper)
+    method Shadows.shadowOf(android.graphics.text.MeasuredText.Builder) is not applicable
+      (argument mismatch; Context cannot be converted to android.graphics.text.MeasuredText.Builder)
+    method Shadows.shadowOf(MeasuredText) is not applicable
+      (argument mismatch; Context cannot be converted to MeasuredText)
+    method Shadows.shadowOf(LineBreaker) is not applicable
+      (argument mismatch; Context cannot be converted to LineBreaker)
+    method Shadows.shadowOf(AnimatedVectorDrawable) is not applicable
+      (argument mismatch; Context cannot be converted to AnimatedVectorDrawable)
+    method Shadows.shadowOf(AnimatedImageDrawable) is not applicable
+      (argument mismatch; Context cannot be converted to AnimatedImageDrawable)
+    method Shadows.shadowOf(Typeface) is not applicable
+      (argument mismatch; Context cannot be converted to Typeface)
+    method Shadows.shadowOf(SweepGradient) is not applicable
+      (argument mismatch; Context cannot be converted to SweepGradient)
+    method Shadows.shadowOf(SumPathEffect) is not applicable
+      (argument mismatch; Context cannot be converted to SumPathEffect)
+    method Shadows.shadowOf(Shader) is not applicable
+      (argument mismatch; Context cannot be converted to Shader)
+    method Shadows.shadowOf(RenderNode) is not applicable
+      (argument mismatch; Context cannot be converted to RenderNode)
+    method Shadows.shadowOf(RegionIterator) is not applicable
+      (argument mismatch; Context cannot be converted to RegionIterator)
+    method Shadows.shadowOf(RecordingCanvas) is not applicable
+      (argument mismatch; Context cannot be converted to RecordingCanvas)
+    method Shadows.shadowOf(RadialGradient) is not applicable
+      (argument mismatch; Context cannot be converted to RadialGradient)
+    method Shadows.shadowOf(PathEffect) is not applicable
+      (argument mismatch; Context cannot be converted to PathEffect)
+    method Shadows.shadowOf(PathDashPathEffect) is not applicable
+      (argument mismatch; Context cannot be converted to PathDashPathEffect)
+    method Shadows.shadowOf(Path) is not applicable
+      (argument mismatch; Context cannot be converted to Path)
+    method Shadows.shadowOf(android.graphics.Matrix) is not applicable
+      (argument mismatch; Context cannot be converted to android.graphics.Matrix)
+    method Shadows.shadowOf(MaskFilter) is not applicable
+      (argument mismatch; Context cannot be converted to MaskFilter)
+    method Shadows.shadowOf(LinearGradient) is not applicable
+      (argument mismatch; Context cannot be converted to LinearGradient)
+    method Shadows.shadowOf(LightingColorFilter) is not applicable
+      (argument mismatch; Context cannot be converted to LightingColorFilter)
+    method Shadows.shadowOf(Interpolator) is not applicable
+      (argument mismatch; Context cannot be converted to Interpolator)
+    method Shadows.shadowOf(ImageDecoder) is not applicable
+      (argument mismatch; Context cannot be converted to ImageDecoder)
+    method Shadows.shadowOf(HardwareRenderer) is not applicable
+      (argument mismatch; Context cannot be converted to HardwareRenderer)
+    method Shadows.shadowOf(EmbossMaskFilter) is not applicable
+      (argument mismatch; Context cannot be converted to EmbossMaskFilter)
+    method Shadows.shadowOf(DiscretePathEffect) is not applicable
+      (argument mismatch; Context cannot be converted to DiscretePathEffect)
+    method Shadows.shadowOf(DashPathEffect) is not applicable
+      (argument mismatch; Context cannot be converted to DashPathEffect)
+    method Shadows.shadowOf(CornerPathEffect) is not applicable
+      (argument mismatch; Context cannot be converted to CornerPathEffect)
+    method Shadows.shadowOf(ComposeShader) is not applicable
+      (argument mismatch; Context cannot be converted to ComposeShader)
+    method Shadows.shadowOf(ComposePathEffect) is not applicable
+      (argument mismatch; Context cannot be converted to ComposePathEffect)
+    method Shadows.shadowOf(ColorMatrixColorFilter) is not applicable
+      (argument mismatch; Context cannot be converted to ColorMatrixColorFilter)
+    method Shadows.shadowOf(ColorFilter) is not applicable
+      (argument mismatch; Context cannot be converted to ColorFilter)
+    method Shadows.shadowOf(Canvas) is not applicable
+      (argument mismatch; Context cannot be converted to Canvas)
+    method Shadows.shadowOf(BlurMaskFilter) is not applicable
+      (argument mismatch; Context cannot be converted to BlurMaskFilter)
+    method Shadows.shadowOf(BlendModeColorFilter) is not applicable
+      (argument mismatch; Context cannot be converted to BlendModeColorFilter)
+    method Shadows.shadowOf(BitmapShader) is not applicable
+      (argument mismatch; Context cannot be converted to BitmapShader)
+    method Shadows.shadowOf(Bitmap) is not applicable
+      (argument mismatch; Context cannot be converted to Bitmap)
+    method Shadows.shadowOf(CursorWindow) is not applicable
+      (argument mismatch; Context cannot be converted to CursorWindow)
+    method Shadows.shadowOf(TypedArray) is not applicable
+      (argument mismatch; Context cannot be converted to TypedArray)
+    method Shadows.shadowOf(Resources.Theme) is not applicable
+      (argument mismatch; Context cannot be converted to Resources.Theme)
+    method Shadows.shadowOf(AssetManager.AssetInputStream) is not applicable
+      (argument mismatch; Context cannot be converted to AssetManager.AssetInputStream)
+    method Shadows.shadowOf(AssetManager) is not applicable
+      (argument mismatch; Context cannot be converted to AssetManager)
+    method Shadows.shadowOf(PropertyValuesHolder) is not applicable
+      (argument mismatch; Context cannot be converted to PropertyValuesHolder)
+    method Shadows.shadowOf(ZoomButtonsController) is not applicable
+      (argument mismatch; Context cannot be converted to ZoomButtonsController)
+    method Shadows.shadowOf(WindowManager) is not applicable
+      (argument mismatch; Context cannot be converted to WindowManager)
+    method Shadows.shadowOf(Window) is not applicable
+      (argument mismatch; Context cannot be converted to Window)
+    method Shadows.shadowOf(WifiRttManager) is not applicable
+      (argument mismatch; Context cannot be converted to WifiRttManager)
+    method Shadows.shadowOf(WifiP2pManager) is not applicable
+      (argument mismatch; Context cannot be converted to WifiP2pManager)
+    method Shadows.shadowOf(WifiP2pGroup) is not applicable
+      (argument mismatch; Context cannot be converted to WifiP2pGroup)
+    method Shadows.shadowOf(WifiManager.WifiLock) is not applicable
+      (argument mismatch; Context cannot be converted to WifiManager.WifiLock)
+    method Shadows.shadowOf(WifiManager.MulticastLock) is not applicable
+      (argument mismatch; Context cannot be converted to WifiManager.MulticastLock)
+    method Shadows.shadowOf(WifiManager) is not applicable
+      (argument mismatch; Context cannot be converted to WifiManager)
+    method Shadows.shadowOf(WifiInfo) is not applicable
+      (argument mismatch; Context cannot be converted to WifiInfo)
+    method Shadows.shadowOf(WifiConfiguration) is not applicable
+      (argument mismatch; Context cannot be converted to WifiConfiguration)
+    method Shadows.shadowOf(WifiAwareManager) is not applicable
+      (argument mismatch; Context cannot be converted to WifiAwareManager)
+    method Shadows.shadowOf(WebViewDatabase) is not applicable
+      (argument mismatch; Context cannot be converted to WebViewDatabase)
+    method Shadows.shadowOf(WebView) is not applicable
+      (argument mismatch; Context cannot be converted to WebView)
+    method Shadows.shadowOf(WebStorage) is not applicable
+      (argument mismatch; Context cannot be converted to WebStorage)
+    method Shadows.shadowOf(WebSettings) is not applicable
+      (argument mismatch; Context cannot be converted to WebSettings)
+    method Shadows.shadowOf(WallpaperManager) is not applicable
+      (argument mismatch; Context cannot be converted to WallpaperManager)
+    method Shadows.shadowOf(VpnService) is not applicable
+      (argument mismatch; Context cannot be converted to VpnService)
+    method Shadows.shadowOf(VoiceInteractor) is not applicable
+      (argument mismatch; Context cannot be converted to VoiceInteractor)
+    method Shadows.shadowOf(VoiceInteractionSession) is not applicable
+      (argument mismatch; Context cannot be converted to VoiceInteractionSession)
+    method Shadows.shadowOf(VoiceInteractionService) is not applicable
+      (argument mismatch; Context cannot be converted to VoiceInteractionService)
+    method Shadows.shadowOf(Visualizer) is not applicable
+      (argument mismatch; Context cannot be converted to Visualizer)
+    method Shadows.shadowOf(VisualVoicemailTask) is not applicable
+      (argument mismatch; Context cannot be converted to VisualVoicemailTask)
+    method Shadows.shadowOf(VisualVoicemailSms) is not applicable
+      (argument mismatch; Context cannot be converted to VisualVoicemailSms)
+    method Shadows.shadowOf(ViewGroup) is not applicable
+      (argument mismatch; Context cannot be converted to ViewGroup)
+    method Shadows.shadowOf(ViewConfiguration) is not applicable
+      (argument mismatch; Context cannot be converted to ViewConfiguration)
+    method Shadows.shadowOf(ViewAnimator) is not applicable
+      (argument mismatch; Context cannot be converted to ViewAnimator)
+    method Shadows.shadowOf(View) is not applicable
+      (argument mismatch; Context cannot be converted to View)
+    method Shadows.shadowOf(VideoView) is not applicable
+      (argument mismatch; Context cannot be converted to VideoView)
+    method Shadows.shadowOf(Vibrator) is not applicable
+      (argument mismatch; Context cannot be converted to Vibrator)
+    method Shadows.shadowOf(VelocityTracker) is not applicable
+      (argument mismatch; Context cannot be converted to VelocityTracker)
+    method Shadows.shadowOf(VectorDrawable) is not applicable
+      (argument mismatch; Context cannot be converted to VectorDrawable)
+    method Shadows.shadowOf(ValueAnimator) is not applicable
+      (argument mismatch; Context cannot be converted to ValueAnimator)
+    method Shadows.shadowOf(UserManager) is not applicable
+      (argument mismatch; Context cannot be converted to UserManager)
+    method Shadows.shadowOf(UsbRequest) is not applicable
+      (argument mismatch; Context cannot be converted to UsbRequest)
+    method Shadows.shadowOf(UsbManager) is not applicable
+      (argument mismatch; Context cannot be converted to UsbManager)
+    method Shadows.shadowOf(UsbDeviceConnection) is not applicable
+      (argument mismatch; Context cannot be converted to UsbDeviceConnection)
+    method Shadows.shadowOf(UsageStatsManager) is not applicable
+      (argument mismatch; Context cannot be converted to UsageStatsManager)
+    method Shadows.shadowOf(UiAutomation) is not applicable
+      (argument mismatch; Context cannot be converted to UiAutomation)
+    method Shadows.shadowOf(UiModeManager) is not applicable
+      (argument mismatch; Context cannot be converted to UiModeManager)
+    method Shadows.shadowOf(MediaController.TransportControls) is not applicable
+      (argument mismatch; Context cannot be converted to MediaController.TransportControls)
+    method Shadows.shadowOf(TrafficStats) is not applicable
+      (argument mismatch; Context cannot be converted to TrafficStats)
+    method Shadows.shadowOf(Trace) is not applicable
+      (argument mismatch; Context cannot be converted to Trace)
+    method Shadows.shadowOf(TouchDelegate) is not applicable
+      (argument mismatch; Context cannot be converted to TouchDelegate)
+    method Shadows.shadowOf(TotalCaptureResult) is not applicable
+      (argument mismatch; Context cannot be converted to TotalCaptureResult)
+    method Shadows.shadowOf(ToneGenerator) is not applicable
+      (argument mismatch; Context cannot be converted to ToneGenerator)
+    method Shadows.shadowOf(Toast) is not applicable
+      (argument mismatch; Context cannot be converted to Toast)
+    method Shadows.shadowOf(TimePickerDialog) is not applicable
+      (argument mismatch; Context cannot be converted to TimePickerDialog)
+    method Shadows.shadowOf(Time) is not applicable
+      (argument mismatch; Context cannot be converted to Time)
+    method Shadows.shadowOf(TileService) is not applicable
+      (argument mismatch; Context cannot be converted to TileService)
+    method Shadows.shadowOf(Tile) is not applicable
+      (argument mismatch; Context cannot be converted to Tile)
+    method Shadows.shadowOf(TextView) is not applicable
+      (argument mismatch; Context cannot be converted to TextView)
+    method Shadows.shadowOf(TextUtils) is not applicable
+      (argument mismatch; Context cannot be converted to TextUtils)
+    method Shadows.shadowOf(TextToSpeech) is not applicable
+      (argument mismatch; Context cannot be converted to TextToSpeech)
+    method Shadows.shadowOf(TelephonyManager) is not applicable
+      (argument mismatch; Context cannot be converted to TelephonyManager)
+    method Shadows.shadowOf(Sms) is not applicable
+      (argument mismatch; Context cannot be converted to Sms)
+    method Shadows.shadowOf(Telephony) is not applicable
+      (argument mismatch; Context cannot be converted to Telephony)
+    method Shadows.shadowOf(TelecomManager) is not applicable
+      (argument mismatch; Context cannot be converted to TelecomManager)
+    method Shadows.shadowOf(TabWidget) is not applicable
+      (argument mismatch; Context cannot be converted to TabWidget)
+    method Shadows.shadowOf(TabHost.TabSpec) is not applicable
+      (argument mismatch; Context cannot be converted to TabHost.TabSpec)
+    method Shadows.shadowOf(TabHost) is not applicable
+      (argument mismatch; Context cannot be converted to TabHost)
+    method Shadows.shadowOf(TabActivity) is not applicable
+      (argument mismatch; Context cannot be converted to TabActivity)
+    method Shadows.shadowOf(SystemHealthManager) is not applicable
+      (argument mismatch; Context cannot be converted to SystemHealthManager)
+    method Shadows.shadowOf(SurfaceView) is not applicable
+      (argument mismatch; Context cannot be converted to SurfaceView)
+    method Shadows.shadowOf(SurfaceTexture) is not applicable
+      (argument mismatch; Context cannot be converted to SurfaceTexture)
+    method Shadows.shadowOf(Surface) is not applicable
+      (argument mismatch; Context cannot be converted to Surface)
+    method Shadows.shadowOf(SubscriptionManager) is not applicable
+      (argument mismatch; Context cannot be converted to SubscriptionManager)
+    method Shadows.shadowOf(VmPolicy) is not applicable
+      (argument mismatch; Context cannot be converted to VmPolicy)
+    method Shadows.shadowOf(StorageStatsManager) is not applicable
+      (argument mismatch; Context cannot be converted to StorageStatsManager)
+    method Shadows.shadowOf(StorageManager) is not applicable
+      (argument mismatch; Context cannot be converted to StorageManager)
+    method Shadows.shadowOf(StatsLog) is not applicable
+      (argument mismatch; Context cannot be converted to StatsLog)
+    method Shadows.shadowOf(StaticLayout) is not applicable
+      (argument mismatch; Context cannot be converted to StaticLayout)
+    method Shadows.shadowOf(StateListDrawable) is not applicable
+      (argument mismatch; Context cannot be converted to StateListDrawable)
+    method Shadows.shadowOf(StatFs) is not applicable
+      (argument mismatch; Context cannot be converted to StatFs)
+    method Shadows.shadowOf(SslErrorHandler) is not applicable
+      (argument mismatch; Context cannot be converted to SslErrorHandler)
+    method Shadows.shadowOf(SpeechRecognizer) is not applicable
+      (argument mismatch; Context cannot be converted to SpeechRecognizer)
+    method Shadows.shadowOf(SoundPool) is not applicable
+      (argument mismatch; Context cannot be converted to SoundPool)
+    method Shadows.shadowOf(SoftKeyboardController) is not applicable
+      (argument mismatch; Context cannot be converted to SoftKeyboardController)
+    method Shadows.shadowOf(SmsManager) is not applicable
+      (argument mismatch; Context cannot be converted to SmsManager)
+    method Shadows.shadowOf(SliceManager) is not applicable
+      (argument mismatch; Context cannot be converted to SliceManager)
+    method Shadows.shadowOf(SigningInfo) is not applicable
+      (argument mismatch; Context cannot be converted to SigningInfo)
+    method Shadows.shadowOf(ShortcutManager) is not applicable
+      (argument mismatch; Context cannot be converted to ShortcutManager)
+    method Shadows.shadowOf(System) is not applicable
+      (argument mismatch; Context cannot be converted to System)
+    method Shadows.shadowOf(Secure) is not applicable
+      (argument mismatch; Context cannot be converted to Secure)
+    method Shadows.shadowOf(Global) is not applicable
+      (argument mismatch; Context cannot be converted to Global)
+    method Shadows.shadowOf(Settings) is not applicable
+      (argument mismatch; Context cannot be converted to Settings)
+    method Shadows.shadowOf(Service) is not applicable
+      (argument mismatch; Context cannot be converted to Service)
+    method Shadows.shadowOf(SensorManager) is not applicable
+      (argument mismatch; Context cannot be converted to SensorManager)
+    method Shadows.shadowOf(Sensor) is not applicable
+      (argument mismatch; Context cannot be converted to Sensor)
+    method Shadows.shadowOf(SeekBar) is not applicable
+      (argument mismatch; Context cannot be converted to SeekBar)
+    method Shadows.shadowOf(SearchManager) is not applicable
+      (argument mismatch; Context cannot be converted to SearchManager)
+    method Shadows.shadowOf(ScrollView) is not applicable
+      (argument mismatch; Context cannot be converted to ScrollView)
+    method Shadows.shadowOf(ScaleGestureDetector) is not applicable
+      (argument mismatch; Context cannot be converted to ScaleGestureDetector)
+    method Shadows.shadowOf(SQLiteOpenHelper) is not applicable
+      (argument mismatch; Context cannot be converted to SQLiteOpenHelper)
+    method Shadows.shadowOf(RoleManager) is not applicable
+      (argument mismatch; Context cannot be converted to RoleManager)
+    method Shadows.shadowOf(RingtoneManager) is not applicable
+      (argument mismatch; Context cannot be converted to RingtoneManager)
+    method Shadows.shadowOf(ResultReceiver) is not applicable
+      (argument mismatch; Context cannot be converted to ResultReceiver)
+    method Shadows.shadowOf(RestrictionsManager) is not applicable
+      (argument mismatch; Context cannot be converted to RestrictionsManager)
+    method Shadows.shadowOf(NotFoundException) is not applicable
+      (argument mismatch; Context cannot be converted to NotFoundException)
+    method Shadows.shadowOf(Resources) is not applicable
+      (argument mismatch; Context cannot be converted to Resources)
+    method Shadows.<E>shadowOf(RemoteCallbackList<E>) is not applicable
+      (cannot infer type-variable(s) E
+        (argument mismatch; Context cannot be converted to RemoteCallbackList<E>))
+    method Shadows.shadowOf(Region) is not applicable
+      (argument mismatch; Context cannot be converted to Region)
+    method Shadows.shadowOf(Ranking) is not applicable
+      (argument mismatch; Context cannot be converted to Ranking)
+    method Shadows.shadowOf(RangingResult) is not applicable
+      (argument mismatch; Context cannot be converted to RangingResult)
+    method Shadows.shadowOf(ProgressDialog) is not applicable
+      (argument mismatch; Context cannot be converted to ProgressDialog)
+    method Shadows.shadowOf(Process) is not applicable
+      (argument mismatch; Context cannot be converted to Process)
+    method Shadows.shadowOf(Preference) is not applicable
+      (argument mismatch; Context cannot be converted to Preference)
+    method Shadows.shadowOf(PowerManager.WakeLock) is not applicable
+      (argument mismatch; Context cannot be converted to PowerManager.WakeLock)
+    method Shadows.shadowOf(PowerManager) is not applicable
+      (argument mismatch; Context cannot be converted to PowerManager)
+    method Shadows.shadowOf(PorterDuffColorFilter) is not applicable
+      (argument mismatch; Context cannot be converted to PorterDuffColorFilter)
+    method Shadows.shadowOf(PopupWindow) is not applicable
+      (argument mismatch; Context cannot be converted to PopupWindow)
+    method Shadows.shadowOf(PopupMenu) is not applicable
+      (argument mismatch; Context cannot be converted to PopupMenu)
+    method Shadows.shadowOf(PixelCopy) is not applicable
+      (argument mismatch; Context cannot be converted to PixelCopy)
+    method Shadows.shadowOf(Picture) is not applicable
+      (argument mismatch; Context cannot be converted to Picture)
+    method Shadows.shadowOf(PendingIntent) is not applicable
+      (argument mismatch; Context cannot be converted to PendingIntent)
+    method Shadows.shadowOf(PeerHandle) is not applicable
+      (argument mismatch; Context cannot be converted to PeerHandle)
+    method Shadows.shadowOf(PathMeasure) is not applicable
+      (argument mismatch; Context cannot be converted to PathMeasure)
+    method Shadows.shadowOf(ParcelFileDescriptor) is not applicable
+      (argument mismatch; Context cannot be converted to ParcelFileDescriptor)
+    method Shadows.shadowOf(Parcel) is not applicable
+      (argument mismatch; Context cannot be converted to Parcel)
+    method Shadows.shadowOf(PaintDrawable) is not applicable
+      (argument mismatch; Context cannot be converted to PaintDrawable)
+    method Shadows.shadowOf(Paint) is not applicable
+      (argument mismatch; Context cannot be converted to Paint)
+    method Shadows.shadowOf(PackageManager) is not applicable
+      (argument mismatch; Context cannot be converted to PackageManager)
+    method Shadows.shadowOf(SessionInfo) is not applicable
+      (argument mismatch; Context cannot be converted to SessionInfo)
+    method Shadows.shadowOf(Session) is not applicable
+      (argument mismatch; Context cannot be converted to Session)
+    method Shadows.shadowOf(PackageInstaller) is not applicable
+      (argument mismatch; Context cannot be converted to PackageInstaller)
+    method Shadows.shadowOf(OsConstants) is not applicable
+      (argument mismatch; Context cannot be converted to OsConstants)
+    method Shadows.shadowOf(Os) is not applicable
+      (argument mismatch; Context cannot be converted to Os)
+    method Shadows.shadowOf(android.opengl.Matrix) is not applicable
+      (argument mismatch; Context cannot be converted to android.opengl.Matrix)
+    method Shadows.shadowOf(NumberPicker) is not applicable
+      (argument mismatch; Context cannot be converted to NumberPicker)
+    method Shadows.shadowOf(NsdManager) is not applicable
+      (argument mismatch; Context cannot be converted to NsdManager)
+    method Shadows.shadowOf(NotificationManager) is not applicable
+      (argument mismatch; Context cannot be converted to NotificationManager)
+    method Shadows.shadowOf(NotificationListenerService) is not applicable
+      (argument mismatch; Context cannot be converted to NotificationListenerService)
+    method Shadows.shadowOf(Notification) is not applicable
+      (argument mismatch; Context cannot be converted to Notification)
+    method Shadows.shadowOf(NinePatch) is not applicable
+      (argument mismatch; Context cannot be converted to NinePatch)
+    method Shadows.shadowOf(NfcAdapter) is not applicable
+      (argument mismatch; Context cannot be converted to NfcAdapter)
+    method Shadows.shadowOf(NetworkInfo) is not applicable
+      (argument mismatch; Context cannot be converted to NetworkInfo)
+    method Shadows.shadowOf(NetworkCapabilities) is not applicable
+      (argument mismatch; Context cannot be converted to NetworkCapabilities)
+    method Shadows.shadowOf(Network) is not applicable
+      (argument mismatch; Context cannot be converted to Network)
+    method Shadows.shadowOf(MotionEvent) is not applicable
+      (argument mismatch; Context cannot be converted to MotionEvent)
+    method Shadows.shadowOf(MimeTypeMap) is not applicable
+      (argument mismatch; Context cannot be converted to MimeTypeMap)
+    method Shadows.shadowOf(Messenger) is not applicable
+      (argument mismatch; Context cannot be converted to Messenger)
+    method Shadows.shadowOf(android.provider.MediaStore.Video.Thumbnails) is not applicable
+      (argument mismatch; Context cannot be converted to android.provider.MediaStore.Video.Thumbnails)
+    method Shadows.shadowOf(Video) is not applicable
+      (argument mismatch; Context cannot be converted to Video)
+    method Shadows.shadowOf(android.provider.MediaStore.Images.Thumbnails) is not applicable
+      (argument mismatch; Context cannot be converted to android.provider.MediaStore.Images.Thumbnails)
+    method Shadows.shadowOf(Media) is not applicable
+      (argument mismatch; Context cannot be converted to Media)
+    method Shadows.shadowOf(Images) is not applicable
+      (argument mismatch; Context cannot be converted to Images)
+    method Shadows.shadowOf(MediaStore) is not applicable
+      (argument mismatch; Context cannot be converted to MediaStore)
+    method Shadows.shadowOf(MediaSessionManager) is not applicable
+      (argument mismatch; Context cannot be converted to MediaSessionManager)
+    method Shadows.shadowOf(MediaSession) is not applicable
+      (argument mismatch; Context cannot be converted to MediaSession)
+    method Shadows.shadowOf(MediaScannerConnection) is not applicable
+      (argument mismatch; Context cannot be converted to MediaScannerConnection)
+    method Shadows.shadowOf(MediaRouter) is not applicable
+      (argument mismatch; Context cannot be converted to MediaRouter)
+    method Shadows.shadowOf(MediaRecorder) is not applicable
+      (argument mismatch; Context cannot be converted to MediaRecorder)
+    method Shadows.shadowOf(MediaPlayer) is not applicable
+      (argument mismatch; Context cannot be converted to MediaPlayer)
+    method Shadows.shadowOf(MediaMuxer) is not applicable
+      (argument mismatch; Context cannot be converted to MediaMuxer)
+    method Shadows.shadowOf(MediaMetadataRetriever) is not applicable
+      (argument mismatch; Context cannot be converted to MediaMetadataRetriever)
+    method Shadows.shadowOf(MediaExtractor) is not applicable
+      (argument mismatch; Context cannot be converted to MediaExtractor)
+    method Shadows.shadowOf(MediaController) is not applicable
+      (argument mismatch; Context cannot be converted to MediaController)
+    method Shadows.shadowOf(MediaCodecList) is not applicable
+      (argument mismatch; Context cannot be converted to MediaCodecList)
+    method Shadows.shadowOf(MediaCodec) is not applicable
+      (argument mismatch; Context cannot be converted to MediaCodec)
+    method Shadows.shadowOf(MediaActionSound) is not applicable
+      (argument mismatch; Context cannot be converted to MediaActionSound)
+    method Shadows.shadowOf(MagnificationController) is not applicable
+      (argument mismatch; Context cannot be converted to MagnificationController)
+    method Shadows.shadowOf(Log) is not applicable
+      (argument mismatch; Context cannot be converted to Log)
+    method Shadows.shadowOf(LocationManager) is not applicable
+      (argument mismatch; Context cannot be converted to LocationManager)
+    method Shadows.shadowOf(LocaleList) is not applicable
+      (argument mismatch; Context cannot be converted to LocaleList)
+    method Shadows.shadowOf(ListView) is not applicable
+      (argument mismatch; Context cannot be converted to ListView)
+    method Shadows.shadowOf(ListPopupWindow) is not applicable
+      (argument mismatch; Context cannot be converted to ListPopupWindow)
+    method Shadows.shadowOf(LinkMovementMethod) is not applicable
+      (argument mismatch; Context cannot be converted to LinkMovementMethod)
+    method Shadows.shadowOf(LinearLayout) is not applicable
+      (argument mismatch; Context cannot be converted to LinearLayout)
+    method Shadows.shadowOf(android.graphics.Typeface.Builder) is not applicable
+      (argument mismatch; Context cannot be converted to android.graphics.Typeface.Builder)
+    method Shadows.shadowOf(LauncherApps) is not applicable
+      (argument mismatch; Context cannot be converted to LauncherApps)
+    method Shadows.shadowOf(KeyguardManager.KeyguardLock) is not applicable
+      (argument mismatch; Context cannot be converted to KeyguardManager.KeyguardLock)
+    method Shadows.shadowOf(KeyguardManager) is not applicable
+      (argument mismatch; Context cannot be converted to KeyguardManager)
+    method Shadows.shadowOf(KeyEvent) is not applicable
+      (argument mismatch; Context cannot be converted to KeyEvent)
+    method Shadows.shadowOf(KeyCharacterMap) is not applicable
+      (argument mismatch; Context cannot be converted to KeyCharacterMap)
+    method Shadows.shadowOf(JsResult) is not applicable
+      (argument mismatch; Context cannot be converted to JsResult)
+    method Shadows.shadowOf(JsPromptResult) is not applicable
+      (argument mismatch; Context cannot be converted to JsPromptResult)
+    method Shadows.shadowOf(JobService) is not applicable
+      (argument mismatch; Context cannot be converted to JobService)
+    method Shadows.shadowOf(JobScheduler) is not applicable
+      (argument mismatch; Context cannot be converted to JobScheduler)
+    method Shadows.shadowOf(IsoDep) is not applicable
+      (argument mismatch; Context cannot be converted to IsoDep)
+    method Shadows.shadowOf(IntentService) is not applicable
+      (argument mismatch; Context cannot be converted to IntentService)
+    method Shadows.shadowOf(Intent) is not applicable
+      (argument mismatch; Context cannot be converted to Intent)
+    method Shadows.shadowOf(Instrumentation) is not applicable
+      (argument mismatch; Context cannot be converted to Instrumentation)
+    method Shadows.shadowOf(InputMethodManager) is not applicable
+      (argument mismatch; Context cannot be converted to InputMethodManager)
+    method Shadows.shadowOf(InputManager) is not applicable
+      (argument mismatch; Context cannot be converted to InputManager)
+    method Shadows.shadowOf(InputEvent) is not applicable
+      (argument mismatch; Context cannot be converted to InputEvent)
+    method Shadows.shadowOf(InputDevice) is not applicable
+      (argument mismatch; Context cannot be converted to InputDevice)
+    method Shadows.shadowOf(InCallService) is not applicable
+      (argument mismatch; Context cannot be converted to InCallService)
+    method Shadows.shadowOf(ImageReader) is not applicable
+      (argument mismatch; Context cannot be converted to ImageReader)
+    method Shadows.shadowOf(Icon) is not applicable
+      (argument mismatch; Context cannot be converted to Icon)
+    method Shadows.shadowOf(HttpResponseCache) is not applicable
+      (argument mismatch; Context cannot be converted to HttpResponseCache)
+    method Shadows.shadowOf(HardwareBuffer) is not applicable
+      (argument mismatch; Context cannot be converted to HardwareBuffer)
+    method Shadows.shadowOf(GradientDrawable) is not applicable
+      (argument mismatch; Context cannot be converted to GradientDrawable)
+    method Shadows.shadowOf(GestureDetector) is not applicable
+      (argument mismatch; Context cannot be converted to GestureDetector)
+    method Shadows.shadowOf(Geocoder) is not applicable
+      (argument mismatch; Context cannot be converted to Geocoder)
+    method Shadows.shadowOf(GLSurfaceView) is not applicable
+      (argument mismatch; Context cannot be converted to GLSurfaceView)
+    method Shadows.shadowOf(GLES20) is not applicable
+      (argument mismatch; Context cannot be converted to GLES20)
+    method Shadows.shadowOf(android.graphics.fonts.FontFamily.Builder) is not applicable
+      (argument mismatch; Context cannot be converted to android.graphics.fonts.FontFamily.Builder)
+    method Shadows.shadowOf(FontFamily) is not applicable
+      (argument mismatch; Context cannot be converted to FontFamily)
+    method Shadows.shadowOf(FontsContract) is not applicable
+      (argument mismatch; Context cannot be converted to FontsContract)
+    method Shadows.shadowOf(android.graphics.fonts.Font.Builder) is not applicable
+      (argument mismatch; Context cannot be converted to android.graphics.fonts.Font.Builder)
+    method Shadows.shadowOf(Font) is not applicable
+      (argument mismatch; Context cannot be converted to Font)
+    method Shadows.shadowOf(FingerprintManager) is not applicable
+      (argument mismatch; Context cannot be converted to FingerprintManager)
+    method Shadows.shadowOf(Filter) is not applicable
+      (argument mismatch; Context cannot be converted to Filter)
+    method Shadows.shadowOf(FileObserver) is not applicable
+      (argument mismatch; Context cannot be converted to FileObserver)
+    method Shadows.shadowOf(Event) is not applicable
+      (argument mismatch; Context cannot be converted to Event)
+    method Shadows.shadowOf(EventLog) is not applicable
+      (argument mismatch; Context cannot be converted to EventLog)
+    method Shadows.shadowOf(EuiccManager) is not applicable
+      (argument mismatch; Context cannot be converted to EuiccManager)
+    method Shadows.shadowOf(Environment) is not applicable
+      (argument mismatch; Context cannot be converted to Environment)
+    method Shadows.shadowOf(EdgeEffect) is not applicable
+      (argument mismatch; Context cannot be converted to EdgeEffect)
+    method Shadows.shadowOf(EGL14) is not applicable
+      (argument mismatch; Context cannot be converted to EGL14)
+    method Shadows.shadowOf(DynamicsProcessing) is not applicable
+      (argument mismatch; Context cannot be converted to DynamicsProcessing)
+    method Shadows.shadowOf(DropBoxManager) is not applicable
+      (argument mismatch; Context cannot be converted to DropBoxManager)
+    method Shadows.shadowOf(Drawable) is not applicable
+      (argument mismatch; Context cannot be converted to Drawable)
+    method Shadows.shadowOf(Request) is not applicable
+      (argument mismatch; Context cannot be converted to Request)
+    method Shadows.shadowOf(Query) is not applicable
+      (argument mismatch; Context cannot be converted to Query)
+    method Shadows.shadowOf(DownloadManager) is not applicable
+      (argument mismatch; Context cannot be converted to DownloadManager)
+    method Shadows.shadowOf(DisplayManager) is not applicable
+      (argument mismatch; Context cannot be converted to DisplayManager)
+    method Shadows.shadowOf(Display) is not applicable
+      (argument mismatch; Context cannot be converted to Display)
+    method Shadows.shadowOf(DiscoverySession) is not applicable
+      (argument mismatch; Context cannot be converted to DiscoverySession)
+    method Shadows.shadowOf(Dialog) is not applicable
+      (argument mismatch; Context cannot be converted to Dialog)
+    method Shadows.shadowOf(DexFile) is not applicable
+      (argument mismatch; Context cannot be converted to DexFile)
+    method Shadows.shadowOf(DevicePolicyManager) is not applicable
+      (argument mismatch; Context cannot be converted to DevicePolicyManager)
+    method Shadows.shadowOf(Debug) is not applicable
+      (argument mismatch; Context cannot be converted to Debug)
+    method Shadows.shadowOf(DatePickerDialog) is not applicable
+      (argument mismatch; Context cannot be converted to DatePickerDialog)
+    method Shadows.shadowOf(CursorWrapper) is not applicable
+      (argument mismatch; Context cannot be converted to CursorWrapper)
+    method Shadows.shadowOf(CrossProfileApps) is not applicable
+      (argument mismatch; Context cannot be converted to CrossProfileApps)
+    method Shadows.shadowOf(CountDownTimer) is not applicable
+      (argument mismatch; Context cannot be converted to CountDownTimer)
+    method Shadows.shadowOf(CookieSyncManager) is not applicable
+      (argument mismatch; Context cannot be converted to CookieSyncManager)
+    method Shadows.shadowOf(CookieManager) is not applicable
+      (argument mismatch; Context cannot be converted to CookieManager)
+    method Shadows.shadowOf(ContextWrapper) is not applicable
+      (argument mismatch; Context cannot be converted to ContextWrapper)
+    method Shadows.shadowOf(ContextThemeWrapper) is not applicable
+      (argument mismatch; Context cannot be converted to ContextThemeWrapper)
+    method Shadows.shadowOf(ContentUris) is not applicable
+      (argument mismatch; Context cannot be converted to ContentUris)
+    method Shadows.shadowOf(ContentResolver) is not applicable
+      (argument mismatch; Context cannot be converted to ContentResolver)
+    method Shadows.shadowOf(ContentProviderResult) is not applicable
+      (argument mismatch; Context cannot be converted to ContentProviderResult)
+    method Shadows.shadowOf(ContentProviderOperation) is not applicable
+      (argument mismatch; Context cannot be converted to ContentProviderOperation)
+    method Shadows.shadowOf(ContentProviderClient) is not applicable
+      (argument mismatch; Context cannot be converted to ContentProviderClient)
+    method Shadows.shadowOf(ContentProvider) is not applicable
+      (argument mismatch; Context cannot be converted to ContentProvider)
+    method Shadows.shadowOf(ConnectivityManager) is not applicable
+      (argument mismatch; Context cannot be converted to ConnectivityManager)
+    method Shadows.shadowOf(Connection) is not applicable
+      (argument mismatch; Context cannot be converted to Connection)
+    method Shadows.shadowOf(CompoundButton) is not applicable
+      (argument mismatch; Context cannot be converted to CompoundButton)
+    method Shadows.shadowOf(CompanionDeviceManager) is not applicable
+      (argument mismatch; Context cannot be converted to CompanionDeviceManager)
+    method Shadows.shadowOf(Rgb) is not applicable
+      (argument mismatch; Context cannot be converted to Rgb)
+    method Shadows.shadowOf(Color) is not applicable
+      (argument mismatch; Context cannot be converted to Color)
+    method Shadows.shadowOf(ClipboardManager) is not applicable
+      (argument mismatch; Context cannot be converted to ClipboardManager)
+    method Shadows.shadowOf(CarrierConfigManager) is not applicable
+      (argument mismatch; Context cannot be converted to CarrierConfigManager)
+    method Shadows.shadowOf(CardEmulation) is not applicable
+      (argument mismatch; Context cannot be converted to CardEmulation)
+    method Shadows.shadowOf(CaptureResult) is not applicable
+      (argument mismatch; Context cannot be converted to CaptureResult)
+    method Shadows.shadowOf(android.hardware.camera2.CaptureRequest.Builder) is not applicable
+      (argument mismatch; Context cannot be converted to android.hardware.camera2.CaptureRequest.Builder)
+    method Shadows.shadowOf(CaptioningManager) is not applicable
+      (argument mismatch; Context cannot be converted to CaptioningManager)
+    method Shadows.shadowOf(CameraManager) is not applicable
+      (argument mismatch; Context cannot be converted to CameraManager)
+    method Shadows.shadowOf(CameraCharacteristics) is not applicable
+      (argument mismatch; Context cannot be converted to CameraCharacteristics)
+    method Shadows.shadowOf(Camera.Parameters) is not applicable
+      (argument mismatch; Context cannot be converted to Camera.Parameters)
+    method Shadows.shadowOf(Camera) is not applicable
+      (argument mismatch; Context cannot be converted to Camera)
+    method Shadows.shadowOf(CamcorderProfile) is not applicable
+      (argument mismatch; Context cannot be converted to CamcorderProfile)
+    method Shadows.shadowOf(CallScreeningService) is not applicable
+      (argument mismatch; Context cannot be converted to CallScreeningService)
+    method Shadows.shadowOf(Calls) is not applicable
+      (argument mismatch; Context cannot be converted to Calls)
+    method Shadows.shadowOf(RttCall) is not applicable
+      (argument mismatch; Context cannot be converted to RttCall)
+    method Shadows.shadowOf(Call) is not applicable
+      (argument mismatch; Context cannot be converted to Call)
+    method Shadows.shadowOf(Build) is not applicable
+      (argument mismatch; Context cannot be converted to Build)
+    method Shadows.shadowOf(BroadcastReceiver) is not applicable
+      (argument mismatch; Context cannot be converted to BroadcastReceiver)
+    method Shadows.shadowOf(PendingResult) is not applicable
+      (argument mismatch; Context cannot be converted to PendingResult)
+    method Shadows.shadowOf(BluetoothSocket) is not applicable
+      (argument mismatch; Context cannot be converted to BluetoothSocket)
+    method Shadows.shadowOf(BluetoothServerSocket) is not applicable
+      (argument mismatch; Context cannot be converted to BluetoothServerSocket)
+    method Shadows.shadowOf(BluetoothManager) is not applicable
+      (argument mismatch; Context cannot be converted to BluetoothManager)
+    method Shadows.shadowOf(BluetoothLeScanner) is not applicable
+      (argument mismatch; Context cannot be converted to BluetoothLeScanner)
+    method Shadows.shadowOf(BluetoothLeAdvertiser) is not applicable
+      (argument mismatch; Context cannot be converted to BluetoothLeAdvertiser)
+    method Shadows.shadowOf(BluetoothHeadset) is not applicable
+      (argument mismatch; Context cannot be converted to BluetoothHeadset)
+    method Shadows.shadowOf(BluetoothGattServer) is not applicable
+      (argument mismatch; Context cannot be converted to BluetoothGattServer)
+    method Shadows.shadowOf(BluetoothGatt) is not applicable
+      (argument mismatch; Context cannot be converted to BluetoothGatt)
+    method Shadows.shadowOf(BluetoothDevice) is not applicable
+      (argument mismatch; Context cannot be converted to BluetoothDevice)
+    method Shadows.shadowOf(BluetoothAdapter) is not applicable
+      (argument mismatch; Context cannot be converted to BluetoothAdapter)
+    method Shadows.shadowOf(BluetoothA2dp) is not applicable
+      (argument mismatch; Context cannot be converted to BluetoothA2dp)
+    method Shadows.shadowOf(BitmapRegionDecoder) is not applicable
+      (argument mismatch; Context cannot be converted to BitmapRegionDecoder)
+    method Shadows.shadowOf(BitmapFactory) is not applicable
+      (argument mismatch; Context cannot be converted to BitmapFactory)
+    method Shadows.shadowOf(BitmapDrawable) is not applicable
+      (argument mismatch; Context cannot be converted to BitmapDrawable)
+    method Shadows.shadowOf(Binder) is not applicable
+      (argument mismatch; Context cannot be converted to Binder)
+    method Shadows.shadowOf(BatteryManager) is not applicable
+      (argument mismatch; Context cannot be converted to BatteryManager)
+    method Shadows.shadowOf(BaseAdapter) is not applicable
+      (argument mismatch; Context cannot be converted to BaseAdapter)
+    method Shadows.shadowOf(BackupManager) is not applicable
+      (argument mismatch; Context cannot be converted to BackupManager)
+    method Shadows.shadowOf(BackupDataOutput) is not applicable
+      (argument mismatch; Context cannot be converted to BackupDataOutput)
+    method Shadows.shadowOf(BackupDataInput) is not applicable
+      (argument mismatch; Context cannot be converted to BackupDataInput)
+    method Shadows.shadowOf(AutofillManager) is not applicable
+      (argument mismatch; Context cannot be converted to AutofillManager)
+    method Shadows.shadowOf(AudioTrack) is not applicable
+      (argument mismatch; Context cannot be converted to AudioTrack)
+    method Shadows.shadowOf(AudioRecord) is not applicable
+      (argument mismatch; Context cannot be converted to AudioRecord)
+    method Shadows.shadowOf(AudioManager) is not applicable
+      (argument mismatch; Context cannot be converted to AudioManager)
+    method Shadows.shadowOf(AudioEffect) is not applicable
+      (argument mismatch; Context cannot be converted to AudioEffect)
+    method Shadows.shadowOf(AsyncQueryHandler) is not applicable
+      (argument mismatch; Context cannot be converted to AsyncQueryHandler)
+    method Shadows.<T#1>shadowOf(ArrayAdapter<T#1>) is not applicable
+      (cannot infer type-variable(s) T#1
+        (argument mismatch; Context cannot be converted to ArrayAdapter<T#1>))
+    method Shadows.shadowOf(Application) is not applicable
+      (argument mismatch; Context cannot be converted to Application)
+    method Shadows.shadowOf(AppWidgetManager) is not applicable
+      (argument mismatch; Context cannot be converted to AppWidgetManager)
+    method Shadows.shadowOf(AppWidgetHostView) is not applicable
+      (argument mismatch; Context cannot be converted to AppWidgetHostView)
+    method Shadows.shadowOf(AppWidgetHost) is not applicable
+      (argument mismatch; Context cannot be converted to AppWidgetHost)
+    method Shadows.shadowOf(AppTask) is not applicable
+      (argument mismatch; Context cannot be converted to AppTask)
+    method Shadows.shadowOf(AppOpsManager) is not applicable
+      (argument mismatch; Context cannot be converted to AppOpsManager)
+    method Shadows.shadowOf(AnimationUtils) is not applicable
+      (argument mismatch; Context cannot be converted to AnimationUtils)
+    method Shadows.shadowOf(android.app.AlertDialog.Builder) is not applicable
+      (argument mismatch; Context cannot be converted to android.app.AlertDialog.Builder)
+    method Shadows.shadowOf(AlertDialog) is not applicable
+      (argument mismatch; Context cannot be converted to AlertDialog)
+    method Shadows.shadowOf(AlarmManager) is not applicable
+      (argument mismatch; Context cannot be converted to AlarmManager)
+    method Shadows.<T#2>shadowOf(AdapterView<T#2>) is not applicable
+      (cannot infer type-variable(s) T#2
+        (argument mismatch; Context cannot be converted to AdapterView<T#2>))
+    method Shadows.shadowOf(ActivityManager) is not applicable
+      (argument mismatch; Context cannot be converted to ActivityManager)
+    method Shadows.shadowOf(ActivityGroup) is not applicable
+      (argument mismatch; Context cannot be converted to ActivityGroup)
+    method Shadows.shadowOf(Activity) is not applicable
+      (argument mismatch; Context cannot be converted to Activity)
+    method Shadows.shadowOf(AccountManager) is not applicable
+      (argument mismatch; Context cannot be converted to AccountManager)
+    method Shadows.shadowOf(AccessibilityWindowInfo) is not applicable
+      (argument mismatch; Context cannot be converted to AccessibilityWindowInfo)
+    method Shadows.shadowOf(AccessibilityService) is not applicable
+      (argument mismatch; Context cannot be converted to AccessibilityService)
+    method Shadows.shadowOf(AccessibilityRecord) is not applicable
+      (argument mismatch; Context cannot be converted to AccessibilityRecord)
+    method Shadows.shadowOf(AccessibilityNodeInfo) is not applicable
+      (argument mismatch; Context cannot be converted to AccessibilityNodeInfo)
+    method Shadows.shadowOf(AccessibilityManager) is not applicable
+      (argument mismatch; Context cannot be converted to AccessibilityManager)
+    method Shadows.shadowOf(AccessibilityButtonController) is not applicable
+      (argument mismatch; Context cannot be converted to AccessibilityButtonController)
+    method Shadows.shadowOf(AbsSpinner) is not applicable
+      (argument mismatch; Context cannot be converted to AbsSpinner)
+    method Shadows.shadowOf(AbsListView) is not applicable
+      (argument mismatch; Context cannot be converted to AbsListView)
+  where E,T#1,T#2 are type-variables:
+    E extends IInterface declared in method <E>shadowOf(RemoteCallbackList<E>)
+    T#1 extends Object declared in method <T#1>shadowOf(ArrayAdapter<T#1>)
+    T#2 extends Adapter declared in method <T#2>shadowOf(AdapterView<T#2>)
+Note: Some input files use or override a deprecated API.
+Note: Recompile with -Xlint:deprecation for details.
+Note: C:/Users/LOCAL_USER\Documents\Codex\2026-10-22\codex-conexi-n-adb-autoradio-android\work\DriveHome_AC8227L_v3.2-integration\app\src\test\java\com\ac8227l\drivehome\NativeDrawerV31Test.java uses unchecked or unsafe operations.
+Note: Recompile with -Xlint:unchecked for details.
+8 errors
+
+> Task :app:compileDebugUnitTestJavaWithJavac FAILED
+
+FAILURE: Build failed with an exception.
+
+* What went wrong:
+Execution failed for task ':app:compileDebugUnitTestJavaWithJavac'.
+> Compilation failed; see the compiler error output for details.
+
+* Try:
+> Run with --info option to get more log output.
+> Run with --scan to get full insights.
+
+BUILD FAILED in 10m 39s
+38 actionable tasks: 38 executed

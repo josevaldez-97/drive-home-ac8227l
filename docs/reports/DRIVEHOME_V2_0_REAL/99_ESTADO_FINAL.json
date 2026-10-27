@@ -1,0 +1,15 @@
+{
+  "home": "priority=0 preferredOrder=0 match=0x108000 specificIndex=-1 isDefault=true\r\ncom.android.launcher3/com.jancar.launcher.act.ActLauncher",
+  "Land": 93,
+  "AppLand": 46,
+  "jancar_pid": "1197",
+  "drivehome_pid": "4895",
+  "gps_providers": "gps,network",
+  "memory": [
+    "TOTAL    24813    16556     3128       43    20782    10680    10101",
+    "TOTAL:    24813       TOTAL SWAP PSS:       43"
+  ],
+  "focus": [
+    "mResumedActivity: ActivityRecord{5816d39 u0 com.android.launcher3/com.jancar.launcher.act.ActLauncher t1}"
+  ]
+}

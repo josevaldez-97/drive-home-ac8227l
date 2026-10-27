@@ -1,0 +1,72 @@
+[
+  {
+    "funcion": "Radio FM",
+    "component": "com.jancar.radio/com.jancar.radio.activity.RadioMainActivity",
+    "type": "activity",
+    "exported": true,
+    "exported_explicit": false,
+    "permission": "",
+    "enabled": true,
+    "validation": "manifest estatico; prueba desde Drive Home pendiente"
+  },
+  {
+    "funcion": "Musica",
+    "component": "com.jancar.music/com.jancar.music.activity.MainActivity",
+    "type": "activity",
+    "exported": true,
+    "exported_explicit": false,
+    "permission": "",
+    "enabled": true,
+    "validation": "manifest estatico; prueba desde Drive Home pendiente"
+  },
+  {
+    "funcion": "Bluetooth",
+    "component": "com.jancar.bluetooth/com.jancar.bluetooth.ui.MainActivity",
+    "type": "activity",
+    "exported": true,
+    "exported_explicit": false,
+    "permission": "",
+    "enabled": true,
+    "validation": "manifest estatico; prueba desde Drive Home pendiente"
+  },
+  {
+    "funcion": "Navegacion",
+    "component": "com.google.android.apps.maps/com.google.android.maps.MapsActivity",
+    "type": "activity",
+    "exported": true,
+    "exported_explicit": true,
+    "permission": "",
+    "enabled": true,
+    "validation": "manifest estatico; prueba desde Drive Home pendiente"
+  },
+  {
+    "funcion": "Android Settings",
+    "component": "com.android.settings/com.android.settings.Settings",
+    "type": "activity",
+    "exported": true,
+    "exported_explicit": false,
+    "permission": "",
+    "enabled": true,
+    "validation": "manifest estatico; prueba desde Drive Home pendiente"
+  },
+  {
+    "funcion": "Android Settings",
+    "component": "com.android.settings/com.android.settings.Settings",
+    "type": "activity-alias",
+    "exported": true,
+    "exported_explicit": false,
+    "permission": "",
+    "enabled": true,
+    "validation": "manifest estatico; prueba desde Drive Home pendiente"
+  },
+  {
+    "funcion": "Jancar",
+    "component": "com.android.launcher3/com.jancar.launcher.act.ActLauncher",
+    "type": "activity",
+    "exported": true,
+    "exported_explicit": false,
+    "permission": "",
+    "enabled": true,
+    "validation": "manifest estatico; prueba desde Drive Home pendiente"
+  }
+]
