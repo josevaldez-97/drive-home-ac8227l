@@ -10,8 +10,8 @@ android {
         applicationId 'com.ac8227l.drivehome'
         minSdk 27
         targetSdk 27
-        versionCode 9
-        versionName '3.0.0-experimental'
+        versionCode 10
+        versionName '3.1.0-experimental'
     }
 
     // Distribucion privada para esta unidad API 27; no se publica en Google Play.
@@ -29,7 +29,7 @@ android {
                 systemProperty 'java.io.tmpdir', shortTemp.absolutePath
             }
             systemProperty 'robolectric.dependency.repo.url', 'https://repo.maven.apache.org/maven2'
-            systemProperty 'drivehome.output', rootProject.file('../../outputs/DRIVEHOME_V3_0_NATIVE/CAPTURAS_LOCALES').absolutePath
+            systemProperty 'drivehome.output', rootProject.file('../../outputs/DRIVEHOME_V3_1_NATIVE/CAPTURAS_LOCALES').absolutePath
         }
     }
     signingConfigs {

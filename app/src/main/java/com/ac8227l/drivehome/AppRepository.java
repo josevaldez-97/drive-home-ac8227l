@@ -14,30 +14,37 @@ import java.util.*;
 import java.util.concurrent.*;
 
 final class AppRepository {
- static final class Entry {final String label,pkg,activity;Entry(String l,String p){this(l,p,null);}Entry(String l,String p,String a){label=displayLabel(l,p);pkg=p;activity=a;}String id(){return activity==null?pkg:new android.content.ComponentName(pkg,activity).flattenToString();}}
+ static final class Entry {final String label,pkg,activity;Entry(String l,String p){this(l,p,null);}Entry(String l,String p,String a){label=cleanLabel(l);pkg=p;activity=a;}String id(){return activity==null?pkg:new android.content.ComponentName(pkg,activity).flattenToString();}}
  static String cleanLabel(String value){return (value==null?"":value).replaceAll("(?i)\\bOEM\\b", "").replaceAll("[\\t ]+", " ").trim();}
  static String displayLabel(String label,String pkg){if("com.jancar.radio".equals(pkg))return "Radio FM";if("com.jancar.music".equals(pkg))return "Música";if("com.jancar.bluetooth".equals(pkg))return "Bluetooth";if("com.google.android.apps.maps".equals(pkg))return "Navegación";if("com.google.android.youtube".equals(pkg))return "YouTube";return cleanLabel(label);}
  private final Context context;private final PackageManager pm;
  private final ExecutorService worker=Executors.newSingleThreadExecutor();
  private final Handler ui=new Handler(Looper.getMainLooper());
  private final LruCache<String,Bitmap> icons=new LruCache<String,Bitmap>(2*1024*1024){@Override protected int sizeOf(String k,Bitmap b){return b.getByteCount();}};
- private volatile boolean closed;
+ private volatile boolean closed;private volatile int generation;
+ private boolean loading;private int queryCount;private java.util.function.Consumer<List<Entry>> latestLoad;
+ private final Map<String,IconRequest> pendingIcons=new HashMap<>();
+ private static final class IconRequest {final List<java.lang.ref.WeakReference<ImageView>> views=new ArrayList<>();final int generation;IconRequest(int g){generation=g;}}
  AppRepository(Context c){context=c.getApplicationContext();pm=c.getPackageManager();}
- void load(java.util.function.Consumer<List<Entry>> done){if(closed)return;worker.execute(()->{
-  List<Entry> rows=LauncherCatalog.load(context);
-  ui.post(()->{if(!closed)done.accept(rows);});
- });}
- void icon(String pkg,ImageView target){icon(new Entry("",pkg),target);}
- void icon(Entry entry,ImageView target){String pkg=entry.pkg,key=entry.id();
-  target.setTag(key);Bitmap found=icons.get(key);if(found!=null){target.setImageBitmap(found);return;}
-  target.setImageResource(android.R.drawable.sym_def_app_icon);
-  if(closed)return;worker.execute(()->{
-   try{Drawable d=entry.activity==null?pm.getApplicationIcon(pkg):pm.getActivityIcon(new android.content.ComponentName(pkg,entry.activity));Bitmap b=Bitmap.createBitmap(80,80,Bitmap.Config.ARGB_8888);d.setBounds(0,0,80,80);d.draw(new Canvas(b));
-    icons.put(key,b);ui.post(()->{if(!closed&&key.equals(target.getTag()))target.setImageBitmap(b);});
-   }catch(Exception ignored){/* default Android app icon */}
+ void load(java.util.function.Consumer<List<Entry>> done){
+  if(closed)return;latestLoad=done;if(loading)return;loading=true;final int ticket=generation;
+  worker.execute(()->{List<Entry> rows;try{rows=LauncherCatalog.load(context);}catch(RuntimeException e){rows=Collections.emptyList();}final List<Entry> result=rows;
+   ui.post(()->{loading=false;if(closed)return;if(ticket!=generation){load(latestLoad);return;}queryCount++;if(latestLoad!=null)latestLoad.accept(result);});
   });
  }
- void close(){closed=true;worker.shutdownNow();ui.removeCallbacksAndMessages(null);icons.evictAll();}
- void invalidateIcons(){icons.evictAll();}
- int cacheBytes(){return icons.size();}
+ void icon(String pkg,ImageView target){icon(new Entry("",pkg),target);}
+ void icon(Entry entry,ImageView target){
+  String key=entry.id();target.setTag(key);Bitmap cached=icons.get(key);if(cached!=null){target.setImageBitmap(cached);return;}
+  target.setImageResource(android.R.drawable.sym_def_app_icon);if(closed)return;
+  IconRequest existing=pendingIcons.get(key);if(existing!=null){existing.views.add(new java.lang.ref.WeakReference<>(target));return;}
+  final IconRequest request=new IconRequest(generation);request.views.add(new java.lang.ref.WeakReference<>(target));pendingIcons.put(key,request);
+  worker.execute(()->{
+   Bitmap result=null;try{if(!closed&&request.generation==generation){Drawable d=entry.activity==null?pm.getApplicationIcon(entry.pkg):pm.getActivityIcon(new android.content.ComponentName(entry.pkg,entry.activity));result=Bitmap.createBitmap(80,80,Bitmap.Config.ARGB_8888);d.setBounds(0,0,80,80);d.draw(new Canvas(result));}}catch(Exception ignored){if(result!=null)result.recycle();result=null;}
+   final Bitmap image=result;
+   ui.post(()->{if(pendingIcons.get(key)!=request)return;pendingIcons.remove(key);if(closed||request.generation!=generation)return;if(image!=null){icons.put(key,image);for(java.lang.ref.WeakReference<ImageView> ref:request.views){ImageView view=ref.get();if(view!=null&&key.equals(view.getTag()))view.setImageBitmap(image);}}});
+  });
+ }
+ void close(){closed=true;generation++;latestLoad=null;pendingIcons.clear();worker.shutdownNow();ui.removeCallbacksAndMessages(null);icons.evictAll();}
+ void invalidateIcons(){generation++;pendingIcons.clear();icons.evictAll();}
+ int cacheBytes(){return icons.size();}int queries(){return queryCount;}
 }
