@@ -47,3 +47,9 @@ El usuario informa que v3.2 funciona como launcher principal. La consulta actual
 ## Consolidación documental actual
 
 No se ejecutó ADB ni se modificó la app durante esta consolidación. Las lecturas del 24/11/2026 son evidencia de la tarea anterior. Se preparó un commit local; no se hizo push. Las imágenes con derechos pendientes están excluidas de toda la historia candidata. La compilación desde GitHub requiere recuperar esos recursos privados y revisar las rutas Gradle.
+
+## Base de conocimiento consolidada
+
+Se conservaron los 71 informes hist?ricos saneados y se extrajeron de registros existentes 115 paquetes y 29 componentes OEM. Los inventarios son hist?ricos, no una nueva lectura de apps instaladas. El c?digo funcional no cambi?. El historial original completo permanece en dos bundles privados verificados; la copia candidata conserva una historia saneada y su correspondencia de hashes.
+
+Estado de entrega: commit local en main y tres etiquetas verificadas; no push y sin respaldo remoto de esta consolidaci?n. Quedan revisi?n del usuario, autorizaci?n nueva para subir, decisi?n de licencia propia, derechos de recursos y compilaci?n reproducible. La existencia del repositorio privado de destino no acredita que contenga estos archivos.
