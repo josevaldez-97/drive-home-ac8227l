@@ -21,26 +21,28 @@ Misma aplicación y certificado: `com.ac8227l.drivehome`. Seis interfaces A–F 
 
 Fuentes en app/src/main/; pruebas API 27 en app/src/test/. minSdk/targetSdk 27, compileSdk 34. Los archivos legacy_v11_assets/ son referencia histórica, no la interfaz activa. Se conservan los 71 informes históricos saneados de la preparación anterior.
 
-## Estado de preparación
+## Respaldo privado confirmado
 
-El repositorio remoto `josevaldez-97/drive-home-ac8227l` existe y se confirmó privado. **Esta entrega queda local, sin push, pendiente de revisión y nueva autorización.**
+El respaldo inicial se transfirió a [josevaldez-97/drive-home-ac8227l](https://github.com/josevaldez-97/drive-home-ac8227l) y se verificó mediante lectura independiente de GitHub el 24/11/2026. El repositorio continúa **privado**. La rama principal es `main`; el commit inicial transferido es `cfe9cb7daf7c657a85fecf5c906ac69279616dd1`, descendiente de la consolidación autorizada `7802c2ce0a5d65b532ff0c17fea53aac228f7bb2`.
 
-Se revisaron los 119 archivos de fuentes de la entrega; los fondos e iconos sin derechos acreditados están excluidos del árbol y de toda la historia candidata. No se sustituyeron por otros ni se cambiaron referencias funcionales. Por eso, **esta copia no compila por sí sola hasta restaurar localmente los recursos privados listados en EXCLUSIONES.json**. Ver docs/COMPILACION.md. No se anuncia reproducibilidad desde checkout limpio todavía.
+Se verificaron las etiquetas `v3.0.0-experimental`, `v3.1.0-experimental` y `v3.2.0-experimental`. Esta actualización posterior solo confirma el respaldo y corrige documentación; no cambia la versión ni el código funcional.
 
-No incluye claves, APK propietarios, firmware o logs crudos. La licencia del código propio permanece pendiente; el código MIT reutilizado conserva su licencia y atribuciones. No se ofrece esta copia como una release ni como APK instalable.
+## Recursos excluidos y compilación
 
-## Recursos excluidos y compilaci?n
+[EXCLUSIONES.json](EXCLUSIONES.json) identifica **71 fondos, imágenes de accesos e iconos de prueba** cuya redistribución no está acreditada. Están excluidos del árbol y de toda la historia saneada transferida. Los originales y los historiales completos permanecen en el archivo privado local. No se subieron los bundles originales, APK propietarios, firmware, keystores, claves ADB ni datos personales.
 
-EXCLUSIONES.json enumera 71 fondos, im?genes de accesos e iconos de prueba cuya redistribuci?n no est? acreditada. Est?n excluidos de toda la historia publicada, no solo del ?ltimo commit. Se conservan ?ntegros en el archivo privado local; no se incluyen APK OEM, firmware, keystores ni claves ADB.
+**Este checkout no compila por sí solo**: el código conserva referencias a los recursos privados excluidos. También falta validar la portabilidad de las rutas Gradle desde un checkout limpio. No se sustituyeron imágenes ni se cambiaron diseños o código para ocultar esa limitación. Ver [compilación](docs/COMPILACION.md).
 
-Sin esos recursos referenciados por el c?digo, este checkout no compila por s? solo. Tambi?n falta validar la portabilidad de las rutas Gradle desde un checkout limpio. No se modificaron los seis dise?os, sus referencias de recursos ni el c?digo funcional para ocultar esa limitaci?n.
+### Recuperación local de los recursos privados
 
-### Recuperaci?n local de recursos privados
+1. Obtener del titular una copia local autorizada de los originales por un medio privado. En la PC original están en la entrega v3.2, dentro de `outputs/DRIVEHOME_V3_2_INTEGRACION/CODIGO_FUENTE/`. No pueden recuperarse desde este repositorio.
+2. Leer EXCLUSIONES.json y seleccionar las entradas `in_current_package=true`. Copiar exclusivamente esos archivos a las mismas rutas relativas del checkout.
+3. Verificar el SHA256 de cada archivo contra el inventario antes de utilizarlo. Detenerse ante un archivo faltante o diferente; no sustituirlo automáticamente.
+4. Confirmar con `git check-ignore -- RUTA_DEL_RECURSO` que cada recurso restaurado sigue ignorado. No usar `git add -f` ni subir el archivo privado completo o el ZIP anterior.
+5. Proporcionar el keystore original por separado mediante `DRIVEHOME_DEBUG_KEYSTORE`, sin copiarlo al repositorio, y seguir docs/COMPILACION.md. Restaurar recursos no concede derechos de redistribución ni demuestra por sí solo una compilación reproducible.
 
-1. Obtener del titular una copia local de los recursos originales, por un medio privado y autorizado. En la PC original est?n en la entrega completa v3.2, dentro de `outputs/DRIVEHOME_V3_2_INTEGRACION/CODIGO_FUENTE/`; el repositorio saneado no permite recuperarlos desde GitHub.
-2. Leer EXCLUSIONES.json y seleccionar las entradas `in_current_package=true`. Cada ruta es relativa a la ra?z del proyecto. Copiar exclusivamente esos archivos desde la copia privada a las mismas rutas del checkout.
-3. Antes de utilizarlos, comparar el SHA256 de cada archivo con el manifest. Detenerse ante una diferencia o un archivo faltante; no sustituir im?genes autom?ticamente.
-4. Confirmar con `git check-ignore -- RUTA_DEL_RECURSO` que los recursos restaurados siguen ignorados. No usar `git add -f`, subir el archivo privado completo ni compartir el ZIP anterior que contiene esos activos.
-5. Proporcionar el keystore original por separado mediante `DRIVEHOME_DEBUG_KEYSTORE`, sin copiarlo al repositorio, y seguir docs/COMPILACION.md. La restauraci?n local no concede derechos de redistribuci?n ni garantiza por s? sola una compilaci?n reproducible.
+## Licencias y recursos futuros
 
-Las licencias MIT y atribuciones del c?digo reutilizado se conservan. La licencia del c?digo propio y las autorizaciones de los activos visuales siguen pendientes. Para una distribuci?n autocontenida futura habr? que acreditar esos derechos o preparar recursos alternativos expresamente autorizados, conservando la identidad A?F y validando los dise?os. Esa sustituci?n no forma parte de este respaldo inicial.
+Se conservan la licencia MIT y las atribuciones del código reutilizado. La licencia del código propio y la autorización de los activos visuales siguen pendientes; ver [avisos](THIRD_PARTY_NOTICES.md).
+
+Para una distribución autocontenida futura habrá que acreditar esos derechos o preparar recursos alternativos expresamente autorizados, conservando la identidad A–F y validando los diseños. Esa sustitución no forma parte de este respaldo. El repositorio sirve como fuente central de código y conocimiento; no es una release ni un APK instalable.

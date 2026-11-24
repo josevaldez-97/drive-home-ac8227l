@@ -44,12 +44,12 @@ El usuario informa que v3.2 funciona como launcher principal. La consulta actual
 4. Registrar versión, cambio, pruebas, evidencia y pendientes en AVANCES y CHANGELOG.
 5. Mantener paquete, certificado y preferencias. Instalar únicamente con autorización del APK concreto.
 
-## Consolidación documental actual
+## Consolidación y respaldo remoto
 
-No se ejecutó ADB ni se modificó la app durante esta consolidación. Las lecturas del 24/11/2026 son evidencia de la tarea anterior. Se preparó un commit local; no se hizo push. Las imágenes con derechos pendientes están excluidas de toda la historia candidata. La compilación desde GitHub requiere recuperar esos recursos privados y revisar las rutas Gradle.
+El 24/11/2026 se confirmó el push inicial de la historia saneada a `josevaldez-97/drive-home-ac8227l`, que continúa privado. Se verificaron `main` en `cfe9cb7daf7c657a85fecf5c906ac69279616dd1`, las tres etiquetas experimentales y la disponibilidad de los documentos maestros. El commit documental posterior registra ese resultado; no es una nueva versión funcional.
 
-## Base de conocimiento consolidada
+Se conservaron 71 informes históricos saneados, un inventario histórico de 115 paquetes y 29 componentes OEM. No constituyen una nueva lectura de aplicaciones instaladas. Esta operación no ejecutó ADB, instaló APK ni cambió código funcional.
 
-Se conservaron los 71 informes hist?ricos saneados y se extrajeron de registros existentes 115 paquetes y 29 componentes OEM. Los inventarios son hist?ricos, no una nueva lectura de apps instaladas. El c?digo funcional no cambi?. El historial original completo permanece en dos bundles privados verificados; la copia candidata conserva una historia saneada y su correspondencia de hashes.
+Los historiales originales completos permanecen en dos bundles privados verificados. La copia transferida conserva la historia saneada y su correspondencia de hashes. Los 71 recursos gráficos con derechos pendientes siguen excluidos también de los commits históricos; la recuperación local está documentada en README.
 
-Estado de entrega: commit local en main y tres etiquetas verificadas; no push y sin respaldo remoto de esta consolidaci?n. Quedan revisi?n del usuario, autorizaci?n nueva para subir, decisi?n de licencia propia, derechos de recursos y compilaci?n reproducible. La existencia del repositorio privado de destino no acredita que contenga estos archivos.
+Pendientes: licencia del código propio, derechos de recursos, compilación reproducible y pruebas funcionales indicadas arriba. El respaldo remoto de la copia saneada queda confirmado; los recursos y respaldos privados locales no forman parte de ese respaldo.
