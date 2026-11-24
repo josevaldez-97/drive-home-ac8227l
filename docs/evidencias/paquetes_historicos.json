@@ -1,0 +1,467 @@
+{
+  "source": "Existing PackageManager audit, 2026-10-22; no new ADB query",
+  "contains_only_package_names": true,
+  "not_current_installation_inventory": true,
+  "packages": [
+    {
+      "package": "android.auto_generated_rro__",
+      "historical_classification": "system"
+    },
+    {
+      "package": "android.ext.services",
+      "historical_classification": "system"
+    },
+    {
+      "package": "android.ext.shared",
+      "historical_classification": "system"
+    },
+    {
+      "package": "com.adobe.reader",
+      "historical_classification": "system"
+    },
+    {
+      "package": "com.android.bluetooth",
+      "historical_classification": "system"
+    },
+    {
+      "package": "com.android.bluetoothmidiservice",
+      "historical_classification": "system"
+    },
+    {
+      "package": "com.android.captiveportallogin",
+      "historical_classification": "system"
+    },
+    {
+      "package": "com.android.carrierconfig",
+      "historical_classification": "system"
+    },
+    {
+      "package": "com.android.certinstaller",
+      "historical_classification": "system"
+    },
+    {
+      "package": "com.android.chrome",
+      "historical_classification": "system"
+    },
+    {
+      "package": "com.android.companiondevicemanager",
+      "historical_classification": "system"
+    },
+    {
+      "package": "com.android.contacts",
+      "historical_classification": "system"
+    },
+    {
+      "package": "com.android.defcontainer",
+      "historical_classification": "system"
+    },
+    {
+      "package": "com.android.documentsui",
+      "historical_classification": "system"
+    },
+    {
+      "package": "com.android.externalstorage",
+      "historical_classification": "system"
+    },
+    {
+      "package": "com.android.htmlviewer",
+      "historical_classification": "system"
+    },
+    {
+      "package": "com.android.inputdevices",
+      "historical_classification": "system"
+    },
+    {
+      "package": "com.android.inputmethod.latin",
+      "historical_classification": "system"
+    },
+    {
+      "package": "com.android.keychain",
+      "historical_classification": "system"
+    },
+    {
+      "package": "com.android.launcher3",
+      "historical_classification": "system"
+    },
+    {
+      "package": "com.android.location.fused",
+      "historical_classification": "system"
+    },
+    {
+      "package": "com.android.managedprovisioning",
+      "historical_classification": "system"
+    },
+    {
+      "package": "com.android.mtp",
+      "historical_classification": "system"
+    },
+    {
+      "package": "com.android.packageinstaller",
+      "historical_classification": "system"
+    },
+    {
+      "package": "com.android.pacprocessor",
+      "historical_classification": "system"
+    },
+    {
+      "package": "com.android.phone",
+      "historical_classification": "system"
+    },
+    {
+      "package": "com.android.providers.applications",
+      "historical_classification": "system"
+    },
+    {
+      "package": "com.android.providers.blockednumber",
+      "historical_classification": "system"
+    },
+    {
+      "package": "com.android.providers.calendar",
+      "historical_classification": "system"
+    },
+    {
+      "package": "com.android.providers.contacts",
+      "historical_classification": "system"
+    },
+    {
+      "package": "com.android.providers.downloads",
+      "historical_classification": "system"
+    },
+    {
+      "package": "com.android.providers.downloads.ui",
+      "historical_classification": "system"
+    },
+    {
+      "package": "com.android.providers.media",
+      "historical_classification": "system"
+    },
+    {
+      "package": "com.android.providers.settings",
+      "historical_classification": "system"
+    },
+    {
+      "package": "com.android.providers.telephony",
+      "historical_classification": "system"
+    },
+    {
+      "package": "com.android.providers.userdictionary",
+      "historical_classification": "system"
+    },
+    {
+      "package": "com.android.provision",
+      "historical_classification": "system"
+    },
+    {
+      "package": "com.android.proxyhandler",
+      "historical_classification": "system"
+    },
+    {
+      "package": "com.android.settings",
+      "historical_classification": "system"
+    },
+    {
+      "package": "com.android.sharedstoragebackup",
+      "historical_classification": "system"
+    },
+    {
+      "package": "com.android.shell",
+      "historical_classification": "system"
+    },
+    {
+      "package": "com.android.smspush",
+      "historical_classification": "system"
+    },
+    {
+      "package": "com.android.soundrecorder",
+      "historical_classification": "system"
+    },
+    {
+      "package": "com.android.statementservice",
+      "historical_classification": "system"
+    },
+    {
+      "package": "com.android.storagemanager",
+      "historical_classification": "system"
+    },
+    {
+      "package": "com.android.systemui",
+      "historical_classification": "system"
+    },
+    {
+      "package": "com.android.systemui.theme.dark",
+      "historical_classification": "system"
+    },
+    {
+      "package": "com.android.vending",
+      "historical_classification": "system"
+    },
+    {
+      "package": "com.android.vpndialogs",
+      "historical_classification": "system"
+    },
+    {
+      "package": "com.android.wallpaper.livepicker",
+      "historical_classification": "system"
+    },
+    {
+      "package": "com.android.wallpaperbackup",
+      "historical_classification": "system"
+    },
+    {
+      "package": "com.android.wallpapercropper",
+      "historical_classification": "system"
+    },
+    {
+      "package": "com.android.wallpaperpicker",
+      "historical_classification": "system"
+    },
+    {
+      "package": "com.android.webview",
+      "historical_classification": "system"
+    },
+    {
+      "package": "com.autochips.android.atcLocationService",
+      "historical_classification": "system"
+    },
+    {
+      "package": "com.autochips.backcarapp",
+      "historical_classification": "system"
+    },
+    {
+      "package": "com.autochips.carplay",
+      "historical_classification": "system"
+    },
+    {
+      "package": "com.autochips.carplayapp",
+      "historical_classification": "system"
+    },
+    {
+      "package": "com.autochips.quickbootmanager",
+      "historical_classification": "system"
+    },
+    {
+      "package": "com.can.activity",
+      "historical_classification": "system"
+    },
+    {
+      "package": "com.google.android.apps.maps",
+      "historical_classification": "system"
+    },
+    {
+      "package": "com.google.android.ext.services",
+      "historical_classification": "system"
+    },
+    {
+      "package": "com.google.android.ext.shared",
+      "historical_classification": "system"
+    },
+    {
+      "package": "com.google.android.gms",
+      "historical_classification": "system"
+    },
+    {
+      "package": "com.google.android.gms.setup",
+      "historical_classification": "system"
+    },
+    {
+      "package": "com.google.android.gsf",
+      "historical_classification": "system"
+    },
+    {
+      "package": "com.google.android.projection.sink",
+      "historical_classification": "system"
+    },
+    {
+      "package": "com.google.android.youtube",
+      "historical_classification": "system"
+    },
+    {
+      "package": "com.jan.autotest",
+      "historical_classification": "system"
+    },
+    {
+      "package": "com.jancar.audiosettings",
+      "historical_classification": "system"
+    },
+    {
+      "package": "com.jancar.bluetooth",
+      "historical_classification": "system"
+    },
+    {
+      "package": "com.jancar.btservice",
+      "historical_classification": "system"
+    },
+    {
+      "package": "com.jancar.floatmenu",
+      "historical_classification": "system"
+    },
+    {
+      "package": "com.jancar.gallery",
+      "historical_classification": "system"
+    },
+    {
+      "package": "com.jancar.manual",
+      "historical_classification": "system"
+    },
+    {
+      "package": "com.jancar.monster",
+      "historical_classification": "system"
+    },
+    {
+      "package": "com.jancar.music",
+      "historical_classification": "system"
+    },
+    {
+      "package": "com.jancar.ota",
+      "historical_classification": "system"
+    },
+    {
+      "package": "com.jancar.radio",
+      "historical_classification": "system"
+    },
+    {
+      "package": "com.jancar.services",
+      "historical_classification": "system"
+    },
+    {
+      "package": "com.jancar.settings",
+      "historical_classification": "system"
+    },
+    {
+      "package": "com.jancar.steeringwheelkeys",
+      "historical_classification": "system"
+    },
+    {
+      "package": "com.jancar.tftdisplay",
+      "historical_classification": "system"
+    },
+    {
+      "package": "com.jancar.video",
+      "historical_classification": "system"
+    },
+    {
+      "package": "com.mediatek",
+      "historical_classification": "system"
+    },
+    {
+      "package": "com.mediatek.atci.service",
+      "historical_classification": "system"
+    },
+    {
+      "package": "com.mediatek.bluetooth.dtt",
+      "historical_classification": "system"
+    },
+    {
+      "package": "com.mediatek.calendarimporter",
+      "historical_classification": "system"
+    },
+    {
+      "package": "com.mediatek.connectivity",
+      "historical_classification": "system"
+    },
+    {
+      "package": "com.mediatek.engineermode",
+      "historical_classification": "system"
+    },
+    {
+      "package": "com.mediatek.filemanager",
+      "historical_classification": "system"
+    },
+    {
+      "package": "com.mediatek.gallery.op01",
+      "historical_classification": "system"
+    },
+    {
+      "package": "com.mediatek.mtklogger",
+      "historical_classification": "system"
+    },
+    {
+      "package": "com.mediatek.mtklogger.proxy",
+      "historical_classification": "system"
+    },
+    {
+      "package": "com.mediatek.op.phone.plugin",
+      "historical_classification": "system"
+    },
+    {
+      "package": "com.mediatek.op01.phone.plugin",
+      "historical_classification": "system"
+    },
+    {
+      "package": "com.mediatek.providers.settings.op01",
+      "historical_classification": "system"
+    },
+    {
+      "package": "com.mediatek.settings.op01",
+      "historical_classification": "system"
+    },
+    {
+      "package": "com.mediatek.settingslib.op01",
+      "historical_classification": "system"
+    },
+    {
+      "package": "com.mediatek.simprocessor",
+      "historical_classification": "system"
+    },
+    {
+      "package": "com.mediatek.systemui.op01",
+      "historical_classification": "system"
+    },
+    {
+      "package": "com.mediatek.ygps",
+      "historical_classification": "system"
+    },
+    {
+      "package": "net.easyconn",
+      "historical_classification": "system"
+    },
+    {
+      "package": "com.android.mgstv",
+      "historical_classification": "user"
+    },
+    {
+      "package": "com.dla.android",
+      "historical_classification": "user"
+    },
+    {
+      "package": "com.enzo.paulo",
+      "historical_classification": "user"
+    },
+    {
+      "package": "com.finalwire.aida64",
+      "historical_classification": "user"
+    },
+    {
+      "package": "com.google.android.apps.youtube.music",
+      "historical_classification": "user"
+    },
+    {
+      "package": "com.google.android.gm",
+      "historical_classification": "user"
+    },
+    {
+      "package": "com.google.android.verifier",
+      "historical_classification": "user"
+    },
+    {
+      "package": "com.kick.mobile",
+      "historical_classification": "user"
+    },
+    {
+      "package": "com.opera.mini.native",
+      "historical_classification": "user"
+    },
+    {
+      "package": "com.spotify.music",
+      "historical_classification": "user"
+    },
+    {
+      "package": "com.vidure.app",
+      "historical_classification": "user"
+    },
+    {
+      "package": "tv.twitch.android.app",
+      "historical_classification": "user"
+    }
+  ]
+}

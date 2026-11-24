@@ -38,7 +38,7 @@ Evidencia: [LEEME_V2_1.md](docs/historico/DRIVEHOME_V2_1_INTEGRACION_JANCAR/LEEM
 
 Sin paneles multimedia decorativos; personalización Guardar/Cancelar, C30 y accesos simples.
 
-La versión se verificó en fuentes/build.gradle y antecedentes; la ruta exacta de informe no se encontró. No se inventa un commit o fecha de lanzamiento.
+Evidencia: [DRIVEHOME_VALIDACION_V2_2.md](docs/historico/DRIVEHOME_V2_2_IMPLEMENTACION/DRIVEHOME_VALIDACION_V2_2.md).
 
 ## 2.2.1 — versionCode 8
 
