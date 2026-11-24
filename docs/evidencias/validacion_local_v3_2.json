@@ -1,0 +1,96 @@
+{
+  "date": "2026-10-27",
+  "package": "com.ac8227l.drivehome",
+  "versionName": "3.2.0-experimental",
+  "versionCode": 11,
+  "minSdk": 27,
+  "targetSdk": 27,
+  "APK_sha256": "7b1f5fc41d0e06e550936da4f85e06b8b0950ce7de464cdab8b924cb946ce9fb",
+  "APK_bytes": 2536522,
+  "certificate_sha256": "cbbb8d675628c975d3f775a897e4548761b6864b326f28f046e971c07c80d080",
+  "signature_matches_v31": true,
+  "total_tests": 75,
+  "failures": 0,
+  "lint_errors": 0,
+  "lint_warnings": 68,
+  "final_run_scope": "25 integration tests; 50 unchanged baseline regressions retained from full 75-test API27 run",
+  "suites": [
+    {
+      "name": "com.ac8227l.drivehome.EnvironmentTest",
+      "tests": "1",
+      "failures": "0",
+      "errors": "0",
+      "skipped": "0"
+    },
+    {
+      "name": "com.ac8227l.drivehome.GpsLifecycleTest",
+      "tests": "8",
+      "failures": "0",
+      "errors": "0",
+      "skipped": "0"
+    },
+    {
+      "name": "com.ac8227l.drivehome.GpsRenderTest",
+      "tests": "1",
+      "failures": "0",
+      "errors": "0",
+      "skipped": "0"
+    },
+    {
+      "name": "com.ac8227l.drivehome.HomeNativeV3Test",
+      "tests": "11",
+      "failures": "0",
+      "errors": "0",
+      "skipped": "0"
+    },
+    {
+      "name": "com.ac8227l.drivehome.NativeDrawerV31Test",
+      "tests": "11",
+      "failures": "0",
+      "errors": "0",
+      "skipped": "0"
+    },
+    {
+      "name": "com.ac8227l.drivehome.OemIntegrationTest",
+      "tests": "3",
+      "failures": "0",
+      "errors": "0",
+      "skipped": "0"
+    },
+    {
+      "name": "com.ac8227l.drivehome.OemIntegrationV32Test",
+      "tests": "25",
+      "failures": "0",
+      "errors": "0",
+      "skipped": "0"
+    },
+    {
+      "name": "com.ac8227l.drivehome.PreferencesDiagnosticTest",
+      "tests": "1",
+      "failures": "0",
+      "errors": "0",
+      "skipped": "0"
+    },
+    {
+      "name": "com.ac8227l.drivehome.SettingsV22Test",
+      "tests": "6",
+      "failures": "0",
+      "errors": "0",
+      "skipped": "0"
+    },
+    {
+      "name": "com.ac8227l.drivehome.TouchNavigationTest",
+      "tests": "5",
+      "failures": "0",
+      "errors": "0",
+      "skipped": "0"
+    },
+    {
+      "name": "com.ac8227l.drivehome.VisualAndBehaviorTest",
+      "tests": "3",
+      "failures": "0",
+      "errors": "0",
+      "skipped": "0"
+    }
+  ]
+}

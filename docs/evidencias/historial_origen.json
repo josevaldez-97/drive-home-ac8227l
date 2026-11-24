@@ -1,0 +1,34 @@
+[
+  {
+    "original_commit": "cc5b7ef48c473c26b9ab4468e9d78933f621edb8",
+    "sanitized_commit": "a703ebeb5d1f34581db38435bacefec04943d602",
+    "original_repository": "v3.1",
+    "message": "Preserve Drive Home 3.0 source baseline",
+    "original_parents": []
+  },
+  {
+    "original_commit": "46fe22eb8c92481f31ca11c459e133a3bbf9a4d6",
+    "sanitized_commit": "20e33198cc418c75688ba01cc1baee2500453dc6",
+    "original_repository": "v3.1",
+    "message": "Implement native recycled app drawer for Drive Home 3.1",
+    "original_parents": [
+      "cc5b7ef48c473c26b9ab4468e9d78933f621edb8"
+    ]
+  },
+  {
+    "original_commit": "4f43b148a00cde4748b66bf33c9a9f6c28c7e1c1",
+    "sanitized_commit": "1b963b101a4f19f61d1b334a17c05b5db1fbe237",
+    "original_repository": "v3.2",
+    "message": "Preserve stable v3.1 baseline",
+    "original_parents": []
+  },
+  {
+    "original_commit": "2cdfd50fe669603f35c2827975dd09320f7923a7",
+    "sanitized_commit": "7ab24637cba9ed734922201103c7a5e9da534315",
+    "original_repository": "v3.2",
+    "message": "Add isolated read-only Jancar integration and API27 regression tests",
+    "original_parents": [
+      "4f43b148a00cde4748b66bf33c9a9f6c28c7e1c1"
+    ]
+  }
+]

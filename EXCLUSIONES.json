@@ -1,0 +1,433 @@
+{
+  "date": "2026-11-24",
+  "files": [
+    {
+      "path": "app/src/main/res/drawable-nodpi/a_art_apps.jpg",
+      "reason": "Derechos de imagen/fondo/icono no acreditados; conservar solo localmente",
+      "sha256": "3edc5ba8783ae01767d4e91166085ac82955ee13a1ddcec42479a82ed066a1c2",
+      "in_current_package": true
+    },
+    {
+      "path": "app/src/main/res/drawable-nodpi/a_art_bluetooth.jpg",
+      "reason": "Derechos de imagen/fondo/icono no acreditados; conservar solo localmente",
+      "sha256": "7b325d5050c345733f7a459a37903774295dd80a29f2379329443062ee33691b",
+      "in_current_package": true
+    },
+    {
+      "path": "app/src/main/res/drawable-nodpi/a_art_music.jpg",
+      "reason": "Derechos de imagen/fondo/icono no acreditados; conservar solo localmente",
+      "sha256": "be4fa399d5b608464381e6b0fdb842e7043cb3f43448638ddf4ebf9d38e2b503",
+      "in_current_package": true
+    },
+    {
+      "path": "app/src/main/res/drawable-nodpi/a_art_navigation.jpg",
+      "reason": "Derechos de imagen/fondo/icono no acreditados; conservar solo localmente",
+      "sha256": "e7239a66ed1e1acbec2fd6bb3d92234f1d14c7dd756576cfbcde67c86d09fe81",
+      "in_current_package": true
+    },
+    {
+      "path": "app/src/main/res/drawable-nodpi/a_art_radio.jpg",
+      "reason": "Derechos de imagen/fondo/icono no acreditados; conservar solo localmente",
+      "sha256": "4fd70b16a2a1866e679168136edc7a49d17bf4e209ba738ce2fd5cb0936c1fe6",
+      "in_current_package": true
+    },
+    {
+      "path": "app/src/main/res/drawable-nodpi/a_art_youtube.jpg",
+      "reason": "Derechos de imagen/fondo/icono no acreditados; conservar solo localmente",
+      "sha256": "897426dde3112bf629b7ba2f0646b7e6f69d47be47d77be0a97169a61eb29034",
+      "in_current_package": true
+    },
+    {
+      "path": "app/src/main/res/drawable-nodpi/a_landscape.jpg",
+      "reason": "Derechos de imagen/fondo/icono no acreditados; conservar solo localmente",
+      "sha256": "7379ea1ae88ec7a7751e3cbbf2f70999d3c673e73ede5819f0eb2397d9d44f5d",
+      "in_current_package": true
+    },
+    {
+      "path": "app/src/main/res/drawable-nodpi/a_scene.jpg",
+      "reason": "Derechos de imagen/fondo/icono no acreditados; conservar solo localmente",
+      "sha256": "f82fc8a9b0574ae1170284972797de82b73e5d7a74cd2aa230ab8c569fca0c90",
+      "in_current_package": true
+    },
+    {
+      "path": "app/src/main/res/drawable-nodpi/b_art_apps.jpg",
+      "reason": "Derechos de imagen/fondo/icono no acreditados; conservar solo localmente",
+      "sha256": "c28a6668f65cbf4241bf730a9299a01accc1f37d0a9bd5327dca862acffbc101",
+      "in_current_package": true
+    },
+    {
+      "path": "app/src/main/res/drawable-nodpi/b_art_bluetooth.jpg",
+      "reason": "Derechos de imagen/fondo/icono no acreditados; conservar solo localmente",
+      "sha256": "a60ce3031ad6847842cb2510361421195ad8d5050dbcaf795bc5361c3adeb73e",
+      "in_current_package": true
+    },
+    {
+      "path": "app/src/main/res/drawable-nodpi/b_art_music.jpg",
+      "reason": "Derechos de imagen/fondo/icono no acreditados; conservar solo localmente",
+      "sha256": "44f2ea424530acaf5335d2bab5fee3ceaff38d3d20e2a4fdf8804b1269b89081",
+      "in_current_package": true
+    },
+    {
+      "path": "app/src/main/res/drawable-nodpi/b_art_navigation.jpg",
+      "reason": "Derechos de imagen/fondo/icono no acreditados; conservar solo localmente",
+      "sha256": "7f456622188fe125d9bbdf83dc48a1ed1b66168e07023e19459e7dbdd50365f1",
+      "in_current_package": true
+    },
+    {
+      "path": "app/src/main/res/drawable-nodpi/b_art_radio.jpg",
+      "reason": "Derechos de imagen/fondo/icono no acreditados; conservar solo localmente",
+      "sha256": "972ed4d37688e0a18ce4cbc180bb36c27984030a5f4eb6848eb7bcead9884b10",
+      "in_current_package": true
+    },
+    {
+      "path": "app/src/main/res/drawable-nodpi/b_art_youtube.jpg",
+      "reason": "Derechos de imagen/fondo/icono no acreditados; conservar solo localmente",
+      "sha256": "46a22746843f9f7a96737f59fed7c39ee1b96717e2f56ad7ac3bca1feb5ee2d9",
+      "in_current_package": true
+    },
+    {
+      "path": "app/src/main/res/drawable-nodpi/b_car.jpg",
+      "reason": "Derechos de imagen/fondo/icono no acreditados; conservar solo localmente",
+      "sha256": "ef54e90040fb0c96a03bcf2188e6201bfc691e8498dbb84b352030c440a174e4",
+      "in_current_package": true
+    },
+    {
+      "path": "app/src/main/res/drawable-nodpi/b_landscape.jpg",
+      "reason": "Derechos de imagen/fondo/icono no acreditados; conservar solo localmente",
+      "sha256": "4b274a1cebfa6373fefd11926735e9eb30042aebcea1af8dcaed18a0b5190f51",
+      "in_current_package": true
+    },
+    {
+      "path": "app/src/main/res/drawable-nodpi/c30_panorama.png",
+      "reason": "Derechos de imagen/fondo/icono no acreditados; conservar solo localmente",
+      "sha256": "72a5e3535847d5a9198fa5d033d95a2d999a8a76c04b77e12b7cd79147f95e84",
+      "in_current_package": true
+    },
+    {
+      "path": "app/src/main/res/drawable-nodpi/c_art_apps.jpg",
+      "reason": "Derechos de imagen/fondo/icono no acreditados; conservar solo localmente",
+      "sha256": "0c83ad71a070e4d7aaea1b27e5eab5e31c6e0b44f26d2be6b9679baede8a581d",
+      "in_current_package": true
+    },
+    {
+      "path": "app/src/main/res/drawable-nodpi/c_art_bluetooth.jpg",
+      "reason": "Derechos de imagen/fondo/icono no acreditados; conservar solo localmente",
+      "sha256": "ca6b169165afd7f20eb7438c97d18a8e1e8e2d760994b7dc5d3477943f33c1c1",
+      "in_current_package": true
+    },
+    {
+      "path": "app/src/main/res/drawable-nodpi/c_art_music.jpg",
+      "reason": "Derechos de imagen/fondo/icono no acreditados; conservar solo localmente",
+      "sha256": "83b2fef017fa0701b8780d14596c1c042bc61d573af0b00d29c23d7f3bf491d3",
+      "in_current_package": true
+    },
+    {
+      "path": "app/src/main/res/drawable-nodpi/c_art_navigation.jpg",
+      "reason": "Derechos de imagen/fondo/icono no acreditados; conservar solo localmente",
+      "sha256": "39b0d2165a7501a99f83487b094c30e90d388f25f492146bb54a5421b33cb71d",
+      "in_current_package": true
+    },
+    {
+      "path": "app/src/main/res/drawable-nodpi/c_art_radio.jpg",
+      "reason": "Derechos de imagen/fondo/icono no acreditados; conservar solo localmente",
+      "sha256": "52ed601ff7f3583ee2dc9f9ece7da028e2ad58d7e33cf4707d4b18f9e1f2d9a4",
+      "in_current_package": true
+    },
+    {
+      "path": "app/src/main/res/drawable-nodpi/c_art_youtube.jpg",
+      "reason": "Derechos de imagen/fondo/icono no acreditados; conservar solo localmente",
+      "sha256": "f27c3cfdd2c2e38d791e1bdfc1d21471ee5ab7952fc62e73a55ed310664a5d4c",
+      "in_current_package": true
+    },
+    {
+      "path": "app/src/main/res/drawable-nodpi/c_landscape.jpg",
+      "reason": "Derechos de imagen/fondo/icono no acreditados; conservar solo localmente",
+      "sha256": "95235eac07200f4f2ffb70c998c3da3bc6fb8f73345ff715cbf6991dcfc7d09e",
+      "in_current_package": true
+    },
+    {
+      "path": "app/src/main/res/drawable-nodpi/d_art_apps.jpg",
+      "reason": "Derechos de imagen/fondo/icono no acreditados; conservar solo localmente",
+      "sha256": "ad888de8ebfcc57db9a6a134bd81c576ef1500c4782814943909bf19874dfc6d",
+      "in_current_package": true
+    },
+    {
+      "path": "app/src/main/res/drawable-nodpi/d_art_bluetooth.jpg",
+      "reason": "Derechos de imagen/fondo/icono no acreditados; conservar solo localmente",
+      "sha256": "8afc548803e249b5fca0533f4dca9e09567b7bff635a356b3864fcfa88695cd8",
+      "in_current_package": true
+    },
+    {
+      "path": "app/src/main/res/drawable-nodpi/d_art_music.jpg",
+      "reason": "Derechos de imagen/fondo/icono no acreditados; conservar solo localmente",
+      "sha256": "f81dca83f89e3f546718f67a9dbff0d63c3747b9103cedc3f11b889152b1c23b",
+      "in_current_package": true
+    },
+    {
+      "path": "app/src/main/res/drawable-nodpi/d_art_navigation.jpg",
+      "reason": "Derechos de imagen/fondo/icono no acreditados; conservar solo localmente",
+      "sha256": "b6cd701e40dd069e8ddfa3fe84f6ab557d7d8ac9a1ae1ae7fef58d86f8567ada",
+      "in_current_package": true
+    },
+    {
+      "path": "app/src/main/res/drawable-nodpi/d_art_radio.jpg",
+      "reason": "Derechos de imagen/fondo/icono no acreditados; conservar solo localmente",
+      "sha256": "7b4e461e7df2190a974f3acfca753030b4f64b28a0dc522a7971357550fb3053",
+      "in_current_package": true
+    },
+    {
+      "path": "app/src/main/res/drawable-nodpi/d_art_youtube.jpg",
+      "reason": "Derechos de imagen/fondo/icono no acreditados; conservar solo localmente",
+      "sha256": "c8450d1c32fcf6a846a335af3d27b776fea5564655df867f93b6d407101e0161",
+      "in_current_package": true
+    },
+    {
+      "path": "app/src/main/res/drawable-nodpi/d_car.jpg",
+      "reason": "Derechos de imagen/fondo/icono no acreditados; conservar solo localmente",
+      "sha256": "c52360c89c7bec8dab9fa88bd3cfe921c880aaaef6e888f3c7b36f86d42f4d44",
+      "in_current_package": true
+    },
+    {
+      "path": "app/src/main/res/drawable-nodpi/d_landscape.jpg",
+      "reason": "Derechos de imagen/fondo/icono no acreditados; conservar solo localmente",
+      "sha256": "042cef5e6e472822ab76fbe64f620bea71b033487ef10fae28759d1846be1deb",
+      "in_current_package": true
+    },
+    {
+      "path": "app/src/main/res/drawable-nodpi/d_scene.jpg",
+      "reason": "Derechos de imagen/fondo/icono no acreditados; conservar solo localmente",
+      "sha256": "69ee6874d614105c9c4f9edb9859586b7b74db0d4685443962ab83d718c1dcd6",
+      "in_current_package": true
+    },
+    {
+      "path": "app/src/main/res/drawable-nodpi/e_apps_bg.jpg",
+      "reason": "Derechos de imagen/fondo/icono no acreditados; conservar solo localmente",
+      "sha256": "5ee08c4fe5030e752128144cf64a494932ca94e80181694c145553af865afd12",
+      "in_current_package": true
+    },
+    {
+      "path": "app/src/main/res/drawable-nodpi/e_art_apps.jpg",
+      "reason": "Derechos de imagen/fondo/icono no acreditados; conservar solo localmente",
+      "sha256": "c2340ceda3d44c75b99deadc37ce19d0423a6ac10d35f79aecf0f65eaeb89018",
+      "in_current_package": true
+    },
+    {
+      "path": "app/src/main/res/drawable-nodpi/e_art_bluetooth.jpg",
+      "reason": "Derechos de imagen/fondo/icono no acreditados; conservar solo localmente",
+      "sha256": "78fe60b8f0e5fec249fe10969a247323ba11b927df6ba355cf9f08e3caa9f6e8",
+      "in_current_package": true
+    },
+    {
+      "path": "app/src/main/res/drawable-nodpi/e_art_music.jpg",
+      "reason": "Derechos de imagen/fondo/icono no acreditados; conservar solo localmente",
+      "sha256": "5424f71f7318ae8a0f30e146c8562883efa3db661cdf48728bec85f3ad6aaaa4",
+      "in_current_package": true
+    },
+    {
+      "path": "app/src/main/res/drawable-nodpi/e_art_navigation.jpg",
+      "reason": "Derechos de imagen/fondo/icono no acreditados; conservar solo localmente",
+      "sha256": "e95c2dc8fcd3b36479f338939334afbcae71cce5328ce367581406d4f9bcfcf9",
+      "in_current_package": true
+    },
+    {
+      "path": "app/src/main/res/drawable-nodpi/e_art_radio.jpg",
+      "reason": "Derechos de imagen/fondo/icono no acreditados; conservar solo localmente",
+      "sha256": "337821339e8e3468ba2b7c9c2a80dca167dabed841c25b9ca7bbed45dbe30ffa",
+      "in_current_package": true
+    },
+    {
+      "path": "app/src/main/res/drawable-nodpi/e_art_youtube.jpg",
+      "reason": "Derechos de imagen/fondo/icono no acreditados; conservar solo localmente",
+      "sha256": "5f053a54b0a7cce2ad964b0813249e84d4b35a19e70b855acfdb5918ef6b9adc",
+      "in_current_package": true
+    },
+    {
+      "path": "app/src/main/res/drawable-nodpi/e_car.jpg",
+      "reason": "Derechos de imagen/fondo/icono no acreditados; conservar solo localmente",
+      "sha256": "67816aafab3907dfb808a281f95cd8c0994de81e36b4aef28dd9dfa6ababccb6",
+      "in_current_package": true
+    },
+    {
+      "path": "app/src/main/res/drawable-nodpi/e_landscape.jpg",
+      "reason": "Derechos de imagen/fondo/icono no acreditados; conservar solo localmente",
+      "sha256": "f089d7d43f813b9c267c552391febb41137e142f3248b153dd0841b84d348023",
+      "in_current_package": true
+    },
+    {
+      "path": "app/src/main/res/drawable-nodpi/e_scene.jpg",
+      "reason": "Derechos de imagen/fondo/icono no acreditados; conservar solo localmente",
+      "sha256": "3775faabd751e2809032e358547e95994cad3fd49d07f1fa943c043c3ee5ca53",
+      "in_current_package": true
+    },
+    {
+      "path": "app/src/main/res/drawable-nodpi/f_art_apps.jpg",
+      "reason": "Derechos de imagen/fondo/icono no acreditados; conservar solo localmente",
+      "sha256": "ad52721a14f40365a6c81a30782ac4a152f7f6fd454a381b84241b3680ef7f8b",
+      "in_current_package": true
+    },
+    {
+      "path": "app/src/main/res/drawable-nodpi/f_art_bluetooth.jpg",
+      "reason": "Derechos de imagen/fondo/icono no acreditados; conservar solo localmente",
+      "sha256": "86c18418421b8e568323134ddc692c6ee8341bc85a3fd1cf4e51c20d258ac2e5",
+      "in_current_package": true
+    },
+    {
+      "path": "app/src/main/res/drawable-nodpi/f_art_music.jpg",
+      "reason": "Derechos de imagen/fondo/icono no acreditados; conservar solo localmente",
+      "sha256": "dcd64fdb19f667d11fcde79a78bccef0621e78d0972d07d63aa9332a12a448db",
+      "in_current_package": true
+    },
+    {
+      "path": "app/src/main/res/drawable-nodpi/f_art_navigation.jpg",
+      "reason": "Derechos de imagen/fondo/icono no acreditados; conservar solo localmente",
+      "sha256": "a048e6c05d868d332fdc43d48785d92be691c81b1c38593dcbdf0cc9376b6ce3",
+      "in_current_package": true
+    },
+    {
+      "path": "app/src/main/res/drawable-nodpi/f_art_radio.jpg",
+      "reason": "Derechos de imagen/fondo/icono no acreditados; conservar solo localmente",
+      "sha256": "9c06564c87c470a10f70fb7b63df8edde348f4b2a7950fa92ce52ddd99329666",
+      "in_current_package": true
+    },
+    {
+      "path": "app/src/main/res/drawable-nodpi/f_art_youtube.jpg",
+      "reason": "Derechos de imagen/fondo/icono no acreditados; conservar solo localmente",
+      "sha256": "bf8a6a2579676411f8b4bc353756ef0d2c15e6ff214d74c5e07e59176cb17fa4",
+      "in_current_package": true
+    },
+    {
+      "path": "app/src/main/res/drawable-nodpi/f_car.jpg",
+      "reason": "Derechos de imagen/fondo/icono no acreditados; conservar solo localmente",
+      "sha256": "f229b043275e2fdfabcd7dae282de1d431bd2e7bcb763b0af6d82e0beb4a4216",
+      "in_current_package": true
+    },
+    {
+      "path": "app/src/main/res/drawable-nodpi/f_landscape.jpg",
+      "reason": "Derechos de imagen/fondo/icono no acreditados; conservar solo localmente",
+      "sha256": "fbee38271b8ab27e0a5153a05d26aab9016a43e6e3dd3ab516c4530d1119e18f",
+      "in_current_package": true
+    },
+    {
+      "path": "app/src/main/res/drawable-nodpi/f_scene.jpg",
+      "reason": "Derechos de imagen/fondo/icono no acreditados; conservar solo localmente",
+      "sha256": "713d803232986428572f2f5d2c2f3b076dad9f591134bd0e5eb74af8232abb92",
+      "in_current_package": true
+    },
+    {
+      "path": "app/src/test/resources/icons/com.adobe.reader.png",
+      "reason": "Derechos de imagen/fondo/icono no acreditados; conservar solo localmente",
+      "sha256": "d392a4a58f2a041ada34742a2ab3194b1af2b739efb3b952821410a1db556bd6",
+      "in_current_package": true
+    },
+    {
+      "path": "app/src/test/resources/icons/com.android.chrome.png",
+      "reason": "Derechos de imagen/fondo/icono no acreditados; conservar solo localmente",
+      "sha256": "fdb390dc96133058abe48c335149a63daadda300fc2a780e05b9d6ef801c135d",
+      "in_current_package": true
+    },
+    {
+      "path": "app/src/test/resources/icons/com.android.contacts.png",
+      "reason": "Derechos de imagen/fondo/icono no acreditados; conservar solo localmente",
+      "sha256": "dd2968652b6cee090b483493ded1929b869b983b2e23a65875846d47c3d23d81",
+      "in_current_package": true
+    },
+    {
+      "path": "app/src/test/resources/icons/com.android.launcher3.png",
+      "reason": "Derechos de imagen/fondo/icono no acreditados; conservar solo localmente",
+      "sha256": "ed3fa8ebecfa81e0334e8f5ce32e583fe304569a4133a15cf7415fe739ba298d",
+      "in_current_package": true
+    },
+    {
+      "path": "app/src/test/resources/icons/com.android.settings.png",
+      "reason": "Derechos de imagen/fondo/icono no acreditados; conservar solo localmente",
+      "sha256": "b39cecc5d7f6eeec5383cd6a70a149e31076672b5f28beccdcc985ce460252c7",
+      "in_current_package": true
+    },
+    {
+      "path": "app/src/test/resources/icons/com.android.soundrecorder.png",
+      "reason": "Derechos de imagen/fondo/icono no acreditados; conservar solo localmente",
+      "sha256": "479a6431037f47f645c40e061af9e7ec40f3e98e80e83a4819ab65acd79da051",
+      "in_current_package": true
+    },
+    {
+      "path": "app/src/test/resources/icons/com.android.vending.png",
+      "reason": "Derechos de imagen/fondo/icono no acreditados; conservar solo localmente",
+      "sha256": "023eef3289cb7d6fd675b5b87bc4ad935d2a06b3b1c0c18d659bda30ef3279ff",
+      "in_current_package": true
+    },
+    {
+      "path": "app/src/test/resources/icons/com.google.android.apps.maps.png",
+      "reason": "Derechos de imagen/fondo/icono no acreditados; conservar solo localmente",
+      "sha256": "a60bdff2511c7cdb924bd64d5ae6c6527394add5b111c23878b94a5dad8ac769",
+      "in_current_package": true
+    },
+    {
+      "path": "app/src/test/resources/icons/com.google.android.gm.png",
+      "reason": "Derechos de imagen/fondo/icono no acreditados; conservar solo localmente",
+      "sha256": "95cb9dd24ae4f196201669d58cde5417b781e5d6376628055dd4382f6a23a105",
+      "in_current_package": true
+    },
+    {
+      "path": "app/src/test/resources/icons/com.jancar.audiosettings.png",
+      "reason": "Derechos de imagen/fondo/icono no acreditados; conservar solo localmente",
+      "sha256": "83703a671f8760c11db001859b2b0ca74baff76b27c9cd767ceb55d993c0a431",
+      "in_current_package": true
+    },
+    {
+      "path": "app/src/test/resources/icons/com.jancar.bluetooth.png",
+      "reason": "Derechos de imagen/fondo/icono no acreditados; conservar solo localmente",
+      "sha256": "6989c9a1859dc274619bbd43807dba59e634c72c3181d1f352e35584c9207297",
+      "in_current_package": true
+    },
+    {
+      "path": "app/src/test/resources/icons/com.jancar.gallery.png",
+      "reason": "Derechos de imagen/fondo/icono no acreditados; conservar solo localmente",
+      "sha256": "4e91439fa00e03bf3a37bb5b84694d806261461d5cffc819f19ffda30f1adb9c",
+      "in_current_package": true
+    },
+    {
+      "path": "app/src/test/resources/icons/com.jancar.music.png",
+      "reason": "Derechos de imagen/fondo/icono no acreditados; conservar solo localmente",
+      "sha256": "dd84e12262b74f5a0c076413aa411c050971b10360e578fd171ffb46aa7cd186",
+      "in_current_package": true
+    },
+    {
+      "path": "app/src/test/resources/icons/com.jancar.radio.png",
+      "reason": "Derechos de imagen/fondo/icono no acreditados; conservar solo localmente",
+      "sha256": "224548dd5628647ec9a5b307c022d9f4a5d9387a28ae84418fa64f1cedcf7e7d",
+      "in_current_package": true
+    },
+    {
+      "path": "app/src/test/resources/icons/com.jancar.settings.png",
+      "reason": "Derechos de imagen/fondo/icono no acreditados; conservar solo localmente",
+      "sha256": "ed395e76a4955157114ba79011d582f86f42b85b44da41946b061c9a175e6807",
+      "in_current_package": true
+    },
+    {
+      "path": "app/src/test/resources/icons/com.kick.mobile.png",
+      "reason": "Derechos de imagen/fondo/icono no acreditados; conservar solo localmente",
+      "sha256": "ab6994eaf16d11e287dd199b6ee18f79ab1be242fc9e23059b745f08ba26fdd9",
+      "in_current_package": true
+    },
+    {
+      "path": "app/src/test/resources/icons/com.mediatek.filemanager.png",
+      "reason": "Derechos de imagen/fondo/icono no acreditados; conservar solo localmente",
+      "sha256": "78f31ae5a8e79cffe6e7e574505ec34b0d2a9237f8cadd7a294aeb7f860ee46a",
+      "in_current_package": true
+    },
+    {
+      "path": "app/src/test/resources/icons/fr.neamar.kiss.png",
+      "reason": "Derechos de imagen/fondo/icono no acreditados; conservar solo localmente",
+      "sha256": "f87f7c85a1a58f80a6098447d89855b7064a38bd94920b67e40867b1c487f1d3",
+      "in_current_package": true
+    },
+    {
+      "path": "app/src/test/resources/icons/net.easyconn.png",
+      "reason": "Derechos de imagen/fondo/icono no acreditados; conservar solo localmente",
+      "sha256": "0baabd9a1eb42038f98ff88053c748dc4fcea9e8a0f1e38ce1b551fb350badd1",
+      "in_current_package": true
+    }
+  ],
+  "originals_preserved_locally": true,
+  "private_git_backups_outside_repository": true
+}
