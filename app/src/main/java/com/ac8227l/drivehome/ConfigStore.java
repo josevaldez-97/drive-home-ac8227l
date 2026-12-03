@@ -6,8 +6,8 @@ import java.util.*;
 
 /** Keeps the v1.1 preference file and target associations. */
 final class ConfigStore {
- static final String[] THEMES={"carplay","dashboard","classic","premium","digital","night"};
- static final String[] NAMES={"A · CarPlay","B · Dashboard","C · Paginado","D · C30 Premium","E · C30 Digital","F · C30 Night"};
+ static final String[] THEMES={"carplay","dashboard","classic","premium","digital","night","media_center"};
+ static final String[] NAMES={"A · CarPlay","B · Dashboard","C · Paginado","D · C30 Premium","E · C30 Digital","F · C30 Night","G · Media Center"};
  static final class Draft {
   int theme;String wallpaper;final Map<String,String> targets=new LinkedHashMap<>();private final JSONObject original;
   Draft(String value){

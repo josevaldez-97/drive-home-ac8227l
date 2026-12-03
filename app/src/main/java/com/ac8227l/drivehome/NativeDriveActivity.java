@@ -57,13 +57,13 @@ public class NativeDriveActivity extends Activity {
   root.getViewTreeObserver().addOnDrawListener(()->{if(firstDrawMs==0&&ready)firstDrawMs=SystemClock.elapsedRealtime()-createdAt;});
   if(b!=null&&b.containsKey("draft_v22")){draft=new ConfigStore.Draft(b.getString("draft_v22"));settingsTab=b.getInt("settings_tab",0);screen=2;pendingWallpaper=b.getString("pending_wallpaper");}
  }
- private void refreshApps(){apps.load(rows->{if(!fixtureMode){inventory=rows;if(screen==1){if(pageHost!=null)filterApps(false);else showApps();}}});}
+ private void refreshApps(){apps.load(rows->{if(!fixtureMode){inventory=rows;if(screen==1){if(pageHost!=null)filterApps(false);else showApps();}else if(screen==0&&theme==6){drawGShortcuts();updateG();}}});}
  @Override protected void onStart(){super.onStart();if(!packagesWatching){IntentFilter f=new IntentFilter();f.addAction(Intent.ACTION_PACKAGE_ADDED);f.addAction(Intent.ACTION_PACKAGE_REMOVED);f.addAction(Intent.ACTION_PACKAGE_CHANGED);f.addAction(Intent.ACTION_PACKAGE_REPLACED);f.addDataScheme("package");registerReceiver(packageChanges,f);packagesWatching=true;}refreshApps();}
  @Override protected void onStop(){if(packagesWatching){unregisterReceiver(packageChanges);packagesWatching=false;}super.onStop();}
  @Override protected void onNewIntent(Intent intent){super.onNewIntent(intent);setIntent(intent);if(HomeController.isHomeIntent(intent))homeEntry=true;if(HomeController.isEntry(intent)){diagnostics.close();mediaPanel.close();dismissTransientDialog();if(screen==2)cancelSettings();else home();}}
  @Override protected void onResume(){super.onResume();resumed=true;oem.onHostResumed();diagnostics.onResume();mediaPanel.resume();gps.resume();ui.removeCallbacks(tick);ui.post(tick);if(screen==1)refreshApps();if(root!=null){root.requestLayout();root.postInvalidate();}}
  @Override protected void onPause(){oem.onHostPaused();diagnostics.onPause();mediaPanel.pause();resumed=false;ui.removeCallbacks(tick);gps.pause();super.onPause();}
- @Override protected void onDestroy(){diagnostics.close();mediaPanel.close();dismissTransientDialog();if(drawer!=null)drawer.dispose();ui.removeCallbacksAndMessages(null);root.removeCallbacks(renderLater);gps.pause();apps.close();wallpapers.close();art.clear();super.onDestroy();}
+ @Override protected void onDestroy(){diagnostics.close();mediaPanel.close();dismissTransientDialog();if(drawer!=null)drawer.dispose();ui.removeCallbacksAndMessages(null);root.removeCallbacks(renderLater);gps.close();apps.close();wallpapers.close();art.clear();super.onDestroy();}
  @Override public void onRequestPermissionsResult(int c,String[] p,int[] r){super.onRequestPermissionsResult(c,p,r);if(c==41)gps.permissionResult(r.length>0&&r[0]==android.content.pm.PackageManager.PERMISSION_GRANTED);}
  @Override public void onBackPressed(){switch(HomeController.back(screen,homeEntry||isDefaultHome())){case CANCEL_SETTINGS:cancelSettings();break;case HOME:home();break;case JANCAR:openTarget("jancar");break;case STAY:break;}}
  @Override protected void onSaveInstanceState(Bundle state){super.onSaveInstanceState(state);state.putBoolean("home_entry_v3",homeEntry);if(draft!=null){state.putString("draft_v22",draft.encode());state.putInt("settings_tab",settingsTab);state.putString("pending_wallpaper",pendingWallpaper);}}
@@ -95,22 +95,23 @@ public class NativeDriveActivity extends Activity {
  private ImageView image(String name,float x,float y,float w,float h,boolean cover){ImageView v=new ImageView(this);v.setImageBitmap(bitmap(name));v.setScaleType(cover?ImageView.ScaleType.CENTER_CROP:ImageView.ScaleType.FIT_CENTER);return place(root,v,x,y,w,h);}
  private String letter(){return String.valueOf((char)('a'+theme));}
  private void begin(int to){
+  mediaPanel.setHomeVisible(false,null);gShortcuts=null;gArtwork=null;gTitle=null;
   android.view.inputmethod.InputMethodManager keyboard=(android.view.inputmethod.InputMethodManager)getSystemService(Context.INPUT_METHOD_SERVICE);
   if(keyboard!=null&&root.getWindowToken()!=null)keyboard.hideSoftInputFromWindow(root.getWindowToken(),0);
   if(drawer!=null){drawer.dispose();drawer=null;drawerAdapter=null;}navigationEpoch++;root.cancelPendingInputEvents();screen=to;transitionUntil=SystemClock.uptimeMillis()+350;root.removeAllViews();clocks.clear();dates.clear();gpsNumbers.clear();gpsLabels.clear();adminGps=null;pageHost=null;
   root.setBackground(new GradientDrawable(GradientDrawable.Orientation.TL_BR,new int[]{0xff09223b,0xff02070f,0xff081a2c}));
   Bitmap backdrop=wallpaperBitmap(config.wallpaper());
   if(backdrop!=null){ImageView bg=new ImageView(this);bg.setImageBitmap(backdrop);bg.setScaleType(ImageView.ScaleType.CENTER_CROP);
-   int[] shifts={-105,-20,-30,-12,-20,-15};boolean panorama="theme".equals(config.wallpaper());
+   int[] shifts={-105,-20,-30,-12,-20,-15,0};boolean panorama="theme".equals(config.wallpaper());
    place(root,bg,0,panorama?shifts[theme]*600f/534f:0,1024,panorama?576f*600f/534f:600);
-   View tint=new View(this);tint.setBackgroundColor(theme==5?0x46030f1e:0x1e030f1e);place(root,tint,0,0,1024,600);
+   View tint=new View(this);tint.setBackgroundColor(theme==6?0x99030f1e:theme==5?0x46030f1e:0x1e030f1e);place(root,tint,0,0,1024,600);
   }
 
  }
  private void render(){if(screen==1)showApps();else if(screen==2)drawSettings();else home();}
  void home(){
   begin(0);art.keySet().removeIf(k->!k.startsWith(letter()+"_")&&!k.equals("c30_panorama")&&!k.equals(config.wallpaper()));
-  if(theme==0)homeA();else if(theme==1)homeB();else if(theme==2)homeC();else homeCar();
+  if(theme==0)homeA();else if(theme==1)homeB();else if(theme==2)homeC();else if(theme==6)homeG();else homeCar();
   updateClock();updateGps();
  }
  private void header(){
@@ -172,6 +173,45 @@ public class NativeDriveActivity extends Activity {
   else{clock(664,61,355,195,84,false);grid(104,455,903,132,6);}
  }
  private void updateClock(){Date now=new Date();String t=new SimpleDateFormat("HH:mm",Locale.getDefault()).format(now),d=new SimpleDateFormat("EEE, d MMM yyyy",new Locale("es")).format(now);for(TextView v:clocks)v.setText(t);for(TextView v:dates)v.setText(d);}
+ private ImageView gArtwork;private TextView gTitle,gArtist,gState,gSource,gProgressText,gPrevious,gPlay,gNext;private ProgressBar gProgress;private FrameLayout gShortcuts;private MediaState gSnapshot=MediaState.empty("Sin sesión");
+ private void homeG(){
+  header();text("SESIONES ANDROID · ACCESO OPCIONAL",12,28,50,660,22).setTextColor(0xffa5bccb);
+  String[] sources={"Música","Radio FM","Bluetooth"},packages={"com.jancar.music","com.jancar.radio","com.jancar.bluetooth"},keys={"music","radio","bluetooth"};
+  for(int i=0;i<3;i++){final int n=i;button(sources[i],"g-source:"+keys[i],24+i*171,78,160,48,()->{if(!mediaPanel.selectSource(packages[n]))openTarget(keys[n]);});}
+  button("Otras apps…","g-source:other",537,78,175,48,this::chooseGApp);
+  FrameLayout card=new FrameLayout(this);card.setBackground(panel(0xf00a1928,0xff244258,24));place(root,card,24,140,688,329);
+  gArtwork=place(root,new ImageView(this),42,160,216,218);gArtwork.setScaleType(ImageView.ScaleType.FIT_CENTER);gArtwork.setBackground(panel(0xff13283a,0xff25485f,18));gArtwork.setContentDescription("Carátula publicada por la sesión");gArtwork.setTag("g-artwork");
+  gSource=text("",13,280,158,405,25);gSource.setTextColor(0xff66d3f5);gSource.setTag("g-source");
+  gTitle=text("",28,280,191,405,68);gTitle.setTypeface(Typeface.DEFAULT,Typeface.BOLD);gTitle.setTag("g-title");
+  gArtist=text("",18,280,266,405,30);gArtist.setTextColor(0xffb0c5d5);gArtist.setTag("g-artist");
+  gProgress=place(root,new ProgressBar(this,null,android.R.attr.progressBarStyleHorizontal),280,313,405,8);gProgress.setMax(1000);gProgress.setTag("g-progress");
+  gProgressText=text("",12,280,326,405,25);gProgressText.setTextColor(0xffa5bccb);
+  gPrevious=button("Anterior","g-previous",280,368,112,64,()->sendG(android.media.session.PlaybackState.ACTION_SKIP_TO_PREVIOUS));
+  gPlay=button("Reproducir","g-play",404,359,157,80,()->sendG(gSnapshot.playback==android.media.session.PlaybackState.STATE_PLAYING?android.media.session.PlaybackState.ACTION_PAUSE:android.media.session.PlaybackState.ACTION_PLAY));
+  gNext=button("Siguiente","g-next",573,368,112,64,()->sendG(android.media.session.PlaybackState.ACTION_SKIP_TO_NEXT));
+  gState=text("",13,42,390,216,60);gState.setTag("g-state");
+  gps(738,78,262,290);button("Navegación","g-navigation",738,386,262,64,()->openTarget("navigation"));
+  text("FAVORITOS / ACCESOS CONFIGURADOS",12,28,478,700,22).setTextColor(0xffa5bccb);
+  gShortcuts=place(root,new FrameLayout(this),24,509,976,74);drawGShortcuts();
+  mediaPanel.setHomeVisible(true,this::updateG);updateG();
+ }
+ private void updateG(){if(screen!=0||theme!=6||gTitle==null)return;MediaState state=mediaPanel.state();gSnapshot=state;
+  gSource.setText(state.source==null?"SIN SESIÓN SELECCIONADA":mediaSourceName(state.source));gTitle.setText(state.title==null||state.title.trim().isEmpty()?"Sin título publicado":state.title);gArtist.setText(state.artist==null||state.artist.trim().isEmpty()?"Artista no publicado":state.artist);gArtwork.setImageBitmap(state.artwork);
+  gState.setText(state.token==null?"Sin sesión compatible":state.playback==3?"Reproduciendo":state.playback==2?"Pausado":"Estado no publicado o detenido");
+  boolean progress=state.duration>0&&state.position>=0;gProgress.setVisibility(progress?View.VISIBLE:View.INVISIBLE);gProgress.setProgress(progress?(int)Math.min(1000,Math.max(0,state.position/(double)state.duration*1000)):0);gProgressText.setText(progress?formatMediaTime(state.position)+" / "+formatMediaTime(state.duration)+" · posición publicada":"Progreso no publicado");
+  long toggle=state.playback==3?android.media.session.PlaybackState.ACTION_PAUSE:android.media.session.PlaybackState.ACTION_PLAY;boolean enabled=mediaPanel.media.controlsEnabled();gPlay.setText(toggle==2?"Pausar":"Reproducir");gPlay.setEnabled(enabled&&state.supports(toggle));gPrevious.setEnabled(enabled&&state.supports(16));gNext.setEnabled(enabled&&state.supports(32));for(TextView control:new TextView[]{gPlay,gPrevious,gNext})control.setAlpha(control.isEnabled()?1f:.35f);
+ }
+ private String mediaSourceName(String source){for(AppRepository.Entry entry:inventory)if(entry.pkg.equals(source))return entry.label;return AppRepository.displayLabel(source,source);}
+ private static String formatMediaTime(long millis){long seconds=millis/1000;return String.format(Locale.ROOT,"%d:%02d",seconds/60,seconds%60);}
+ private void sendG(long action){if(!mediaPanel.send(action,gSnapshot))Toast.makeText(this,"Acción no disponible",Toast.LENGTH_SHORT).show();updateG();}
+ private void chooseGApp(){
+  List<AppRepository.Entry> entries=new ArrayList<>();for(AppRepository.Entry e:inventory)if((e.label+" "+e.pkg).toLowerCase(Locale.ROOT).matches(".*(music|música|radio|video|spotify|player|bluetooth|youtube|podcast).*"))entries.add(e);
+  List<String> names=new ArrayList<>();names.add("Ver sesiones Android disponibles");for(AppRepository.Entry e:entries)names.add(e.label);final int epoch=navigationEpoch;
+  activeDialog=new AlertDialog.Builder(this).setTitle("Aplicación multimedia").setItems(names.toArray(new String[0]),(d,n)->{if(!resumed||screen!=0||theme!=6||epoch!=navigationEpoch)return;if(n==0)mediaPanel.open();else{AppRepository.Entry e=entries.get(n-1);if(!mediaPanel.selectSource(e.pkg))openEntry(e);}}).setNegativeButton("Cancelar",null).show();
+ }
+ private void drawGShortcuts(){if(gShortcuts==null||screen!=0||theme!=6)return;gShortcuts.removeAllViews();List<AppRepository.Entry> chosen=new ArrayList<>();for(AppRepository.Entry e:inventory)if(favorites.contains(e.id())&&chosen.size()<4)chosen.add(e);
+  String[] keys={"music","radio","bluetooth","navigation"};for(int i=0;i<6;i++){final int n=i;AppRepository.Entry entry=i<chosen.size()?chosen.get(i):null;String caption=i==4?"Aplicaciones":i==5?"Ajustes":entry==null?simpleName(keys[i]):entry.label;FrameLayout cell=new FrameLayout(this);cell.setBackground(panel(0xe013283a,0xff31526a,16));cell.setTag("g-shortcut:"+i);cell.setContentDescription(caption);cell.setFocusable(true);cell.setClickable(true);TextView title=label(caption,16,Color.WHITE);title.setGravity(Gravity.CENTER);cell.addView(title,new FrameLayout.LayoutParams(-1,-1));if(entry!=null){ImageView icon=new ImageView(this);FrameLayout.LayoutParams lp=new FrameLayout.LayoutParams(Math.round(36*sx()),Math.round(36*sy()),Gravity.START|Gravity.CENTER_VERTICAL);lp.setMarginStart(Math.round(8*sx()));cell.addView(icon,lp);title.setPadding(Math.round(46*sx()),0,4,0);apps.icon(entry,icon);}bindClick(cell,"g-shortcut:"+i,()->{if(n==4)showApps();else if(n==5)admin();else if(entry!=null)openEntry(entry);else openTarget(keys[n]);});place(gShortcuts,cell,i*164,0,156,72);}
+ }
  private void updateGps(){for(TextView t:gpsNumbers)t.setText(speed);for(TextView t:gpsLabels)t.setText(gpsStatus);if(adminGps!=null)adminGps.setText(gpsStatus+" · "+speed+" km/h");}
  protected void openTarget(String key){try{oem.open(key,config.target(key));lastResult="Abierto: "+key;}catch(Exception e){lastResult="No disponible: "+key;Toast.makeText(this,lastResult,Toast.LENGTH_SHORT).show();}}
  private void openPackage(String pkg){try{oem.openPackage(pkg);lastResult="App abierta";}catch(Exception e){lastResult="App no disponible";Toast.makeText(this,lastResult,Toast.LENGTH_SHORT).show();}}
@@ -187,8 +227,8 @@ public class NativeDriveActivity extends Activity {
   text(BuildConfig.VERSION_NAME,15,890,28,105,35);
   String[] tabs={"Diseño","Fondo","Accesos"};for(int i=0;i<3;i++){final int t=i;TextView b=button(tabs[i],"settings-tab:"+i,28+i*122,83,112,54,()->{settingsTab=t;drawSettings();});b.setSelected(settingsTab==i);if(settingsTab==i)b.setBackground(panel(0xff094d70,0xff41cbff,12));}
   if(settingsTab==0){
-   for(int i=0;i<6;i++){final int ix=i;TextView b=button(ConfigStore.NAMES[i],"theme:"+i,28+(i%3)*327,158+(i/3)*90,315,76,()->{draft.theme=ix;drawSettings();});b.setSelected(i==draft.theme);if(i==draft.theme)b.setBackground(panel(0xff094d70,0xff41cbff,12));}
-   text("El cambio se aplica con Guardar. Cancelar mantiene las preferencias anteriores.",19,28,344,960,50);
+   for(int i=0;i<ConfigStore.THEMES.length;i++){final int ix=i;TextView b=button(ConfigStore.NAMES[i],"theme:"+i,28+(i%3)*327,158+(i/3)*90,315,76,()->{draft.theme=ix;drawSettings();});b.setSelected(i==draft.theme);if(i==draft.theme)b.setBackground(panel(0xff094d70,0xff41cbff,12));}
+   text("El cambio se aplica con Guardar. Cancelar mantiene las preferencias anteriores.",19,28,434,960,50);
   }else if(settingsTab==1){
    String[] ids={"theme","night","plain"},names={"Panorama C30","Paisaje nocturno","Azul sobrio"};
    for(int i=0;i<3;i++){final String id=ids[i];TextView b=button(names[i],"wall:"+id,28+i*327,158,315,76,()->{draft.wallpaper=id;drawSettings();});b.setSelected(id.equals(draft.wallpaper));if(id.equals(draft.wallpaper))b.setBackground(panel(0xff094d70,0xff41cbff,12));}
