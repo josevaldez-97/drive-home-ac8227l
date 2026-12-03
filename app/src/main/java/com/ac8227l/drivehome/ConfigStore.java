@@ -30,4 +30,11 @@ final class ConfigStore {
  void theme(int index){if(index<0||index>=THEMES.length)throw new IllegalArgumentException();Draft d=draft();d.theme=index;if(!save(d))throw new IllegalStateException("No se pudo guardar");}
  String target(String key){JSONObject t=read().optJSONObject("targets");return t==null?"":t.optString(key,"");}
  String wallpaper(){return draft().wallpaper;}
+ boolean gNight(){return prefs.getBoolean("g_night_v36",false);}
+ int gBrightness(){return prefs.getInt("g_brightness_v36",-1);}
+ int gTools(){return prefs.getInt("g_tools_v36",3)&15;}
+ void gNight(boolean value){prefs.edit().putBoolean("g_night_v36",value).apply();}
+ void gBrightness(int value){prefs.edit().putInt("g_brightness_v36",value<0?-1:Math.max(10,Math.min(100,value))).apply();}
+ void gTools(int value){prefs.edit().putInt("g_tools_v36",value&15).apply();}
+ void gTarget(String key,String target){Draft d=draft();if(target==null)d.targets.remove(key);else d.targets.put(key,target);if(!save(d))throw new IllegalStateException("No se pudo guardar");}
 }
