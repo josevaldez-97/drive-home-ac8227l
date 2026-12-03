@@ -85,12 +85,14 @@ final class PagedAppDrawer extends ViewGroup {
   int i=pointer<0?-1:e.findPointerIndex(pointer);
   if(action==MotionEvent.ACTION_MOVE&&i>=0&&!multi){float x=e.getX(i);if(Math.abs(x-downX)>slop)dragging=true;if(dragging){int next=Math.round(getScrollX()+lastX-x);scrollTo(Math.max(0,Math.min((pageCount()-1)*width,next)),0);populate(true);invalidate();}lastX=x;return true;}
   if(action==MotionEvent.ACTION_UP||action==MotionEvent.ACTION_CANCEL){
+   if(action==MotionEvent.ACTION_UP&&!multi&&!dragging)performClick();
    int target=current;float delta=i>=0?e.getX(i)-downX:0,vx=0;if(velocity!=null){velocity.computeCurrentVelocity(1000,maxVelocity);vx=velocity.getXVelocity(pointer);}
    if(action==MotionEvent.ACTION_UP&&!multi&&dragging&&(Math.abs(delta)>width*.18f||Math.abs(delta)>slop&&Math.abs(vx)>minVelocity))target+=delta<0?1:-1;
    if(velocity!=null){velocity.recycle();velocity=null;}pointer=-1;clickAfter=SystemClock.uptimeMillis()+320;setCurrentPage(target,true);return true;
   }return true;
  }
  private void abortGesture(){removeCallbacks(settleEnd);scroller.abortAnimation();dragging=false;settling=false;pointer=-1;if(velocity!=null){velocity.recycle();velocity=null;}}
+ @Override public boolean performClick(){if(disposed)return false;return super.performClick();}
  void dispose(){if(disposed)return;abortGesture();if(adapter!=null)adapter.unregisterDataSetObserver(observer);adapter=null;clearPages();pool.clear();listener=null;disposed=true;}
  @Override protected void onDetachedFromWindow(){abortGesture();super.onDetachedFromWindow();}
  @Override public boolean dispatchKeyEvent(KeyEvent e){if(e.getAction()==KeyEvent.ACTION_DOWN&&(e.getKeyCode()==KeyEvent.KEYCODE_DPAD_LEFT||e.getKeyCode()==KeyEvent.KEYCODE_DPAD_RIGHT)){setCurrentPage(current+(e.getKeyCode()==KeyEvent.KEYCODE_DPAD_RIGHT?1:-1),true);return true;}return super.dispatchKeyEvent(e);}
