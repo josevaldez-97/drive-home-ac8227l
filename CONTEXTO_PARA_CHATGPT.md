@@ -1,5 +1,13 @@
 # Drive Home — contexto vigente al 2026-12-03
 
+## Punto de entrada documental
+
+GitHub privado, rama experimental/drivehome-v3.5-native, base 388fa296b5ee0420dfa2b0d93b379e7b5c6ae636. Rama docs/drivehome-v3.5-consolidation independiente. Consultar [estado](STATUS.md), [índice](docs/INDICE.md), [decisiones](docs/adr/README.md), [migración](docs/CONTINUIDAD_Y_RESPALDO.md). Separar programación y documentación. No repetir búsquedas v3.3 sin evidencia nueva; antes de instalar comparar firma instalada y conservar respaldo. No tocar Jancar ni habilitar Binder real. Identidad y licencia pendientes.
+
+---
+
+**Antecedentes conservados:** priorizar actualización superior donde haya diferencias.
+
 Versión local: **3.5.0-experimental, código15**, paquete com.ac8227l.drivehome.
 Proyecto: C:/APK aUTO RADIO/2026-10-27/codex-guardar-proyecto-drive-home-en/outputs/drive-home-ac8227l.
 Rama completa local: consolidation/v3.4-quality. Código: 19df4439e47d0a67791d6f7a1532db9c0d093305,

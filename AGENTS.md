@@ -1,5 +1,13 @@
 # Instrucciones permanentes para agentes
 
+## Actualización v3.5 — reglas vigentes
+
+Leer [contexto](CONTEXTO_PARA_CHATGPT.md), [estado](STATUS.md), [índice](docs/INDICE.md) y [ADR](docs/adr/README.md). Conservar A–F y G índice 6, GPS asíncrono, MediaController opt-in y Binder bloqueado en producción. No root, shared UID system, ICar/ISystem, firmware, MCU, CANBUS, ACC o cámara; conservar Jancar y Land93/AppLand46. Verificar firma instalada antes de instalar; no desinstalar ante discrepancia. Titular: José Valdez; ChatGPT documentación/arquitectura, Codex implementación/pruebas. No crear v3.6 por documentos, no fusionar main, no force push, no publicar recursos privados, claves o historial completo. Identidad y licencia requieren aprobación.
+
+---
+
+**Antecedentes conservados:** priorizar actualización superior donde haya diferencias.
+
 ## Antes de trabajar
 
 Leer README, STATUS, ROADMAP, CHANGELOG y la ficha técnica en docs/. Consultar el mapa OEM y los informes existentes antes de repetir investigaciones. Proyecto exclusivo AC8227L/8227L_demo, independiente de XQ4.

@@ -1,5 +1,13 @@
 # Historial de Drive Home
 
+## Consolidación documental — 2026-12-03
+
+README bilingüe, autoría, identidad propuesta, ADR, seguridad, continuidad y protocolos. No constituye nueva versión ni cambio funcional. v3.3.0 (13): 12 comprobaciones físicas satisfactorias informadas por usuario el 26/11; fuente y APK no recuperados. Código 12 sin identificación acreditada. [Matriz histórica](docs/continuity-v35/REGRESSION_MATRIX.md).
+
+---
+
+**Antecedentes conservados:** priorizar actualización superior donde haya diferencias.
+
 ## 3.5.0-experimental — versionCode15 — 2026-12-03
 
 - Nuevo G Media Center; A–F y preferencias históricas conservados.

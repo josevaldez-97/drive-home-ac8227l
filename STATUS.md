@@ -1,5 +1,13 @@
 # Estado actual y continuidad
 
+## Estado maestro — 2026-12-03
+
+v3.5 experimental (15), 118/118 pruebas locales API27, lint 0 errores/65 advertencias. G y GPS asíncrono implementados; MediaController opt-in, Binder real bloqueado. Última validación física informada: v3.3 (13), doce comprobaciones; fuente, APK y firma instalada no recuperados. No instalar v3.5 antes de comparar certificados y verificar respaldo. Repositorio privado: main v3.2, experimental v3.5 y rama documental independiente. Consultar [informe](docs/continuity-v35/REPORT.md), [protocolo físico](docs/VALIDACION_FISICA_V35.md) y [Git](docs/GIT_WORKFLOW.md).
+
+---
+
+**Antecedentes conservados:** priorizar actualización superior donde haya diferencias.
+
 ## Estado de desarrollo — 2026-12-03
 
 Versión experimental local3.5.0 (15), sin instalar:118/118 pruebas API27; lint0

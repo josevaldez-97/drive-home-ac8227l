@@ -1,5 +1,13 @@
 # Compilación: limitación actual
 
+## Entorno v3.5
+
+JDK 17.0.17, Gradle 8.4, AGP 8.1.4, SDK/Build Tools 34.0.0, Java 8, minSdk/targetSdk 27, JUnit 4.13.2, Robolectric 4.12.2. app/build.gradle usa DRIVEHOME_DEBUG_KEYSTORE y opciones DRIVEHOME_TEST_HOME/DRIVEHOME_TEST_TMP; salidas en build. Restaurar 71 recursos exactos por hash y git check-ignore, proporcionar clave histórica externa, configurar JDK y SDK, ejecutar Gradle 8.4 testDebugUnitTest lintDebug assembleDebug. Revisar firma y resultados, no instalar. Sin Wrapper ni recursos privados en Git. La reconstrucción informada produjo entradas ZIP iguales, contenedor distinto; no prometer reproducibilidad bit a bit ni portabilidad comprobada en otra PC. [Informe](continuity-v35/REPORT.md) · [Migración](CONTINUIDAD_Y_RESPALDO.md).
+
+---
+
+**Antecedentes conservados:** priorizar actualización superior donde haya diferencias.
+
 **La copia para GitHub excluye temporalmente recursos con derechos pendientes. No es autocontenida para compilar.** Antes de usar el procedimiento conservado abajo, restaurar los archivos exactos de EXCLUSIONES.json desde el archivo privado y verificar SHA256. No subirlos al repositorio: sus patrones están ignorados. También sigue pendiente eliminar la dependencia de rutas relativas del toolchain y validar un checkout limpio.
 
 No se recompiló, creó APK o cambió código funcional durante esta consolidación. No generar binarios públicos de cada modificación documental.

@@ -1,5 +1,13 @@
 # Arquitectura y contratos
 
+## Arquitectura v3.5
+
+G índice 6; A–F índices 0–5. MediaProvider/MediaCoordinator y MediaController opt-in; G y panel comparten OemMediaObserver. Sesiones deduplicadas, token y acciones revalidados. JancarContract/JancarBinderTransport solo endpoint inyectado, sin bind de producción. GpsWorker IPC serial fuera de main, generaciones, propietario débil y watchdog 6 s; no aborta IPC bloqueado. Catálogo único, LRU 2 MiB y preferencias conservados. Diagnóstico acotado y saneado. Certificado histórico no acredita firma instalada v3.3. [Informe](continuity-v35/REPORT.md) · [ADR](adr/README.md).
+
+---
+
+**Antecedentes conservados:** priorizar actualización superior donde haya diferencias.
+
 La base 3.x actual utiliza Java, Views y Canvas nativos. Las referencias históricas a WebView no describen automáticamente esta versión.
 
 | Responsabilidad | Clases |
