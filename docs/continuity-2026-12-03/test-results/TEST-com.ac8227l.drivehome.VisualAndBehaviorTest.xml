@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.ac8227l.drivehome.VisualAndBehaviorTest" tests="3" skipped="0" failures="0" errors="0" timestamp="2026-12-03T13:38:27" time="10.561">
+  <properties/>
+  <testcase name="sixStylesTwelveScreensAndSafeNavigation" classname="com.ac8227l.drivehome.VisualAndBehaviorTest" time="10.234"/>
+  <testcase name="gpsQualityRejectsInvalidReadings" classname="com.ac8227l.drivehome.VisualAndBehaviorTest" time="0.026"/>
+  <testcase name="swipeCancelsCellClickAndBackReturnsHome" classname="com.ac8227l.drivehome.VisualAndBehaviorTest" time="0.3"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

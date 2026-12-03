@@ -1,0 +1,23 @@
+﻿{
+    "applicationId":  "com.ac8227l.drivehome",
+    "versionName":  "3.4.0-experimental",
+    "versionCode":  14,
+    "minSdk":  27,
+    "targetSdk":  27,
+    "compileSdk":  34,
+    "bytes":  2551603,
+    "sha256":  "1c122720bb5ba9b7ff6fbc5136bd62e05aebd648b39483dcf96117c186a3469a",
+    "signature":  "debug; APK Signature Scheme v2",
+    "certificateSha256":  "cbbb8d675628c975d3f775a897e4548761b6864b326f28f046e971c07c80d080",
+    "nativeLibraries":  0,
+    "baseCommit":  "f9721d51d94321fe00b4462fddd1c56e50f07c27",
+    "baseVersion":  "3.2.0-experimental",
+    "installedV330Compatibility":  "unknown; installed APK not available",
+    "tests":  91,
+    "failures":  0,
+    "errors":  0,
+    "lintErrors":  0,
+    "lintWarnings":  70,
+    "physicalValidation":  false,
+    "referenceCommit":  "e88da5330fdcb9c831ff6e53c35cba0e9c953698"
+}

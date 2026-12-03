@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.ac8227l.drivehome.OemIntegrationTest" tests="3" skipped="0" failures="0" errors="0" timestamp="2026-12-03T13:38:09" time="0.098">
+  <properties/>
+  <testcase name="privateOrPermissionProtectedEntryIsRejected" classname="com.ac8227l.drivehome.OemIntegrationTest" time="0.038"/>
+  <testcase name="publicOemComponentsAndNoExtras" classname="com.ac8227l.drivehome.OemIntegrationTest" time="0.026"/>
+  <testcase name="youtubeUsesOnlyOfficialPackageNoBrowserFallback" classname="com.ac8227l.drivehome.OemIntegrationTest" time="0.033"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.ac8227l.drivehome.MediaControlsTest" tests="12" skipped="0" failures="0" errors="0" timestamp="2026-12-03T13:37:42" time="7.534">
+  <properties/>
+  <testcase name="revokedAndroidPermissionDoesNotDispatch" classname="com.ac8227l.drivehome.MediaControlsTest" time="3.635"/>
+  <testcase name="staleUiCannotSendToAnotherActiveSource" classname="com.ac8227l.drivehome.MediaControlsTest" time="0.083"/>
+  <testcase name="genuineMetadataAndBoundedArtwork" classname="com.ac8227l.drivehome.MediaControlsTest" time="0.06"/>
+  <testcase name="thirdPartyDiscoveryIsOptInAndMetadataRemainsUnknown" classname="com.ac8227l.drivehome.MediaControlsTest" time="0.059"/>
+  <testcase name="ambiguousPlayingSessionsRequireSelection" classname="com.ac8227l.drivehome.MediaControlsTest" time="0.052"/>
+  <testcase name="unsupportedNullAndUnknownActionsNeverDispatch" classname="com.ac8227l.drivehome.MediaControlsTest" time="0.058"/>
+  <testcase name="experimentalDefaultsOffAndDoesNotDispatch" classname="com.ac8227l.drivehome.MediaControlsTest" time="0.04"/>
+  <testcase name="fourSupportedCommandsReachExactlySelectedController" classname="com.ac8227l.drivehome.MediaControlsTest" time="0.053"/>
+  <testcase name="panelAvailableAcrossSixThemesAndStopsWhenPaused" classname="com.ac8227l.drivehome.MediaControlsTest" time="3.369"/>
+  <testcase name="disablePersistsAndStopsCommandsAcrossRecreation" classname="com.ac8227l.drivehome.MediaControlsTest" time="0.048"/>
+  <testcase name="revokedAccessRemovedAndDestroyedSessionAreNeutral" classname="com.ac8227l.drivehome.MediaControlsTest" time="0.038"/>
+  <testcase name="exportOmitsMediaAndPrivateIdentifiers" classname="com.ac8227l.drivehome.MediaControlsTest" time="0.037"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

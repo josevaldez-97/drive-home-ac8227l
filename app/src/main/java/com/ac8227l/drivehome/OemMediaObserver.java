@@ -5,8 +5,8 @@ import android.content.pm.PackageManager;
 import android.media.session.*;
 import android.os.*;
 import java.util.*;
-/** Read-only public MediaController adapter. No transport, media keys, OEM Binder or polling. */
-final class OemMediaObserver {
+/** Public MediaController adapter. Transport requires separate experimental consent. */
+final class OemMediaObserver implements MediaProvider {
  private final Context context;private final MediaSessionManager manager;private final ComponentName access;
  private final Handler main=new Handler(Looper.getMainLooper());private final Runnable changed;
  private boolean running,registered;private String status="Consulta de sesiones desactivada";
@@ -25,11 +25,41 @@ final class OemMediaObserver {
   catch(RuntimeException e){context.getSharedPreferences("oem_integration_v32",0).edit().putBoolean("session_consent",old).commit();return false;}
   refresh();return true;
  }
- void start(){if(running)return;running=true;OemSessionAccessService.observers.add(availability);refresh();}
- void stop(){running=false;OemSessionAccessService.observers.remove(availability);main.removeCallbacksAndMessages(null);clear();destroyed.clear();status="Consulta detenida";}
+ public void start(){if(running)return;running=true;OemSessionAccessService.observers.add(availability);refresh();}
+ public void stop(){running=false;OemSessionAccessService.observers.remove(availability);main.removeCallbacksAndMessages(null);clear();destroyed.clear();status="Consulta detenida";}
  String status(){return status;}
  List<OemMediaSnapshot> snapshots(){return snapshots;}
  boolean running(){return running;}
+ boolean controlsEnabled(){return context.getSharedPreferences("oem_integration_v32",0).getBoolean("transport_experimental",false);}
+ void setControlsEnabled(boolean enabled){context.getSharedPreferences("oem_integration_v32",0).edit().putBoolean("transport_experimental",enabled).apply();changed.run();}
+ private MediaSession.Token selected;
+ void select(MediaSession.Token token){selected=token;changed.run();}
+ List<MediaController> candidates(){List<MediaController> out=new ArrayList<>();for(Handle h:handles)if(!h.dead)out.add(h.controller);return out;}
+ private MediaController current(){
+  if(!running||!optedIn()||!OemSessionAccessService.connected)return null;
+  MediaController only=null,playing=null;int count=0,playingCount=0;
+  for(Handle h:handles){if(h.dead)continue;MediaController c=h.controller;
+   if(selected!=null){if(selected.equals(c.getSessionToken()))return c;continue;}
+   count++;only=c;PlaybackState s=c.getPlaybackState();if(s!=null&&s.getState()==PlaybackState.STATE_PLAYING){playing=c;playingCount++;}
+  }
+  return selected!=null?null:playingCount==1?playing:count==1?only:null;
+ }
+ public MediaState mediaState(){try{MediaController c=current();return c==null?MediaState.empty(status):MediaState.from(c);}catch(RuntimeException e){return MediaState.empty("Sesión no disponible");}}
+ public boolean command(long action,MediaSession.Token expected){
+  if(!controlsEnabled()||!supported())return false;
+  try{
+   // Re-query permission and membership at the point of dispatch; never reuse a stale UI target.
+   if(!running||!optedIn()||!OemSessionAccessService.connected||manager==null)return false;
+   List<MediaController> live=manager.getActiveSessions(access);MediaController c=current();
+   if(c==null||expected==null||!expected.equals(c.getSessionToken()))return false;
+   boolean present=false;for(MediaController item:live)if(expected.equals(item.getSessionToken()))present=true;
+   if(!present)return false;PlaybackState s=c.getPlaybackState();if(s==null||(s.getActions()&action)==0)return false;
+   MediaController.TransportControls t=c.getTransportControls();
+   if(action==PlaybackState.ACTION_PLAY)t.play();else if(action==PlaybackState.ACTION_PAUSE)t.pause();
+   else if(action==PlaybackState.ACTION_SKIP_TO_NEXT)t.skipToNext();else if(action==PlaybackState.ACTION_SKIP_TO_PREVIOUS)t.skipToPrevious();else return false;
+   return true;
+  }catch(RuntimeException e){clear();status="Control no disponible o permiso revocado";changed.run();return false;}
+ }
  private void clear(){
   if(registered){try{manager.removeOnActiveSessionsChangedListener(sessionChanges);}catch(RuntimeException ignored){}registered=false;}
   releaseHandles();snapshots=Collections.emptyList();
@@ -43,13 +73,13 @@ final class OemMediaObserver {
    if(!registered){manager.addOnActiveSessionsChangedListener(sessionChanges,access,main);registered=true;}
    releaseHandles();
    Set<MediaSession.Token> present=new HashSet<>();Map<String,Integer> counts=new HashMap<>();
-   for(MediaController c:controllers){present.add(c.getSessionToken());String p=c.getPackageName();if(!OemMediaSnapshot.PACKAGES.contains(p)||destroyed.contains(c.getSessionToken()))continue;int ordinal=counts.containsKey(p)?counts.get(p)+1:1;counts.put(p,ordinal);Handle h=new Handle(c,ordinal);handles.add(h);c.registerCallback(h.callback,main);}
+   for(MediaController c:controllers){present.add(c.getSessionToken());String p=c.getPackageName();if((!OemMediaSnapshot.PACKAGES.contains(p)&&!controlsEnabled())||context.getPackageName().equals(p)||destroyed.contains(c.getSessionToken()))continue;int ordinal=counts.containsKey(p)?counts.get(p)+1:1;counts.put(p,ordinal);Handle h=new Handle(c,ordinal);handles.add(h);c.registerCallback(h.callback,main);}
    destroyed.retainAll(present);publish();
   }catch(RuntimeException e){clear();status="Sesiones no accesibles o acceso revocado";changed.run();}
  }
  private void publish(){
   if(!running)return;
-  try{List<OemMediaSnapshot> rows=new ArrayList<>();for(Handle h:handles)if(!h.dead)rows.add(OemMediaSnapshot.from(h.controller.getPackageName(),h.ordinal,h.controller.getMetadata(),h.controller.getPlaybackState()));snapshots=Collections.unmodifiableList(rows);status=rows.isEmpty()?"No hay sesiones de Jancar accesibles":"Sesiones publicadas; no equivalen a audio audible";}
+  try{List<OemMediaSnapshot> rows=new ArrayList<>();for(Handle h:handles)if(!h.dead&&OemMediaSnapshot.PACKAGES.contains(h.controller.getPackageName()))rows.add(OemMediaSnapshot.from(h.controller.getPackageName(),h.ordinal,h.controller.getMetadata(),h.controller.getPlaybackState()));snapshots=Collections.unmodifiableList(rows);status=handles.isEmpty()?"No hay sesiones accesibles":"Sesiones publicadas; elegí una fuente si hay varias";}
   catch(RuntimeException e){clear();status="Datos de sesión no disponibles";}
   changed.run();
  }

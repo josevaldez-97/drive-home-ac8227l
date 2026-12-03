@@ -1,0 +1,11 @@
+﻿Branch: experimental/media-controls-recovery
+Initial working tree: clean
+Implementation commits (local automated author Codex <codex@localhost>):
+ca4c0ac5649ede53941bb201247b3d7e295f0b14 feat: quarantine Jancar reference protocol with simulated lifecycle tests
+6bce7cf9f9513c0976710140311c9ab6d8cba416 feat: add opt-in session controls and private local diagnostics
+634a97a5738c5c0c91ae03fd620ab1930f41b09f build: recover portable local toolchain for experimental 3.4
+Git identity was missing. Per-command local automated identity used; no global configuration changed.
+Remote checked with ls-remote; feature/drivehome-v3.2-integration = f9721d51d94321fe00b4462fddd1c56e50f07c27.
+No remote branch modified. Documentation commit follows this snapshot.
+Recovery bundle before: workspace/recovery-2026-12-03/drivehome-before.bundle
+Recovery bundle after: workspace/recovery-2026-12-03/drivehome-after.bundle
