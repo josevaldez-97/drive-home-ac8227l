@@ -1,5 +1,13 @@
 # Preservación del historial Git
 
+## Estado remoto 2026-12-03
+
+main 19f952c (v3.2); experimental/drivehome-v3.5-native 388fa296; rama documental independiente. Repositorio privado. No se alteran ramas históricas, autores ni etiquetas. Commit local del APK y equivalente saneado distintos: [correspondencia](continuity-v35/PUBLICATION_CODE_COMMITS.txt), [APK](continuity-v35/APK_AND_TESTS.json). Etiquetas no verificadas integralmente. [Estrategia](GIT_WORKFLOW.md).
+
+---
+
+**Antecedentes conservados:** priorizar actualización superior donde haya diferencias.
+
 Se encontraron dos repositorios locales independientes: v3.1 y v3.2, con dos commits cada uno. No se alteraron. Sus historias exactas se guardaron como bundles privados y se verificó su integridad. No se encontraron commits originales para 1.x/2.x: no se inventan etiquetas para ellos.
 
 Los originales contienen imágenes sin autorización acreditada. Borrarlas solo del último commit no evitaría distribuirlas. Por ello se genera una historia candidata saneada que conserva estructura, mensajes, autores y fechas, pero cambia hashes al retirar esos blobs. Las dos historias se unen en el commit local de consolidación sin perder sus cuatro pasos. No se hizo rebase, force-push o reescritura sobre repositorios originales.

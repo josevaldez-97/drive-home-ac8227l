@@ -1,5 +1,13 @@
 # Pruebas y evidencias
 
+## Evidencia vigente
+
+v3.5: 118/118 Robolectric API27, 0 fallos/errores/omitidas, lint 0 errores/65 advertencias; sin emulador ni radio. v3.4: 91 pruebas locales; v3.3: 12 comprobaciones físicas informadas por usuario, fuentes y APK sin recuperar. [JSON](continuity-v35/APK_AND_TESTS.json) · [Matriz](continuity-v35/REGRESSION_MATRIX.md) · [Protocolo](VALIDACION_FISICA_V35.md). Capturas con fixtures y métricas locales no son resultados físicos.
+
+---
+
+**Antecedentes conservados:** priorizar actualización superior donde haya diferencias.
+
 ## Validación local histórica
 
 La entrega v3.2 documenta **75 pruebas API 27**, cero fallos y Lint con cero errores y 68 avisos. Se completó una corrida de 75; después del último ajuste Bluetooth se repitieron 25 pruebas de integración, conservando 50 regresiones de componentes intactos. No se ejecutaron otra vez en esta tarea documental.

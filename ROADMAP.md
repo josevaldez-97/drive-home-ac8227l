@@ -1,5 +1,23 @@
 # Próximas mejoras
 
+## Prioridades vigentes al 2026-12-03
+
+| Prioridad | Acción | Cierre |
+|---|---|---|
+| P0 | Verificar APK instalado v3.3 y firma | Respaldo y certificado cotejados; autorización antes de instalar |
+| P0 | Continuidad privada | Restauración independiente de recursos, firma y fuentes |
+| P0 | Consolidación documental | Revisar identidad, derechos, licencia y secretos |
+| P1 | Validación física v3.5 | A–G, HOME, Atrás, GPS, Jancar, multimedia y persistencia |
+| P1 | Rendimiento | PSS y tiempos físicos comparables |
+| P2 | Portabilidad y CI | Segunda PC y recursos autorizados, sin claves/ADB en CI |
+| P3 | Mejoras justificadas | Sin rediseñar A–F ni duplicar funciones |
+
+Investigaciones separadas: Jancar, launchers libres API27, Netflix ARMv7/DRM y firmware oficial. No instalar por suposición ni habilitar Binder real. [Protocolo](docs/VALIDACION_FISICA_V35.md).
+
+---
+
+**Antecedentes conservados:** priorizar actualización superior donde haya diferencias.
+
 Estabilizar esta misma aplicación para esta misma autoradio. Conservar A–F y G, GPS y aplicaciones originales; no iniciar otro launcher o reproductor.
 
 | Prioridad | Trabajo | Criterio de cierre |

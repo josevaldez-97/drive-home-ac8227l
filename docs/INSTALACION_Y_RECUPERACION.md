@@ -1,5 +1,13 @@
 # Instalación y recuperación
 
+## Bloqueo previo v3.5
+
+Firma instalada v3.3 desconocida; APK v3.2 encontrado tiene otra firma. Antes de instalar completar [protocolo de firma](continuity-v35/SIGNATURE_PROTOCOL.md) y verificar respaldo. No asumir actualización compatible. [Validación física v3.5](VALIDACION_FISICA_V35.md) pendiente. Procedimientos anteriores condicionados a autorización posterior y firma coincidente; no desinstalar, borrar datos ni habilitar Binder.
+
+---
+
+**Antecedentes conservados:** priorizar actualización superior donde haya diferencias.
+
 Procedimiento preparado para una autorización futura. No ejecutar por el solo hecho de compilar o leer este documento.
 
 ```powershell

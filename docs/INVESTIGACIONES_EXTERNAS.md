@@ -1,5 +1,13 @@
 # Referencias externas y reutilización efectiva
 
+## Referencias vigentes
+
+[Auditoría web-gdl](continuity-2026-12-03/REFERENCE_AUDIT.md) y [contrato](continuity-v35/JANCAR_CONTRACT.md) son las referencias Jancar más recientes. Mantener líneas separadas: integración Jancar, launchers libres API27, Netflix ARMv7/DRM y firmware oficial. Estas últimas son investigaciones pendientes, no recomendaciones de instalación. Verificar licencias por componente; no ejecutar scripts externos ni flashear.
+
+---
+
+**Antecedentes conservados:** priorizar actualización superior donde haya diferencias.
+
 Revisión documental del 24/11/2026. Se reutilizan los informes previos; solo se hizo una búsqueda puntual de las referencias nuevas que no aparecían en esos informes. No se descargó ni ejecutó firmware o herramientas OEM. Las licencias deben revisarse por componente y revisión, no por asociación de nombres.
 
 ## Launchers estudiados anteriormente

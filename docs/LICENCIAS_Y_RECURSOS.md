@@ -1,5 +1,13 @@
 # Licencias y recursos
 
+## Actualización v3.5
+
+71 recursos excluidos: 52 bitmaps y 19 iconos de prueba; coincidencias 71/71 informadas por Codex, no verificadas nuevamente aquí. No confundir con 71 informes históricos. Referencia web-gdl bajo The Unlicense; conservar MIT heredada. Licencia propia y derechos visuales pendientes; APK propietario solo evidencia. [Avisos](../THIRD_PARTY_NOTICES.md) · [Respaldo](CONTINUIDAD_Y_RESPALDO.md).
+
+---
+
+**Antecedentes conservados:** priorizar actualización superior donde haya diferencias.
+
 ## Revisado
 
 Se conserva completa la licencia MIT de la adaptación BricksOpenLauncher y el NOTICE original, incluido su copyright. El código propio no recibe una licencia nueva por esta tarea; su decisión sigue pendiente. Un repositorio privado puede servir de respaldo sin anunciarse como distribución de código abierto.

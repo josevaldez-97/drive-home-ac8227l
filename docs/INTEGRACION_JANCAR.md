@@ -1,5 +1,13 @@
 # Mapa real de integración Jancar
 
+## Actualización v3.5
+
+MediaController estándar opt-in; G y panel comparten observador/coordinador. Contrato IMedia estático y transporte con endpoint inyectado, sin bind real ni comandos de producción. Unidades de posición/duración Binder desconocidas. No atribuir acceso real por coincidencia de descriptor. [Contrato](continuity-v35/JANCAR_CONTRACT.md) · [Informe](continuity-v35/REPORT.md).
+
+---
+
+**Antecedentes conservados:** priorizar actualización superior donde haya diferencias.
+
 | Función | Componente conocido | Evidencia |
 |---|---|---|
 | Radio FM | `com.jancar.radio/.activity.RadioMainActivity` | Apertura desde Drive Home, audio y retorno comprobados en v3.2 |
