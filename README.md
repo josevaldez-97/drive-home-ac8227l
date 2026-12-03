@@ -1,69 +1,48 @@
 # Drive Home AC8227L
 
-## Desarrollo local 2026-12-03: 3.5.0-experimental (15)
+**Native Automotive Launcher · Designed in Paraguay — Est. 2026**
 
-G Media Center se añade a A–F; GPS asíncrono, sesiones estándar opt-in y contrato
-Jancar probado con endpoints simulados. **118 pruebas API27, 0 fallos; lint0
-errores/65 advertencias.** No se instaló ni validó físicamente esta versión.
-v3.3 (13) sigue siendo la última validación física informada por el usuario,
-pero su fuente y APK no están disponibles aquí.
+Proyecto independiente para el Great Wall Voleex C30, dirigido por José Valdez, con ingeniería asistida por ChatGPT y Codex. Identidad propuesta, pendiente de aprobación gráfica y licencia propia. [English](README.en.md) · [Autoría](AUTHORS.md)
 
-[Informe actual](docs/continuity-v35/REPORT.md) ·
-[Contrato y cuarentena](docs/continuity-v35/JANCAR_CONTRACT.md) ·
-[Comparación histórica](docs/continuity-v35/REGRESSION_MATRIX.md) ·
-[Contexto vigente](CONTEXTO_PARA_CHATGPT.md).
+## Estado al 3 de diciembre de 2026
 
-Esta rama solo publica fuentes/documentación sobre la base saneada. No contiene
-los71 recursos privados; restaurarlos localmente según EXCLUSIONES.json conserva
-su exclusión de Git y permitió recompilar. No se subieron APK, capturas con
-fondos privados, claves, toolchains ni el historial completo de la copia local.
+| Evidencia | Resultado |
+|---|---|
+| Desarrollo | 3.5.0-experimental (15) |
+| Validación local | 118/118 pruebas Robolectric API 27, lint 0 errores / 65 advertencias |
+| Última validación física informada | 3.3.0 (13), 12 comprobaciones del usuario |
+| v3.5 en autoradio | Pendiente; no instalada según informe |
+| Multimedia | MediaController opt-in; Binder real bloqueado |
+| GPS | Asíncrono, probado localmente |
 
-Los párrafos siguientes conservan el estado histórico de2026-11-24.
+La rama documental no modifica el APK ni el código. [Estado maestro](STATUS.md) · [Informe v3.5](docs/continuity-v35/REPORT.md) · [Matriz de regresión](docs/continuity-v35/REGRESSION_MATRIX.md).
 
+## Plataforma y funciones
 
-Repositorio de continuidad del launcher Drive Home y de la base técnica de nuestra autoradio. Conserva conocimiento, código, avances y limitaciones para seguir desarrollando sin depender de conversaciones anteriores.
+AC8227L / 8227L_demo, ARMv7 de 32 bits, Cortex-A7, aproximadamente 2 GiB RAM, pantalla 1024×600. SDK observado 27 (compatible con Android 8.1; etiqueta comercial Android 12 no acreditada). Java, Views y Canvas nativos. Paquete com.ac8227l.drivehome. Cajón horizontal reciclable, búsqueda, favoritos, iconos reales, fondos configurables y accesos a aplicaciones originales. Jancar permanece instalado y se preservan Land=93 / AppLand=46.
 
-**Estado real:** Drive Home `3.2.0-experimental`, versionCode 11, instalada y confirmada como HOME y actividad visible por ADB el 24/11/2026. Jancar permanece instalado y activo, con Land=93/AppLand=46. El usuario confirma funcionamiento; quedan pruebas funcionales adicionales y la lectura final de sesiones multimedia. Esta consolidación no ejecutó ADB ni cambió código funcional.
+| Diseño | Identidad |
+|---|---|
+| A | CarPlay |
+| B | Dashboard |
+| C | Paginado |
+| D | C30 Premium |
+| E | C30 Digital |
+| F | C30 Night |
+| G | Media Center (experimental, nuevo en v3.5) |
+
+A–F fueron comprobados físicamente por el usuario en v3.3; la continuidad de su código exacto no está recuperada. G, GPS asíncrono y controles estándar tienen pruebas locales; el contrato Jancar se inspeccionó estáticamente y se simuló, no se verificó contra el servicio real instalado. No se muestran metadatos ficticios en producción. [Diseños y evidencia](docs/DISENOS.md).
 
 ## Empezar aquí
 
-- [STATUS](STATUS.md): hechos comprobados, pruebas y pendientes.
-- [ROADMAP](ROADMAP.md): prioridades y criterios de aceptación.
-- [CHANGELOG](CHANGELOG.md): evolución desde 1.0 a 3.2.
-- [AGENTS](AGENTS.md): instrucciones permanentes y método de trabajo.
-- [Índice técnico](docs/INDICE.md): ficha, arquitectura, integración, evidencias e informes.
-- [Matriz de compatibilidad](docs/MATRIZ_COMPATIBILIDAD.md).
-- [Licencias y recursos excluidos](docs/LICENCIAS_Y_RECURSOS.md).
-- [Historial Git](docs/HISTORIAL_GIT.md).
+[Índice central](docs/INDICE.md) · [Historial](CHANGELOG.md) · [Hoja de ruta](ROADMAP.md) · [Decisiones técnicas](docs/adr/README.md) · [Agentes](AGENTS.md) · [Continuidad](CONTEXTO_PARA_CHATGPT.md) · [Estrategia Git](docs/GIT_WORKFLOW.md).
 
-## Software
+## Compilación y recuperación
 
-Misma aplicación y certificado: `com.ac8227l.drivehome`. Seis interfaces A–F nativas, GPS en B/E, cajón paginado, iconos reales, favoritos, preferencias y accesos a aplicaciones Jancar. v3.2 añade un diagnóstico opcional independiente del diseño. No hay otro reproductor ni controles multimedia simulados.
+**El checkout no compila por sí solo.** Faltan 71 recursos privados (52 bitmaps y 19 iconos de prueba) y herramientas externas. Restaurar únicamente recursos autorizados con SHA-256 según EXCLUSIONES.json, comprobar que siguen ignorados, proporcionar la clave histórica fuera de Git y seguir [compilación](docs/COMPILACION.md) y [migración de PC](docs/CONTINUIDAD_Y_RESPALDO.md). La reconstrucción registrada produjo entradas ZIP iguales, no APK bit a bit idéntico. No hay APK distribuido aquí. No sustituir la firma ni desinstalar si difiere de la instalada.
 
-Fuentes en app/src/main/; pruebas API 27 en app/src/test/. minSdk/targetSdk 27, compileSdk 34. Los archivos legacy_v11_assets/ son referencia histórica, no la interfaz activa. Se conservan los 71 informes históricos saneados de la preparación anterior.
+[Instalación y recuperación](docs/INSTALACION_Y_RECUPERACION.md) · [Protocolo de firma](docs/continuity-v35/SIGNATURE_PROTOCOL.md) · [Validación física propuesta](docs/VALIDACION_FISICA_V35.md).
 
-## Respaldo privado confirmado
+## Licencias y privacidad
 
-El respaldo inicial se transfirió a [josevaldez-97/drive-home-ac8227l](https://github.com/josevaldez-97/drive-home-ac8227l) y se verificó mediante lectura independiente de GitHub el 24/11/2026. El repositorio continúa **privado**. La rama principal es `main`; el commit inicial transferido es `cfe9cb7daf7c657a85fecf5c906ac69279616dd1`, descendiente de la consolidación autorizada `7802c2ce0a5d65b532ff0c17fea53aac228f7bb2`.
-
-Se verificaron las etiquetas `v3.0.0-experimental`, `v3.1.0-experimental` y `v3.2.0-experimental`. Esta actualización posterior solo confirma el respaldo y corrige documentación; no cambia la versión ni el código funcional.
-
-## Recursos excluidos y compilación
-
-[EXCLUSIONES.json](EXCLUSIONES.json) identifica **71 fondos, imágenes de accesos e iconos de prueba** cuya redistribución no está acreditada. Están excluidos del árbol y de toda la historia saneada transferida. Los originales y los historiales completos permanecen en el archivo privado local. No se subieron los bundles originales, APK propietarios, firmware, keystores, claves ADB ni datos personales.
-
-**Este checkout no compila por sí solo**: el código conserva referencias a los recursos privados excluidos. También falta validar la portabilidad de las rutas Gradle desde un checkout limpio. No se sustituyeron imágenes ni se cambiaron diseños o código para ocultar esa limitación. Ver [compilación](docs/COMPILACION.md).
-
-### Recuperación local de los recursos privados
-
-1. Obtener del titular una copia local autorizada de los originales por un medio privado. En la PC original están en la entrega v3.2, dentro de `outputs/DRIVEHOME_V3_2_INTEGRACION/CODIGO_FUENTE/`. No pueden recuperarse desde este repositorio.
-2. Leer EXCLUSIONES.json y seleccionar las entradas `in_current_package=true`. Copiar exclusivamente esos archivos a las mismas rutas relativas del checkout.
-3. Verificar el SHA256 de cada archivo contra el inventario antes de utilizarlo. Detenerse ante un archivo faltante o diferente; no sustituirlo automáticamente.
-4. Confirmar con `git check-ignore -- RUTA_DEL_RECURSO` que cada recurso restaurado sigue ignorado. No usar `git add -f` ni subir el archivo privado completo o el ZIP anterior.
-5. Proporcionar el keystore original por separado mediante `DRIVEHOME_DEBUG_KEYSTORE`, sin copiarlo al repositorio, y seguir docs/COMPILACION.md. Restaurar recursos no concede derechos de redistribución ni demuestra por sí solo una compilación reproducible.
-
-## Licencias y recursos futuros
-
-Se conservan la licencia MIT y las atribuciones del código reutilizado. La licencia del código propio y la autorización de los activos visuales siguen pendientes; ver [avisos](THIRD_PARTY_NOTICES.md).
-
-Para una distribución autocontenida futura habrá que acreditar esos derechos o preparar recursos alternativos expresamente autorizados, conservando la identidad A–F y validando los diseños. Esa sustitución no forma parte de este respaldo. El repositorio sirve como fuente central de código y conocimiento; no es una release ni un APK instalable.
+Repositorio privado. Licencia propia pendiente; no se concede por este README una licencia de distribución. Se preservan MIT de BricksOpenLauncher y The Unlicense de la referencia web-gdl. APK propietarios solo como evidencia local. [Atribuciones](THIRD_PARTY_NOTICES.md) · [Recursos](docs/LICENCIAS_Y_RECURSOS.md) · [Seguridad](SECURITY.md). Los 71 informes históricos saneados permanecen en docs/historico; no confundirlos con los recursos excluidos.
