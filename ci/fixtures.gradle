@@ -1,0 +1,38 @@
+// Synthetic resources exist only in build/, and only on the CI variant.
+// java.awt/ImageIO are JDK APIs; no private inputs or external image downloads.
+def fixtureRoot = layout.buildDirectory.dir('generated/ci-res')
+def fixtureTests = layout.buildDirectory.dir('generated/ci-test-res')
+def prepareCiResources = tasks.register('prepareCiResources') {
+    inputs.file(rootProject.file('EXCLUSIONES.json'))
+    outputs.dir(fixtureRoot)
+    outputs.dir(fixtureTests)
+    doLast {
+        def inventory = new groovy.json.JsonSlurper().parse(rootProject.file('EXCLUSIONES.json'))
+        inventory.files.eachWithIndex { entry, index ->
+            boolean app = entry.path.startsWith('app/src/main/res/')
+            def name = new File(entry.path).name.replaceAll(/\.[^.]+$/, '') + '.png'
+            def target = app ? new File(fixtureRoot.get().asFile, 'drawable-nodpi/' + name) : new File(fixtureTests.get().asFile, 'icons/' + name)
+            target.parentFile.mkdirs()
+            def image = new java.awt.image.BufferedImage(app ? 256 : 80, app ? 150 : 80, java.awt.image.BufferedImage.TYPE_INT_RGB)
+            def graphics = image.createGraphics()
+            try {
+                graphics.color = new java.awt.Color(15 + index % 30, 30 + index % 40, 55 + index % 50)
+                graphics.fillRect(0, 0, image.width, image.height)
+                graphics.color = java.awt.Color.CYAN
+                graphics.drawRect(4, 4, image.width - 9, image.height - 9)
+                graphics.drawString('CI FIXTURE ' + index, 10, 30)
+            } finally { graphics.dispose() }
+            javax.imageio.ImageIO.write(image, 'png', target)
+        }
+        def values = new File(fixtureRoot.get().asFile, 'values/ci-label.xml')
+        values.parentFile.mkdirs()
+        values.text = '<resources><string name="app_name">Drive Home CI - NO INSTALAR</string></resources>'
+    }
+}
+android.sourceSets {
+    ci.res.srcDir(fixtureRoot)
+    testCi.resources.srcDir(fixtureTests)
+}
+tasks.configureEach {
+    if (name == 'preCiBuild' || name == 'processCiUnitTestJavaRes') dependsOn(prepareCiResources)
+}

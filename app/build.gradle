@@ -42,12 +42,20 @@ android {
     }
     buildTypes {
         release { minifyEnabled false }
+        ci {
+            initWith debug
+            applicationIdSuffix '.ci'
+            versionNameSuffix '-CI-NO-INSTALAR'
+            signingConfig null
+        }
     }
     compileOptions {
         sourceCompatibility JavaVersion.VERSION_1_8
         targetCompatibility JavaVersion.VERSION_1_8
     }
 }
+
+apply from: rootProject.file('ci/fixtures.gradle')
 
 dependencies {
     testImplementation 'junit:junit:4.13.2'
