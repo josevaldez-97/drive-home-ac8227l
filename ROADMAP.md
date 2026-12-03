@@ -1,6 +1,6 @@
 # Próximas mejoras
 
-Estabilizar esta misma aplicación para esta misma autoradio. Conservar seis diseños, GPS y aplicaciones originales; no iniciar otro launcher o reproductor.
+Estabilizar esta misma aplicación para esta misma autoradio. Conservar A–F y G, GPS y aplicaciones originales; no iniciar otro launcher o reproductor.
 
 | Prioridad | Trabajo | Criterio de cierre |
 |---|---|---|
@@ -13,7 +13,7 @@ Estabilizar esta misma aplicación para esta misma autoradio. Conservar seis dis
 | P2 | Pulir búsqueda, favoritos y accesibilidad | Sin duplicar catálogo ni degradar gestos o iconos |
 | P3 | Retirar código histórico | Dependencias revisadas y regresiones visuales/funcionales aprobadas |
 
-No añadir controles multimedia hasta comprobar una interfaz pública funcional. No investigar temas ocultos como siguiente mejora mientras falte recuperación. Cada tarea debe ser pequeña, verificable y documentada.
+Los controles MediaController ya existen bajo preferencia experimental y pruebas locales; falta validar las sesiones físicas. Binder permanece bloqueado. No investigar temas ocultos como siguiente mejora mientras falte recuperación. Cada tarea debe ser pequeña, verificable y documentada.
 
 ## Regla de alcance
 

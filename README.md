@@ -1,5 +1,26 @@
 # Drive Home AC8227L
 
+## Desarrollo local 2026-12-03: 3.5.0-experimental (15)
+
+G Media Center se añade a A–F; GPS asíncrono, sesiones estándar opt-in y contrato
+Jancar probado con endpoints simulados. **118 pruebas API27, 0 fallos; lint0
+errores/65 advertencias.** No se instaló ni validó físicamente esta versión.
+v3.3 (13) sigue siendo la última validación física informada por el usuario,
+pero su fuente y APK no están disponibles aquí.
+
+[Informe actual](docs/continuity-v35/REPORT.md) ·
+[Contrato y cuarentena](docs/continuity-v35/JANCAR_CONTRACT.md) ·
+[Comparación histórica](docs/continuity-v35/REGRESSION_MATRIX.md) ·
+[Contexto vigente](CONTEXTO_PARA_CHATGPT.md).
+
+Esta rama solo publica fuentes/documentación sobre la base saneada. No contiene
+los71 recursos privados; restaurarlos localmente según EXCLUSIONES.json conserva
+su exclusión de Git y permitió recompilar. No se subieron APK, capturas con
+fondos privados, claves, toolchains ni el historial completo de la copia local.
+
+Los párrafos siguientes conservan el estado histórico de2026-11-24.
+
+
 Repositorio de continuidad del launcher Drive Home y de la base técnica de nuestra autoradio. Conserva conocimiento, código, avances y limitaciones para seguir desarrollando sin depender de conversaciones anteriores.
 
 **Estado real:** Drive Home `3.2.0-experimental`, versionCode 11, instalada y confirmada como HOME y actividad visible por ADB el 24/11/2026. Jancar permanece instalado y activo, con Land=93/AppLand=46. El usuario confirma funcionamiento; quedan pruebas funcionales adicionales y la lectura final de sesiones multimedia. Esta consolidación no ejecutó ADB ni cambió código funcional.

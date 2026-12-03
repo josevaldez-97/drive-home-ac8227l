@@ -1,0 +1,5 @@
+﻿19df4439e47d0a67791d6f7a1532db9c0d093305 feat: add native G Media Center with shared sessions for experimental 3.5
+2176c5d3bcf6cb00eb34ceb20d2e42bf091cc7b5 perf: reuse draw geometry and preserve accessible drawer click handling
+19a2bc995b249bcfd736c7db61c562ef67d8a815 feat: verify Jancar Parcels and quarantine asynchronous injected transport
+44e8a2866b57fd0fddef33a9a5b7658df63fa3b3 fix: isolate GPS IPC on a worker with cancellation and startup watchdog
+5c549a2bc3c8cc937b2ec8abd8fd4c6d51fc718e fix: select live media sessions once and export bounded diagnostics

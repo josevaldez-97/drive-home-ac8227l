@@ -1,49 +1,72 @@
-# Drive Home — continuidad al 2026-12-03
+# Drive Home — contexto vigente al 2026-12-03
 
-Proyecto: `C:/APK aUTO RADIO/2026-10-27/codex-guardar-proyecto-drive-home-en/outputs/drive-home-ac8227l`.
-Rama de trabajo: `experimental/media-controls-recovery`.
-Base recuperada: f9721d51d94321fe00b4462fddd1c56e50f07c27, v3.2.0 experimental (11).
-Resultado: v3.4.0 experimental (14). No se encontró v3.3.0 (13), validada por el
-usuario en doce pruebas físicas. No afirmar que esta rama incluye sus cambios.
+Versión local: **3.5.0-experimental, código15**, paquete com.ac8227l.drivehome.
+Proyecto: C:/APK aUTO RADIO/2026-10-27/codex-guardar-proyecto-drive-home-en/outputs/drive-home-ac8227l.
+Rama completa local: consolidation/v3.4-quality. Código: 19df4439e47d0a67791d6f7a1532db9c0d093305,
+tag build-v3.5.0-experimental-code. Rama publicable: experimental/drivehome-v3.5-native,
+worktree separado C:/APK aUTO RADIO/publication-drivehome-v35.
+Leer docs/continuity-v35/REPORT.md y PUBLICATION.md para estado remoto real.
 
-Objetivo: launcher nativo para AC8227L / 8227L_demo, Android real 8.1 API 27,
-ARMv7, 2 GB RAM, 1024×600. Preservar A–F y fondos Great Wall Voleex C30.
-No root, firmware, MCU, CANBUS, ACC/reversa, shared UID system ni claves de
-plataforma. Conservar Jancar y Land=93/AppLand=46. No dispositivos físicos ahora.
+APK canónico: deliverables/DriveHome-v3.5.0-experimental-debug.apk, 2.584.868 bytes.
+SHA256 fe16f2d05a8104f96c1a50dc5e01897734caaf13a8e9ffa3708cb2cee17d2504.
+Firma debug histórica cbbb8d675628c975d3f775a897e4548761b6864b326f28f046e971c07c80d080, esquema v2.
+No cambiar clave. v3.4 entregada permanece intacta, SHA256
+1c122720bb5ba9b7ff6fbc5136bd62e05aebd648b39483dcf96117c186a3469a,
+tag recovery-v3.4.0-20261203 en c5f5baba81314271507dbd6540e9d9a060fc7e71.
+Sus cuatro commits exactos están en V34_REFERENCE.json.
 
-Recuperación previa: `C:/APK aUTO RADIO/recovery-2026-12-03/drivehome-before.bundle`.
-Se preservaron copias y APK anteriores. Ningún archivo versionado estaba ausente:
-494 imágenes en el repositorio, 52 recursos bitmap en app/src/main/res. No hay una
-lista identificable de las supuestas 71 faltantes que permita una comparación exacta.
+Base histórica recuperada v3.2 (11), f9721d51d94321fe00b4462fddd1c56e50f07c27.
+v3.3 (13) sigue siendo la última versión físicamente validada según usuario,
+12/12 pruebas. No se encontró su fuente/APK en historiales, reflogs,34 ZIP o APK
+revisados. No afirmar continuidad exacta ni repetir búsquedas sin evidencia nueva.
+Preparar comparación con APK instalado mediante SIGNATURE_PROTOCOL.md. No ejecutar ADB ahora.
 
-Build: JDK Microsoft 17.0.17, Gradle 8.4, AGP 8.1.4, compileSdk/Build Tools 34,
-minSdk/targetSdk 27, JUnit 4.13.2, Robolectric 4.12.2. Toolchain recuperado en
-`2026-10-22/codex-conexi-n-adb-autoradio-android/work/drivehome_toolchain` desde la raíz
-del workspace. Ver comando reproducible en REPORT.md. Clave privada fuera de Git.
+Hardware objetivo: AC8227L/8227L_demo, API27, ARMv7, Cortex-A7,2 GB y1024×600.
+Conservar Jancar, com.android.launcher3/com.jancar.launcher.act.ActLauncher,
+Land93/AppLand46, radio/música/Bluetooth originales. Sin root, shared UID system,
+claves de plataforma, firmware, MCU, CANBUS, ACC o comandos de reversa.
 
-Implementado: MediaProvider/MediaState, OemMediaObserver conservado con TransportControls,
-selección inequívoca o manual, verificación de acciones y token, panel Multimedia
-en los seis encabezados, controles experimentales apagados por defecto, fallback
-a apps originales, diagnóstico local exportable sin metadatos personales.
-El acceso a notificaciones debe ser preparado y concedido manualmente.
+Implementado:
+- A–F preservados en índices0–5; G Media Center añadido en6, sin selección automática.
+  Activar desde Ajustes > Diseño > G > Guardar. Fuentes, cover/metadatos/progreso
+  publicados, controles grandes, GPS/navegación y favoritos/accesos existentes.
+- G y MediaPanel comparten OemMediaObserver y MediaCoordinator. Control estándar
+  experimental apagado por defecto, permiso manual existente. Sesiones deduplicadas,
+  selección revalidada con lista viva y callbacks retirados inofensivos. Ningún dato
+  musical de demostración en la app: fixtures solo en tests.
+- GpsWorker: LocationManager fuera de main, UI en main, cancelación/generaciones,
+  propietario débil, una cola serial y watchdog6s. Sin TripService ni preferencias
+  desactivadas automáticamente. Un IPC bloqueado puede seguir esperando en worker.
+- Diagnóstico existente ampliado: memoria disponible, apps originales, sesiones,
+  acciones y códigos de error en RAM; exportación sin metadata personal/identificadores.
+- JancarContract y transporte Binder asíncrono solo por endpoint INYECTADO.
+  Constructor normal offline, sin Context/bindService/discovery. Fábrica solo usada
+  por tests. MediaCoordinator rechaza Jancar y su command siempre false.
 
-Referencia clonada aparte: web-gdl/Laucher_8227L_JCAC10003, main,
-e88da5330fdcb9c831ff6e53c35cba0e9c953698, VERSION 3.8.0, Unlicense.
-Matriz y comparación en REFERENCE_AUDIT.md. Códigos IMedia coinciden con APK local
-de servicios 3.0.0; no demuestra permisos de usuario normal ni estado instalado.
-JancarMediaProvider está en cuarentena SIN transporte real ni opción para habilitarlo.
-Solo Probe y callback 2 simulados. No se comunica con system/car.
+Referencia existente: web-gdl/Laucher_8227L_JCAC10003 e88da5330fdcb9c831ff6e53c35cba0e9c953698,
+3.8.0, Unlicense. No volver a clonar/auditar lo general. JANCAR_CONTRACT.md describe
+Proxy/Stub, callbacks1/2, formatos, fuentes/estados, permisos revisados y límites.
+El APK local de servicios300 coincide estáticamente, pero no demuestra acceso en
+firmware instalado. Posición/duración Binder siguen RAW por unidades no confirmadas.
+No convertirlas a milisegundos ni activar transporte real.
 
-Verificado: base 75/75; final 91/91 en Robolectric API27; lint 0 errores/70 advertencias.
-Sin emulador ni pruebas físicas nuevas. Capturas locales A–F inspeccionadas.
-APK: deliverables/DriveHome-v3.4.0-experimental-debug.apk, 2.551.603 bytes.
-SHA-256: 1c122720bb5ba9b7ff6fbc5136bd62e05aebd648b39483dcf96117c186a3469a.
-Certificado debug: cbbb8d675628c975d3f775a897e4548761b6864b326f28f046e971c07c80d080.
-APK raíz del workspace tiene OTRA firma (fd198826…); la de v3.3 instalada es desconocida.
-No desinstalar ni prometer actualización compatible sin verificarla.
+Verificado:118 pruebas API27,0 fallos/errores/omitidas; lint0 errores/65 advertencias.
+Sin emulador ni nuevas pruebas físicas. Capturas G en build/local-captures/G_MEDIA_CENTER,
+con estados neutros y fixtures identificados. Las capturas no son del vehículo.
+LINT_AND_PERFORMANCE.md distingue métricas JVM de rendimiento físico desconocido.
 
-Pendientes: recuperar fuentes/APK de v3.3 y reconciliar antes de instalar; pruebas
-físicas en PHYSICAL_VALIDATION.md; contrato Binder completo, permisos y transporte
-asíncrono antes de habilitarlo; revisar riesgo de LocationManager síncrono en
-GpsSpeed. Favoritos, fondos, temas y caché ya existen; no duplicarlos.
-Sin mediciones de rendimiento en hardware. No presentar simulación como Jancar real.
+Build: scripts/build-local.ps1 -Toolchain RUTA -Offline, JDK17.0.17, Gradle8.4,
+AGP8.1.4, SDK/Build Tools34, minSdk/targetSdk27, JUnit4.13.2, Robolectric4.12.2.
+Toolchain local en la carpeta work/drivehome_toolchain de2026-10-22.
+EXCLUSIONES.json remoto identifica exactamente71 recursos:52 bitmaps y19 iconos
+de pruebas; todos presentes y con hash correcto localmente. NO subirlos.
+La rama local completa contiene historia privada: NO publicarla. La rama remota
+se prepara sobre origin/main saneado y solo incorpora fuentes/documentación.
+Recompilada esa rama con71 recursos restaurados localmente e ignorados: entradas
+ZIP del APK idénticas, contenedor firmado no reproducido bit a bit. Solo distribuir
+el APK canónico cuyo hash figura arriba.
+
+Backups: recovery-2026-12-03/ y recovery-v34-consolidation/ en el workspace.
+Próximo paso físico: verificar APK instalado/firma, reconciliar v3.3 y seguir el
+protocolo estacionado. No desinstalar por conflicto de firma. Mantener Binder
+bloqueado; no dar por validados Jancar, GPS, HOME físico, ACC/reversa o reinicio.

@@ -1,5 +1,17 @@
 # Estado actual y continuidad
 
+## Estado de desarrollo — 2026-12-03
+
+Versión experimental local3.5.0 (15), sin instalar:118/118 pruebas API27; lint0
+errores/65 advertencias. G Media Center, GPS asíncrono y contrato Binder inyectado
+se documentan en [informe actual](docs/continuity-v35/REPORT.md).
+MediaController continúa opt-in; Binder no se habilita en producción.
+Referencia binaria3.4 conservada. v3.3(13) es última validación física según usuario,
+sin fuente/APK recuperados; no afirmar continuidad exacta con ella.
+
+El contenido de2026-11-24 a continuación es histórico, no una consulta actual.
+
+
 Actualizado el **24 de noviembre de 2026**, America/Asuncion.
 
 | Elemento | Última comprobación |

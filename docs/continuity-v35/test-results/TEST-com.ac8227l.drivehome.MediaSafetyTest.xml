@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.ac8227l.drivehome.MediaSafetyTest" tests="5" skipped="0" failures="0" errors="0" timestamp="2026-12-03T14:24:57" time="0.178">
+  <properties/>
+  <testcase name="staleReleasedCallbackCannotDestroyCurrentHandle" classname="com.ac8227l.drivehome.MediaSafetyTest" time="0.038"/>
+  <testcase name="providerStartupFailureLeavesLauncherWithNeutralState" classname="com.ac8227l.drivehome.MediaSafetyTest" time="0.036"/>
+  <testcase name="duplicateTokensAndRepeatedCallbacksNeverDuplicateCommands" classname="com.ac8227l.drivehome.MediaSafetyTest" time="0.036"/>
+  <testcase name="freshSessionListOverridesCachedSelectionBeforeCallback" classname="com.ac8227l.drivehome.MediaSafetyTest" time="0.036"/>
+  <testcase name="coordinatorNeverEnablesBinderOrBroadcastsCommands" classname="com.ac8227l.drivehome.MediaSafetyTest" time="0.032"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

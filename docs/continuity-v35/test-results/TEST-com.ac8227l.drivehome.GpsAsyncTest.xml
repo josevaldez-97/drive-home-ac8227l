@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.ac8227l.drivehome.GpsAsyncTest" tests="6" skipped="0" failures="0" errors="0" timestamp="2026-12-03T14:24:37" time="2.64">
+  <properties/>
+  <testcase name="disabledAndDeniedSourcesStayNeutral" classname="com.ac8227l.drivehome.GpsAsyncTest" time="2.359"/>
+  <testcase name="revokedPermissionDuringStartRemovesRegistration" classname="com.ac8227l.drivehome.GpsAsyncTest" time="0.058"/>
+  <testcase name="ipcIsOffMainAndUiIsOnMainWithoutPeriodicProviderReads" classname="com.ac8227l.drivehome.GpsAsyncTest" time="0.058"/>
+  <testcase name="startStopRaceCannotInstallLateListener" classname="com.ac8227l.drivehome.GpsAsyncTest" time="0.048"/>
+  <testcase name="blockedGpsDoesNotBlockMainAndWatchdogQuarantinesLateCompletion" classname="com.ac8227l.drivehome.GpsAsyncTest" time="0.053"/>
+  <testcase name="destroyedOwnerRejectsLateCallbacksAndRecreationUsesOneListener" classname="com.ac8227l.drivehome.GpsAsyncTest" time="0.063"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

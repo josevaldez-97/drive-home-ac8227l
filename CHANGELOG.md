@@ -1,5 +1,23 @@
 # Historial de Drive Home
 
+## 3.5.0-experimental — versionCode15 — 2026-12-03
+
+- Nuevo G Media Center; A–F y preferencias históricas conservados.
+- GPS IPC en trabajador, cancelación por generación y watchdog de arranque.
+- MediaCoordinator, selección viva/deduplicación de sesiones y diagnóstico ampliado.
+- Contrato Jancar callback1/2 y transporte solo por endpoint inyectado; producción bloqueada.
+- Geometría de dibujo reutilizada y performClick explícito.
+- 118 pruebas API27 sin fallos, lint0 errores/65 advertencias. Sin validación física.
+- v3.4 original preservada; recursos privados fuera de esta rama.
+- [Informe y comandos](docs/continuity-v35/REPORT.md).
+
+## Referencia 3.4.0-experimental — versionCode14
+
+91 pruebas locales; panel MediaController opcional y diagnóstico. Referencia
+solo-fuentes saneada en5a578d5, procedente del código localc5f5bab. APK original
+conservado por su SHA256, no subido. v3.3 física sigue sin fuente recuperada.
+
+
 ## Consolidación documental — 2026-11-24
 
 Sin versión nueva, sin cambios funcionales, sin ADB ni push. Fuentes,71 informes, conocimiento de radio, historial y exclusiones consolidados.

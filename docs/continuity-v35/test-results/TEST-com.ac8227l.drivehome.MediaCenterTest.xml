@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.ac8227l.drivehome.MediaCenterTest" tests="7" skipped="0" failures="0" errors="0" timestamp="2026-12-03T14:24:48" time="7.486">
+  <properties/>
+  <testcase name="neutralStateRendersAndOriginalAppsRemainReachable" classname="com.ac8227l.drivehome.MediaCenterTest" time="2.377"/>
+  <testcase name="sourceChangeUsesExistingProviderAndFavoritesReuseCatalog" classname="com.ac8227l.drivehome.MediaCenterTest" time="1.743"/>
+  <testcase name="panelAndHomeShareOneObserverAndSevenThemesReleaseIt" classname="com.ac8227l.drivehome.MediaCenterTest" time="1.145"/>
+  <testcase name="unsupportedAndRevokedSessionsClearControlsAndMetadata" classname="com.ac8227l.drivehome.MediaCenterTest" time="0.784"/>
+  <testcase name="realViewDisplaysSessionFixturesProgressAndArtwork" classname="com.ac8227l.drivehome.MediaCenterTest" time="0.77"/>
+  <testcase name="experimentalOffAndOversizedArtworkStayBounded" classname="com.ac8227l.drivehome.MediaCenterTest" time="0.182"/>
+  <testcase name="themeSelectorPersistsGAndHistoricalNamesKeepTheirIndices" classname="com.ac8227l.drivehome.MediaCenterTest" time="0.484"/>
+  <system-out><![CDATA[LOCAL JVM G render+PNG ns=398785500 bitmap bytes=2457600 firstDraw logical ms=0
+LOCAL JVM G render+PNG ns=277341900 bitmap bytes=2457600 firstDraw logical ms=0
+LOCAL JVM G render+PNG ns=293584000 bitmap bytes=2457600 firstDraw logical ms=0
+LOCAL JVM G render+PNG ns=275423700 bitmap bytes=2457600 firstDraw logical ms=0
+LOCAL JVM G render+PNG ns=265092000 bitmap bytes=2457600 firstDraw logical ms=0
+]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

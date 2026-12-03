@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.ac8227l.drivehome.HomeNativeV3Test" tests="11" skipped="0" failures="0" errors="0" timestamp="2026-12-03T14:24:45" time="3.07">
+  <properties/>
+  <testcase name="favoritesLongPressPersistsFiltersAndNeverLaunchesAnApp" classname="com.ac8227l.drivehome.HomeNativeV3Test" time="0.766"/>
+  <testcase name="migrationKeepsGpsThemeWallpaperAssociationsAndUnknownFields" classname="com.ac8227l.drivehome.HomeNativeV3Test" time="0.041"/>
+  <testcase name="compiledManifestResolvesHomeAndPreservesLauncherEntry" classname="com.ac8227l.drivehome.HomeNativeV3Test" time="0.033"/>
+  <testcase name="returningFromOemPreservesActivityAndSelectedStyle" classname="com.ac8227l.drivehome.HomeNativeV3Test" time="0.301"/>
+  <testcase name="exportedComponentLaunchUsesItsExactTaskWithoutHomeChange" classname="com.ac8227l.drivehome.HomeNativeV3Test" time="0.047"/>
+  <testcase name="homeIntentAndBackPolicyDoNotLaunchJancarOrFinish" classname="com.ac8227l.drivehome.HomeNativeV3Test" time="0.329"/>
+  <testcase name="ordinaryAppBackRetainsExplicitJancarRecoveryAndDefaultHomeStays" classname="com.ac8227l.drivehome.HomeNativeV3Test" time="0.204"/>
+  <testcase name="favoritesRejectIntentUrisAndDoNotExposeMutablePreferences" classname="com.ac8227l.drivehome.HomeNativeV3Test" time="0.032"/>
+  <testcase name="repeatedHomeIntentsCancelDraftAndInvalidateStaleControls" classname="com.ac8227l.drivehome.HomeNativeV3Test" time="0.992"/>
+  <testcase name="catalogKeepsDistinctComponentsAndRejectsPrivateDisabledAndSelf" classname="com.ac8227l.drivehome.HomeNativeV3Test" time="0.034"/>
+  <testcase name="newHomeClosesTransientFavoriteDialogWithoutSaving" classname="com.ac8227l.drivehome.HomeNativeV3Test" time="0.288"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>
