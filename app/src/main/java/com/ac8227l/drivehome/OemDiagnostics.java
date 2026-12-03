@@ -24,7 +24,7 @@ final class OemDiagnostics {
  void close(){if(consentDialog!=null){consentDialog.dismiss();consentDialog=null;}if(dialog!=null)dialog.dismiss();media.stop();}
  private void render(){
   if(content==null)return;if(!resumed){content.setText("Consulta pausada. Se actualizará al volver a Drive Home.");return;}
-  StringBuilder b=new StringBuilder(DiagnosticReport.create(activity)+"\n\nDiagnóstico de lectura\n\n");
+  StringBuilder b=new StringBuilder(DiagnosticReport.create(activity,media)+"\n\nDiagnóstico de lectura\n\n");
   for(String k:new String[]{"radio","music","bluetooth","jancar"})b.append(k.equals("radio")?"Radio FM":k.equals("music")?"Música":k.equals("bluetooth")?"Bluetooth":"Jancar").append(": ").append(OemEntryProbe.inspect(integration,k,"")).append("\n\n");
   OemNavigationState.Return returned=integration.navigation.lastReturn();
   b.append(returned==null?"Retorno de aplicaciones: aún no observado":("Retorno a Drive Home observado tras abrir "+returned.launched.flattenToShortString()+". No prueba qué pantalla estuvo visible fuera de la app.")).append("\n\n");
@@ -43,7 +43,7 @@ final class OemDiagnostics {
    else if(index==1){if(!media.optedIn()){Toast.makeText(activity,"Primero revisá y aceptá Preparar consulta opcional",Toast.LENGTH_LONG).show();return;}try{activity.startActivity(new Intent(android.provider.Settings.ACTION_NOTIFICATION_LISTENER_SETTINGS));}catch(ActivityNotFoundException|SecurityException e){Toast.makeText(activity,"Android no ofrece esta pantalla",Toast.LENGTH_LONG).show();}}
    else if(index==2){media.setControlsEnabled(false);if(!media.setOptIn(false))Toast.makeText(activity,"No se pudo desactivar la consulta",Toast.LENGTH_LONG).show();render();}
    else if(index==3||index==4){media.setControlsEnabled(index==3);media.refresh();render();}
-   else if(index==5){try{java.io.File dir=activity.getExternalFilesDir(null);if(dir==null)throw new java.io.IOException();java.io.File report=new java.io.File(dir,"DriveHome-diagnostico.txt");try(java.io.Writer out=new java.io.OutputStreamWriter(new java.io.FileOutputStream(report),"UTF-8")){out.write(DiagnosticReport.create(activity));}Toast.makeText(activity,"Exportado: "+report.getAbsolutePath(),Toast.LENGTH_LONG).show();}catch(java.io.IOException e){Toast.makeText(activity,"No se pudo exportar",Toast.LENGTH_LONG).show();}}
+   else if(index==5){try{java.io.File dir=activity.getExternalFilesDir(null);if(dir==null)throw new java.io.IOException();java.io.File report=new java.io.File(dir,"DriveHome-diagnostico.txt");try(java.io.Writer out=new java.io.OutputStreamWriter(new java.io.FileOutputStream(report),"UTF-8")){out.write(DiagnosticReport.create(activity,media));}Toast.makeText(activity,"Exportado: "+report.getAbsolutePath(),Toast.LENGTH_LONG).show();}catch(java.io.IOException e){DiagnosticEvents.record(DiagnosticEvents.Code.REPORT_EXPORT);Toast.makeText(activity,"No se pudo exportar",Toast.LENGTH_LONG).show();}}
   }).setNegativeButton("Cancelar",null).show();
  }
 }
