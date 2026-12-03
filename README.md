@@ -2,7 +2,7 @@
 
 **Native Automotive Launcher · Designed in Paraguay — Est. 2026**
 
-Proyecto independiente para el Great Wall Voleex C30, dirigido por José Valdez, con ingeniería asistida por ChatGPT y Codex. Identidad propuesta, pendiente de aprobación gráfica y licencia propia. [English](README.en.md) · [Autoría](AUTHORS.md)
+Proyecto independiente para el Great Wall Voleex C30, dirigido por José Valdez, con ingeniería asistida por ChatGPT y Codex. Identidad institucional aprobada el 03/12/2026; licencia propia aún por elegir. [English](README.en.md) · [Autoría](AUTHORS.md)
 
 ## Estado al 3 de diciembre de 2026
 

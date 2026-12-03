@@ -2,7 +2,7 @@
 
 **Native Automotive Launcher · Designed in Paraguay — Est. 2026**
 
-Independent launcher project for a Great Wall Voleex C30, led by José Valdez, with AI-assisted engineering through ChatGPT and Codex. Proposed identity; artwork and project license await approval. [Español](README.md) · [Credits](AUTHORS.md).
+Independent launcher project for a Great Wall Voleex C30, led by José Valdez, with AI-assisted engineering through ChatGPT and Codex. Institutional identity approved on December 3, 2026; project license remains to be selected. [Español](README.md) · [Credits](AUTHORS.md).
 
 ## Status — December 3, 2026
 

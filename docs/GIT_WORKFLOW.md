@@ -7,3 +7,7 @@ La rama local completa consolidation/v3.4-quality y bundles privados no se suben
 Convención propuesta: docs:, fix:, feat:, test:, perf:, chore:; etiquetas solo para commits y binarios acreditados. No inventar etiquetas v1/v2/v3.3. No force push, reescritura histórica ni modificación de autores. Revisar diff antes de PR; no fusionar automáticamente. main debería protegerse tras aprobación. No crear release ni activar CI ahora. CI futura: dependencias y recursos autorizados, pruebas API27 y lint; sin claves privadas ni instalación desde CI. Firma de commits y firma APK son independientes; no generar claves.
 
 Antes de publicar: verificar licencia, recursos, historial y secretos, pruebas físicas, SHA-256 y certificado, release notes y límites de compatibilidad. Mantener privado hasta autorización expresa.
+
+## Integración aprobada — 2026-12-03
+
+El titular aprobó la consolidación. Se integra únicamente en experimental/drivehome-v3.5-native mediante avance rápido de la rama documental, previa verificación de que todos los cambios son Markdown. main se mantiene como referencia histórica v3.2: su avance incluiría código experimental, todavía sin validación física. No se crean versiones, etiquetas, releases ni claves. La licencia propia sigue sin elección concreta; la aprobación general no designa una licencia.
