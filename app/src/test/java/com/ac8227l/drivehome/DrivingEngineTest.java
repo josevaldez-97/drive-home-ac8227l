@@ -28,4 +28,7 @@ public class DrivingEngineTest {
  @Test public void dateOrDistanceCanTriggerMaintenance(){Maintenance m=new Maintenance();m.name="Aceite";m.dueAt=2000;m.dueKm=500;assertEquals("Vencido",m.status(3000,100));assertEquals("Vencido",m.status(1000,501));assertEquals("Programado",m.status(1000,100));}
  @Test public void maintenanceDoesNotInventOfficialInterval(){Maintenance m=new Maintenance();m.name="Frenos";assertEquals("Sin vencimiento",m.status(1000,100));}
  @Test(expected=IllegalArgumentException.class) public void negativeOdometerRejected(){engine.correctVehicleKm(-1);}
+ @Test public void mixedCurrenciesNeverProduceInventedConversion(){FuelMath.Entry a=fuel(1,100,40,true),b=fuel(2,500,40,true);b.currency="USD";FuelMath.Result result=FuelMath.calculate(Arrays.asList(a,b));assertEquals(10,result.kmPerL,0);assertTrue(Double.isNaN(result.totalCost));assertTrue(Double.isNaN(result.costPerKm));}
+ @Test public void regressingPartialOdometerInvalidatesThatInterval(){FuelMath.Result r=FuelMath.calculate(Arrays.asList(fuel(1,100,40,true),fuel(2,300,10,false),fuel(3,250,10,false),fuel(4,500,20,true)));assertTrue(Double.isNaN(r.kmPerL));}
+ @Test public void badAccuracyCannotExtendMotionTime(){engine.accept(fix(0,10,1000),1000);engine.accept(new TripComputer.Fix(0,.0001,10,100,0,0,2000,1,false),2000);assertEquals(0,engine.snapshot(2000).movingMs);assertTrue(Double.isNaN(engine.speedKmh(2000)));}
 }

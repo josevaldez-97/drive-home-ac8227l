@@ -28,6 +28,7 @@ public final class TripComputer {
  public double bearing(long now){return recent(now)&&last.speed*3.6>=6&&Double.isFinite(last.bearing)&&last.bearing>=0&&last.bearing<360?last.bearing:Double.NaN;}
  public double altitude(long now){return recent(now)&&Double.isFinite(last.altitude)&&last.altitude>=-500&&last.altitude<=9000?last.altitude:Double.NaN;}
  private boolean recent(long now){return last!=null&&now>=last.monoMs&&now-last.monoMs<=5000;}
+ public long validUntil(){return last==null?0:last.monoMs+5000;}
  public double accept(Fix fix,long now){
   // A duplicate cannot extend time, move an anchor or clear a valid observation.
   if(last!=null&&fix.monoMs<=last.monoMs)return 0;
