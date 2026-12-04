@@ -1,0 +1,43 @@
+{
+  "canvas": {
+    "width": 1024,
+    "height": 600,
+    "margin": 20,
+    "gap": 12,
+    "header": 52,
+    "dock": 76
+  },
+  "colors": {
+    "background": "#07111D",
+    "surface": "#14283B",
+    "accent": "#39C6E8",
+    "primary": "#258BD2",
+    "text": "#F4F8FC",
+    "muted": "#A5BCD0",
+    "night": "#E9AD55"
+  },
+  "radius": 16,
+  "type": {
+    "label": 16,
+    "body": 20,
+    "metric": 34,
+    "hero": 72
+  },
+  "touchMinDp": 48,
+  "layoutIds": {
+    "A": 0,
+    "B": 1,
+    "C": 2,
+    "D": 3,
+    "E": 4,
+    "F": 5,
+    "G": 6,
+    "H": 7,
+    "I": 8,
+    "J": 9,
+    "K": 10,
+    "L": 11,
+    "M": 12,
+    "N": 13
+  }
+}

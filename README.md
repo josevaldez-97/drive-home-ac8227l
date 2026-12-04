@@ -1,3 +1,5 @@
+> Integración local Design Kit 0.5: **4.0.0-experimental-local (18)**, rama `experimental/drivehome-v40-designkit-integration`. No apta para actualizar la radio hasta reconciliar v3.6. Ver [integración y límites](docs/v40/INTEGRACION.md).
+
 > **Checkpoint local v3.7 modular (04/12/2026).** Rama
 > `experimental/drivehome-v37-modular-development`, basada en la copia local
 > autorizada `fc0605d`. No es la sucesora reconciliada de la v3.6 instalada.

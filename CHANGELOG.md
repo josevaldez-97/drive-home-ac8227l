@@ -1,3 +1,5 @@
+> Integración local Design Kit 0.5: **4.0.0-experimental-local (18)**, rama `experimental/drivehome-v40-designkit-integration`. No apta para actualizar la radio hasta reconciliar v3.6. Ver [integración y límites](docs/v40/INTEGRACION.md).
+
 # 3.7 modular local — 04/12/2026
 
 Viaje/odómetro, SQLite, combustible lleno-a-lleno, mantenimiento, respaldos, grupos/orden de favoritos, H–N, galería y multimedia compartida. Base local autorizada; no sucesora definitiva de v3.6. Detalle y pendientes en docs/v37/CHECKPOINT.md.
