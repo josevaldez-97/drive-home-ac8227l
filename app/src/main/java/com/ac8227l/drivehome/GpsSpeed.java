@@ -19,7 +19,7 @@ import org.json.JSONObject;
 /** GPS speed only, transient in RAM. Coordinates are never exposed, stored or logged. */
 final class GpsSpeed implements GpsWorker.Sink {
     interface Output { void update(String json); }
-    private final Activity activity;
+    private final Context activity;
     private final Output output;
     private final GpsWorker worker;
     private final Handler handler = new Handler(Looper.getMainLooper());
@@ -42,7 +42,10 @@ final class GpsSpeed implements GpsWorker.Sink {
     GpsSpeed(Activity activity, Output output) {
         this(activity,output,GpsWorker.androidSource(activity));
     }
-    GpsSpeed(Activity activity,Output output,GpsWorker.Source source){
+    GpsSpeed(Context context, Output output) {
+        this(context,output,GpsWorker.androidSource(context));
+    }
+    GpsSpeed(Context activity,Output output,GpsWorker.Source source){
         this.activity = activity; this.output = output;
         worker=new GpsWorker(source,this);
     }
@@ -54,8 +57,9 @@ final class GpsSpeed implements GpsWorker.Sink {
     // Automatic lifecycle entry never prompts for or grants a permission.
     private boolean hasPermission() { return activity.checkSelfPermission(Manifest.permission.ACCESS_FINE_LOCATION) == PackageManager.PERMISSION_GRANTED; }
     void requestPermissionFromUser() {
-        if (requested && !hasPermission()) activity.requestPermissions(new String[]{Manifest.permission.ACCESS_FINE_LOCATION}, 41);
+        if(activity instanceof Activity)requestPermissionFromUser((Activity)activity);
     }
+    void requestPermissionFromUser(Activity host){if(requested&&!hasPermission())host.requestPermissions(new String[]{Manifest.permission.ACCESS_FINE_LOCATION},41);}
     void resume() {
         if(closed)return;
         resumed = true;
