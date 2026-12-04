@@ -1,5 +1,9 @@
 # Biblioteca técnica Jancar para Drive Home
 
+## Continuación del 4 de diciembre de 2026
+
+[Análisis con Craft Anything, contraste DEX/JADX y propuestas propias](CRAFT_ANYTHING_2026-12-04.md). Incluye instalación y prueba MCP, unidades de música/A2DP, presintonías, volumen y restauración de silencio, brillo y límites de acceso. Evidencias saneadas: [métodos DEX](CRAFT_EVIDENCE_INDEX.csv), [permisos solicitados](CRAFT_REQUESTED_PERMISSIONS.csv) y [componentes](CRAFT_COMPONENTS.csv). No cambia Drive Home v3.6 ni requiere encender la radio.
+
 ## Alcance y procedencia
 
 Análisis estático de cinco APK del respaldo local del 3 de diciembre de 2026 para la plataforma AC8227L/8227L_demo, Android API 27 y ARMv7 según la documentación histórica de Drive Home. Los cinco hashes SHA-256 coinciden con el inventario de procedencia y las firmas se verificaron con APK Signature Scheme v2 en API 27. Las rutas históricas corresponden a `/system/priv-app`. Los manifiestos declaran `android.uid.system` como UID compartido. El UID numérico, el firmware activo, los splits instalados y el inventario completo siguen pendientes de consulta en la radio.

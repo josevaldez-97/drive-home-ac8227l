@@ -1,5 +1,9 @@
 # Historial de Drive Home
 
+## Investigación Jancar con Craft Anything — 2026-12-04
+
+Continuación estática sobre los cinco APK originales con hashes verificados. Instalación local de Craft Anything 0.6.1 y MCP para Codex; contraste DEX/JADX sobre métodos específicos. Nuevas precisiones de unidades, presintonías, volumen, silencio y brillo en [el informe](docs/research/jancar/CRAFT_ANYTHING_2026-12-04.md). Documentación únicamente; sin cambios a v3.6, compilación ni operaciones sobre la radio.
+
 ## Consolidación documental — 2026-11-24
 
 Sin versión nueva, sin cambios funcionales, sin ADB ni push. Fuentes,71 informes, conocimiento de radio, historial y exclusiones consolidados.

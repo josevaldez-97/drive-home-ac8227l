@@ -1,5 +1,9 @@
 # Estado actual y continuidad
 
+## Investigación estática adicional — 4 de diciembre de 2026
+
+Se publicó una [continuación técnica con Craft Anything](docs/research/jancar/CRAFT_ANYTHING_2026-12-04.md) basada en los cinco originales verificados. Incluye prueba MCP local, contraste DEX/JADX y límites pendientes. Esta actualización no cambia el estado instalado histórico descrito abajo ni modifica Drive Home v3.6. No se consultó ni operó la radio.
+
 Actualizado el **24 de noviembre de 2026**, America/Asuncion.
 
 | Elemento | Última comprobación |
