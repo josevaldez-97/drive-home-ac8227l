@@ -7,14 +7,14 @@ import android.os.*;
 import java.util.*;
 /** Public MediaController adapter. Transport requires separate experimental consent. */
 final class OemMediaObserver implements MediaProvider {
- private final Context context;private final MediaSessionManager manager;private final ComponentName access;
+ private final Context context;private final MediaSessionManager manager;private final ComponentName access;private final MediaBridge bridge;
  private final Handler main=new Handler(Looper.getMainLooper());private final Runnable changed;
  private boolean running,registered;private String status="Consulta de sesiones desactivada";
  private final List<Handle> handles=new ArrayList<>();private List<OemMediaSnapshot> snapshots=Collections.emptyList();
  private final Set<MediaSession.Token> destroyed=new HashSet<>();
  private final MediaSessionManager.OnActiveSessionsChangedListener sessionChanges=controllers->refresh();
  private final Runnable availability=()->main.post(this::refresh);
- OemMediaObserver(Context c,Runnable changed){context=c.getApplicationContext();this.changed=changed;manager=(MediaSessionManager)c.getSystemService(Context.MEDIA_SESSION_SERVICE);access=new ComponentName(context,OemSessionAccessService.class);}
+ OemMediaObserver(Context c,Runnable changed){context=c.getApplicationContext();this.changed=changed;manager=(MediaSessionManager)c.getSystemService(Context.MEDIA_SESSION_SERVICE);access=new ComponentName(context,OemSessionAccessService.class);bridge=new MediaBridge(context,access);}
  boolean optedIn(){return context.getSharedPreferences("oem_integration_v32",0).getBoolean("session_consent",false);}
  boolean supported(){ActivityManager a=(ActivityManager)context.getSystemService(Context.ACTIVITY_SERVICE);return Build.VERSION.SDK_INT>29||a!=null&&!a.isLowRamDevice();}
  boolean setOptIn(boolean enabled){
@@ -53,7 +53,7 @@ final class OemMediaObserver implements MediaProvider {
   try{
    // Re-query permission and membership at the point of dispatch; never reuse a stale UI target.
    if(!running||!optedIn()||!OemSessionAccessService.connected||manager==null)return false;
-   List<MediaController> live=manager.getActiveSessions(access);MediaController c=choose(live);
+   List<MediaController> live=bridge.querySessions();MediaController c=choose(live);
    if(c==null||expected==null||!expected.equals(c.getSessionToken()))return false;
    boolean present=false;for(MediaController item:live)if(expected.equals(item.getSessionToken()))present=true;
    if(!present)return false;PlaybackState s=c.getPlaybackState();if(s==null||(s.getActions()&action)==0)return false;
@@ -72,7 +72,7 @@ final class OemMediaObserver implements MediaProvider {
   if(!running)return;
   if(!supported()||!optedIn()||!OemSessionAccessService.connected||manager==null){clear();status=!supported()?"Android low-RAM: consulta no disponible":!optedIn()?"Consulta de sesiones desactivada":"Falta acceso manual a notificaciones en Android";changed.run();return;}
   try{
-   List<MediaController> controllers=manager.getActiveSessions(access);
+   List<MediaController> controllers=bridge.querySessions();
    if(!registered){manager.addOnActiveSessionsChangedListener(sessionChanges,access,main);registered=true;}
    releaseHandles();
    Set<MediaSession.Token> present=new HashSet<>();Map<String,Integer> counts=new HashMap<>();
