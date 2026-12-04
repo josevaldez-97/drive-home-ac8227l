@@ -1,0 +1,45 @@
+{
+    "date":  "2026-12-04",
+    "branch":  "experimental/drivehome-v40-designkit-integration",
+    "sourceCommit":  "3d0063443ecdb68e41a0bb2d97c0b1c15c6e3738",
+    "fullSuiteSourceCommit":  "3d0063443ecdb68e41a0bb2d97c0b1c15c6e3738",
+    "allCorrectionsBeforeFullSuite":  true,
+    "version":  "4.0.0-experimental-local.2",
+    "versionCode":  19,
+    "highestRemoteVersionCodeBeforeClosure":  18,
+    "applicationId":  "com.ac8227l.drivehome",
+    "minSdk":  27,
+    "targetSdk":  27,
+    "compileSdk":  34,
+    "apk":  "DriveHome-v4.0.0-local.2-code19-NO-ACTUALIZAR.apk",
+    "bytes":  3633797,
+    "sha256":  "bcf4b5feb0ef374803001547a27e9999440a84364e17009ac817eee1f25b522e",
+    "certificateSha256":  "cbbb8d675628c975d3f775a897e4548761b6864b326f28f046e971c07c80d080",
+    "signatureV2Verified":  true,
+    "fullSuite":  {
+                      "skipped":  0,
+                      "errors":  0,
+                      "tests":  206,
+                      "failures":  0
+                  },
+    "lint":  {
+                 "errors":  0,
+                 "warnings":  104
+             },
+    "originalResources":  {
+                              "changed":  0,
+                              "missing":  0,
+                              "matched":  71
+                          },
+    "captures":  {
+                     "origin":  "Native Android Views, Robolectric API27, 1024x600; not physical radio",
+                     "total":  22,
+                     "home":  14
+                 },
+    "sqliteSchemaChanged":  false,
+    "previousCode18ApkSha256":  "9e8250316254e0ddac3094a11b57430358429f9189f42d2c11c4ed34248e0fe0",
+    "previousApkPreserved":  true,
+    "reconciledV36":  false,
+    "updateApproved":  false,
+    "installed":  false
+}

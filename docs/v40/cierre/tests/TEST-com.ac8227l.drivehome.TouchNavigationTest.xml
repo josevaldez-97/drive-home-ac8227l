@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.ac8227l.drivehome.TouchNavigationTest" tests="5" skipped="0" failures="0" errors="0" timestamp="2026-12-04T17:34:31" hostname="local" time="26.211">
+  <properties/>
+  <testcase name="actualTouchesOpenAdminAndEachTileExclusively" classname="com.ac8227l.drivehome.TouchNavigationTest" time="4.74"/>
+  <testcase name="drawerIconsLaunchOnlyTheirOwnPackageInEveryDesign" classname="com.ac8227l.drivehome.TouchNavigationTest" time="0.517"/>
+  <testcase name="everyThemeSelectionAndAuxiliaryButtonHasOnlyItsNamedAction" classname="com.ac8227l.drivehome.TouchNavigationTest" time="18.635"/>
+  <testcase name="touchReleaseAcrossScreenReplacementCannotActivateNewControl" classname="com.ac8227l.drivehome.TouchNavigationTest" time="1.295"/>
+  <testcase name="previousScreenControlCannotLaunchMusicAfterAdmin" classname="com.ac8227l.drivehome.TouchNavigationTest" time="1.023"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

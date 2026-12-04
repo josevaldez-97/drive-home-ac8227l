@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.ac8227l.drivehome.JancarContractTest" tests="9" skipped="0" failures="0" errors="0" timestamp="2026-12-04T17:33:26" hostname="local" time="0.297">
+  <properties/>
+  <testcase name="callbackOneDecodesVerifiedOrderAndArgbOrRgb565" classname="com.ac8227l.drivehome.JancarContractTest" time="0.057"/>
+  <testcase name="invalidDimensionsOverflowBuffersAndTruncationAreRejected" classname="com.ac8227l.drivehome.JancarContractTest" time="0.028"/>
+  <testcase name="existingProviderConsumesInjectedServiceButStillCannotSendCommands" classname="com.ac8227l.drivehome.JancarContractTest" time="0.043"/>
+  <testcase name="callbackTwoMapsOnlyVerifiedStateAndLeavesUnitsRaw" classname="com.ac8227l.drivehome.JancarContractTest" time="0.028"/>
+  <testcase name="asynchronousCallbackDeathReconnectAndCancellation" classname="com.ac8227l.drivehome.JancarContractTest" time="0.028"/>
+  <testcase name="sourceSwitchAndServiceLossCannotKeepPreviousMetadata" classname="com.ac8227l.drivehome.JancarContractTest" time="0.027"/>
+  <testcase name="badRepliesAndPermissionDenialNeverBecomeOnline" classname="com.ac8227l.drivehome.JancarContractTest" time="0.029"/>
+  <testcase name="wrongDescriptorAndTrailingBytesAreRejected" classname="com.ac8227l.drivehome.JancarContractTest" time="0.028"/>
+  <testcase name="injectedServiceRegistersSerializesCommandsAndCleansUp" classname="com.ac8227l.drivehome.JancarContractTest" time="0.027"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

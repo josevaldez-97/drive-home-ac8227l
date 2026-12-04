@@ -1,3 +1,5 @@
+> Informe anterior, código18 conservado. El [cierre código19](CIERRE_Y_RECONCILIACION.md) tiene una suite completa posterior a todas las correcciones.
+
 # Integración Android del Design Kit 0.5 — prueba local
 
 Rama: `experimental/drivehome-v40-designkit-integration`.

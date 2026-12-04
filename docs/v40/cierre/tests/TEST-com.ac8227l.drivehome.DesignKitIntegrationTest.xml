@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.ac8227l.drivehome.DesignKitIntegrationTest" tests="8" skipped="0" failures="0" errors="0" timestamp="2026-12-04T17:32:57" hostname="local" time="0.598">
+  <properties/>
+  <testcase name="missingPermissionDoesNotCreateBackgroundGps" classname="com.ac8227l.drivehome.DesignKitIntegrationTest" time="0.051"/>
+  <testcase name="invalidOrDuplicateAppsDoNotOverwriteExistingPreferences" classname="com.ac8227l.drivehome.DesignKitIntegrationTest" time="0.052"/>
+  <testcase name="serviceAndHomeShareOneGpsListenerAndStopReleasesIt" classname="com.ac8227l.drivehome.DesignKitIntegrationTest" time="0.115"/>
+  <testcase name="homeApplicationsAreIndependentOrderedAndBackupRoundTrips" classname="com.ac8227l.drivehome.DesignKitIntegrationTest" time="0.055"/>
+  <testcase name="calendarAggregationPreservesYearBoundariesAndMondayWeeks" classname="com.ac8227l.drivehome.DesignKitIntegrationTest" time="0.044"/>
+  <testcase name="editorCancelDoesNotChangePreferencesAndApplyCanRemoveAll" classname="com.ac8227l.drivehome.DesignKitIntegrationTest" time="0.162"/>
+  <testcase name="hiddenWidgetsStayHiddenAcrossBackup" classname="com.ac8227l.drivehome.DesignKitIntegrationTest" time="0.053"/>
+  <testcase name="restoringOneLayoutIsReversibleWithoutChangingOtherLayouts" classname="com.ac8227l.drivehome.DesignKitIntegrationTest" time="0.064"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

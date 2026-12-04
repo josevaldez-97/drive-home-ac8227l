@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.ac8227l.drivehome.GpsRenderTest" tests="1" skipped="0" failures="0" errors="0" timestamp="2026-12-04T17:33:14" hostname="local" time="5.393">
+  <properties/>
+  <testcase name="compactGpsPaintsNumberWithoutLocationOrLogicChanges" classname="com.ac8227l.drivehome.GpsRenderTest" time="5.393"/>
+  <system-out><![CDATA[GPS number bounds=125,248,230,77 changed_pixels=661 layout_height=49
+]]></system-out>
+  <system-err><![CDATA[Dec 04, 2026 2:33:15 PM com.almworks.sqlite4java.Internal log
+WARNING: [sqlite] SQLite: cannot set library path, library already loaded
+]]></system-err>
+</testsuite>

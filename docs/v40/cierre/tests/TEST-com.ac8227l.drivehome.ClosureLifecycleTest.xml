@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.ac8227l.drivehome.ClosureLifecycleTest" tests="5" skipped="0" failures="0" errors="0" timestamp="2026-12-04T17:32:47" hostname="local" time="9.964">
+  <properties/>
+  <testcase name="videoLayoutChangesInSameDialogAndPauseClosesClassicDialog" classname="com.ac8227l.drivehome.ClosureLifecycleTest" time="8.854"/>
+  <testcase name="permissionDenialCannotPersistNewBackgroundOptIn" classname="com.ac8227l.drivehome.ClosureLifecycleTest" time="0.041"/>
+  <testcase name="failedForegroundStartRollsBackNewConsent" classname="com.ac8227l.drivehome.ClosureLifecycleTest" time="0.057"/>
+  <testcase name="stickyRestartRequiresConsentPermissionAndGpsSetting" classname="com.ac8227l.drivehome.ClosureLifecycleTest" time="0.23"/>
+  <testcase name="parentEditorDismissesNestedPicker" classname="com.ac8227l.drivehome.ClosureLifecycleTest" time="0.781"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

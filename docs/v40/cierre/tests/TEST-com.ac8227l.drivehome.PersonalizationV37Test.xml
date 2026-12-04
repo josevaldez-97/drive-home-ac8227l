@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.ac8227l.drivehome.PersonalizationV37Test" tests="5" skipped="0" failures="0" errors="0" timestamp="2026-12-04T17:34:02" hostname="local" time="0.225">
+  <properties/>
+  <testcase name="appearanceBackupRoundTripDoesNotEnableMediaAccess" classname="com.ac8227l.drivehome.PersonalizationV37Test" time="0.064"/>
+  <testcase name="groupMembershipDoesNotChangeFavorites" classname="com.ac8227l.drivehome.PersonalizationV37Test" time="0.043"/>
+  <testcase name="corruptAppearanceImportPreservesExistingConfig" classname="com.ac8227l.drivehome.PersonalizationV37Test" time="0.039"/>
+  <testcase name="unknownThemeCannotSilentlyBecomeCarplayOnImport" classname="com.ac8227l.drivehome.PersonalizationV37Test" time="0.033"/>
+  <testcase name="favoriteOrderPersistsAndCanMove" classname="com.ac8227l.drivehome.PersonalizationV37Test" time="0.046"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

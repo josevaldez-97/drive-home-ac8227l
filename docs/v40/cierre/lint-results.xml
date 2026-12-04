@@ -1,0 +1,1532 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<issues format="6" by="lint 8.1.4">
+
+    <issue
+        id="ApplySharedPref"
+        severity="Warning"
+        message="Consider using `apply()` instead; `commit` writes its data to persistent storage immediately, whereas `apply` will handle it in the background"
+        category="Correctness"
+        priority="6"
+        summary="Use `apply()` on `SharedPreferences`"
+        explanation="Consider using `apply()` instead of `commit` on shared preferences. Whereas `commit` blocks and writes its data to persistent storage immediately, `apply` will handle it in the background."
+        errorLine1=" boolean save(Draft d){if(d.theme&lt;0||d.theme>=THEMES.length)return false;String previous=prefs.getString(&quot;launcher_config_v1&quot;,&quot;{}&quot;);if(prefs.edit().putString(&quot;launcher_config_v1&quot;,d.encode()).commit())return true;prefs.edit().putString(&quot;launcher_config_v1&quot;,previous).commit();return false;}"
+        errorLine2="                                                                                                                                                                                                                                                                          ~~~~~~~~">
+        <location
+            file=".\app\src\main\java\com\ac8227l\drivehome\ConfigStore.java"
+            line="26"
+            column="267"/>
+    </issue>
+
+    <issue
+        id="ApplySharedPref"
+        severity="Warning"
+        message="Consider using `apply()` instead; `commit` writes its data to persistent storage immediately, whereas `apply` will handle it in the background"
+        category="Correctness"
+        priority="6"
+        summary="Use `apply()` on `SharedPreferences`"
+        explanation="Consider using `apply()` instead of `commit` on shared preferences. Whereas `commit` blocks and writes its data to persistent storage immediately, `apply` will handle it in the background."
+        errorLine1=" boolean gpsEnabled(boolean enabled){boolean previous=gpsEnabled();if(prefs.edit().putBoolean(&quot;gps_auto_enabled_v221&quot;,enabled).commit())return true;prefs.edit().putBoolean(&quot;gps_auto_enabled_v221&quot;,previous).commit();return false;}"
+        errorLine2="                                                                                                                                                                                                              ~~~~~~~~">
+        <location
+            file=".\app\src\main\java\com\ac8227l\drivehome\ConfigStore.java"
+            line="28"
+            column="207"/>
+    </issue>
+
+    <issue
+        id="ApplySharedPref"
+        severity="Warning"
+        message="Consider using `apply()` instead; `commit` writes its data to persistent storage immediately, whereas `apply` will handle it in the background"
+        category="Correctness"
+        priority="6"
+        summary="Use `apply()` on `SharedPreferences`"
+        explanation="Consider using `apply()` instead of `commit` on shared preferences. Whereas `commit` blocks and writes its data to persistent storage immediately, `apply` will handle it in the background."
+        errorLine1="  prefs.edit().putStringSet(&quot;favorites_v3&quot;,before).commit();return false;"
+        errorLine2="                                                   ~~~~~~~~">
+        <location
+            file=".\app\src\main\java\com\ac8227l\drivehome\FavoriteStore.java"
+            line="19"
+            column="52"/>
+    </issue>
+
+    <issue
+        id="ApplySharedPref"
+        severity="Warning"
+        message="Consider using `apply()` instead; `commit` writes its data to persistent storage immediately, whereas `apply` will handle it in the background"
+        category="Correctness"
+        priority="6"
+        summary="Use `apply()` on `SharedPreferences`"
+        explanation="Consider using `apply()` instead of `commit` on shared preferences. Whereas `commit` blocks and writes its data to persistent storage immediately, `apply` will handle it in the background."
+        errorLine1="  catch(RuntimeException e){context.getSharedPreferences(&quot;oem_integration_v32&quot;,0).edit().putBoolean(&quot;session_consent&quot;,old).commit();return false;}"
+        errorLine2="                                                                                                                           ~~~~~~~~">
+        <location
+            file=".\app\src\main\java\com\ac8227l\drivehome\OemMediaObserver.java"
+            line="25"
+            column="124"/>
+    </issue>
+
+    <issue
+        id="ApplySharedPref"
+        severity="Warning"
+        message="Consider using `apply()` instead; `commit` writes its data to persistent storage immediately, whereas `apply` will handle it in the background"
+        category="Correctness"
+        priority="6"
+        summary="Use `apply()` on `SharedPreferences`"
+        explanation="Consider using `apply()` instead of `commit` on shared preferences. Whereas `commit` blocks and writes its data to persistent storage immediately, `apply` will handle it in the background."
+        errorLine1="  catch(RuntimeException failure){prefs.edit().putBoolean(&quot;trip_background_v40&quot;,before).commit();DiagnosticEvents.record(DiagnosticEvents.Code.GPS_ACCESS);return false;}"
+        errorLine2="                                                                                        ~~~~~~~~">
+        <location
+            file=".\app\src\main\java\com\ac8227l\drivehome\TripTrackingService.java"
+            line="21"
+            column="89"/>
+    </issue>
+
+    <issue
+        id="ApplySharedPref"
+        severity="Warning"
+        message="Consider using `apply()` instead; `commit` writes its data to persistent storage immediately, whereas `apply` will handle it in the background"
+        category="Correctness"
+        priority="6"
+        summary="Use `apply()` on `SharedPreferences`"
+        explanation="Consider using `apply()` instead of `commit` on shared preferences. Whereas `commit` blocks and writes its data to persistent storage immediately, `apply` will handle it in the background."
+        errorLine1="   getSharedPreferences(&quot;drivehome&quot;,0).edit().putBoolean(&quot;trip_background_v40&quot;,false).commit();"
+        errorLine2="                                                                                      ~~~~~~~~">
+        <location
+            file=".\app\src\main\java\com\ac8227l\drivehome\TripTrackingService.java"
+            line="25"
+            column="87"/>
+    </issue>
+
+    <issue
+        id="ExifInterface"
+        severity="Warning"
+        message="Avoid using `android.media.ExifInterface`; use `androidx.exifinterface.media.ExifInterface` instead"
+        category="Correctness"
+        priority="6"
+        summary="Using `android.media.ExifInterface`"
+        explanation="The `android.media.ExifInterface` implementation has some known security bugs in older versions of Android. There is a new implementation available of this library in the support library, which is preferable."
+        errorLine1="import android.media.ExifInterface;"
+        errorLine2="       ~~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file=".\app\src\main\java\com\ac8227l\drivehome\WallpaperStore.java"
+            line="5"
+            column="8"/>
+    </issue>
+
+    <issue
+        id="DiscouragedApi"
+        severity="Warning"
+        message="Use of this function is discouraged because resource reflection makes it harder to perform build optimizations and compile-time verification of code. It is much more efficient to retrieve resources by identifier (e.g. `R.foo.bar`) than by name (e.g. `getIdentifier(&quot;bar&quot;, &quot;foo&quot;, null)`)."
+        category="Correctness"
+        priority="2"
+        summary="Using discouraged APIs"
+        explanation="Discouraged APIs are allowed and are not deprecated, but they may be unfit for common use (e.g. due to slow performance or subtle behavior)."
+        errorLine1=" private Bitmap bitmap(String name){Bitmap b=art.get(name);if(b==null){int id=getResources().getIdentifier(name,&quot;drawable&quot;,getPackageName());if(id==0)return null;b=BitmapFactory.decodeResource(getResources(),id);if(b!=null)art.put(name,b);}return b;}"
+        errorLine2="                                                                                             ~~~~~~~~~~~~~">
+        <location
+            file=".\app\src\main\java\com\ac8227l\drivehome\NativeDriveActivity.java"
+            line="96"
+            column="94"/>
+    </issue>
+
+    <issue
+        id="UnusedResources"
+        severity="Warning"
+        message="The resource `R.drawable.a_art_apps` appears to be unused"
+        category="Performance"
+        priority="3"
+        summary="Unused resources"
+        explanation="Unused resources make applications larger and slow down builds.&#xA;&#xA;&#xA;The unused resource check can ignore tests. If you want to include resources that are only referenced from tests, consider packaging them in a test source set instead.&#xA;&#xA;You can include test sources in the unused resource check by setting the system property lint.unused-resources.include-tests =true, and to exclude them (usually for performance reasons), use lint.unused-resources.exclude-tests =true.&#xA;,">
+        <location
+            file=".\app\src\main\res\drawable-nodpi\a_art_apps.jpg"/>
+    </issue>
+
+    <issue
+        id="UnusedResources"
+        severity="Warning"
+        message="The resource `R.drawable.a_art_bluetooth` appears to be unused"
+        category="Performance"
+        priority="3"
+        summary="Unused resources"
+        explanation="Unused resources make applications larger and slow down builds.&#xA;&#xA;&#xA;The unused resource check can ignore tests. If you want to include resources that are only referenced from tests, consider packaging them in a test source set instead.&#xA;&#xA;You can include test sources in the unused resource check by setting the system property lint.unused-resources.include-tests =true, and to exclude them (usually for performance reasons), use lint.unused-resources.exclude-tests =true.&#xA;,">
+        <location
+            file=".\app\src\main\res\drawable-nodpi\a_art_bluetooth.jpg"/>
+    </issue>
+
+    <issue
+        id="UnusedResources"
+        severity="Warning"
+        message="The resource `R.drawable.a_art_music` appears to be unused"
+        category="Performance"
+        priority="3"
+        summary="Unused resources"
+        explanation="Unused resources make applications larger and slow down builds.&#xA;&#xA;&#xA;The unused resource check can ignore tests. If you want to include resources that are only referenced from tests, consider packaging them in a test source set instead.&#xA;&#xA;You can include test sources in the unused resource check by setting the system property lint.unused-resources.include-tests =true, and to exclude them (usually for performance reasons), use lint.unused-resources.exclude-tests =true.&#xA;,">
+        <location
+            file=".\app\src\main\res\drawable-nodpi\a_art_music.jpg"/>
+    </issue>
+
+    <issue
+        id="UnusedResources"
+        severity="Warning"
+        message="The resource `R.drawable.a_art_navigation` appears to be unused"
+        category="Performance"
+        priority="3"
+        summary="Unused resources"
+        explanation="Unused resources make applications larger and slow down builds.&#xA;&#xA;&#xA;The unused resource check can ignore tests. If you want to include resources that are only referenced from tests, consider packaging them in a test source set instead.&#xA;&#xA;You can include test sources in the unused resource check by setting the system property lint.unused-resources.include-tests =true, and to exclude them (usually for performance reasons), use lint.unused-resources.exclude-tests =true.&#xA;,">
+        <location
+            file=".\app\src\main\res\drawable-nodpi\a_art_navigation.jpg"/>
+    </issue>
+
+    <issue
+        id="UnusedResources"
+        severity="Warning"
+        message="The resource `R.drawable.a_art_radio` appears to be unused"
+        category="Performance"
+        priority="3"
+        summary="Unused resources"
+        explanation="Unused resources make applications larger and slow down builds.&#xA;&#xA;&#xA;The unused resource check can ignore tests. If you want to include resources that are only referenced from tests, consider packaging them in a test source set instead.&#xA;&#xA;You can include test sources in the unused resource check by setting the system property lint.unused-resources.include-tests =true, and to exclude them (usually for performance reasons), use lint.unused-resources.exclude-tests =true.&#xA;,">
+        <location
+            file=".\app\src\main\res\drawable-nodpi\a_art_radio.jpg"/>
+    </issue>
+
+    <issue
+        id="UnusedResources"
+        severity="Warning"
+        message="The resource `R.drawable.a_art_youtube` appears to be unused"
+        category="Performance"
+        priority="3"
+        summary="Unused resources"
+        explanation="Unused resources make applications larger and slow down builds.&#xA;&#xA;&#xA;The unused resource check can ignore tests. If you want to include resources that are only referenced from tests, consider packaging them in a test source set instead.&#xA;&#xA;You can include test sources in the unused resource check by setting the system property lint.unused-resources.include-tests =true, and to exclude them (usually for performance reasons), use lint.unused-resources.exclude-tests =true.&#xA;,">
+        <location
+            file=".\app\src\main\res\drawable-nodpi\a_art_youtube.jpg"/>
+    </issue>
+
+    <issue
+        id="UnusedResources"
+        severity="Warning"
+        message="The resource `R.drawable.a_landscape` appears to be unused"
+        category="Performance"
+        priority="3"
+        summary="Unused resources"
+        explanation="Unused resources make applications larger and slow down builds.&#xA;&#xA;&#xA;The unused resource check can ignore tests. If you want to include resources that are only referenced from tests, consider packaging them in a test source set instead.&#xA;&#xA;You can include test sources in the unused resource check by setting the system property lint.unused-resources.include-tests =true, and to exclude them (usually for performance reasons), use lint.unused-resources.exclude-tests =true.&#xA;,">
+        <location
+            file=".\app\src\main\res\drawable-nodpi\a_landscape.jpg"/>
+    </issue>
+
+    <issue
+        id="UnusedResources"
+        severity="Warning"
+        message="The resource `R.drawable.a_scene` appears to be unused"
+        category="Performance"
+        priority="3"
+        summary="Unused resources"
+        explanation="Unused resources make applications larger and slow down builds.&#xA;&#xA;&#xA;The unused resource check can ignore tests. If you want to include resources that are only referenced from tests, consider packaging them in a test source set instead.&#xA;&#xA;You can include test sources in the unused resource check by setting the system property lint.unused-resources.include-tests =true, and to exclude them (usually for performance reasons), use lint.unused-resources.exclude-tests =true.&#xA;,">
+        <location
+            file=".\app\src\main\res\drawable-nodpi\a_scene.jpg"/>
+    </issue>
+
+    <issue
+        id="UnusedResources"
+        severity="Warning"
+        message="The resource `R.drawable.b_art_apps` appears to be unused"
+        category="Performance"
+        priority="3"
+        summary="Unused resources"
+        explanation="Unused resources make applications larger and slow down builds.&#xA;&#xA;&#xA;The unused resource check can ignore tests. If you want to include resources that are only referenced from tests, consider packaging them in a test source set instead.&#xA;&#xA;You can include test sources in the unused resource check by setting the system property lint.unused-resources.include-tests =true, and to exclude them (usually for performance reasons), use lint.unused-resources.exclude-tests =true.&#xA;,">
+        <location
+            file=".\app\src\main\res\drawable-nodpi\b_art_apps.jpg"/>
+    </issue>
+
+    <issue
+        id="UnusedResources"
+        severity="Warning"
+        message="The resource `R.drawable.b_art_bluetooth` appears to be unused"
+        category="Performance"
+        priority="3"
+        summary="Unused resources"
+        explanation="Unused resources make applications larger and slow down builds.&#xA;&#xA;&#xA;The unused resource check can ignore tests. If you want to include resources that are only referenced from tests, consider packaging them in a test source set instead.&#xA;&#xA;You can include test sources in the unused resource check by setting the system property lint.unused-resources.include-tests =true, and to exclude them (usually for performance reasons), use lint.unused-resources.exclude-tests =true.&#xA;,">
+        <location
+            file=".\app\src\main\res\drawable-nodpi\b_art_bluetooth.jpg"/>
+    </issue>
+
+    <issue
+        id="UnusedResources"
+        severity="Warning"
+        message="The resource `R.drawable.b_art_music` appears to be unused"
+        category="Performance"
+        priority="3"
+        summary="Unused resources"
+        explanation="Unused resources make applications larger and slow down builds.&#xA;&#xA;&#xA;The unused resource check can ignore tests. If you want to include resources that are only referenced from tests, consider packaging them in a test source set instead.&#xA;&#xA;You can include test sources in the unused resource check by setting the system property lint.unused-resources.include-tests =true, and to exclude them (usually for performance reasons), use lint.unused-resources.exclude-tests =true.&#xA;,">
+        <location
+            file=".\app\src\main\res\drawable-nodpi\b_art_music.jpg"/>
+    </issue>
+
+    <issue
+        id="UnusedResources"
+        severity="Warning"
+        message="The resource `R.drawable.b_art_navigation` appears to be unused"
+        category="Performance"
+        priority="3"
+        summary="Unused resources"
+        explanation="Unused resources make applications larger and slow down builds.&#xA;&#xA;&#xA;The unused resource check can ignore tests. If you want to include resources that are only referenced from tests, consider packaging them in a test source set instead.&#xA;&#xA;You can include test sources in the unused resource check by setting the system property lint.unused-resources.include-tests =true, and to exclude them (usually for performance reasons), use lint.unused-resources.exclude-tests =true.&#xA;,">
+        <location
+            file=".\app\src\main\res\drawable-nodpi\b_art_navigation.jpg"/>
+    </issue>
+
+    <issue
+        id="UnusedResources"
+        severity="Warning"
+        message="The resource `R.drawable.b_art_radio` appears to be unused"
+        category="Performance"
+        priority="3"
+        summary="Unused resources"
+        explanation="Unused resources make applications larger and slow down builds.&#xA;&#xA;&#xA;The unused resource check can ignore tests. If you want to include resources that are only referenced from tests, consider packaging them in a test source set instead.&#xA;&#xA;You can include test sources in the unused resource check by setting the system property lint.unused-resources.include-tests =true, and to exclude them (usually for performance reasons), use lint.unused-resources.exclude-tests =true.&#xA;,">
+        <location
+            file=".\app\src\main\res\drawable-nodpi\b_art_radio.jpg"/>
+    </issue>
+
+    <issue
+        id="UnusedResources"
+        severity="Warning"
+        message="The resource `R.drawable.b_art_youtube` appears to be unused"
+        category="Performance"
+        priority="3"
+        summary="Unused resources"
+        explanation="Unused resources make applications larger and slow down builds.&#xA;&#xA;&#xA;The unused resource check can ignore tests. If you want to include resources that are only referenced from tests, consider packaging them in a test source set instead.&#xA;&#xA;You can include test sources in the unused resource check by setting the system property lint.unused-resources.include-tests =true, and to exclude them (usually for performance reasons), use lint.unused-resources.exclude-tests =true.&#xA;,">
+        <location
+            file=".\app\src\main\res\drawable-nodpi\b_art_youtube.jpg"/>
+    </issue>
+
+    <issue
+        id="UnusedResources"
+        severity="Warning"
+        message="The resource `R.drawable.b_car` appears to be unused"
+        category="Performance"
+        priority="3"
+        summary="Unused resources"
+        explanation="Unused resources make applications larger and slow down builds.&#xA;&#xA;&#xA;The unused resource check can ignore tests. If you want to include resources that are only referenced from tests, consider packaging them in a test source set instead.&#xA;&#xA;You can include test sources in the unused resource check by setting the system property lint.unused-resources.include-tests =true, and to exclude them (usually for performance reasons), use lint.unused-resources.exclude-tests =true.&#xA;,">
+        <location
+            file=".\app\src\main\res\drawable-nodpi\b_car.jpg"/>
+    </issue>
+
+    <issue
+        id="UnusedResources"
+        severity="Warning"
+        message="The resource `R.drawable.b_landscape` appears to be unused"
+        category="Performance"
+        priority="3"
+        summary="Unused resources"
+        explanation="Unused resources make applications larger and slow down builds.&#xA;&#xA;&#xA;The unused resource check can ignore tests. If you want to include resources that are only referenced from tests, consider packaging them in a test source set instead.&#xA;&#xA;You can include test sources in the unused resource check by setting the system property lint.unused-resources.include-tests =true, and to exclude them (usually for performance reasons), use lint.unused-resources.exclude-tests =true.&#xA;,">
+        <location
+            file=".\app\src\main\res\drawable-nodpi\b_landscape.jpg"/>
+    </issue>
+
+    <issue
+        id="UnusedResources"
+        severity="Warning"
+        message="The resource `R.drawable.c30_panorama` appears to be unused"
+        category="Performance"
+        priority="3"
+        summary="Unused resources"
+        explanation="Unused resources make applications larger and slow down builds.&#xA;&#xA;&#xA;The unused resource check can ignore tests. If you want to include resources that are only referenced from tests, consider packaging them in a test source set instead.&#xA;&#xA;You can include test sources in the unused resource check by setting the system property lint.unused-resources.include-tests =true, and to exclude them (usually for performance reasons), use lint.unused-resources.exclude-tests =true.&#xA;,">
+        <location
+            file=".\app\src\main\res\drawable-nodpi\c30_panorama.png"/>
+    </issue>
+
+    <issue
+        id="UnusedResources"
+        severity="Warning"
+        message="The resource `R.drawable.c_art_apps` appears to be unused"
+        category="Performance"
+        priority="3"
+        summary="Unused resources"
+        explanation="Unused resources make applications larger and slow down builds.&#xA;&#xA;&#xA;The unused resource check can ignore tests. If you want to include resources that are only referenced from tests, consider packaging them in a test source set instead.&#xA;&#xA;You can include test sources in the unused resource check by setting the system property lint.unused-resources.include-tests =true, and to exclude them (usually for performance reasons), use lint.unused-resources.exclude-tests =true.&#xA;,">
+        <location
+            file=".\app\src\main\res\drawable-nodpi\c_art_apps.jpg"/>
+    </issue>
+
+    <issue
+        id="UnusedResources"
+        severity="Warning"
+        message="The resource `R.drawable.c_art_bluetooth` appears to be unused"
+        category="Performance"
+        priority="3"
+        summary="Unused resources"
+        explanation="Unused resources make applications larger and slow down builds.&#xA;&#xA;&#xA;The unused resource check can ignore tests. If you want to include resources that are only referenced from tests, consider packaging them in a test source set instead.&#xA;&#xA;You can include test sources in the unused resource check by setting the system property lint.unused-resources.include-tests =true, and to exclude them (usually for performance reasons), use lint.unused-resources.exclude-tests =true.&#xA;,">
+        <location
+            file=".\app\src\main\res\drawable-nodpi\c_art_bluetooth.jpg"/>
+    </issue>
+
+    <issue
+        id="UnusedResources"
+        severity="Warning"
+        message="The resource `R.drawable.c_art_music` appears to be unused"
+        category="Performance"
+        priority="3"
+        summary="Unused resources"
+        explanation="Unused resources make applications larger and slow down builds.&#xA;&#xA;&#xA;The unused resource check can ignore tests. If you want to include resources that are only referenced from tests, consider packaging them in a test source set instead.&#xA;&#xA;You can include test sources in the unused resource check by setting the system property lint.unused-resources.include-tests =true, and to exclude them (usually for performance reasons), use lint.unused-resources.exclude-tests =true.&#xA;,">
+        <location
+            file=".\app\src\main\res\drawable-nodpi\c_art_music.jpg"/>
+    </issue>
+
+    <issue
+        id="UnusedResources"
+        severity="Warning"
+        message="The resource `R.drawable.c_art_navigation` appears to be unused"
+        category="Performance"
+        priority="3"
+        summary="Unused resources"
+        explanation="Unused resources make applications larger and slow down builds.&#xA;&#xA;&#xA;The unused resource check can ignore tests. If you want to include resources that are only referenced from tests, consider packaging them in a test source set instead.&#xA;&#xA;You can include test sources in the unused resource check by setting the system property lint.unused-resources.include-tests =true, and to exclude them (usually for performance reasons), use lint.unused-resources.exclude-tests =true.&#xA;,">
+        <location
+            file=".\app\src\main\res\drawable-nodpi\c_art_navigation.jpg"/>
+    </issue>
+
+    <issue
+        id="UnusedResources"
+        severity="Warning"
+        message="The resource `R.drawable.c_art_radio` appears to be unused"
+        category="Performance"
+        priority="3"
+        summary="Unused resources"
+        explanation="Unused resources make applications larger and slow down builds.&#xA;&#xA;&#xA;The unused resource check can ignore tests. If you want to include resources that are only referenced from tests, consider packaging them in a test source set instead.&#xA;&#xA;You can include test sources in the unused resource check by setting the system property lint.unused-resources.include-tests =true, and to exclude them (usually for performance reasons), use lint.unused-resources.exclude-tests =true.&#xA;,">
+        <location
+            file=".\app\src\main\res\drawable-nodpi\c_art_radio.jpg"/>
+    </issue>
+
+    <issue
+        id="UnusedResources"
+        severity="Warning"
+        message="The resource `R.drawable.c_art_youtube` appears to be unused"
+        category="Performance"
+        priority="3"
+        summary="Unused resources"
+        explanation="Unused resources make applications larger and slow down builds.&#xA;&#xA;&#xA;The unused resource check can ignore tests. If you want to include resources that are only referenced from tests, consider packaging them in a test source set instead.&#xA;&#xA;You can include test sources in the unused resource check by setting the system property lint.unused-resources.include-tests =true, and to exclude them (usually for performance reasons), use lint.unused-resources.exclude-tests =true.&#xA;,">
+        <location
+            file=".\app\src\main\res\drawable-nodpi\c_art_youtube.jpg"/>
+    </issue>
+
+    <issue
+        id="UnusedResources"
+        severity="Warning"
+        message="The resource `R.drawable.c_landscape` appears to be unused"
+        category="Performance"
+        priority="3"
+        summary="Unused resources"
+        explanation="Unused resources make applications larger and slow down builds.&#xA;&#xA;&#xA;The unused resource check can ignore tests. If you want to include resources that are only referenced from tests, consider packaging them in a test source set instead.&#xA;&#xA;You can include test sources in the unused resource check by setting the system property lint.unused-resources.include-tests =true, and to exclude them (usually for performance reasons), use lint.unused-resources.exclude-tests =true.&#xA;,">
+        <location
+            file=".\app\src\main\res\drawable-nodpi\c_landscape.jpg"/>
+    </issue>
+
+    <issue
+        id="UnusedResources"
+        severity="Warning"
+        message="The resource `R.drawable.d_art_apps` appears to be unused"
+        category="Performance"
+        priority="3"
+        summary="Unused resources"
+        explanation="Unused resources make applications larger and slow down builds.&#xA;&#xA;&#xA;The unused resource check can ignore tests. If you want to include resources that are only referenced from tests, consider packaging them in a test source set instead.&#xA;&#xA;You can include test sources in the unused resource check by setting the system property lint.unused-resources.include-tests =true, and to exclude them (usually for performance reasons), use lint.unused-resources.exclude-tests =true.&#xA;,">
+        <location
+            file=".\app\src\main\res\drawable-nodpi\d_art_apps.jpg"/>
+    </issue>
+
+    <issue
+        id="UnusedResources"
+        severity="Warning"
+        message="The resource `R.drawable.d_art_bluetooth` appears to be unused"
+        category="Performance"
+        priority="3"
+        summary="Unused resources"
+        explanation="Unused resources make applications larger and slow down builds.&#xA;&#xA;&#xA;The unused resource check can ignore tests. If you want to include resources that are only referenced from tests, consider packaging them in a test source set instead.&#xA;&#xA;You can include test sources in the unused resource check by setting the system property lint.unused-resources.include-tests =true, and to exclude them (usually for performance reasons), use lint.unused-resources.exclude-tests =true.&#xA;,">
+        <location
+            file=".\app\src\main\res\drawable-nodpi\d_art_bluetooth.jpg"/>
+    </issue>
+
+    <issue
+        id="UnusedResources"
+        severity="Warning"
+        message="The resource `R.drawable.d_art_music` appears to be unused"
+        category="Performance"
+        priority="3"
+        summary="Unused resources"
+        explanation="Unused resources make applications larger and slow down builds.&#xA;&#xA;&#xA;The unused resource check can ignore tests. If you want to include resources that are only referenced from tests, consider packaging them in a test source set instead.&#xA;&#xA;You can include test sources in the unused resource check by setting the system property lint.unused-resources.include-tests =true, and to exclude them (usually for performance reasons), use lint.unused-resources.exclude-tests =true.&#xA;,">
+        <location
+            file=".\app\src\main\res\drawable-nodpi\d_art_music.jpg"/>
+    </issue>
+
+    <issue
+        id="UnusedResources"
+        severity="Warning"
+        message="The resource `R.drawable.d_art_navigation` appears to be unused"
+        category="Performance"
+        priority="3"
+        summary="Unused resources"
+        explanation="Unused resources make applications larger and slow down builds.&#xA;&#xA;&#xA;The unused resource check can ignore tests. If you want to include resources that are only referenced from tests, consider packaging them in a test source set instead.&#xA;&#xA;You can include test sources in the unused resource check by setting the system property lint.unused-resources.include-tests =true, and to exclude them (usually for performance reasons), use lint.unused-resources.exclude-tests =true.&#xA;,">
+        <location
+            file=".\app\src\main\res\drawable-nodpi\d_art_navigation.jpg"/>
+    </issue>
+
+    <issue
+        id="UnusedResources"
+        severity="Warning"
+        message="The resource `R.drawable.d_art_radio` appears to be unused"
+        category="Performance"
+        priority="3"
+        summary="Unused resources"
+        explanation="Unused resources make applications larger and slow down builds.&#xA;&#xA;&#xA;The unused resource check can ignore tests. If you want to include resources that are only referenced from tests, consider packaging them in a test source set instead.&#xA;&#xA;You can include test sources in the unused resource check by setting the system property lint.unused-resources.include-tests =true, and to exclude them (usually for performance reasons), use lint.unused-resources.exclude-tests =true.&#xA;,">
+        <location
+            file=".\app\src\main\res\drawable-nodpi\d_art_radio.jpg"/>
+    </issue>
+
+    <issue
+        id="UnusedResources"
+        severity="Warning"
+        message="The resource `R.drawable.d_art_youtube` appears to be unused"
+        category="Performance"
+        priority="3"
+        summary="Unused resources"
+        explanation="Unused resources make applications larger and slow down builds.&#xA;&#xA;&#xA;The unused resource check can ignore tests. If you want to include resources that are only referenced from tests, consider packaging them in a test source set instead.&#xA;&#xA;You can include test sources in the unused resource check by setting the system property lint.unused-resources.include-tests =true, and to exclude them (usually for performance reasons), use lint.unused-resources.exclude-tests =true.&#xA;,">
+        <location
+            file=".\app\src\main\res\drawable-nodpi\d_art_youtube.jpg"/>
+    </issue>
+
+    <issue
+        id="UnusedResources"
+        severity="Warning"
+        message="The resource `R.drawable.d_car` appears to be unused"
+        category="Performance"
+        priority="3"
+        summary="Unused resources"
+        explanation="Unused resources make applications larger and slow down builds.&#xA;&#xA;&#xA;The unused resource check can ignore tests. If you want to include resources that are only referenced from tests, consider packaging them in a test source set instead.&#xA;&#xA;You can include test sources in the unused resource check by setting the system property lint.unused-resources.include-tests =true, and to exclude them (usually for performance reasons), use lint.unused-resources.exclude-tests =true.&#xA;,">
+        <location
+            file=".\app\src\main\res\drawable-nodpi\d_car.jpg"/>
+    </issue>
+
+    <issue
+        id="UnusedResources"
+        severity="Warning"
+        message="The resource `R.drawable.d_landscape` appears to be unused"
+        category="Performance"
+        priority="3"
+        summary="Unused resources"
+        explanation="Unused resources make applications larger and slow down builds.&#xA;&#xA;&#xA;The unused resource check can ignore tests. If you want to include resources that are only referenced from tests, consider packaging them in a test source set instead.&#xA;&#xA;You can include test sources in the unused resource check by setting the system property lint.unused-resources.include-tests =true, and to exclude them (usually for performance reasons), use lint.unused-resources.exclude-tests =true.&#xA;,">
+        <location
+            file=".\app\src\main\res\drawable-nodpi\d_landscape.jpg"/>
+    </issue>
+
+    <issue
+        id="UnusedResources"
+        severity="Warning"
+        message="The resource `R.drawable.d_scene` appears to be unused"
+        category="Performance"
+        priority="3"
+        summary="Unused resources"
+        explanation="Unused resources make applications larger and slow down builds.&#xA;&#xA;&#xA;The unused resource check can ignore tests. If you want to include resources that are only referenced from tests, consider packaging them in a test source set instead.&#xA;&#xA;You can include test sources in the unused resource check by setting the system property lint.unused-resources.include-tests =true, and to exclude them (usually for performance reasons), use lint.unused-resources.exclude-tests =true.&#xA;,">
+        <location
+            file=".\app\src\main\res\drawable-nodpi\d_scene.jpg"/>
+    </issue>
+
+    <issue
+        id="UnusedResources"
+        severity="Warning"
+        message="The resource `R.drawable.e_apps_bg` appears to be unused"
+        category="Performance"
+        priority="3"
+        summary="Unused resources"
+        explanation="Unused resources make applications larger and slow down builds.&#xA;&#xA;&#xA;The unused resource check can ignore tests. If you want to include resources that are only referenced from tests, consider packaging them in a test source set instead.&#xA;&#xA;You can include test sources in the unused resource check by setting the system property lint.unused-resources.include-tests =true, and to exclude them (usually for performance reasons), use lint.unused-resources.exclude-tests =true.&#xA;,">
+        <location
+            file=".\app\src\main\res\drawable-nodpi\e_apps_bg.jpg"/>
+    </issue>
+
+    <issue
+        id="UnusedResources"
+        severity="Warning"
+        message="The resource `R.drawable.e_art_apps` appears to be unused"
+        category="Performance"
+        priority="3"
+        summary="Unused resources"
+        explanation="Unused resources make applications larger and slow down builds.&#xA;&#xA;&#xA;The unused resource check can ignore tests. If you want to include resources that are only referenced from tests, consider packaging them in a test source set instead.&#xA;&#xA;You can include test sources in the unused resource check by setting the system property lint.unused-resources.include-tests =true, and to exclude them (usually for performance reasons), use lint.unused-resources.exclude-tests =true.&#xA;,">
+        <location
+            file=".\app\src\main\res\drawable-nodpi\e_art_apps.jpg"/>
+    </issue>
+
+    <issue
+        id="UnusedResources"
+        severity="Warning"
+        message="The resource `R.drawable.e_art_bluetooth` appears to be unused"
+        category="Performance"
+        priority="3"
+        summary="Unused resources"
+        explanation="Unused resources make applications larger and slow down builds.&#xA;&#xA;&#xA;The unused resource check can ignore tests. If you want to include resources that are only referenced from tests, consider packaging them in a test source set instead.&#xA;&#xA;You can include test sources in the unused resource check by setting the system property lint.unused-resources.include-tests =true, and to exclude them (usually for performance reasons), use lint.unused-resources.exclude-tests =true.&#xA;,">
+        <location
+            file=".\app\src\main\res\drawable-nodpi\e_art_bluetooth.jpg"/>
+    </issue>
+
+    <issue
+        id="UnusedResources"
+        severity="Warning"
+        message="The resource `R.drawable.e_art_music` appears to be unused"
+        category="Performance"
+        priority="3"
+        summary="Unused resources"
+        explanation="Unused resources make applications larger and slow down builds.&#xA;&#xA;&#xA;The unused resource check can ignore tests. If you want to include resources that are only referenced from tests, consider packaging them in a test source set instead.&#xA;&#xA;You can include test sources in the unused resource check by setting the system property lint.unused-resources.include-tests =true, and to exclude them (usually for performance reasons), use lint.unused-resources.exclude-tests =true.&#xA;,">
+        <location
+            file=".\app\src\main\res\drawable-nodpi\e_art_music.jpg"/>
+    </issue>
+
+    <issue
+        id="UnusedResources"
+        severity="Warning"
+        message="The resource `R.drawable.e_art_navigation` appears to be unused"
+        category="Performance"
+        priority="3"
+        summary="Unused resources"
+        explanation="Unused resources make applications larger and slow down builds.&#xA;&#xA;&#xA;The unused resource check can ignore tests. If you want to include resources that are only referenced from tests, consider packaging them in a test source set instead.&#xA;&#xA;You can include test sources in the unused resource check by setting the system property lint.unused-resources.include-tests =true, and to exclude them (usually for performance reasons), use lint.unused-resources.exclude-tests =true.&#xA;,">
+        <location
+            file=".\app\src\main\res\drawable-nodpi\e_art_navigation.jpg"/>
+    </issue>
+
+    <issue
+        id="UnusedResources"
+        severity="Warning"
+        message="The resource `R.drawable.e_art_radio` appears to be unused"
+        category="Performance"
+        priority="3"
+        summary="Unused resources"
+        explanation="Unused resources make applications larger and slow down builds.&#xA;&#xA;&#xA;The unused resource check can ignore tests. If you want to include resources that are only referenced from tests, consider packaging them in a test source set instead.&#xA;&#xA;You can include test sources in the unused resource check by setting the system property lint.unused-resources.include-tests =true, and to exclude them (usually for performance reasons), use lint.unused-resources.exclude-tests =true.&#xA;,">
+        <location
+            file=".\app\src\main\res\drawable-nodpi\e_art_radio.jpg"/>
+    </issue>
+
+    <issue
+        id="UnusedResources"
+        severity="Warning"
+        message="The resource `R.drawable.e_art_youtube` appears to be unused"
+        category="Performance"
+        priority="3"
+        summary="Unused resources"
+        explanation="Unused resources make applications larger and slow down builds.&#xA;&#xA;&#xA;The unused resource check can ignore tests. If you want to include resources that are only referenced from tests, consider packaging them in a test source set instead.&#xA;&#xA;You can include test sources in the unused resource check by setting the system property lint.unused-resources.include-tests =true, and to exclude them (usually for performance reasons), use lint.unused-resources.exclude-tests =true.&#xA;,">
+        <location
+            file=".\app\src\main\res\drawable-nodpi\e_art_youtube.jpg"/>
+    </issue>
+
+    <issue
+        id="UnusedResources"
+        severity="Warning"
+        message="The resource `R.drawable.e_car` appears to be unused"
+        category="Performance"
+        priority="3"
+        summary="Unused resources"
+        explanation="Unused resources make applications larger and slow down builds.&#xA;&#xA;&#xA;The unused resource check can ignore tests. If you want to include resources that are only referenced from tests, consider packaging them in a test source set instead.&#xA;&#xA;You can include test sources in the unused resource check by setting the system property lint.unused-resources.include-tests =true, and to exclude them (usually for performance reasons), use lint.unused-resources.exclude-tests =true.&#xA;,">
+        <location
+            file=".\app\src\main\res\drawable-nodpi\e_car.jpg"/>
+    </issue>
+
+    <issue
+        id="UnusedResources"
+        severity="Warning"
+        message="The resource `R.drawable.e_landscape` appears to be unused"
+        category="Performance"
+        priority="3"
+        summary="Unused resources"
+        explanation="Unused resources make applications larger and slow down builds.&#xA;&#xA;&#xA;The unused resource check can ignore tests. If you want to include resources that are only referenced from tests, consider packaging them in a test source set instead.&#xA;&#xA;You can include test sources in the unused resource check by setting the system property lint.unused-resources.include-tests =true, and to exclude them (usually for performance reasons), use lint.unused-resources.exclude-tests =true.&#xA;,">
+        <location
+            file=".\app\src\main\res\drawable-nodpi\e_landscape.jpg"/>
+    </issue>
+
+    <issue
+        id="UnusedResources"
+        severity="Warning"
+        message="The resource `R.drawable.e_scene` appears to be unused"
+        category="Performance"
+        priority="3"
+        summary="Unused resources"
+        explanation="Unused resources make applications larger and slow down builds.&#xA;&#xA;&#xA;The unused resource check can ignore tests. If you want to include resources that are only referenced from tests, consider packaging them in a test source set instead.&#xA;&#xA;You can include test sources in the unused resource check by setting the system property lint.unused-resources.include-tests =true, and to exclude them (usually for performance reasons), use lint.unused-resources.exclude-tests =true.&#xA;,">
+        <location
+            file=".\app\src\main\res\drawable-nodpi\e_scene.jpg"/>
+    </issue>
+
+    <issue
+        id="UnusedResources"
+        severity="Warning"
+        message="The resource `R.drawable.f_art_apps` appears to be unused"
+        category="Performance"
+        priority="3"
+        summary="Unused resources"
+        explanation="Unused resources make applications larger and slow down builds.&#xA;&#xA;&#xA;The unused resource check can ignore tests. If you want to include resources that are only referenced from tests, consider packaging them in a test source set instead.&#xA;&#xA;You can include test sources in the unused resource check by setting the system property lint.unused-resources.include-tests =true, and to exclude them (usually for performance reasons), use lint.unused-resources.exclude-tests =true.&#xA;,">
+        <location
+            file=".\app\src\main\res\drawable-nodpi\f_art_apps.jpg"/>
+    </issue>
+
+    <issue
+        id="UnusedResources"
+        severity="Warning"
+        message="The resource `R.drawable.f_art_bluetooth` appears to be unused"
+        category="Performance"
+        priority="3"
+        summary="Unused resources"
+        explanation="Unused resources make applications larger and slow down builds.&#xA;&#xA;&#xA;The unused resource check can ignore tests. If you want to include resources that are only referenced from tests, consider packaging them in a test source set instead.&#xA;&#xA;You can include test sources in the unused resource check by setting the system property lint.unused-resources.include-tests =true, and to exclude them (usually for performance reasons), use lint.unused-resources.exclude-tests =true.&#xA;,">
+        <location
+            file=".\app\src\main\res\drawable-nodpi\f_art_bluetooth.jpg"/>
+    </issue>
+
+    <issue
+        id="UnusedResources"
+        severity="Warning"
+        message="The resource `R.drawable.f_art_music` appears to be unused"
+        category="Performance"
+        priority="3"
+        summary="Unused resources"
+        explanation="Unused resources make applications larger and slow down builds.&#xA;&#xA;&#xA;The unused resource check can ignore tests. If you want to include resources that are only referenced from tests, consider packaging them in a test source set instead.&#xA;&#xA;You can include test sources in the unused resource check by setting the system property lint.unused-resources.include-tests =true, and to exclude them (usually for performance reasons), use lint.unused-resources.exclude-tests =true.&#xA;,">
+        <location
+            file=".\app\src\main\res\drawable-nodpi\f_art_music.jpg"/>
+    </issue>
+
+    <issue
+        id="UnusedResources"
+        severity="Warning"
+        message="The resource `R.drawable.f_art_navigation` appears to be unused"
+        category="Performance"
+        priority="3"
+        summary="Unused resources"
+        explanation="Unused resources make applications larger and slow down builds.&#xA;&#xA;&#xA;The unused resource check can ignore tests. If you want to include resources that are only referenced from tests, consider packaging them in a test source set instead.&#xA;&#xA;You can include test sources in the unused resource check by setting the system property lint.unused-resources.include-tests =true, and to exclude them (usually for performance reasons), use lint.unused-resources.exclude-tests =true.&#xA;,">
+        <location
+            file=".\app\src\main\res\drawable-nodpi\f_art_navigation.jpg"/>
+    </issue>
+
+    <issue
+        id="UnusedResources"
+        severity="Warning"
+        message="The resource `R.drawable.f_art_radio` appears to be unused"
+        category="Performance"
+        priority="3"
+        summary="Unused resources"
+        explanation="Unused resources make applications larger and slow down builds.&#xA;&#xA;&#xA;The unused resource check can ignore tests. If you want to include resources that are only referenced from tests, consider packaging them in a test source set instead.&#xA;&#xA;You can include test sources in the unused resource check by setting the system property lint.unused-resources.include-tests =true, and to exclude them (usually for performance reasons), use lint.unused-resources.exclude-tests =true.&#xA;,">
+        <location
+            file=".\app\src\main\res\drawable-nodpi\f_art_radio.jpg"/>
+    </issue>
+
+    <issue
+        id="UnusedResources"
+        severity="Warning"
+        message="The resource `R.drawable.f_art_youtube` appears to be unused"
+        category="Performance"
+        priority="3"
+        summary="Unused resources"
+        explanation="Unused resources make applications larger and slow down builds.&#xA;&#xA;&#xA;The unused resource check can ignore tests. If you want to include resources that are only referenced from tests, consider packaging them in a test source set instead.&#xA;&#xA;You can include test sources in the unused resource check by setting the system property lint.unused-resources.include-tests =true, and to exclude them (usually for performance reasons), use lint.unused-resources.exclude-tests =true.&#xA;,">
+        <location
+            file=".\app\src\main\res\drawable-nodpi\f_art_youtube.jpg"/>
+    </issue>
+
+    <issue
+        id="UnusedResources"
+        severity="Warning"
+        message="The resource `R.drawable.f_car` appears to be unused"
+        category="Performance"
+        priority="3"
+        summary="Unused resources"
+        explanation="Unused resources make applications larger and slow down builds.&#xA;&#xA;&#xA;The unused resource check can ignore tests. If you want to include resources that are only referenced from tests, consider packaging them in a test source set instead.&#xA;&#xA;You can include test sources in the unused resource check by setting the system property lint.unused-resources.include-tests =true, and to exclude them (usually for performance reasons), use lint.unused-resources.exclude-tests =true.&#xA;,">
+        <location
+            file=".\app\src\main\res\drawable-nodpi\f_car.jpg"/>
+    </issue>
+
+    <issue
+        id="UnusedResources"
+        severity="Warning"
+        message="The resource `R.drawable.f_landscape` appears to be unused"
+        category="Performance"
+        priority="3"
+        summary="Unused resources"
+        explanation="Unused resources make applications larger and slow down builds.&#xA;&#xA;&#xA;The unused resource check can ignore tests. If you want to include resources that are only referenced from tests, consider packaging them in a test source set instead.&#xA;&#xA;You can include test sources in the unused resource check by setting the system property lint.unused-resources.include-tests =true, and to exclude them (usually for performance reasons), use lint.unused-resources.exclude-tests =true.&#xA;,">
+        <location
+            file=".\app\src\main\res\drawable-nodpi\f_landscape.jpg"/>
+    </issue>
+
+    <issue
+        id="UnusedResources"
+        severity="Warning"
+        message="The resource `R.drawable.f_scene` appears to be unused"
+        category="Performance"
+        priority="3"
+        summary="Unused resources"
+        explanation="Unused resources make applications larger and slow down builds.&#xA;&#xA;&#xA;The unused resource check can ignore tests. If you want to include resources that are only referenced from tests, consider packaging them in a test source set instead.&#xA;&#xA;You can include test sources in the unused resource check by setting the system property lint.unused-resources.include-tests =true, and to exclude them (usually for performance reasons), use lint.unused-resources.exclude-tests =true.&#xA;,">
+        <location
+            file=".\app\src\main\res\drawable-nodpi\f_scene.jpg"/>
+    </issue>
+
+    <issue
+        id="ViewConstructor"
+        severity="Warning"
+        message="Custom view `ClassicWidgets` is missing constructor used by tools: `(Context)` or `(Context,AttributeSet)` or `(Context,AttributeSet,int)`"
+        category="Usability"
+        priority="3"
+        summary="Missing View constructors for XML inflation"
+        explanation="Some layout tools (such as the Android layout editor) need to find a constructor with one of the following signatures:&#xA;* `View(Context context)`&#xA;* `View(Context context, AttributeSet attrs)`&#xA;* `View(Context context, AttributeSet attrs, int defStyle)`&#xA;&#xA;If your custom view needs to perform initialization which does not apply when used in a layout editor, you can surround the given code with a check to see if `View#isInEditMode()` is false, since that method will return `false` at runtime but true within a user interface editor."
+        errorLine1="final class ClassicWidgets extends HorizontalScrollView {"
+        errorLine2="            ~~~~~~~~~~~~~~">
+        <location
+            file=".\app\src\main\java\com\ac8227l\drivehome\ClassicWidgets.java"
+            line="5"
+            column="13"/>
+    </issue>
+
+    <issue
+        id="ViewConstructor"
+        severity="Warning"
+        message="Custom view `CompactMediaTile` is missing constructor used by tools: `(Context)` or `(Context,AttributeSet)` or `(Context,AttributeSet,int)`"
+        category="Usability"
+        priority="3"
+        summary="Missing View constructors for XML inflation"
+        explanation="Some layout tools (such as the Android layout editor) need to find a constructor with one of the following signatures:&#xA;* `View(Context context)`&#xA;* `View(Context context, AttributeSet attrs)`&#xA;* `View(Context context, AttributeSet attrs, int defStyle)`&#xA;&#xA;If your custom view needs to perform initialization which does not apply when used in a layout editor, you can surround the given code with a check to see if `View#isInEditMode()` is false, since that method will return `false` at runtime but true within a user interface editor."
+        errorLine1="final class CompactMediaTile extends LinearLayout {"
+        errorLine2="            ~~~~~~~~~~~~~~~~">
+        <location
+            file=".\app\src\main\java\com\ac8227l\drivehome\CompactMediaTile.java"
+            line="5"
+            column="13"/>
+    </issue>
+
+    <issue
+        id="ViewConstructor"
+        severity="Warning"
+        message="Custom view `HomeAppGrid` is missing constructor used by tools: `(Context)` or `(Context,AttributeSet)` or `(Context,AttributeSet,int)`"
+        category="Usability"
+        priority="3"
+        summary="Missing View constructors for XML inflation"
+        explanation="Some layout tools (such as the Android layout editor) need to find a constructor with one of the following signatures:&#xA;* `View(Context context)`&#xA;* `View(Context context, AttributeSet attrs)`&#xA;* `View(Context context, AttributeSet attrs, int defStyle)`&#xA;&#xA;If your custom view needs to perform initialization which does not apply when used in a layout editor, you can surround the given code with a check to see if `View#isInEditMode()` is false, since that method will return `false` at runtime but true within a user interface editor."
+        errorLine1="final class HomeAppGrid extends HorizontalScrollView {"
+        errorLine2="            ~~~~~~~~~~~">
+        <location
+            file=".\app\src\main\java\com\ac8227l\drivehome\HomeAppGrid.java"
+            line="5"
+            column="13"/>
+    </issue>
+
+    <issue
+        id="ViewConstructor"
+        severity="Warning"
+        message="Custom view `HomeAppStrip` is missing constructor used by tools: `(Context)` or `(Context,AttributeSet)` or `(Context,AttributeSet,int)`"
+        category="Usability"
+        priority="3"
+        summary="Missing View constructors for XML inflation"
+        explanation="Some layout tools (such as the Android layout editor) need to find a constructor with one of the following signatures:&#xA;* `View(Context context)`&#xA;* `View(Context context, AttributeSet attrs)`&#xA;* `View(Context context, AttributeSet attrs, int defStyle)`&#xA;&#xA;If your custom view needs to perform initialization which does not apply when used in a layout editor, you can surround the given code with a check to see if `View#isInEditMode()` is false, since that method will return `false` at runtime but true within a user interface editor."
+        errorLine1="final class HomeAppStrip extends HorizontalScrollView {"
+        errorLine2="            ~~~~~~~~~~~~">
+        <location
+            file=".\app\src\main\java\com\ac8227l\drivehome\HomeAppStrip.java"
+            line="5"
+            column="13"/>
+    </issue>
+
+    <issue
+        id="ViewConstructor"
+        severity="Warning"
+        message="Custom view `HomeNavigationIcon` is missing constructor used by tools: `(Context)` or `(Context,AttributeSet)` or `(Context,AttributeSet,int)`"
+        category="Usability"
+        priority="3"
+        summary="Missing View constructors for XML inflation"
+        explanation="Some layout tools (such as the Android layout editor) need to find a constructor with one of the following signatures:&#xA;* `View(Context context)`&#xA;* `View(Context context, AttributeSet attrs)`&#xA;* `View(Context context, AttributeSet attrs, int defStyle)`&#xA;&#xA;If your custom view needs to perform initialization which does not apply when used in a layout editor, you can surround the given code with a check to see if `View#isInEditMode()` is false, since that method will return `false` at runtime but true within a user interface editor."
+        errorLine1="final class HomeNavigationIcon extends View {"
+        errorLine2="            ~~~~~~~~~~~~~~~~~~">
+        <location
+            file=".\app\src\main\java\com\ac8227l\drivehome\HomeNavigationIcon.java"
+            line="4"
+            column="13"/>
+    </issue>
+
+    <issue
+        id="ViewConstructor"
+        severity="Warning"
+        message="Custom view `LayoutGallery` is missing constructor used by tools: `(Context)` or `(Context,AttributeSet)` or `(Context,AttributeSet,int)`"
+        category="Usability"
+        priority="3"
+        summary="Missing View constructors for XML inflation"
+        explanation="Some layout tools (such as the Android layout editor) need to find a constructor with one of the following signatures:&#xA;* `View(Context context)`&#xA;* `View(Context context, AttributeSet attrs)`&#xA;* `View(Context context, AttributeSet attrs, int defStyle)`&#xA;&#xA;If your custom view needs to perform initialization which does not apply when used in a layout editor, you can surround the given code with a check to see if `View#isInEditMode()` is false, since that method will return `false` at runtime but true within a user interface editor."
+        errorLine1="final class LayoutGallery extends ScrollView {"
+        errorLine2="            ~~~~~~~~~~~~~">
+        <location
+            file=".\app\src\main\java\com\ac8227l\drivehome\LayoutGallery.java"
+            line="4"
+            column="13"/>
+    </issue>
+
+    <issue
+        id="ViewConstructor"
+        severity="Warning"
+        message="Custom view `RailIcon` is missing constructor used by tools: `(Context)` or `(Context,AttributeSet)` or `(Context,AttributeSet,int)`"
+        category="Usability"
+        priority="3"
+        summary="Missing View constructors for XML inflation"
+        explanation="Some layout tools (such as the Android layout editor) need to find a constructor with one of the following signatures:&#xA;* `View(Context context)`&#xA;* `View(Context context, AttributeSet attrs)`&#xA;* `View(Context context, AttributeSet attrs, int defStyle)`&#xA;&#xA;If your custom view needs to perform initialization which does not apply when used in a layout editor, you can surround the given code with a check to see if `View#isInEditMode()` is false, since that method will return `false` at runtime but true within a user interface editor."
+        errorLine1="final class RailIcon extends View {"
+        errorLine2="            ~~~~~~~~">
+        <location
+            file=".\app\src\main\java\com\ac8227l\drivehome\RailIcon.java"
+            line="6"
+            column="13"/>
+    </issue>
+
+    <issue
+        id="ViewConstructor"
+        severity="Warning"
+        message="Custom view `UniversalMediaTile` is missing constructor used by tools: `(Context)` or `(Context,AttributeSet)` or `(Context,AttributeSet,int)`"
+        category="Usability"
+        priority="3"
+        summary="Missing View constructors for XML inflation"
+        explanation="Some layout tools (such as the Android layout editor) need to find a constructor with one of the following signatures:&#xA;* `View(Context context)`&#xA;* `View(Context context, AttributeSet attrs)`&#xA;* `View(Context context, AttributeSet attrs, int defStyle)`&#xA;&#xA;If your custom view needs to perform initialization which does not apply when used in a layout editor, you can surround the given code with a check to see if `View#isInEditMode()` is false, since that method will return `false` at runtime but true within a user interface editor."
+        errorLine1="final class UniversalMediaTile extends FrameLayout {"
+        errorLine2="            ~~~~~~~~~~~~~~~~~~">
+        <location
+            file=".\app\src\main\java\com\ac8227l\drivehome\UniversalMediaTile.java"
+            line="4"
+            column="13"/>
+    </issue>
+
+    <issue
+        id="SetTextI18n"
+        severity="Warning"
+        message="Do not concatenate text displayed with `setText`. Use resource string with placeholders."
+        category="Internationalization"
+        priority="6"
+        summary="TextView Internationalization"
+        explanation="When calling `TextView#setText`&#xA;* Never call `Number#toString()` to format numbers; it will not handle fraction separators and locale-specific digits properly. Consider using `String#format` with proper format specifications (`%d` or `%f`) instead.&#xA;* Do not pass a string literal (e.g. &quot;Hello&quot;) to display text. Hardcoded text can not be properly translated to other languages. Consider using Android resource strings instead.&#xA;* Do not build messages by concatenating text chunks. Such messages can not be properly translated."
+        url="https://developer.android.com/guide/topics/resources/localization.html"
+        urls="https://developer.android.com/guide/topics/resources/localization.html"
+        errorLine1=" void update(VehicleRepository.Snapshot state){for(Map.Entry&lt;TextView,String> e:values.entrySet())e.getKey().setText(DrivingWidgetRegistry.title(e.getValue())+&quot;\n&quot;+(state.ready?DrivingWidgetRegistry.value(e.getValue(),state):&quot;No disponible&quot;));}"
+        errorLine2="                                                                                                                     ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file=".\app\src\main\java\com\ac8227l\drivehome\ClassicWidgets.java"
+            line="8"
+            column="118"/>
+    </issue>
+
+    <issue
+        id="SetTextI18n"
+        severity="Warning"
+        message="String literal in `setText` can not be translated. Use Android resources instead."
+        category="Internationalization"
+        priority="6"
+        summary="TextView Internationalization"
+        explanation="When calling `TextView#setText`&#xA;* Never call `Number#toString()` to format numbers; it will not handle fraction separators and locale-specific digits properly. Consider using `String#format` with proper format specifications (`%d` or `%f`) instead.&#xA;* Do not pass a string literal (e.g. &quot;Hello&quot;) to display text. Hardcoded text can not be properly translated to other languages. Consider using Android resource strings instead.&#xA;* Do not build messages by concatenating text chunks. Such messages can not be properly translated."
+        url="https://developer.android.com/guide/topics/resources/localization.html"
+        urls="https://developer.android.com/guide/topics/resources/localization.html"
+        errorLine1=" CompactMediaTile(Context c,MediaPanel media,Runnable select,BooleanSupplier active){super(c);this.media=media;setGravity(Gravity.CENTER_VERTICAL);setPadding(12,4,12,4);Button source=new Button(c);source.setText(&quot;Fuente ▾&quot;);source.setOnClickListener(v->{if(active.getAsBoolean())select.run();});addView(source,new LayoutParams(140,-1));title=new TextView(c);title.setTextColor(Color.WHITE);title.setTextSize(17);title.setMaxLines(2);addView(title,new LayoutParams(0,-1,1));title.setGravity(Gravity.CENTER_VERTICAL);title.setOnClickListener(v->{if(active.getAsBoolean())media.open();});for(int i=0;i&lt;3;i++){final int slot=i;TextView b=new TextView(c);b.setGravity(Gravity.CENTER);b.setTag(&quot;compact-media:&quot;+i);controls[i]=b;addView(b,new LayoutParams(70,-1));b.setOnClickListener(v->{if(active.getAsBoolean()&amp;&amp;state!=null){media.send(slot==0?16:slot==2?32:state.playback==3?2:4,state);update();}});}update();}"
+        errorLine2="                                                                                                                                                                                                                    ~~~~~~~~~~">
+        <location
+            file=".\app\src\main\java\com\ac8227l\drivehome\CompactMediaTile.java"
+            line="7"
+            column="213"/>
+    </issue>
+
+    <issue
+        id="SetTextI18n"
+        severity="Warning"
+        message="String literal in `setText` can not be translated. Use Android resources instead."
+        category="Internationalization"
+        priority="6"
+        summary="TextView Internationalization"
+        explanation="When calling `TextView#setText`&#xA;* Never call `Number#toString()` to format numbers; it will not handle fraction separators and locale-specific digits properly. Consider using `String#format` with proper format specifications (`%d` or `%f`) instead.&#xA;* Do not pass a string literal (e.g. &quot;Hello&quot;) to display text. Hardcoded text can not be properly translated to other languages. Consider using Android resource strings instead.&#xA;* Do not build messages by concatenating text chunks. Such messages can not be properly translated."
+        url="https://developer.android.com/guide/topics/resources/localization.html"
+        urls="https://developer.android.com/guide/topics/resources/localization.html"
+        errorLine1=" HomeAppGrid(Context c,ConfigStore config,int theme,AppRepository repository,List&lt;AppRepository.Entry> catalog,Consumer&lt;String> launch,Runnable edit,Runnable vehicle,Runnable drawer,float scale){super(c);setTag(&quot;home-app-grid&quot;);List&lt;String> ids=HomeApps.read(config,theme);if(!config.layoutSettings(theme).has(&quot;apps&quot;)){ids=new ArrayList&lt;>();for(String key:new String[]{&quot;music&quot;,&quot;radio&quot;,&quot;bluetooth&quot;,&quot;navigation&quot;}){String id=config.layoutTarget(theme,key);if(id.isEmpty())id=OemIntegration.defaultTarget(key);if(!id.equals(&quot;hidden&quot;)&amp;&amp;!ids.contains(id))ids.add(id);}}LinearLayout pages=new LinearLayout(c);addView(pages);for(int page=0;page&lt;Math.max(1,(ids.size()+3)/4);page++){LinearLayout column=new LinearLayout(c);column.setOrientation(LinearLayout.VERTICAL);pages.addView(column,new LinearLayout.LayoutParams(Math.round(510*scale),-1));for(int rowIndex=0;rowIndex&lt;2;rowIndex++){LinearLayout row=new LinearLayout(c);column.addView(row,new LinearLayout.LayoutParams(-1,0,1));for(int x=0;x&lt;3;x++){int slot=rowIndex*3+x;int index=page*4+slot;LinearLayout tile=new LinearLayout(c);tile.setOrientation(LinearLayout.VERTICAL);tile.setGravity(Gravity.CENTER);android.graphics.drawable.GradientDrawable bg=new android.graphics.drawable.GradientDrawable();bg.setColor((config.layoutOpacity(theme)&lt;&lt;24)|0x14283b);bg.setCornerRadius(16*scale);bg.setStroke(1,0xff365468);tile.setBackground(bg);LinearLayout.LayoutParams lp=new LinearLayout.LayoutParams(0,-1,1);lp.setMargins(0,0,Math.round(8*scale),Math.round(10*scale));row.addView(tile,lp);TextView label=new TextView(c);label.setTextColor(Color.WHITE);label.setTextSize(16*scale);label.setGravity(Gravity.CENTER);label.setMaxLines(2);if(slot&lt;4&amp;&amp;index&lt;ids.size()){String id=ids.get(index);AppRepository.Entry entry=HomeApps.entry(id,catalog);ImageView icon=new ImageView(c);repository.icon(entry,icon);tile.addView(icon,new LinearLayout.LayoutParams(Math.round(64*scale),Math.round(64*scale)));label.setText(entry.label);tile.setContentDescription(entry.label);tile.setTag(&quot;home-app:&quot;+id);tile.setOnClickListener(v->launch.accept(id));tile.setOnLongClickListener(v->{edit.run();return true;});}else if(slot==4){tile.addView(new HomeNavigationIcon(c,true),new LinearLayout.LayoutParams(Math.round(64*scale),Math.round(64*scale)));label.setText(&quot;Mi vehículo&quot;);tile.setTag(&quot;modular-vehicle&quot;);tile.setOnClickListener(v->vehicle.run());}else if(slot==5){tile.addView(new HomeNavigationIcon(c,false),new LinearLayout.LayoutParams(Math.round(64*scale),Math.round(64*scale)));label.setText(&quot;Aplicaciones&quot;);tile.setTag(&quot;modular-apps&quot;);tile.setOnClickListener(v->drawer.run());}else{label.setText(&quot;+ Añadir&quot;);tile.setOnClickListener(v->edit.run());}tile.addView(label,new LinearLayout.LayoutParams(-1,72));}}}}"
+        errorLine2="                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                           ~~~~~~~~~~~~~">
+        <location
+            file=".\app\src\main\java\com\ac8227l\drivehome\HomeAppGrid.java"
+            line="6"
+            column="2284"/>
+    </issue>
+
+    <issue
+        id="SetTextI18n"
+        severity="Warning"
+        message="String literal in `setText` can not be translated. Use Android resources instead."
+        category="Internationalization"
+        priority="6"
+        summary="TextView Internationalization"
+        explanation="When calling `TextView#setText`&#xA;* Never call `Number#toString()` to format numbers; it will not handle fraction separators and locale-specific digits properly. Consider using `String#format` with proper format specifications (`%d` or `%f`) instead.&#xA;* Do not pass a string literal (e.g. &quot;Hello&quot;) to display text. Hardcoded text can not be properly translated to other languages. Consider using Android resource strings instead.&#xA;* Do not build messages by concatenating text chunks. Such messages can not be properly translated."
+        url="https://developer.android.com/guide/topics/resources/localization.html"
+        urls="https://developer.android.com/guide/topics/resources/localization.html"
+        errorLine1=" HomeAppGrid(Context c,ConfigStore config,int theme,AppRepository repository,List&lt;AppRepository.Entry> catalog,Consumer&lt;String> launch,Runnable edit,Runnable vehicle,Runnable drawer,float scale){super(c);setTag(&quot;home-app-grid&quot;);List&lt;String> ids=HomeApps.read(config,theme);if(!config.layoutSettings(theme).has(&quot;apps&quot;)){ids=new ArrayList&lt;>();for(String key:new String[]{&quot;music&quot;,&quot;radio&quot;,&quot;bluetooth&quot;,&quot;navigation&quot;}){String id=config.layoutTarget(theme,key);if(id.isEmpty())id=OemIntegration.defaultTarget(key);if(!id.equals(&quot;hidden&quot;)&amp;&amp;!ids.contains(id))ids.add(id);}}LinearLayout pages=new LinearLayout(c);addView(pages);for(int page=0;page&lt;Math.max(1,(ids.size()+3)/4);page++){LinearLayout column=new LinearLayout(c);column.setOrientation(LinearLayout.VERTICAL);pages.addView(column,new LinearLayout.LayoutParams(Math.round(510*scale),-1));for(int rowIndex=0;rowIndex&lt;2;rowIndex++){LinearLayout row=new LinearLayout(c);column.addView(row,new LinearLayout.LayoutParams(-1,0,1));for(int x=0;x&lt;3;x++){int slot=rowIndex*3+x;int index=page*4+slot;LinearLayout tile=new LinearLayout(c);tile.setOrientation(LinearLayout.VERTICAL);tile.setGravity(Gravity.CENTER);android.graphics.drawable.GradientDrawable bg=new android.graphics.drawable.GradientDrawable();bg.setColor((config.layoutOpacity(theme)&lt;&lt;24)|0x14283b);bg.setCornerRadius(16*scale);bg.setStroke(1,0xff365468);tile.setBackground(bg);LinearLayout.LayoutParams lp=new LinearLayout.LayoutParams(0,-1,1);lp.setMargins(0,0,Math.round(8*scale),Math.round(10*scale));row.addView(tile,lp);TextView label=new TextView(c);label.setTextColor(Color.WHITE);label.setTextSize(16*scale);label.setGravity(Gravity.CENTER);label.setMaxLines(2);if(slot&lt;4&amp;&amp;index&lt;ids.size()){String id=ids.get(index);AppRepository.Entry entry=HomeApps.entry(id,catalog);ImageView icon=new ImageView(c);repository.icon(entry,icon);tile.addView(icon,new LinearLayout.LayoutParams(Math.round(64*scale),Math.round(64*scale)));label.setText(entry.label);tile.setContentDescription(entry.label);tile.setTag(&quot;home-app:&quot;+id);tile.setOnClickListener(v->launch.accept(id));tile.setOnLongClickListener(v->{edit.run();return true;});}else if(slot==4){tile.addView(new HomeNavigationIcon(c,true),new LinearLayout.LayoutParams(Math.round(64*scale),Math.round(64*scale)));label.setText(&quot;Mi vehículo&quot;);tile.setTag(&quot;modular-vehicle&quot;);tile.setOnClickListener(v->vehicle.run());}else if(slot==5){tile.addView(new HomeNavigationIcon(c,false),new LinearLayout.LayoutParams(Math.round(64*scale),Math.round(64*scale)));label.setText(&quot;Aplicaciones&quot;);tile.setTag(&quot;modular-apps&quot;);tile.setOnClickListener(v->drawer.run());}else{label.setText(&quot;+ Añadir&quot;);tile.setOnClickListener(v->edit.run());}tile.addView(label,new LinearLayout.LayoutParams(-1,72));}}}}"
+        errorLine2="                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                          ~~~~~~~~~~~~~~">
+        <location
+            file=".\app\src\main\java\com\ac8227l\drivehome\HomeAppGrid.java"
+            line="6"
+            column="2523"/>
+    </issue>
+
+    <issue
+        id="SetTextI18n"
+        severity="Warning"
+        message="String literal in `setText` can not be translated. Use Android resources instead."
+        category="Internationalization"
+        priority="6"
+        summary="TextView Internationalization"
+        explanation="When calling `TextView#setText`&#xA;* Never call `Number#toString()` to format numbers; it will not handle fraction separators and locale-specific digits properly. Consider using `String#format` with proper format specifications (`%d` or `%f`) instead.&#xA;* Do not pass a string literal (e.g. &quot;Hello&quot;) to display text. Hardcoded text can not be properly translated to other languages. Consider using Android resource strings instead.&#xA;* Do not build messages by concatenating text chunks. Such messages can not be properly translated."
+        url="https://developer.android.com/guide/topics/resources/localization.html"
+        urls="https://developer.android.com/guide/topics/resources/localization.html"
+        errorLine1=" HomeAppGrid(Context c,ConfigStore config,int theme,AppRepository repository,List&lt;AppRepository.Entry> catalog,Consumer&lt;String> launch,Runnable edit,Runnable vehicle,Runnable drawer,float scale){super(c);setTag(&quot;home-app-grid&quot;);List&lt;String> ids=HomeApps.read(config,theme);if(!config.layoutSettings(theme).has(&quot;apps&quot;)){ids=new ArrayList&lt;>();for(String key:new String[]{&quot;music&quot;,&quot;radio&quot;,&quot;bluetooth&quot;,&quot;navigation&quot;}){String id=config.layoutTarget(theme,key);if(id.isEmpty())id=OemIntegration.defaultTarget(key);if(!id.equals(&quot;hidden&quot;)&amp;&amp;!ids.contains(id))ids.add(id);}}LinearLayout pages=new LinearLayout(c);addView(pages);for(int page=0;page&lt;Math.max(1,(ids.size()+3)/4);page++){LinearLayout column=new LinearLayout(c);column.setOrientation(LinearLayout.VERTICAL);pages.addView(column,new LinearLayout.LayoutParams(Math.round(510*scale),-1));for(int rowIndex=0;rowIndex&lt;2;rowIndex++){LinearLayout row=new LinearLayout(c);column.addView(row,new LinearLayout.LayoutParams(-1,0,1));for(int x=0;x&lt;3;x++){int slot=rowIndex*3+x;int index=page*4+slot;LinearLayout tile=new LinearLayout(c);tile.setOrientation(LinearLayout.VERTICAL);tile.setGravity(Gravity.CENTER);android.graphics.drawable.GradientDrawable bg=new android.graphics.drawable.GradientDrawable();bg.setColor((config.layoutOpacity(theme)&lt;&lt;24)|0x14283b);bg.setCornerRadius(16*scale);bg.setStroke(1,0xff365468);tile.setBackground(bg);LinearLayout.LayoutParams lp=new LinearLayout.LayoutParams(0,-1,1);lp.setMargins(0,0,Math.round(8*scale),Math.round(10*scale));row.addView(tile,lp);TextView label=new TextView(c);label.setTextColor(Color.WHITE);label.setTextSize(16*scale);label.setGravity(Gravity.CENTER);label.setMaxLines(2);if(slot&lt;4&amp;&amp;index&lt;ids.size()){String id=ids.get(index);AppRepository.Entry entry=HomeApps.entry(id,catalog);ImageView icon=new ImageView(c);repository.icon(entry,icon);tile.addView(icon,new LinearLayout.LayoutParams(Math.round(64*scale),Math.round(64*scale)));label.setText(entry.label);tile.setContentDescription(entry.label);tile.setTag(&quot;home-app:&quot;+id);tile.setOnClickListener(v->launch.accept(id));tile.setOnLongClickListener(v->{edit.run();return true;});}else if(slot==4){tile.addView(new HomeNavigationIcon(c,true),new LinearLayout.LayoutParams(Math.round(64*scale),Math.round(64*scale)));label.setText(&quot;Mi vehículo&quot;);tile.setTag(&quot;modular-vehicle&quot;);tile.setOnClickListener(v->vehicle.run());}else if(slot==5){tile.addView(new HomeNavigationIcon(c,false),new LinearLayout.LayoutParams(Math.round(64*scale),Math.round(64*scale)));label.setText(&quot;Aplicaciones&quot;);tile.setTag(&quot;modular-apps&quot;);tile.setOnClickListener(v->drawer.run());}else{label.setText(&quot;+ Añadir&quot;);tile.setOnClickListener(v->edit.run());}tile.addView(label,new LinearLayout.LayoutParams(-1,72));}}}}"
+        errorLine2="                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                   ~~~~~~~~~~">
+        <location
+            file=".\app\src\main\java\com\ac8227l\drivehome\HomeAppGrid.java"
+            line="6"
+            column="2628"/>
+    </issue>
+
+    <issue
+        id="SetTextI18n"
+        severity="Warning"
+        message="String literal in `setText` can not be translated. Use Android resources instead."
+        category="Internationalization"
+        priority="6"
+        summary="TextView Internationalization"
+        explanation="When calling `TextView#setText`&#xA;* Never call `Number#toString()` to format numbers; it will not handle fraction separators and locale-specific digits properly. Consider using `String#format` with proper format specifications (`%d` or `%f`) instead.&#xA;* Do not pass a string literal (e.g. &quot;Hello&quot;) to display text. Hardcoded text can not be properly translated to other languages. Consider using Android resource strings instead.&#xA;* Do not build messages by concatenating text chunks. Such messages can not be properly translated."
+        url="https://developer.android.com/guide/topics/resources/localization.html"
+        urls="https://developer.android.com/guide/topics/resources/localization.html"
+        errorLine1=" HomeAppStrip(Context c,ConfigStore config,int theme,AppRepository repository,List&lt;AppRepository.Entry> catalog,Consumer&lt;String> launch,Runnable edit,float scale){super(c);setTag(&quot;home-app-strip&quot;);setHorizontalScrollBarEnabled(true);LinearLayout row=new LinearLayout(c);row.setGravity(Gravity.CENTER_VERTICAL);addView(row);List&lt;String> ids=HomeApps.read(config,theme);for(String id:ids){AppRepository.Entry entry=HomeApps.entry(id,catalog);LinearLayout tile=new LinearLayout(c);tile.setOrientation(LinearLayout.VERTICAL);tile.setGravity(Gravity.CENTER);android.graphics.drawable.GradientDrawable bg=new android.graphics.drawable.GradientDrawable();bg.setColor((config.layoutOpacity(theme)&lt;&lt;24)|0x14283b);bg.setCornerRadius(16*scale);bg.setStroke(1,0xff365468);tile.setBackground(bg);tile.setContentDescription(entry.label);tile.setTag(&quot;home-app:&quot;+id);ImageView icon=new ImageView(c);repository.icon(entry,icon);tile.addView(icon,new LinearLayout.LayoutParams(Math.round(48*scale),Math.round(48*scale)));TextView label=new TextView(c);label.setText(entry.label);label.setTextColor(Color.WHITE);label.setTextSize(14*scale);label.setMaxLines(1);label.setEllipsize(android.text.TextUtils.TruncateAt.END);label.setGravity(Gravity.CENTER);tile.addView(label,new LinearLayout.LayoutParams(-1,Math.round(27*scale)));tile.setOnClickListener(v->launch.accept(id));tile.setOnLongClickListener(v->{edit.run();return true;});LinearLayout.LayoutParams lp=new LinearLayout.LayoutParams(Math.round(150*scale),-1);lp.setMargins(0,0,Math.round(10*scale),0);row.addView(tile,lp);}if(ids.isEmpty()){TextView empty=new TextView(c);empty.setText(&quot;+ Añadir aplicaciones&quot;);empty.setTextColor(Color.WHITE);empty.setTextSize(18);empty.setGravity(Gravity.CENTER);empty.setOnClickListener(v->edit.run());row.addView(empty,new LinearLayout.LayoutParams(300,-1));}}"
+        errorLine2="                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                        ~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file=".\app\src\main\java\com\ac8227l\drivehome\HomeAppStrip.java"
+            line="6"
+            column="1625"/>
+    </issue>
+
+    <issue
+        id="SetTextI18n"
+        severity="Warning"
+        message="Do not concatenate text displayed with `setText`. Use resource string with placeholders."
+        category="Internationalization"
+        priority="6"
+        summary="TextView Internationalization"
+        explanation="When calling `TextView#setText`&#xA;* Never call `Number#toString()` to format numbers; it will not handle fraction separators and locale-specific digits properly. Consider using `String#format` with proper format specifications (`%d` or `%f`) instead.&#xA;* Do not pass a string literal (e.g. &quot;Hello&quot;) to display text. Hardcoded text can not be properly translated to other languages. Consider using Android resource strings instead.&#xA;* Do not build messages by concatenating text chunks. Such messages can not be properly translated."
+        url="https://developer.android.com/guide/topics/resources/localization.html"
+        urls="https://developer.android.com/guide/topics/resources/localization.html"
+        errorLine1=" AlertDialog show(){LinearLayout content=new LinearLayout(activity);content.setOrientation(LinearLayout.VERTICAL);content.setPadding(16,8,16,8);TextView explanation=new TextView(activity);explanation.setText(&quot;Accesos de &quot;+ConfigStore.NAMES[theme]+&quot; · Mantener pulsado un acceso permite editarlo. Quitar no desinstala. Deslice la fila de HOME para ver todos.&quot;);content.addView(explanation);Button add=new Button(activity);add.setText(&quot;+ Añadir aplicación&quot;);add.setTag(&quot;home-add-app&quot;);add.setOnClickListener(v->pick(-1));content.addView(add);ScrollView scroll=new ScrollView(activity);rows=new LinearLayout(activity);rows.setOrientation(LinearLayout.VERTICAL);scroll.addView(rows);content.addView(scroll,new LinearLayout.LayoutParams(-1,280));dialog=new AlertDialog.Builder(activity).setTitle(&quot;Aplicaciones de esta carátula&quot;).setView(content).setPositiveButton(&quot;Aplicar&quot;,(d,n)->{HomeApps.save(config,theme,draft);applied.run();}).setNegativeButton(&quot;Cancelar&quot;,null).setNeutralButton(&quot;Restaurar&quot;,null).create();dialog.setOnDismissListener(d->{if(picker!=null)picker.dismiss();});dialog.show();dialog.getButton(-3).setOnClickListener(v->{draft=HomeApps.defaults(config,theme);render();Toast.makeText(activity,&quot;Valores iniciales en borrador; Cancelar conserva sus accesos&quot;,Toast.LENGTH_LONG).show();});render();return dialog;}"
+        errorLine2="                                                                                                                                                                                                                ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file=".\app\src\main\java\com\ac8227l\drivehome\HomeEditor.java"
+            line="13"
+            column="209"/>
+    </issue>
+
+    <issue
+        id="SetTextI18n"
+        severity="Warning"
+        message="String literal in `setText` can not be translated. Use Android resources instead."
+        category="Internationalization"
+        priority="6"
+        summary="TextView Internationalization"
+        explanation="When calling `TextView#setText`&#xA;* Never call `Number#toString()` to format numbers; it will not handle fraction separators and locale-specific digits properly. Consider using `String#format` with proper format specifications (`%d` or `%f`) instead.&#xA;* Do not pass a string literal (e.g. &quot;Hello&quot;) to display text. Hardcoded text can not be properly translated to other languages. Consider using Android resource strings instead.&#xA;* Do not build messages by concatenating text chunks. Such messages can not be properly translated."
+        url="https://developer.android.com/guide/topics/resources/localization.html"
+        urls="https://developer.android.com/guide/topics/resources/localization.html"
+        errorLine1=" AlertDialog show(){LinearLayout content=new LinearLayout(activity);content.setOrientation(LinearLayout.VERTICAL);content.setPadding(16,8,16,8);TextView explanation=new TextView(activity);explanation.setText(&quot;Accesos de &quot;+ConfigStore.NAMES[theme]+&quot; · Mantener pulsado un acceso permite editarlo. Quitar no desinstala. Deslice la fila de HOME para ver todos.&quot;);content.addView(explanation);Button add=new Button(activity);add.setText(&quot;+ Añadir aplicación&quot;);add.setTag(&quot;home-add-app&quot;);add.setOnClickListener(v->pick(-1));content.addView(add);ScrollView scroll=new ScrollView(activity);rows=new LinearLayout(activity);rows.setOrientation(LinearLayout.VERTICAL);scroll.addView(rows);content.addView(scroll,new LinearLayout.LayoutParams(-1,280));dialog=new AlertDialog.Builder(activity).setTitle(&quot;Aplicaciones de esta carátula&quot;).setView(content).setPositiveButton(&quot;Aplicar&quot;,(d,n)->{HomeApps.save(config,theme,draft);applied.run();}).setNegativeButton(&quot;Cancelar&quot;,null).setNeutralButton(&quot;Restaurar&quot;,null).create();dialog.setOnDismissListener(d->{if(picker!=null)picker.dismiss();});dialog.show();dialog.getButton(-3).setOnClickListener(v->{draft=HomeApps.defaults(config,theme);render();Toast.makeText(activity,&quot;Valores iniciales en borrador; Cancelar conserva sus accesos&quot;,Toast.LENGTH_LONG).show();});render();return dialog;}"
+        errorLine2="                                                                                                                                                                                                                ~~~~~~~~~~~~~">
+        <location
+            file=".\app\src\main\java\com\ac8227l\drivehome\HomeEditor.java"
+            line="13"
+            column="209"/>
+    </issue>
+
+    <issue
+        id="SetTextI18n"
+        severity="Warning"
+        message="String literal in `setText` can not be translated. Use Android resources instead."
+        category="Internationalization"
+        priority="6"
+        summary="TextView Internationalization"
+        explanation="When calling `TextView#setText`&#xA;* Never call `Number#toString()` to format numbers; it will not handle fraction separators and locale-specific digits properly. Consider using `String#format` with proper format specifications (`%d` or `%f`) instead.&#xA;* Do not pass a string literal (e.g. &quot;Hello&quot;) to display text. Hardcoded text can not be properly translated to other languages. Consider using Android resource strings instead.&#xA;* Do not build messages by concatenating text chunks. Such messages can not be properly translated."
+        url="https://developer.android.com/guide/topics/resources/localization.html"
+        urls="https://developer.android.com/guide/topics/resources/localization.html"
+        errorLine1=" AlertDialog show(){LinearLayout content=new LinearLayout(activity);content.setOrientation(LinearLayout.VERTICAL);content.setPadding(16,8,16,8);TextView explanation=new TextView(activity);explanation.setText(&quot;Accesos de &quot;+ConfigStore.NAMES[theme]+&quot; · Mantener pulsado un acceso permite editarlo. Quitar no desinstala. Deslice la fila de HOME para ver todos.&quot;);content.addView(explanation);Button add=new Button(activity);add.setText(&quot;+ Añadir aplicación&quot;);add.setTag(&quot;home-add-app&quot;);add.setOnClickListener(v->pick(-1));content.addView(add);ScrollView scroll=new ScrollView(activity);rows=new LinearLayout(activity);rows.setOrientation(LinearLayout.VERTICAL);scroll.addView(rows);content.addView(scroll,new LinearLayout.LayoutParams(-1,280));dialog=new AlertDialog.Builder(activity).setTitle(&quot;Aplicaciones de esta carátula&quot;).setView(content).setPositiveButton(&quot;Aplicar&quot;,(d,n)->{HomeApps.save(config,theme,draft);applied.run();}).setNegativeButton(&quot;Cancelar&quot;,null).setNeutralButton(&quot;Restaurar&quot;,null).create();dialog.setOnDismissListener(d->{if(picker!=null)picker.dismiss();});dialog.show();dialog.getButton(-3).setOnClickListener(v->{draft=HomeApps.defaults(config,theme);render();Toast.makeText(activity,&quot;Valores iniciales en borrador; Cancelar conserva sus accesos&quot;,Toast.LENGTH_LONG).show();});render();return dialog;}"
+        errorLine2="                                                                                                                                                                                                                                                       ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file=".\app\src\main\java\com\ac8227l\drivehome\HomeEditor.java"
+            line="13"
+            column="248"/>
+    </issue>
+
+    <issue
+        id="SetTextI18n"
+        severity="Warning"
+        message="String literal in `setText` can not be translated. Use Android resources instead."
+        category="Internationalization"
+        priority="6"
+        summary="TextView Internationalization"
+        explanation="When calling `TextView#setText`&#xA;* Never call `Number#toString()` to format numbers; it will not handle fraction separators and locale-specific digits properly. Consider using `String#format` with proper format specifications (`%d` or `%f`) instead.&#xA;* Do not pass a string literal (e.g. &quot;Hello&quot;) to display text. Hardcoded text can not be properly translated to other languages. Consider using Android resource strings instead.&#xA;* Do not build messages by concatenating text chunks. Such messages can not be properly translated."
+        url="https://developer.android.com/guide/topics/resources/localization.html"
+        urls="https://developer.android.com/guide/topics/resources/localization.html"
+        errorLine1=" AlertDialog show(){LinearLayout content=new LinearLayout(activity);content.setOrientation(LinearLayout.VERTICAL);content.setPadding(16,8,16,8);TextView explanation=new TextView(activity);explanation.setText(&quot;Accesos de &quot;+ConfigStore.NAMES[theme]+&quot; · Mantener pulsado un acceso permite editarlo. Quitar no desinstala. Deslice la fila de HOME para ver todos.&quot;);content.addView(explanation);Button add=new Button(activity);add.setText(&quot;+ Añadir aplicación&quot;);add.setTag(&quot;home-add-app&quot;);add.setOnClickListener(v->pick(-1));content.addView(add);ScrollView scroll=new ScrollView(activity);rows=new LinearLayout(activity);rows.setOrientation(LinearLayout.VERTICAL);scroll.addView(rows);content.addView(scroll,new LinearLayout.LayoutParams(-1,280));dialog=new AlertDialog.Builder(activity).setTitle(&quot;Aplicaciones de esta carátula&quot;).setView(content).setPositiveButton(&quot;Aplicar&quot;,(d,n)->{HomeApps.save(config,theme,draft);applied.run();}).setNegativeButton(&quot;Cancelar&quot;,null).setNeutralButton(&quot;Restaurar&quot;,null).create();dialog.setOnDismissListener(d->{if(picker!=null)picker.dismiss();});dialog.show();dialog.getButton(-3).setOnClickListener(v->{draft=HomeApps.defaults(config,theme);render();Toast.makeText(activity,&quot;Valores iniciales en borrador; Cancelar conserva sus accesos&quot;,Toast.LENGTH_LONG).show();});render();return dialog;}"
+        errorLine2="                                                                                                                                                                                                                                                                                                                                                                                                                                                 ~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file=".\app\src\main\java\com\ac8227l\drivehome\HomeEditor.java"
+            line="13"
+            column="434"/>
+    </issue>
+
+    <issue
+        id="SetTextI18n"
+        severity="Warning"
+        message="String literal in `setText` can not be translated. Use Android resources instead."
+        category="Internationalization"
+        priority="6"
+        summary="TextView Internationalization"
+        explanation="When calling `TextView#setText`&#xA;* Never call `Number#toString()` to format numbers; it will not handle fraction separators and locale-specific digits properly. Consider using `String#format` with proper format specifications (`%d` or `%f`) instead.&#xA;* Do not pass a string literal (e.g. &quot;Hello&quot;) to display text. Hardcoded text can not be properly translated to other languages. Consider using Android resource strings instead.&#xA;* Do not build messages by concatenating text chunks. Such messages can not be properly translated."
+        url="https://developer.android.com/guide/topics/resources/localization.html"
+        urls="https://developer.android.com/guide/topics/resources/localization.html"
+        errorLine1=" private void render(){rows.removeAllViews();for(int i=0;i&lt;draft.size();i++){final int index=i;LinearLayout row=new LinearLayout(activity);row.setGravity(Gravity.CENTER_VERTICAL);ImageView icon=new ImageView(activity);AppRepository.Entry e=HomeApps.entry(draft.get(i),catalog);repository.icon(e,icon);row.addView(icon,new LinearLayout.LayoutParams(48,48));Button label=new Button(activity);label.setText(e.label);label.setTag(&quot;home-edit:&quot;+i);label.setOnClickListener(v->pick(index));row.addView(label,new LinearLayout.LayoutParams(0,56,1));action(row,&quot;↑&quot;,()->{if(index>0){Collections.swap(draft,index,index-1);render();}});action(row,&quot;↓&quot;,()->{if(index&lt;draft.size()-1){Collections.swap(draft,index,index+1);render();}});action(row,&quot;Quitar&quot;,()->{draft.remove(index);render();});rows.addView(row);}if(draft.isEmpty()){TextView empty=new TextView(activity);empty.setText(&quot;Sin accesos. Apps y Ajustes siguen disponibles.&quot;);rows.addView(empty);}}"
+        errorLine2="                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                   ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file=".\app\src\main\java\com\ac8227l\drivehome\HomeEditor.java"
+            line="14"
+            column="868"/>
+    </issue>
+
+    <issue
+        id="SetTextI18n"
+        severity="Warning"
+        message="Do not concatenate text displayed with `setText`. Use resource string with placeholders."
+        category="Internationalization"
+        priority="6"
+        summary="TextView Internationalization"
+        explanation="When calling `TextView#setText`&#xA;* Never call `Number#toString()` to format numbers; it will not handle fraction separators and locale-specific digits properly. Consider using `String#format` with proper format specifications (`%d` or `%f`) instead.&#xA;* Do not pass a string literal (e.g. &quot;Hello&quot;) to display text. Hardcoded text can not be properly translated to other languages. Consider using Android resource strings instead.&#xA;* Do not build messages by concatenating text chunks. Such messages can not be properly translated."
+        url="https://developer.android.com/guide/topics/resources/localization.html"
+        urls="https://developer.android.com/guide/topics/resources/localization.html"
+        errorLine1="   ImageView image=new ImageView(c);image.setScaleType(ImageView.ScaleType.FIT_CENTER);try(InputStream in=c.getAssets().open(&quot;private-layout-previews/&quot;+(char)(&apos;A&apos;+i)+&quot;.png&quot;)){BitmapFactory.Options options=new BitmapFactory.Options();options.inSampleSize=2;image.setImageBitmap(BitmapFactory.decodeStream(in,null,options));}catch(IOException ignored){image.setImageResource(android.R.drawable.ic_menu_gallery);}image.setContentDescription(&quot;Vista previa &quot;+(char)(&apos;A&apos;+i));card.addView(image,new LinearLayout.LayoutParams(118,-1));LinearLayout details=new LinearLayout(c);details.setOrientation(LinearLayout.VERTICAL);card.addView(details,new LinearLayout.LayoutParams(0,-1,1));TextView label=new TextView(c);label.setText(ConfigStore.NAMES[i]+(i==active?&quot; · Activa&quot;:i==selected?&quot; · Seleccionada&quot;:&quot;&quot;));label.setTextColor(0xffffffff);label.setTextSize(14);label.setMaxLines(2);details.addView(label,new LinearLayout.LayoutParams(-1,0,1));LinearLayout controls=new LinearLayout(c);details.addView(controls);Button view=new Button(c);view.setText(&quot;Ver&quot;);view.setTextSize(11);view.setTag(&quot;theme-preview:&quot;+i);view.setOnClickListener(v->preview.accept(index));controls.addView(view,new LinearLayout.LayoutParams(0,46,1));Button edit=new Button(c);edit.setText(&quot;Editar&quot;);edit.setTextSize(11);edit.setTag(&quot;theme-customize:&quot;+i);edit.setOnClickListener(v->customize.accept(index));controls.addView(edit,new LinearLayout.LayoutParams(0,46,1));"
+        errorLine2="                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                               ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file=".\app\src\main\java\com\ac8227l\drivehome\LayoutGallery.java"
+            line="7"
+            column="720"/>
+    </issue>
+
+    <issue
+        id="SetTextI18n"
+        severity="Warning"
+        message="String literal in `setText` can not be translated. Use Android resources instead."
+        category="Internationalization"
+        priority="6"
+        summary="TextView Internationalization"
+        explanation="When calling `TextView#setText`&#xA;* Never call `Number#toString()` to format numbers; it will not handle fraction separators and locale-specific digits properly. Consider using `String#format` with proper format specifications (`%d` or `%f`) instead.&#xA;* Do not pass a string literal (e.g. &quot;Hello&quot;) to display text. Hardcoded text can not be properly translated to other languages. Consider using Android resource strings instead.&#xA;* Do not build messages by concatenating text chunks. Such messages can not be properly translated."
+        url="https://developer.android.com/guide/topics/resources/localization.html"
+        urls="https://developer.android.com/guide/topics/resources/localization.html"
+        errorLine1="   ImageView image=new ImageView(c);image.setScaleType(ImageView.ScaleType.FIT_CENTER);try(InputStream in=c.getAssets().open(&quot;private-layout-previews/&quot;+(char)(&apos;A&apos;+i)+&quot;.png&quot;)){BitmapFactory.Options options=new BitmapFactory.Options();options.inSampleSize=2;image.setImageBitmap(BitmapFactory.decodeStream(in,null,options));}catch(IOException ignored){image.setImageResource(android.R.drawable.ic_menu_gallery);}image.setContentDescription(&quot;Vista previa &quot;+(char)(&apos;A&apos;+i));card.addView(image,new LinearLayout.LayoutParams(118,-1));LinearLayout details=new LinearLayout(c);details.setOrientation(LinearLayout.VERTICAL);card.addView(details,new LinearLayout.LayoutParams(0,-1,1));TextView label=new TextView(c);label.setText(ConfigStore.NAMES[i]+(i==active?&quot; · Activa&quot;:i==selected?&quot; · Seleccionada&quot;:&quot;&quot;));label.setTextColor(0xffffffff);label.setTextSize(14);label.setMaxLines(2);details.addView(label,new LinearLayout.LayoutParams(-1,0,1));LinearLayout controls=new LinearLayout(c);details.addView(controls);Button view=new Button(c);view.setText(&quot;Ver&quot;);view.setTextSize(11);view.setTag(&quot;theme-preview:&quot;+i);view.setOnClickListener(v->preview.accept(index));controls.addView(view,new LinearLayout.LayoutParams(0,46,1));Button edit=new Button(c);edit.setText(&quot;Editar&quot;);edit.setTextSize(11);edit.setTag(&quot;theme-customize:&quot;+i);edit.setOnClickListener(v->customize.accept(index));controls.addView(edit,new LinearLayout.LayoutParams(0,46,1));"
+        errorLine2="                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                ~~~~~">
+        <location
+            file=".\app\src\main\java\com\ac8227l\drivehome\LayoutGallery.java"
+            line="7"
+            column="1041"/>
+    </issue>
+
+    <issue
+        id="SetTextI18n"
+        severity="Warning"
+        message="String literal in `setText` can not be translated. Use Android resources instead."
+        category="Internationalization"
+        priority="6"
+        summary="TextView Internationalization"
+        explanation="When calling `TextView#setText`&#xA;* Never call `Number#toString()` to format numbers; it will not handle fraction separators and locale-specific digits properly. Consider using `String#format` with proper format specifications (`%d` or `%f`) instead.&#xA;* Do not pass a string literal (e.g. &quot;Hello&quot;) to display text. Hardcoded text can not be properly translated to other languages. Consider using Android resource strings instead.&#xA;* Do not build messages by concatenating text chunks. Such messages can not be properly translated."
+        url="https://developer.android.com/guide/topics/resources/localization.html"
+        urls="https://developer.android.com/guide/topics/resources/localization.html"
+        errorLine1="   ImageView image=new ImageView(c);image.setScaleType(ImageView.ScaleType.FIT_CENTER);try(InputStream in=c.getAssets().open(&quot;private-layout-previews/&quot;+(char)(&apos;A&apos;+i)+&quot;.png&quot;)){BitmapFactory.Options options=new BitmapFactory.Options();options.inSampleSize=2;image.setImageBitmap(BitmapFactory.decodeStream(in,null,options));}catch(IOException ignored){image.setImageResource(android.R.drawable.ic_menu_gallery);}image.setContentDescription(&quot;Vista previa &quot;+(char)(&apos;A&apos;+i));card.addView(image,new LinearLayout.LayoutParams(118,-1));LinearLayout details=new LinearLayout(c);details.setOrientation(LinearLayout.VERTICAL);card.addView(details,new LinearLayout.LayoutParams(0,-1,1));TextView label=new TextView(c);label.setText(ConfigStore.NAMES[i]+(i==active?&quot; · Activa&quot;:i==selected?&quot; · Seleccionada&quot;:&quot;&quot;));label.setTextColor(0xffffffff);label.setTextSize(14);label.setMaxLines(2);details.addView(label,new LinearLayout.LayoutParams(-1,0,1));LinearLayout controls=new LinearLayout(c);details.addView(controls);Button view=new Button(c);view.setText(&quot;Ver&quot;);view.setTextSize(11);view.setTag(&quot;theme-preview:&quot;+i);view.setOnClickListener(v->preview.accept(index));controls.addView(view,new LinearLayout.LayoutParams(0,46,1));Button edit=new Button(c);edit.setText(&quot;Editar&quot;);edit.setTextSize(11);edit.setTag(&quot;theme-customize:&quot;+i);edit.setOnClickListener(v->customize.accept(index));controls.addView(edit,new LinearLayout.LayoutParams(0,46,1));"
+        errorLine2="                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                  ~~~~~~~~">
+        <location
+            file=".\app\src\main\java\com\ac8227l\drivehome\LayoutGallery.java"
+            line="7"
+            column="1251"/>
+    </issue>
+
+    <issue
+        id="SetTextI18n"
+        severity="Warning"
+        message="Do not concatenate text displayed with `setText`. Use resource string with placeholders."
+        category="Internationalization"
+        priority="6"
+        summary="TextView Internationalization"
+        explanation="When calling `TextView#setText`&#xA;* Never call `Number#toString()` to format numbers; it will not handle fraction separators and locale-specific digits properly. Consider using `String#format` with proper format specifications (`%d` or `%f`) instead.&#xA;* Do not pass a string literal (e.g. &quot;Hello&quot;) to display text. Hardcoded text can not be properly translated to other languages. Consider using Android resource strings instead.&#xA;* Do not build messages by concatenating text chunks. Such messages can not be properly translated."
+        url="https://developer.android.com/guide/topics/resources/localization.html"
+        urls="https://developer.android.com/guide/topics/resources/localization.html"
+        errorLine1="  for(String key:new String[]{&quot;radio&quot;,&quot;music&quot;,&quot;bluetooth&quot;}){Button open=new Button(activity);open.setText(&quot;Abrir &quot;+(key.equals(&quot;radio&quot;)?&quot;Radio FM&quot;:key.equals(&quot;music&quot;)?&quot;Música&quot;:&quot;Bluetooth&quot;));final AlertDialog owner=dialog;open.setOnClickListener(v->{if(!resumed||dialog!=owner)return;try{integration.open(key,&quot;&quot;);}catch(Exception e){Toast.makeText(activity,&quot;Aplicación no disponible&quot;,Toast.LENGTH_SHORT).show();}});body.addView(open);}"
+        errorLine2="                                                                                                          ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file=".\app\src\main\java\com\ac8227l\drivehome\MediaPanel.java"
+            line="38"
+            column="107"/>
+    </issue>
+
+    <issue
+        id="SetTextI18n"
+        severity="Warning"
+        message="String literal in `setText` can not be translated. Use Android resources instead."
+        category="Internationalization"
+        priority="6"
+        summary="TextView Internationalization"
+        explanation="When calling `TextView#setText`&#xA;* Never call `Number#toString()` to format numbers; it will not handle fraction separators and locale-specific digits properly. Consider using `String#format` with proper format specifications (`%d` or `%f`) instead.&#xA;* Do not pass a string literal (e.g. &quot;Hello&quot;) to display text. Hardcoded text can not be properly translated to other languages. Consider using Android resource strings instead.&#xA;* Do not build messages by concatenating text chunks. Such messages can not be properly translated."
+        url="https://developer.android.com/guide/topics/resources/localization.html"
+        urls="https://developer.android.com/guide/topics/resources/localization.html"
+        errorLine1="  for(String key:new String[]{&quot;radio&quot;,&quot;music&quot;,&quot;bluetooth&quot;}){Button open=new Button(activity);open.setText(&quot;Abrir &quot;+(key.equals(&quot;radio&quot;)?&quot;Radio FM&quot;:key.equals(&quot;music&quot;)?&quot;Música&quot;:&quot;Bluetooth&quot;));final AlertDialog owner=dialog;open.setOnClickListener(v->{if(!resumed||dialog!=owner)return;try{integration.open(key,&quot;&quot;);}catch(Exception e){Toast.makeText(activity,&quot;Aplicación no disponible&quot;,Toast.LENGTH_SHORT).show();}});body.addView(open);}"
+        errorLine2="                                                                                                          ~~~~~~~~">
+        <location
+            file=".\app\src\main\java\com\ac8227l\drivehome\MediaPanel.java"
+            line="38"
+            column="107"/>
+    </issue>
+
+    <issue
+        id="SetTextI18n"
+        severity="Warning"
+        message="Do not concatenate text displayed with `setText`. Use resource string with placeholders."
+        category="Internationalization"
+        priority="6"
+        summary="TextView Internationalization"
+        explanation="When calling `TextView#setText`&#xA;* Never call `Number#toString()` to format numbers; it will not handle fraction separators and locale-specific digits properly. Consider using `String#format` with proper format specifications (`%d` or `%f`) instead.&#xA;* Do not pass a string literal (e.g. &quot;Hello&quot;) to display text. Hardcoded text can not be properly translated to other languages. Consider using Android resource strings instead.&#xA;* Do not build messages by concatenating text chunks. Such messages can not be properly translated."
+        url="https://developer.android.com/guide/topics/resources/localization.html"
+        urls="https://developer.android.com/guide/topics/resources/localization.html"
+        errorLine1=" void update(){VehicleRepository.Snapshot s=vehicles.snapshot();if(liveSpeed!=null)liveSpeed.setText(Double.isFinite(s.speed)?String.format(Locale.ROOT,&quot;%.0f&quot;,s.speed):&quot;—&quot;);for(Map.Entry&lt;TextView,String> e:instruments.entrySet()){String id=e.getValue();String value=s.ready?DrivingWidgetRegistry.value(id,s):s.error.isEmpty()?&quot;Cargando…&quot;:&quot;No disponible&quot;;e.getKey().setText(DrivingWidgetRegistry.title(id)+&quot;\n&quot;+value);}if(carouselTitle!=null){String id=currentWidget();if(id.isEmpty()){carouselTitle.setText(&quot;Instrumentos ocultos&quot;);carouselValue.setText(&quot;&quot;);return;}carouselTitle.setText(DrivingWidgetRegistry.title(id));carouselValue.setText(s.ready?DrivingWidgetRegistry.value(id,s):s.error.isEmpty()?&quot;Cargando…&quot;:&quot;No disponible&quot;);}} void mediaChanged(){for(UniversalMediaTile tile:mediaTiles)tile.update();if(compactMedia!=null)compactMedia.update();}"
+        errorLine2="                                                                                                                                                                                                                                                                                                                                                                                     ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file=".\app\src\main\java\com\ac8227l\drivehome\ModularHome.java"
+            line="33"
+            column="374"/>
+    </issue>
+
+    <issue
+        id="SetTextI18n"
+        severity="Warning"
+        message="String literal in `setText` can not be translated. Use Android resources instead."
+        category="Internationalization"
+        priority="6"
+        summary="TextView Internationalization"
+        explanation="When calling `TextView#setText`&#xA;* Never call `Number#toString()` to format numbers; it will not handle fraction separators and locale-specific digits properly. Consider using `String#format` with proper format specifications (`%d` or `%f`) instead.&#xA;* Do not pass a string literal (e.g. &quot;Hello&quot;) to display text. Hardcoded text can not be properly translated to other languages. Consider using Android resource strings instead.&#xA;* Do not build messages by concatenating text chunks. Such messages can not be properly translated."
+        url="https://developer.android.com/guide/topics/resources/localization.html"
+        urls="https://developer.android.com/guide/topics/resources/localization.html"
+        errorLine1=" void update(){VehicleRepository.Snapshot s=vehicles.snapshot();if(liveSpeed!=null)liveSpeed.setText(Double.isFinite(s.speed)?String.format(Locale.ROOT,&quot;%.0f&quot;,s.speed):&quot;—&quot;);for(Map.Entry&lt;TextView,String> e:instruments.entrySet()){String id=e.getValue();String value=s.ready?DrivingWidgetRegistry.value(id,s):s.error.isEmpty()?&quot;Cargando…&quot;:&quot;No disponible&quot;;e.getKey().setText(DrivingWidgetRegistry.title(id)+&quot;\n&quot;+value);}if(carouselTitle!=null){String id=currentWidget();if(id.isEmpty()){carouselTitle.setText(&quot;Instrumentos ocultos&quot;);carouselValue.setText(&quot;&quot;);return;}carouselTitle.setText(DrivingWidgetRegistry.title(id));carouselValue.setText(s.ready?DrivingWidgetRegistry.value(id,s):s.error.isEmpty()?&quot;Cargando…&quot;:&quot;No disponible&quot;);}} void mediaChanged(){for(UniversalMediaTile tile:mediaTiles)tile.update();if(compactMedia!=null)compactMedia.update();}"
+        errorLine2="                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                           ~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file=".\app\src\main\java\com\ac8227l\drivehome\ModularHome.java"
+            line="33"
+            column="508"/>
+    </issue>
+
+    <issue
+        id="SetTextI18n"
+        severity="Warning"
+        message="Do not concatenate text displayed with `setText`. Use resource string with placeholders."
+        category="Internationalization"
+        priority="6"
+        summary="TextView Internationalization"
+        explanation="When calling `TextView#setText`&#xA;* Never call `Number#toString()` to format numbers; it will not handle fraction separators and locale-specific digits properly. Consider using `String#format` with proper format specifications (`%d` or `%f`) instead.&#xA;* Do not pass a string literal (e.g. &quot;Hello&quot;) to display text. Hardcoded text can not be properly translated to other languages. Consider using Android resource strings instead.&#xA;* Do not build messages by concatenating text chunks. Such messages can not be properly translated."
+        url="https://developer.android.com/guide/topics/resources/localization.html"
+        urls="https://developer.android.com/guide/topics/resources/localization.html"
+        errorLine1=" private void updateGConnections(){if(gConnections==null||theme!=6||screen!=0||connections==null)return;String status=ConnectionStatus.gps(gpsStatus,gpsEnabled,speed);gConnections.setText(connections.wifi()+&quot;   ·   &quot;+connections.bluetooth()+&quot;   ·   GPS · &quot;+status);}"
+        errorLine2="                                                                                                                                                                                            ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file=".\app\src\main\java\com\ac8227l\drivehome\NativeDriveActivity.java"
+            line="249"
+            column="189"/>
+    </issue>
+
+    <issue
+        id="SetTextI18n"
+        severity="Warning"
+        message="String literal in `setText` can not be translated. Use Android resources instead."
+        category="Internationalization"
+        priority="6"
+        summary="TextView Internationalization"
+        explanation="When calling `TextView#setText`&#xA;* Never call `Number#toString()` to format numbers; it will not handle fraction separators and locale-specific digits properly. Consider using `String#format` with proper format specifications (`%d` or `%f`) instead.&#xA;* Do not pass a string literal (e.g. &quot;Hello&quot;) to display text. Hardcoded text can not be properly translated to other languages. Consider using Android resource strings instead.&#xA;* Do not build messages by concatenating text chunks. Such messages can not be properly translated."
+        url="https://developer.android.com/guide/topics/resources/localization.html"
+        urls="https://developer.android.com/guide/topics/resources/localization.html"
+        errorLine1=" private void updateGConnections(){if(gConnections==null||theme!=6||screen!=0||connections==null)return;String status=ConnectionStatus.gps(gpsStatus,gpsEnabled,speed);gConnections.setText(connections.wifi()+&quot;   ·   &quot;+connections.bluetooth()+&quot;   ·   GPS · &quot;+status);}"
+        errorLine2="                                                                                                                                                                                                                                                 ~~~~~~~~~~~~~~~">
+        <location
+            file=".\app\src\main\java\com\ac8227l\drivehome\NativeDriveActivity.java"
+            line="249"
+            column="242"/>
+    </issue>
+
+    <issue
+        id="SetTextI18n"
+        severity="Warning"
+        message="String literal in `setText` can not be translated. Use Android resources instead."
+        category="Internationalization"
+        priority="6"
+        summary="TextView Internationalization"
+        explanation="When calling `TextView#setText`&#xA;* Never call `Number#toString()` to format numbers; it will not handle fraction separators and locale-specific digits properly. Consider using `String#format` with proper format specifications (`%d` or `%f`) instead.&#xA;* Do not pass a string literal (e.g. &quot;Hello&quot;) to display text. Hardcoded text can not be properly translated to other languages. Consider using Android resource strings instead.&#xA;* Do not build messages by concatenating text chunks. Such messages can not be properly translated."
+        url="https://developer.android.com/guide/topics/resources/localization.html"
+        urls="https://developer.android.com/guide/topics/resources/localization.html"
+        errorLine1=" private void openGBrightness(){LinearLayout rows=new LinearLayout(this);rows.setOrientation(LinearLayout.VERTICAL);TextView title=new TextView(this);title.setText(&quot;Solo esta ventana · mínimo 10 %&quot;);rows.addView(title);SeekBar bar=new SeekBar(this);bar.setMax(90);bar.setProgress(config.gBrightness()&lt;0?40:config.gBrightness()-10);rows.addView(bar);bar.setOnSeekBarChangeListener(new SeekBar.OnSeekBarChangeListener(){public void onProgressChanged(SeekBar b,int p,boolean user){if(user){config.gBrightness(p+10);applyGLight();}}public void onStartTrackingTouch(SeekBar b){}public void onStopTrackingTouch(SeekBar b){}});activeDialog=new AlertDialog.Builder(this).setTitle(&quot;Brillo de Drive Home&quot;).setView(rows).setNeutralButton(&quot;Usar sistema&quot;,(d,n)->{config.gBrightness(-1);applyGLight();}).setPositiveButton(&quot;Cerrar&quot;,null).show();}"
+        errorLine2="                                                                                                                                                                    ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file=".\app\src\main\java\com\ac8227l\drivehome\NativeDriveActivity.java"
+            line="254"
+            column="165"/>
+    </issue>
+
+    <issue
+        id="SetTextI18n"
+        severity="Warning"
+        message="String literal in `setText` can not be translated. Use Android resources instead."
+        category="Internationalization"
+        priority="6"
+        summary="TextView Internationalization"
+        explanation="When calling `TextView#setText`&#xA;* Never call `Number#toString()` to format numbers; it will not handle fraction separators and locale-specific digits properly. Consider using `String#format` with proper format specifications (`%d` or `%f`) instead.&#xA;* Do not pass a string literal (e.g. &quot;Hello&quot;) to display text. Hardcoded text can not be properly translated to other languages. Consider using Android resource strings instead.&#xA;* Do not build messages by concatenating text chunks. Such messages can not be properly translated."
+        url="https://developer.android.com/guide/topics/resources/localization.html"
+        urls="https://developer.android.com/guide/topics/resources/localization.html"
+        errorLine1=" private void openGVolume(){if(volumeDialog!=null)return;LinearLayout rows=new LinearLayout(this);rows.setOrientation(LinearLayout.VERTICAL);TextView value=new TextView(this);value.setTextSize(20);rows.addView(value);SeekBar bar=new SeekBar(this);bar.setTag(&quot;g-volume-slider&quot;);rows.addView(bar);LinearLayout buttons=new LinearLayout(this);rows.addView(buttons);Button down=new Button(this),up=new Button(this),mute=new Button(this);down.setText(&quot;−&quot;);up.setText(&quot;+&quot;);mute.setText(&quot;Silenciar&quot;);for(Button b:new Button[]{down,mute,up})buttons.addView(b,new LinearLayout.LayoutParams(0,56,1));"
+        errorLine2="                                                                                                                                                                                                                                                                                                                                                                                                                                                                                               ~~~~~~~~~~~">
+        <location
+            file=".\app\src\main\java\com\ac8227l\drivehome\NativeDriveActivity.java"
+            line="255"
+            column="480"/>
+    </issue>
+
+    <issue
+        id="SetTextI18n"
+        severity="Warning"
+        message="Do not concatenate text displayed with `setText`. Use resource string with placeholders."
+        category="Internationalization"
+        priority="6"
+        summary="TextView Internationalization"
+        explanation="When calling `TextView#setText`&#xA;* Never call `Number#toString()` to format numbers; it will not handle fraction separators and locale-specific digits properly. Consider using `String#format` with proper format specifications (`%d` or `%f`) instead.&#xA;* Do not pass a string literal (e.g. &quot;Hello&quot;) to display text. Hardcoded text can not be properly translated to other languages. Consider using Android resource strings instead.&#xA;* Do not build messages by concatenating text chunks. Such messages can not be properly translated."
+        url="https://developer.android.com/guide/topics/resources/localization.html"
+        urls="https://developer.android.com/guide/topics/resources/localization.html"
+        errorLine1=" private void updateGps(){updateGConnections();if(modularHome!=null)modularHome.update();for(TextView t:gpsNumbers)t.setText(speed);for(TextView t:gpsLabels)t.setText(gpsStatus);if(adminGps!=null)adminGps.setText(gpsStatus+&quot; · &quot;+speed+&quot; km/h&quot;);}"
+        errorLine2="                                                                                                                                                                                                                     ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file=".\app\src\main\java\com\ac8227l\drivehome\NativeDriveActivity.java"
+            line="262"
+            column="214"/>
+    </issue>
+
+    <issue
+        id="SetTextI18n"
+        severity="Warning"
+        message="String literal in `setText` can not be translated. Use Android resources instead."
+        category="Internationalization"
+        priority="6"
+        summary="TextView Internationalization"
+        explanation="When calling `TextView#setText`&#xA;* Never call `Number#toString()` to format numbers; it will not handle fraction separators and locale-specific digits properly. Consider using `String#format` with proper format specifications (`%d` or `%f`) instead.&#xA;* Do not pass a string literal (e.g. &quot;Hello&quot;) to display text. Hardcoded text can not be properly translated to other languages. Consider using Android resource strings instead.&#xA;* Do not build messages by concatenating text chunks. Such messages can not be properly translated."
+        url="https://developer.android.com/guide/topics/resources/localization.html"
+        urls="https://developer.android.com/guide/topics/resources/localization.html"
+        errorLine1=" private void updateGps(){updateGConnections();if(modularHome!=null)modularHome.update();for(TextView t:gpsNumbers)t.setText(speed);for(TextView t:gpsLabels)t.setText(gpsStatus);if(adminGps!=null)adminGps.setText(gpsStatus+&quot; · &quot;+speed+&quot; km/h&quot;);}"
+        errorLine2="                                                                                                                                                                                                                                           ~~~~~~~">
+        <location
+            file=".\app\src\main\java\com\ac8227l\drivehome\NativeDriveActivity.java"
+            line="262"
+            column="236"/>
+    </issue>
+
+    <issue
+        id="SetTextI18n"
+        severity="Warning"
+        message="String literal in `setText` can not be translated. Use Android resources instead."
+        category="Internationalization"
+        priority="6"
+        summary="TextView Internationalization"
+        explanation="When calling `TextView#setText`&#xA;* Never call `Number#toString()` to format numbers; it will not handle fraction separators and locale-specific digits properly. Consider using `String#format` with proper format specifications (`%d` or `%f`) instead.&#xA;* Do not pass a string literal (e.g. &quot;Hello&quot;) to display text. Hardcoded text can not be properly translated to other languages. Consider using Android resource strings instead.&#xA;* Do not build messages by concatenating text chunks. Such messages can not be properly translated."
+        url="https://developer.android.com/guide/topics/resources/localization.html"
+        urls="https://developer.android.com/guide/topics/resources/localization.html"
+        errorLine1="  if(content==null)return;if(!resumed){content.setText(&quot;Consulta pausada. Se actualizará al volver a Drive Home.&quot;);return;}"
+        errorLine2="                                                       ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file=".\app\src\main\java\com\ac8227l\drivehome\OemDiagnostics.java"
+            line="26"
+            column="56"/>
+    </issue>
+
+    <issue
+        id="SetTextI18n"
+        severity="Warning"
+        message="String literal in `setText` can not be translated. Use Android resources instead."
+        category="Internationalization"
+        priority="6"
+        summary="TextView Internationalization"
+        explanation="When calling `TextView#setText`&#xA;* Never call `Number#toString()` to format numbers; it will not handle fraction separators and locale-specific digits properly. Consider using `String#format` with proper format specifications (`%d` or `%f`) instead.&#xA;* Do not pass a string literal (e.g. &quot;Hello&quot;) to display text. Hardcoded text can not be properly translated to other languages. Consider using Android resource strings instead.&#xA;* Do not build messages by concatenating text chunks. Such messages can not be properly translated."
+        url="https://developer.android.com/guide/topics/resources/localization.html"
+        urls="https://developer.android.com/guide/topics/resources/localization.html"
+        errorLine1="  LinearLayout rows=new LinearLayout(c);rows.setOrientation(LinearLayout.VERTICAL);addView(rows,new FrameLayout.LayoutParams(-1,-1));TextView source=new TextView(c);source.setText(&quot;Fuente multimedia  ▾&quot;);source.setTextColor(0xff66d3f5);source.setTextSize(16*scale);source.setMinHeight((int)(44*scale));source.setTag(&quot;universal-source&quot;);source.setOnClickListener(v->{if(active.getAsBoolean())select.run();});rows.addView(source);"
+        errorLine2="                                                                                                                                                                                    ~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file=".\app\src\main\java\com\ac8227l\drivehome\UniversalMediaTile.java"
+            line="7"
+            column="181"/>
+    </issue>
+
+    <issue
+        id="SetTextI18n"
+        severity="Warning"
+        message="String literal in `setText` can not be translated. Use Android resources instead."
+        category="Internationalization"
+        priority="6"
+        summary="TextView Internationalization"
+        explanation="When calling `TextView#setText`&#xA;* Never call `Number#toString()` to format numbers; it will not handle fraction separators and locale-specific digits properly. Consider using `String#format` with proper format specifications (`%d` or `%f`) instead.&#xA;* Do not pass a string literal (e.g. &quot;Hello&quot;) to display text. Hardcoded text can not be properly translated to other languages. Consider using Android resource strings instead.&#xA;* Do not build messages by concatenating text chunks. Such messages can not be properly translated."
+        url="https://developer.android.com/guide/topics/resources/localization.html"
+        urls="https://developer.android.com/guide/topics/resources/localization.html"
+        errorLine1=" private void fuelEditor(FuelMath.Entry existing){LinearLayout fields=form();EditText time=field(fields,&quot;Fecha y hora (AAAA-MM-DD HH:mm)&quot;,dateTime(existing==null?System.currentTimeMillis():existing.time),false);EditText km=field(fields,&quot;Kilometraje del tablero&quot;,existing==null?optional(repository.snapshot().trip.vehicleKm()):raw(existing.km),true);EditText litres=field(fields,&quot;Litros&quot;,existing==null?&quot;&quot;:raw(existing.litres),true);EditText price=field(fields,&quot;Precio por litro&quot;,existing==null?&quot;&quot;:raw(existing.price),true);EditText total=field(fields,&quot;Importe total&quot;,existing==null?&quot;&quot;:raw(existing.total),true);CheckBox full=new CheckBox(activity);full.setText(&quot;Tanque lleno&quot;);full.setChecked(existing!=null&amp;&amp;existing.full);fields.addView(full);EditText station=field(fields,&quot;Estación (opcional)&quot;,existing==null?&quot;&quot;:existing.station,false);EditText type=field(fields,&quot;Combustible&quot;,existing==null?repository.snapshot().profile.optString(&quot;fuelType&quot;,&quot;&quot;):existing.type,false);EditText notes=field(fields,&quot;Observaciones&quot;,existing==null?&quot;&quot;:existing.notes,false);edit(existing==null?&quot;Nueva carga&quot;:&quot;Editar carga&quot;,fields,()->{FuelMath.Entry e=new FuelMath.Entry(parseDateTime(time.getText().toString()),decimal(km),decimal(litres),decimal(price),decimal(total),full.isChecked());e.id=existing==null?0:existing.id;e.currency=existing==null?repository.snapshot().profile.optString(&quot;currency&quot;,&quot;PYG&quot;):existing.currency;e.station=station.getText().toString();e.type=type.getText().toString();e.notes=notes.getText().toString();e.validate();repository.saveFuel(e,saveResult());},existing==null?null:()->repository.deleteFuel(existing.id,saveResult()));}"
+        errorLine2="                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                     ~~~~~~~~~~~~~~">
+        <location
+            file=".\app\src\main\java\com\ac8227l\drivehome\VehiclePanel.java"
+            line="33"
+            column="662"/>
+    </issue>
+
+    <issue
+        id="SetTextI18n"
+        severity="Warning"
+        message="String literal in `setText` can not be translated. Use Android resources instead."
+        category="Internationalization"
+        priority="6"
+        summary="TextView Internationalization"
+        explanation="When calling `TextView#setText`&#xA;* Never call `Number#toString()` to format numbers; it will not handle fraction separators and locale-specific digits properly. Consider using `String#format` with proper format specifications (`%d` or `%f`) instead.&#xA;* Do not pass a string literal (e.g. &quot;Hello&quot;) to display text. Hardcoded text can not be properly translated to other languages. Consider using Android resource strings instead.&#xA;* Do not build messages by concatenating text chunks. Such messages can not be properly translated."
+        url="https://developer.android.com/guide/topics/resources/localization.html"
+        urls="https://developer.android.com/guide/topics/resources/localization.html"
+        errorLine1="  JSONObject settings=config.layoutSettings(13);LinearLayout root=new LinearLayout(activity);root.setOrientation(LinearLayout.VERTICAL);root.setPadding(20,12,20,12);TextView info=new TextView(activity);info.setText(&quot;Video Center · La reproducción se abre en su aplicación. Atrás/HOME permite regresar a Drive Home. El video visible al conductor se utiliza con el vehículo estacionado.&quot;);info.setTextSize(18);root.addView(info);LinearLayout controls=new LinearLayout(activity);boolean lateral=settings.optBoolean(&quot;videoLateral&quot;,true);final boolean[] currentLateral={lateral};final AlertDialog[] picker={null};controls.setOrientation(lateral?LinearLayout.HORIZONTAL:LinearLayout.VERTICAL);root.addView(controls);CheckBox parked=new CheckBox(activity);parked.setText(&quot;Confirmo que el vehículo está estacionado&quot;);root.addView(parked);Button layout=new Button(activity);layout.setTag(&quot;video-layout&quot;);layout.setText(lateral?&quot;Distribución lateral&quot;:&quot;Distribución vertical&quot;);root.addView(layout);final AlertDialog[] owner=new AlertDialog[1];layout.setOnClickListener(v->{try{currentLateral[0]=!currentLateral[0];settings.put(&quot;videoLateral&quot;,currentLateral[0]);config.layoutSettings(13,settings);controls.setOrientation(currentLateral[0]?LinearLayout.HORIZONTAL:LinearLayout.VERTICAL);for(int i=0;i&lt;controls.getChildCount();i++)controls.getChildAt(i).setLayoutParams(new LinearLayout.LayoutParams(currentLateral[0]?0:-1,80,currentLateral[0]?1:0));layout.setText(currentLateral[0]?&quot;Distribución lateral&quot;:&quot;Distribución vertical&quot;);}catch(JSONException ignored){}});Button video=new Button(activity);video.setText(&quot;Elegir y abrir aplicación de video&quot;);controls.addView(video,new LinearLayout.LayoutParams(lateral?0:-1,80,lateral?1:0));Button audio=new Button(activity);audio.setText(&quot;Audio y controles multimedia&quot;);audio.setOnClickListener(v->media.open());controls.addView(audio,new LinearLayout.LayoutParams(lateral?0:-1,80,lateral?1:0));video.setOnClickListener(v->{if(!parked.isChecked()||Double.isFinite(vehicles.snapshot().speed)&amp;&amp;vehicles.snapshot().speed>3){Toast.makeText(activity,&quot;Estacione el vehículo antes de abrir video&quot;,Toast.LENGTH_LONG).show();return;}apps.load(entries->{if(!owner[0].isShowing()||activity.isFinishing()||activity.isDestroyed())return;String[] labels=new String[entries.size()];for(int i=0;i&lt;labels.length;i++)labels[i]=entries.get(i).label;if(entries.isEmpty()){Toast.makeText(activity,&quot;No hay aplicaciones lanzables disponibles&quot;,Toast.LENGTH_LONG).show();return;}picker[0]=new AlertDialog.Builder(activity).setTitle(&quot;Aplicación instalada · video externo&quot;).setItems(labels,(d,n)->{try{if(!parked.isChecked()||Double.isFinite(vehicles.snapshot().speed)&amp;&amp;vehicles.snapshot().speed>3){Toast.makeText(activity,&quot;Estacione el vehículo antes de abrir video&quot;,Toast.LENGTH_LONG).show();return;}AppRepository.Entry e=entries.get(n);settings.put(&quot;videoApp&quot;,e.id());config.layoutSettings(13,settings);if(e.activity==null)oem.openPackage(e.pkg);else oem.openComponent(new android.content.ComponentName(e.pkg,e.activity));}catch(Exception error){Toast.makeText(activity,&quot;No se pudo abrir esta aplicación&quot;,Toast.LENGTH_LONG).show();}}).setNegativeButton(&quot;Cancelar&quot;,null).show();});});owner[0]=new AlertDialog.Builder(activity).setTitle(&quot;N · Video Center&quot;).setView(root).setNegativeButton(&quot;Cerrar&quot;,null).create();owner[0].setOnDismissListener(d->{if(picker[0]!=null)picker[0].dismiss();});owner[0].show();return owner[0];"
+        errorLine2="                                                                                                                                                                                                                       ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file=".\app\src\main\java\com\ac8227l\drivehome\VideoCenter.java"
+            line="7"
+            column="216"/>
+    </issue>
+
+    <issue
+        id="SetTextI18n"
+        severity="Warning"
+        message="String literal in `setText` can not be translated. Use Android resources instead."
+        category="Internationalization"
+        priority="6"
+        summary="TextView Internationalization"
+        explanation="When calling `TextView#setText`&#xA;* Never call `Number#toString()` to format numbers; it will not handle fraction separators and locale-specific digits properly. Consider using `String#format` with proper format specifications (`%d` or `%f`) instead.&#xA;* Do not pass a string literal (e.g. &quot;Hello&quot;) to display text. Hardcoded text can not be properly translated to other languages. Consider using Android resource strings instead.&#xA;* Do not build messages by concatenating text chunks. Such messages can not be properly translated."
+        url="https://developer.android.com/guide/topics/resources/localization.html"
+        urls="https://developer.android.com/guide/topics/resources/localization.html"
+        errorLine1="  JSONObject settings=config.layoutSettings(13);LinearLayout root=new LinearLayout(activity);root.setOrientation(LinearLayout.VERTICAL);root.setPadding(20,12,20,12);TextView info=new TextView(activity);info.setText(&quot;Video Center · La reproducción se abre en su aplicación. Atrás/HOME permite regresar a Drive Home. El video visible al conductor se utiliza con el vehículo estacionado.&quot;);info.setTextSize(18);root.addView(info);LinearLayout controls=new LinearLayout(activity);boolean lateral=settings.optBoolean(&quot;videoLateral&quot;,true);final boolean[] currentLateral={lateral};final AlertDialog[] picker={null};controls.setOrientation(lateral?LinearLayout.HORIZONTAL:LinearLayout.VERTICAL);root.addView(controls);CheckBox parked=new CheckBox(activity);parked.setText(&quot;Confirmo que el vehículo está estacionado&quot;);root.addView(parked);Button layout=new Button(activity);layout.setTag(&quot;video-layout&quot;);layout.setText(lateral?&quot;Distribución lateral&quot;:&quot;Distribución vertical&quot;);root.addView(layout);final AlertDialog[] owner=new AlertDialog[1];layout.setOnClickListener(v->{try{currentLateral[0]=!currentLateral[0];settings.put(&quot;videoLateral&quot;,currentLateral[0]);config.layoutSettings(13,settings);controls.setOrientation(currentLateral[0]?LinearLayout.HORIZONTAL:LinearLayout.VERTICAL);for(int i=0;i&lt;controls.getChildCount();i++)controls.getChildAt(i).setLayoutParams(new LinearLayout.LayoutParams(currentLateral[0]?0:-1,80,currentLateral[0]?1:0));layout.setText(currentLateral[0]?&quot;Distribución lateral&quot;:&quot;Distribución vertical&quot;);}catch(JSONException ignored){}});Button video=new Button(activity);video.setText(&quot;Elegir y abrir aplicación de video&quot;);controls.addView(video,new LinearLayout.LayoutParams(lateral?0:-1,80,lateral?1:0));Button audio=new Button(activity);audio.setText(&quot;Audio y controles multimedia&quot;);audio.setOnClickListener(v->media.open());controls.addView(audio,new LinearLayout.LayoutParams(lateral?0:-1,80,lateral?1:0));video.setOnClickListener(v->{if(!parked.isChecked()||Double.isFinite(vehicles.snapshot().speed)&amp;&amp;vehicles.snapshot().speed>3){Toast.makeText(activity,&quot;Estacione el vehículo antes de abrir video&quot;,Toast.LENGTH_LONG).show();return;}apps.load(entries->{if(!owner[0].isShowing()||activity.isFinishing()||activity.isDestroyed())return;String[] labels=new String[entries.size()];for(int i=0;i&lt;labels.length;i++)labels[i]=entries.get(i).label;if(entries.isEmpty()){Toast.makeText(activity,&quot;No hay aplicaciones lanzables disponibles&quot;,Toast.LENGTH_LONG).show();return;}picker[0]=new AlertDialog.Builder(activity).setTitle(&quot;Aplicación instalada · video externo&quot;).setItems(labels,(d,n)->{try{if(!parked.isChecked()||Double.isFinite(vehicles.snapshot().speed)&amp;&amp;vehicles.snapshot().speed>3){Toast.makeText(activity,&quot;Estacione el vehículo antes de abrir video&quot;,Toast.LENGTH_LONG).show();return;}AppRepository.Entry e=entries.get(n);settings.put(&quot;videoApp&quot;,e.id());config.layoutSettings(13,settings);if(e.activity==null)oem.openPackage(e.pkg);else oem.openComponent(new android.content.ComponentName(e.pkg,e.activity));}catch(Exception error){Toast.makeText(activity,&quot;No se pudo abrir esta aplicación&quot;,Toast.LENGTH_LONG).show();}}).setNegativeButton(&quot;Cancelar&quot;,null).show();});});owner[0]=new AlertDialog.Builder(activity).setTitle(&quot;N · Video Center&quot;).setView(root).setNegativeButton(&quot;Cerrar&quot;,null).create();owner[0].setOnDismissListener(d->{if(picker[0]!=null)picker[0].dismiss();});owner[0].show();return owner[0];"
+        errorLine2="                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                            ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file=".\app\src\main\java\com\ac8227l\drivehome\VideoCenter.java"
+            line="7"
+            column="765"/>
+    </issue>
+
+    <issue
+        id="SetTextI18n"
+        severity="Warning"
+        message="String literal in `setText` can not be translated. Use Android resources instead."
+        category="Internationalization"
+        priority="6"
+        summary="TextView Internationalization"
+        explanation="When calling `TextView#setText`&#xA;* Never call `Number#toString()` to format numbers; it will not handle fraction separators and locale-specific digits properly. Consider using `String#format` with proper format specifications (`%d` or `%f`) instead.&#xA;* Do not pass a string literal (e.g. &quot;Hello&quot;) to display text. Hardcoded text can not be properly translated to other languages. Consider using Android resource strings instead.&#xA;* Do not build messages by concatenating text chunks. Such messages can not be properly translated."
+        url="https://developer.android.com/guide/topics/resources/localization.html"
+        urls="https://developer.android.com/guide/topics/resources/localization.html"
+        errorLine1="  JSONObject settings=config.layoutSettings(13);LinearLayout root=new LinearLayout(activity);root.setOrientation(LinearLayout.VERTICAL);root.setPadding(20,12,20,12);TextView info=new TextView(activity);info.setText(&quot;Video Center · La reproducción se abre en su aplicación. Atrás/HOME permite regresar a Drive Home. El video visible al conductor se utiliza con el vehículo estacionado.&quot;);info.setTextSize(18);root.addView(info);LinearLayout controls=new LinearLayout(activity);boolean lateral=settings.optBoolean(&quot;videoLateral&quot;,true);final boolean[] currentLateral={lateral};final AlertDialog[] picker={null};controls.setOrientation(lateral?LinearLayout.HORIZONTAL:LinearLayout.VERTICAL);root.addView(controls);CheckBox parked=new CheckBox(activity);parked.setText(&quot;Confirmo que el vehículo está estacionado&quot;);root.addView(parked);Button layout=new Button(activity);layout.setTag(&quot;video-layout&quot;);layout.setText(lateral?&quot;Distribución lateral&quot;:&quot;Distribución vertical&quot;);root.addView(layout);final AlertDialog[] owner=new AlertDialog[1];layout.setOnClickListener(v->{try{currentLateral[0]=!currentLateral[0];settings.put(&quot;videoLateral&quot;,currentLateral[0]);config.layoutSettings(13,settings);controls.setOrientation(currentLateral[0]?LinearLayout.HORIZONTAL:LinearLayout.VERTICAL);for(int i=0;i&lt;controls.getChildCount();i++)controls.getChildAt(i).setLayoutParams(new LinearLayout.LayoutParams(currentLateral[0]?0:-1,80,currentLateral[0]?1:0));layout.setText(currentLateral[0]?&quot;Distribución lateral&quot;:&quot;Distribución vertical&quot;);}catch(JSONException ignored){}});Button video=new Button(activity);video.setText(&quot;Elegir y abrir aplicación de video&quot;);controls.addView(video,new LinearLayout.LayoutParams(lateral?0:-1,80,lateral?1:0));Button audio=new Button(activity);audio.setText(&quot;Audio y controles multimedia&quot;);audio.setOnClickListener(v->media.open());controls.addView(audio,new LinearLayout.LayoutParams(lateral?0:-1,80,lateral?1:0));video.setOnClickListener(v->{if(!parked.isChecked()||Double.isFinite(vehicles.snapshot().speed)&amp;&amp;vehicles.snapshot().speed>3){Toast.makeText(activity,&quot;Estacione el vehículo antes de abrir video&quot;,Toast.LENGTH_LONG).show();return;}apps.load(entries->{if(!owner[0].isShowing()||activity.isFinishing()||activity.isDestroyed())return;String[] labels=new String[entries.size()];for(int i=0;i&lt;labels.length;i++)labels[i]=entries.get(i).label;if(entries.isEmpty()){Toast.makeText(activity,&quot;No hay aplicaciones lanzables disponibles&quot;,Toast.LENGTH_LONG).show();return;}picker[0]=new AlertDialog.Builder(activity).setTitle(&quot;Aplicación instalada · video externo&quot;).setItems(labels,(d,n)->{try{if(!parked.isChecked()||Double.isFinite(vehicles.snapshot().speed)&amp;&amp;vehicles.snapshot().speed>3){Toast.makeText(activity,&quot;Estacione el vehículo antes de abrir video&quot;,Toast.LENGTH_LONG).show();return;}AppRepository.Entry e=entries.get(n);settings.put(&quot;videoApp&quot;,e.id());config.layoutSettings(13,settings);if(e.activity==null)oem.openPackage(e.pkg);else oem.openComponent(new android.content.ComponentName(e.pkg,e.activity));}catch(Exception error){Toast.makeText(activity,&quot;No se pudo abrir esta aplicación&quot;,Toast.LENGTH_LONG).show();}}).setNegativeButton(&quot;Cancelar&quot;,null).show();});});owner[0]=new AlertDialog.Builder(activity).setTitle(&quot;N · Video Center&quot;).setView(root).setNegativeButton(&quot;Cerrar&quot;,null).create();owner[0].setOnDismissListener(d->{if(picker[0]!=null)picker[0].dismiss();});owner[0].show();return owner[0];"
+        errorLine2="                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                               ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file=".\app\src\main\java\com\ac8227l\drivehome\VideoCenter.java"
+            line="7"
+            column="1600"/>
+    </issue>
+
+    <issue
+        id="SetTextI18n"
+        severity="Warning"
+        message="String literal in `setText` can not be translated. Use Android resources instead."
+        category="Internationalization"
+        priority="6"
+        summary="TextView Internationalization"
+        explanation="When calling `TextView#setText`&#xA;* Never call `Number#toString()` to format numbers; it will not handle fraction separators and locale-specific digits properly. Consider using `String#format` with proper format specifications (`%d` or `%f`) instead.&#xA;* Do not pass a string literal (e.g. &quot;Hello&quot;) to display text. Hardcoded text can not be properly translated to other languages. Consider using Android resource strings instead.&#xA;* Do not build messages by concatenating text chunks. Such messages can not be properly translated."
+        url="https://developer.android.com/guide/topics/resources/localization.html"
+        urls="https://developer.android.com/guide/topics/resources/localization.html"
+        errorLine1="  JSONObject settings=config.layoutSettings(13);LinearLayout root=new LinearLayout(activity);root.setOrientation(LinearLayout.VERTICAL);root.setPadding(20,12,20,12);TextView info=new TextView(activity);info.setText(&quot;Video Center · La reproducción se abre en su aplicación. Atrás/HOME permite regresar a Drive Home. El video visible al conductor se utiliza con el vehículo estacionado.&quot;);info.setTextSize(18);root.addView(info);LinearLayout controls=new LinearLayout(activity);boolean lateral=settings.optBoolean(&quot;videoLateral&quot;,true);final boolean[] currentLateral={lateral};final AlertDialog[] picker={null};controls.setOrientation(lateral?LinearLayout.HORIZONTAL:LinearLayout.VERTICAL);root.addView(controls);CheckBox parked=new CheckBox(activity);parked.setText(&quot;Confirmo que el vehículo está estacionado&quot;);root.addView(parked);Button layout=new Button(activity);layout.setTag(&quot;video-layout&quot;);layout.setText(lateral?&quot;Distribución lateral&quot;:&quot;Distribución vertical&quot;);root.addView(layout);final AlertDialog[] owner=new AlertDialog[1];layout.setOnClickListener(v->{try{currentLateral[0]=!currentLateral[0];settings.put(&quot;videoLateral&quot;,currentLateral[0]);config.layoutSettings(13,settings);controls.setOrientation(currentLateral[0]?LinearLayout.HORIZONTAL:LinearLayout.VERTICAL);for(int i=0;i&lt;controls.getChildCount();i++)controls.getChildAt(i).setLayoutParams(new LinearLayout.LayoutParams(currentLateral[0]?0:-1,80,currentLateral[0]?1:0));layout.setText(currentLateral[0]?&quot;Distribución lateral&quot;:&quot;Distribución vertical&quot;);}catch(JSONException ignored){}});Button video=new Button(activity);video.setText(&quot;Elegir y abrir aplicación de video&quot;);controls.addView(video,new LinearLayout.LayoutParams(lateral?0:-1,80,lateral?1:0));Button audio=new Button(activity);audio.setText(&quot;Audio y controles multimedia&quot;);audio.setOnClickListener(v->media.open());controls.addView(audio,new LinearLayout.LayoutParams(lateral?0:-1,80,lateral?1:0));video.setOnClickListener(v->{if(!parked.isChecked()||Double.isFinite(vehicles.snapshot().speed)&amp;&amp;vehicles.snapshot().speed>3){Toast.makeText(activity,&quot;Estacione el vehículo antes de abrir video&quot;,Toast.LENGTH_LONG).show();return;}apps.load(entries->{if(!owner[0].isShowing()||activity.isFinishing()||activity.isDestroyed())return;String[] labels=new String[entries.size()];for(int i=0;i&lt;labels.length;i++)labels[i]=entries.get(i).label;if(entries.isEmpty()){Toast.makeText(activity,&quot;No hay aplicaciones lanzables disponibles&quot;,Toast.LENGTH_LONG).show();return;}picker[0]=new AlertDialog.Builder(activity).setTitle(&quot;Aplicación instalada · video externo&quot;).setItems(labels,(d,n)->{try{if(!parked.isChecked()||Double.isFinite(vehicles.snapshot().speed)&amp;&amp;vehicles.snapshot().speed>3){Toast.makeText(activity,&quot;Estacione el vehículo antes de abrir video&quot;,Toast.LENGTH_LONG).show();return;}AppRepository.Entry e=entries.get(n);settings.put(&quot;videoApp&quot;,e.id());config.layoutSettings(13,settings);if(e.activity==null)oem.openPackage(e.pkg);else oem.openComponent(new android.content.ComponentName(e.pkg,e.activity));}catch(Exception error){Toast.makeText(activity,&quot;No se pudo abrir esta aplicación&quot;,Toast.LENGTH_LONG).show();}}).setNegativeButton(&quot;Cancelar&quot;,null).show();});});owner[0]=new AlertDialog.Builder(activity).setTitle(&quot;N · Video Center&quot;).setView(root).setNegativeButton(&quot;Cerrar&quot;,null).create();owner[0].setOnDismissListener(d->{if(picker[0]!=null)picker[0].dismiss();});owner[0].show();return owner[0];"
+        errorLine2="                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                        ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file=".\app\src\main\java\com\ac8227l\drivehome\VideoCenter.java"
+            line="7"
+            column="1769"/>
+    </issue>
+
+    <issue
+        id="SetTextI18n"
+        severity="Warning"
+        message="Do not concatenate text displayed with `setText`. Use resource string with placeholders."
+        category="Internationalization"
+        priority="6"
+        summary="TextView Internationalization"
+        explanation="When calling `TextView#setText`&#xA;* Never call `Number#toString()` to format numbers; it will not handle fraction separators and locale-specific digits properly. Consider using `String#format` with proper format specifications (`%d` or `%f`) instead.&#xA;* Do not pass a string literal (e.g. &quot;Hello&quot;) to display text. Hardcoded text can not be properly translated to other languages. Consider using Android resource strings instead.&#xA;* Do not build messages by concatenating text chunks. Such messages can not be properly translated."
+        url="https://developer.android.com/guide/topics/resources/localization.html"
+        urls="https://developer.android.com/guide/topics/resources/localization.html"
+        errorLine1=" static AlertDialog open(Activity activity,ConfigStore config,int theme,Runnable applied){JSONObject settings=config.layoutSettings(theme);LinearLayout content=new LinearLayout(activity);content.setOrientation(LinearLayout.VERTICAL);content.setPadding(20,12,20,12);CheckBox fit=new CheckBox(activity);fit.setText(&quot;Mostrar imagen completa (sin recortar)&quot;);fit.setChecked(settings.optBoolean(&quot;wallpaperFit&quot;,false));content.addView(fit);TextView label=new TextView(activity);content.addView(label);SeekBar shade=new SeekBar(activity);shade.setMax(85);shade.setProgress(settings.optInt(&quot;wallpaperShade&quot;,15));label.setText(&quot;Oscurecimiento: &quot;+shade.getProgress()+&quot; %&quot;);shade.setOnSeekBarChangeListener(new SeekBar.OnSeekBarChangeListener(){public void onProgressChanged(SeekBar s,int p,boolean user){label.setText(&quot;Oscurecimiento: &quot;+p+&quot; %&quot;);}public void onStartTrackingTouch(SeekBar s){}public void onStopTrackingTouch(SeekBar s){}});content.addView(shade);return new AlertDialog.Builder(activity).setTitle(&quot;Encuadre y fondo · &quot;+ConfigStore.NAMES[theme]).setView(content).setPositiveButton(&quot;Aplicar&quot;,(d,n)->{try{settings.put(&quot;wallpaperFit&quot;,fit.isChecked());settings.put(&quot;wallpaperShade&quot;,shade.getProgress());config.layoutSettings(theme,settings);applied.run();}catch(JSONException ignored){}}).setNegativeButton(&quot;Cancelar&quot;,null).show();}"
+        errorLine2="                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                          ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file=".\app\src\main\java\com\ac8227l\drivehome\WallpaperAppearance.java"
+            line="6"
+            column="619"/>
+    </issue>
+
+    <issue
+        id="SetTextI18n"
+        severity="Warning"
+        message="Do not concatenate text displayed with `setText`. Use resource string with placeholders."
+        category="Internationalization"
+        priority="6"
+        summary="TextView Internationalization"
+        explanation="When calling `TextView#setText`&#xA;* Never call `Number#toString()` to format numbers; it will not handle fraction separators and locale-specific digits properly. Consider using `String#format` with proper format specifications (`%d` or `%f`) instead.&#xA;* Do not pass a string literal (e.g. &quot;Hello&quot;) to display text. Hardcoded text can not be properly translated to other languages. Consider using Android resource strings instead.&#xA;* Do not build messages by concatenating text chunks. Such messages can not be properly translated."
+        url="https://developer.android.com/guide/topics/resources/localization.html"
+        urls="https://developer.android.com/guide/topics/resources/localization.html"
+        errorLine1=" static AlertDialog open(Activity activity,ConfigStore config,int theme,Runnable applied){JSONObject settings=config.layoutSettings(theme);LinearLayout content=new LinearLayout(activity);content.setOrientation(LinearLayout.VERTICAL);content.setPadding(20,12,20,12);CheckBox fit=new CheckBox(activity);fit.setText(&quot;Mostrar imagen completa (sin recortar)&quot;);fit.setChecked(settings.optBoolean(&quot;wallpaperFit&quot;,false));content.addView(fit);TextView label=new TextView(activity);content.addView(label);SeekBar shade=new SeekBar(activity);shade.setMax(85);shade.setProgress(settings.optInt(&quot;wallpaperShade&quot;,15));label.setText(&quot;Oscurecimiento: &quot;+shade.getProgress()+&quot; %&quot;);shade.setOnSeekBarChangeListener(new SeekBar.OnSeekBarChangeListener(){public void onProgressChanged(SeekBar s,int p,boolean user){label.setText(&quot;Oscurecimiento: &quot;+p+&quot; %&quot;);}public void onStartTrackingTouch(SeekBar s){}public void onStopTrackingTouch(SeekBar s){}});content.addView(shade);return new AlertDialog.Builder(activity).setTitle(&quot;Encuadre y fondo · &quot;+ConfigStore.NAMES[theme]).setView(content).setPositiveButton(&quot;Aplicar&quot;,(d,n)->{try{settings.put(&quot;wallpaperFit&quot;,fit.isChecked());settings.put(&quot;wallpaperShade&quot;,shade.getProgress());config.layoutSettings(theme,settings);applied.run();}catch(JSONException ignored){}}).setNegativeButton(&quot;Cancelar&quot;,null).show();}"
+        errorLine2="                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                        ~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file=".\app\src\main\java\com\ac8227l\drivehome\WallpaperAppearance.java"
+            line="6"
+            column="809"/>
+    </issue>
+
+    <issue
+        id="SetTextI18n"
+        severity="Warning"
+        message="String literal in `setText` can not be translated. Use Android resources instead."
+        category="Internationalization"
+        priority="6"
+        summary="TextView Internationalization"
+        explanation="When calling `TextView#setText`&#xA;* Never call `Number#toString()` to format numbers; it will not handle fraction separators and locale-specific digits properly. Consider using `String#format` with proper format specifications (`%d` or `%f`) instead.&#xA;* Do not pass a string literal (e.g. &quot;Hello&quot;) to display text. Hardcoded text can not be properly translated to other languages. Consider using Android resource strings instead.&#xA;* Do not build messages by concatenating text chunks. Such messages can not be properly translated."
+        url="https://developer.android.com/guide/topics/resources/localization.html"
+        urls="https://developer.android.com/guide/topics/resources/localization.html"
+        errorLine1=" static AlertDialog open(Activity activity,ConfigStore config,int theme,Runnable applied){JSONObject settings=config.layoutSettings(theme);LinearLayout content=new LinearLayout(activity);content.setOrientation(LinearLayout.VERTICAL);content.setPadding(20,12,20,12);CheckBox fit=new CheckBox(activity);fit.setText(&quot;Mostrar imagen completa (sin recortar)&quot;);fit.setChecked(settings.optBoolean(&quot;wallpaperFit&quot;,false));content.addView(fit);TextView label=new TextView(activity);content.addView(label);SeekBar shade=new SeekBar(activity);shade.setMax(85);shade.setProgress(settings.optInt(&quot;wallpaperShade&quot;,15));label.setText(&quot;Oscurecimiento: &quot;+shade.getProgress()+&quot; %&quot;);shade.setOnSeekBarChangeListener(new SeekBar.OnSeekBarChangeListener(){public void onProgressChanged(SeekBar s,int p,boolean user){label.setText(&quot;Oscurecimiento: &quot;+p+&quot; %&quot;);}public void onStartTrackingTouch(SeekBar s){}public void onStopTrackingTouch(SeekBar s){}});content.addView(shade);return new AlertDialog.Builder(activity).setTitle(&quot;Encuadre y fondo · &quot;+ConfigStore.NAMES[theme]).setView(content).setPositiveButton(&quot;Aplicar&quot;,(d,n)->{try{settings.put(&quot;wallpaperFit&quot;,fit.isChecked());settings.put(&quot;wallpaperShade&quot;,shade.getProgress());config.layoutSettings(theme,settings);applied.run();}catch(JSONException ignored){}}).setNegativeButton(&quot;Cancelar&quot;,null).show();}"
+        errorLine2="                                                                                                                                                                                                                                                                                                                         ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file=".\app\src\main\java\com\ac8227l\drivehome\WallpaperAppearance.java"
+            line="6"
+            column="314"/>
+    </issue>
+
+    <issue
+        id="SetTextI18n"
+        severity="Warning"
+        message="String literal in `setText` can not be translated. Use Android resources instead."
+        category="Internationalization"
+        priority="6"
+        summary="TextView Internationalization"
+        explanation="When calling `TextView#setText`&#xA;* Never call `Number#toString()` to format numbers; it will not handle fraction separators and locale-specific digits properly. Consider using `String#format` with proper format specifications (`%d` or `%f`) instead.&#xA;* Do not pass a string literal (e.g. &quot;Hello&quot;) to display text. Hardcoded text can not be properly translated to other languages. Consider using Android resource strings instead.&#xA;* Do not build messages by concatenating text chunks. Such messages can not be properly translated."
+        url="https://developer.android.com/guide/topics/resources/localization.html"
+        urls="https://developer.android.com/guide/topics/resources/localization.html"
+        errorLine1=" static AlertDialog open(Activity activity,ConfigStore config,int theme,Runnable applied){JSONObject settings=config.layoutSettings(theme);LinearLayout content=new LinearLayout(activity);content.setOrientation(LinearLayout.VERTICAL);content.setPadding(20,12,20,12);CheckBox fit=new CheckBox(activity);fit.setText(&quot;Mostrar imagen completa (sin recortar)&quot;);fit.setChecked(settings.optBoolean(&quot;wallpaperFit&quot;,false));content.addView(fit);TextView label=new TextView(activity);content.addView(label);SeekBar shade=new SeekBar(activity);shade.setMax(85);shade.setProgress(settings.optInt(&quot;wallpaperShade&quot;,15));label.setText(&quot;Oscurecimiento: &quot;+shade.getProgress()+&quot; %&quot;);shade.setOnSeekBarChangeListener(new SeekBar.OnSeekBarChangeListener(){public void onProgressChanged(SeekBar s,int p,boolean user){label.setText(&quot;Oscurecimiento: &quot;+p+&quot; %&quot;);}public void onStartTrackingTouch(SeekBar s){}public void onStopTrackingTouch(SeekBar s){}});content.addView(shade);return new AlertDialog.Builder(activity).setTitle(&quot;Encuadre y fondo · &quot;+ConfigStore.NAMES[theme]).setView(content).setPositiveButton(&quot;Aplicar&quot;,(d,n)->{try{settings.put(&quot;wallpaperFit&quot;,fit.isChecked());settings.put(&quot;wallpaperShade&quot;,shade.getProgress());config.layoutSettings(theme,settings);applied.run();}catch(JSONException ignored){}}).setNegativeButton(&quot;Cancelar&quot;,null).show();}"
+        errorLine2="                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                          ~~~~~~~~~~~~~~~~~~">
+        <location
+            file=".\app\src\main\java\com\ac8227l\drivehome\WallpaperAppearance.java"
+            line="6"
+            column="619"/>
+    </issue>
+
+    <issue
+        id="SetTextI18n"
+        severity="Warning"
+        message="String literal in `setText` can not be translated. Use Android resources instead."
+        category="Internationalization"
+        priority="6"
+        summary="TextView Internationalization"
+        explanation="When calling `TextView#setText`&#xA;* Never call `Number#toString()` to format numbers; it will not handle fraction separators and locale-specific digits properly. Consider using `String#format` with proper format specifications (`%d` or `%f`) instead.&#xA;* Do not pass a string literal (e.g. &quot;Hello&quot;) to display text. Hardcoded text can not be properly translated to other languages. Consider using Android resource strings instead.&#xA;* Do not build messages by concatenating text chunks. Such messages can not be properly translated."
+        url="https://developer.android.com/guide/topics/resources/localization.html"
+        urls="https://developer.android.com/guide/topics/resources/localization.html"
+        errorLine1=" static AlertDialog open(Activity activity,ConfigStore config,int theme,Runnable applied){JSONObject settings=config.layoutSettings(theme);LinearLayout content=new LinearLayout(activity);content.setOrientation(LinearLayout.VERTICAL);content.setPadding(20,12,20,12);CheckBox fit=new CheckBox(activity);fit.setText(&quot;Mostrar imagen completa (sin recortar)&quot;);fit.setChecked(settings.optBoolean(&quot;wallpaperFit&quot;,false));content.addView(fit);TextView label=new TextView(activity);content.addView(label);SeekBar shade=new SeekBar(activity);shade.setMax(85);shade.setProgress(settings.optInt(&quot;wallpaperShade&quot;,15));label.setText(&quot;Oscurecimiento: &quot;+shade.getProgress()+&quot; %&quot;);shade.setOnSeekBarChangeListener(new SeekBar.OnSeekBarChangeListener(){public void onProgressChanged(SeekBar s,int p,boolean user){label.setText(&quot;Oscurecimiento: &quot;+p+&quot; %&quot;);}public void onStartTrackingTouch(SeekBar s){}public void onStopTrackingTouch(SeekBar s){}});content.addView(shade);return new AlertDialog.Builder(activity).setTitle(&quot;Encuadre y fondo · &quot;+ConfigStore.NAMES[theme]).setView(content).setPositiveButton(&quot;Aplicar&quot;,(d,n)->{try{settings.put(&quot;wallpaperFit&quot;,fit.isChecked());settings.put(&quot;wallpaperShade&quot;,shade.getProgress());config.layoutSettings(theme,settings);applied.run();}catch(JSONException ignored){}}).setNegativeButton(&quot;Cancelar&quot;,null).show();}"
+        errorLine2="                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                        ~~~~~~~~~~~~~~~~~~">
+        <location
+            file=".\app\src\main\java\com\ac8227l\drivehome\WallpaperAppearance.java"
+            line="6"
+            column="809"/>
+    </issue>
+
+</issues>
