@@ -31,6 +31,8 @@ final class GpsSpeed implements GpsWorker.Sink {
     };
     private Location last;
     private String failure = "Sin señal GPS";
+    private java.util.function.Consumer<Location> sample;private Runnable segmentLost;
+    void samples(java.util.function.Consumer<Location> listener,Runnable lost){sample=listener;segmentLost=lost;}
     private final Runnable tick = new Runnable() {
         @Override public void run() {
             if (activity.checkSelfPermission(Manifest.permission.ACCESS_FINE_LOCATION) != PackageManager.PERMISSION_GRANTED) { stop(); failure = "Permiso de ubicación necesario"; publish(); return; }
@@ -84,6 +86,7 @@ final class GpsSpeed implements GpsWorker.Sink {
         if(listening){handler.removeCallbacks(tick);handler.post(tick);}publish();
     }
     private void stop() {
+        if(segmentLost!=null)segmentLost.run();
         handler.removeCallbacks(tick);
         handler.removeCallbacks(watchdog);starting=false;listening=false;providerEnabled=false;last=null;worker.stop();
         failure = "GPS detenido"; publish();
@@ -106,8 +109,8 @@ final class GpsSpeed implements GpsWorker.Sink {
             state.put("status", status); output.update(state.toString());
         } catch (Exception ignored) { }
     }
-    @Override public void onLocationChanged(Location location) { if (!requested || !resumed || !listening) return; last = new Location(location); publish(); }
-    @Override public void onProviderDisabled(String provider) { if(!LocationManager.GPS_PROVIDER.equals(provider))return;providerEnabled=false;last = null; failure = "GPS desactivado"; publish(); }
+    @Override public void onLocationChanged(Location location) { if (!requested || !resumed || !listening) return; last = new Location(location);if(sample!=null)sample.accept(new Location(location));publish(); }
+    @Override public void onProviderDisabled(String provider) { if(!LocationManager.GPS_PROVIDER.equals(provider))return;if(segmentLost!=null)segmentLost.run();providerEnabled=false;last = null; failure = "GPS desactivado"; publish(); }
     @Override public void onProviderEnabled(String provider) { if(!LocationManager.GPS_PROVIDER.equals(provider))return;providerEnabled=true;last = null; failure = "Sin señal GPS"; publish(); }
     @Override public void onStatusChanged(String provider, int status, Bundle extras) { }
 }
