@@ -1,0 +1,11 @@
+﻿6161dff86621128090309d118e16a47da24efafb feat: add isolated trip, odometer, fuel and maintenance modules with SQLite persistence
+4b812740a823a16a7aeb995db806d7ff0a944adf fix: expire GPS observations and validate fuel currencies and imported counters
+fec52ce74a0593201d78ef0cc04b1017e871d7ff feat: preserve favorite order and add isolated app groups and settings backups
+f34b543d3eedaa9db3326b0ea9758ddea8fad8be feat: render H-N native dashboards, layout gallery and shared vehicle tools
+b6dc94d79d1eb440c44c48aa098159da60bcca55 perf: keep multimedia event-driven and refine dashboard readability
+9aa7cd5c00add328b3b076262aeac99fb46702b6 test: guard day boundaries and incomplete odometer backup imports
+5806fff0a64a69d43aa71f112bf51b28ca57dd43 fix: share the minute clock and use readable customization labels
+7e0af5dde1c6b3f08c0f83f0c32b93825e9cc1e7 fix: apply supported classic appearance settings and hide incompatible editor options
+4dc6c1939db2779736a9aa910d86cfa15c34c168 fix: preserve corrupted vehicle storage and isolate initialization failures
+49f53b55e580047fbbe061e0fb080ad25f2045be fix: retain pending day totals until SQLite commit succeeds
+0cf07a3716c36ff58966b7a0eadb11dfd0fa1597 fix: always release SQLite helper when closing the vehicle module

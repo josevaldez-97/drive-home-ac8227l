@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.ac8227l.drivehome.NativeDrawerV31Test" tests="11" skipped="0" failures="0" errors="0" timestamp="2026-12-04T12:49:59" time="14.668">
+  <properties/>
+  <testcase name="accessibilityAndDpadChangePagesWithoutLaunchingApps" classname="com.ac8227l.drivehome.NativeDrawerV31Test" time="0.51"/>
+  <testcase name="sixNativeDrawersKeepGridGeometrySearchAndBoundedRecycling" classname="com.ac8227l.drivehome.NativeDrawerV31Test" time="11.55"/>
+  <testcase name="pagerStressReportsBoundedNativeAllocationNotRadioRam" classname="com.ac8227l.drivehome.NativeDrawerV31Test" time="1.401"/>
+  <testcase name="simultaneousCatalogRefreshesAreCoalesced" classname="com.ac8227l.drivehome.NativeDrawerV31Test" time="0.045"/>
+  <testcase name="horizontalSwipeCancelsClickAndSnapsWithoutActivityGestureCode" classname="com.ac8227l.drivehome.NativeDrawerV31Test" time="0.331"/>
+  <testcase name="adapterUsesRealLabelsAndRebindsOriginalIconsByComponent" classname="com.ac8227l.drivehome.NativeDrawerV31Test" time="0.04"/>
+  <testcase name="pageIndicatorsStayBoundedForLargeCatalogs" classname="com.ac8227l.drivehome.NativeDrawerV31Test" time="0.037"/>
+  <testcase name="replacingScreenDuringSwipeCannotActivateHomeOrOem" classname="com.ac8227l.drivehome.NativeDrawerV31Test" time="0.226"/>
+  <testcase name="cancelledSwipeReturnsToOriginalPageAndEdgesClamp" classname="com.ac8227l.drivehome.NativeDrawerV31Test" time="0.217"/>
+  <testcase name="favoritesSurvivePagingSearchAndActivityRecreation" classname="com.ac8227l.drivehome.NativeDrawerV31Test" time="0.241"/>
+  <testcase name="recycledCellRejectsReleaseAfterItsComponentChanged" classname="com.ac8227l.drivehome.NativeDrawerV31Test" time="0.07"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

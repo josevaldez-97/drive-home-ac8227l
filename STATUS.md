@@ -1,3 +1,7 @@
+# Avance modular local — 04/12/2026
+
+3.7.0-modular-experimental (17), sin instalar ni publicar; reconciliación pendiente. Ver docs/v37/CHECKPOINT.md y VERIFICACION.json. Se preservan abajo los antecedentes.
+
 # Estado actual y continuidad
 
 ## Estado de desarrollo — 2026-12-03

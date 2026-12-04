@@ -1,3 +1,13 @@
+> **Checkpoint local v3.7 modular (04/12/2026).** Rama
+> `experimental/drivehome-v37-modular-development`, basada en la copia local
+> autorizada `fc0605d`. No es la sucesora reconciliada de la v3.6 instalada.
+> Hay 14 carátulas y módulos de vehículo; resultados y límites en
+> [docs/v37/CHECKPOINT.md](docs/v37/CHECKPOINT.md).
+> La configuración Jancar más reciente aportada en el plan es Land140/AppLand4;
+> no se consultó ni modificó, y no debe restaurarse automáticamente la histórica.
+>
+> Lo que sigue conserva antecedentes de la base anterior.
+
 # Drive Home AC8227L
 
 ## Desarrollo local 2026-12-03: 3.5.0-experimental (15)

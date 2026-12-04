@@ -1,3 +1,7 @@
+# 3.7 modular local — 04/12/2026
+
+Viaje/odómetro, SQLite, combustible lleno-a-lleno, mantenimiento, respaldos, grupos/orden de favoritos, H–N, galería y multimedia compartida. Base local autorizada; no sucesora definitiva de v3.6. Detalle y pendientes en docs/v37/CHECKPOINT.md.
+
 # Historial de Drive Home
 
 ## 3.5.0-experimental — versionCode15 — 2026-12-03
