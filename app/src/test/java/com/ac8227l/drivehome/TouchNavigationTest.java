@@ -65,10 +65,10 @@ public class TouchNavigationTest {
    }
    a.applyTheme(theme);ViewGroup root=layout(a,534);touch(root,root.findViewWithTag("target:music"));assertEquals(Collections.singletonList("music"),a.calls);a.calls.clear();
    if(theme==1){touch(root,root.findViewWithTag("target:navigation"));assertEquals(Collections.singletonList("navigation"),a.calls);a.calls.clear();}
-   String[] rails=theme==1||theme==2?new String[0]:new String[]{"home","radio","music","bluetooth","navigation","apps"};
+   String[] rails=theme==1||theme==2?new String[0]:new String[]{"home","apps","admin"};
    for(int i=0;i<rails.length;i++){
     a.home();root=layout(a,534);touch(root,root.findViewWithTag("rail"+i));String route=rails[i];
-    if(route.equals("home")||route.equals("apps")){assertTrue(a.calls.isEmpty());assertEquals(route.equals("home")?0:1,a.currentScreen());}
+    if(route.equals("home")||route.equals("apps")||route.equals("admin")){assertTrue(a.calls.isEmpty());assertEquals(route.equals("home")?0:route.equals("apps")?1:2,a.currentScreen());}
     else assertEquals(Collections.singletonList(route),a.calls);a.calls.clear();
    }
    for(String[] route:new String[][]{{"settings","settings"},{"jancar","jancar"},{"home-admin",""}}){

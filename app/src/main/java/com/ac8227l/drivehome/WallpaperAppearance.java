@@ -1,0 +1,7 @@
+package com.ac8227l.drivehome;
+import android.app.*;import android.widget.*;import org.json.*;
+
+/** Draft-only viewport settings; original bitmap files remain untouched. */
+final class WallpaperAppearance {
+ static AlertDialog open(Activity activity,ConfigStore config,int theme,Runnable applied){JSONObject settings=config.layoutSettings(theme);LinearLayout content=new LinearLayout(activity);content.setOrientation(LinearLayout.VERTICAL);content.setPadding(20,12,20,12);CheckBox fit=new CheckBox(activity);fit.setText("Mostrar imagen completa (sin recortar)");fit.setChecked(settings.optBoolean("wallpaperFit",false));content.addView(fit);TextView label=new TextView(activity);content.addView(label);SeekBar shade=new SeekBar(activity);shade.setMax(85);shade.setProgress(settings.optInt("wallpaperShade",15));label.setText("Oscurecimiento: "+shade.getProgress()+" %");shade.setOnSeekBarChangeListener(new SeekBar.OnSeekBarChangeListener(){public void onProgressChanged(SeekBar s,int p,boolean user){label.setText("Oscurecimiento: "+p+" %");}public void onStartTrackingTouch(SeekBar s){}public void onStopTrackingTouch(SeekBar s){}});content.addView(shade);return new AlertDialog.Builder(activity).setTitle("Encuadre y fondo · "+ConfigStore.NAMES[theme]).setView(content).setPositiveButton("Aplicar",(d,n)->{try{settings.put("wallpaperFit",fit.isChecked());settings.put("wallpaperShade",shade.getProgress());config.layoutSettings(theme,settings);applied.run();}catch(JSONException ignored){}}).setNegativeButton("Cancelar",null).show();}
+}

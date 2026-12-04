@@ -28,6 +28,7 @@ import java.util.*;
 
 /** Real Android controls, separated artwork and live state. No WebView/remote content. */
 public class NativeDriveActivity extends Activity {
+ private ClassicWidgets classicWidgets;private DrivingRuntime drivingRuntime;private final Runnable vehicleChanged=()->{if(this.modularHome!=null)this.modularHome.update();if(this.classicWidgets!=null)this.classicWidgets.update(this.vehicles.snapshot());};private final GpsSpeed.Output gpsChanged=json->{try{JSONObject state=new JSONObject(json);gpsStatus=state.optString("status","Sin señal GPS");speed=state.has("kmh")?String.valueOf(state.getInt("kmh")):"—";updateGps();}catch(Exception ignored){}};
  protected ConfigStore config;protected OemIntegration oem;private GpsSpeed gps;
  private com.ac8227l.drivehome.driving.VehicleRepository vehicles;private VehiclePanel vehiclePanel;private ModularHome modularHome;private int galleryFilter;private AlertDialog activeDialog;private OemDiagnostics diagnostics;private MediaPanel mediaPanel;
  private void dismissTransientDialog(){if(activeDialog!=null){activeDialog.dismiss();activeDialog=null;}}
@@ -50,22 +51,20 @@ public class NativeDriveActivity extends Activity {
  @Override public void onCreate(Bundle b){
   super.onCreate(b);createdAt=SystemClock.elapsedRealtime();config=new ConfigStore(this);wallpapers=new WallpaperStore(this);theme=config.theme();oem=new OemIntegration(this);diagnostics=new OemDiagnostics(this,oem);apps=new AppRepository(this);
   connections=new ConnectionStatus(this,this::updateGConnections);musicVolume=new MusicVolume(this);setVolumeControlStream(AudioManager.STREAM_MUSIC);mediaPanel=new MediaPanel(this,oem);favorites=new FavoriteStore(this);groups=new AppGroupStore(this);homeEntry=HomeController.isHomeIntent(getIntent())||(b!=null&&b.getBoolean("home_entry_v3"));
-  gps=new GpsSpeed(this,s->{try{JSONObject j=new JSONObject(s);gpsStatus=j.optString("status","Sin señal GPS");speed=j.has("kmh")?String.valueOf(j.getInt("kmh")):"—";updateGps();}catch(Exception ignored){}});
-    vehicles=new com.ac8227l.drivehome.driving.VehicleRepository(this);vehicles.observe(()->{if(modularHome!=null)modularHome.update();});vehiclePanel=new VehiclePanel(this,vehicles,()->{if(config.gpsEnabled(true)){gpsEnabled=true;gps.request(true);gps.requestPermissionFromUser();}});
-  gps.samples(location->{long now=SystemClock.elapsedRealtime();long wall=System.currentTimeMillis()-location.getTime();double metresPerSecond=location.hasSpeed()?location.getSpeed():Double.NaN;if(wall < -1000||wall>60000||(location.hasSpeedAccuracy()&&location.getSpeedAccuracyMetersPerSecond()>5))metresPerSecond=Double.NaN;vehicles.accept(new com.ac8227l.drivehome.driving.TripComputer.Fix(location.getLatitude(),location.getLongitude(),metresPerSecond,location.hasAccuracy()?location.getAccuracy():Double.NaN,location.hasAltitude()?location.getAltitude():Double.NaN,location.hasBearing()?location.getBearing():Double.NaN,location.getElapsedRealtimeNanos()/1000000,location.getTime(),location.isFromMockProvider()));},vehicles::lost);
+  drivingRuntime=DrivingRuntime.acquire(this);gps=drivingRuntime.gps;vehicles=drivingRuntime.vehicles;drivingRuntime.observe(gpsChanged);vehicles.observe(vehicleChanged);vehiclePanel=new VehiclePanel(this,vehicles,()->{if(config.gpsEnabled(true)){gpsEnabled=true;gps.request(true);gps.requestPermissionFromUser(this);}});
   gpsEnabled=config.gpsEnabled();gps.request(gpsEnabled);
   root=new FrameLayout(this){@Override protected void onSizeChanged(int w,int h,int ow,int oh){super.onSizeChanged(w,h,ow,oh);if(w>0&&h>0){ready=true;removeCallbacks(renderLater);post(renderLater);}}};
   root.setFitsSystemWindows(true);root.setBackgroundColor(Color.rgb(2,8,17));setContentView(root);
   root.getViewTreeObserver().addOnDrawListener(()->{if(firstDrawMs==0&&ready)firstDrawMs=SystemClock.elapsedRealtime()-createdAt;});
   if(b!=null&&b.containsKey("draft_v22")){draft=new ConfigStore.Draft(b.getString("draft_v22"));settingsTab=b.getInt("settings_tab",0);screen=2;pendingWallpaper=b.getString("pending_wallpaper");}
  }
- private void refreshApps(){apps.load(rows->{if(!fixtureMode){inventory=rows;if(screen==1){if(pageHost!=null)filterApps(false);else showApps();}else if(screen==0&&theme==6){drawGShortcuts();updateG();}}});}
+ private void refreshApps(){apps.load(rows->{if(!fixtureMode){inventory=rows;if(screen==1){if(pageHost!=null)filterApps(false);else showApps();}else if(screen==0){home();}}});}
  @Override protected void onStart(){super.onStart();if(!packagesWatching){IntentFilter f=new IntentFilter();f.addAction(Intent.ACTION_PACKAGE_ADDED);f.addAction(Intent.ACTION_PACKAGE_REMOVED);f.addAction(Intent.ACTION_PACKAGE_CHANGED);f.addAction(Intent.ACTION_PACKAGE_REPLACED);f.addDataScheme("package");registerReceiver(packageChanges,f);packagesWatching=true;}refreshApps();}
  @Override protected void onStop(){if(packagesWatching){unregisterReceiver(packageChanges);packagesWatching=false;}super.onStop();}
  @Override protected void onNewIntent(Intent intent){super.onNewIntent(intent);setIntent(intent);if(HomeController.isHomeIntent(intent))homeEntry=true;if(HomeController.isEntry(intent)){diagnostics.close();mediaPanel.close();dismissTransientDialog();if(screen==2)cancelSettings();else home();}}
- @Override protected void onResume(){super.onResume();resumed=true;vehicles.resume();if(theme>=6)connections.start();applyGLight();oem.onHostResumed();diagnostics.onResume();mediaPanel.resume();gps.resume();ui.removeCallbacks(tick);ui.post(tick);if(screen==1)refreshApps();if(root!=null){root.requestLayout();root.postInvalidate();}}
- @Override protected void onPause(){vehiclePanel.pause();vehicles.pause();connections.stop();if(volumeDialog!=null)volumeDialog.dismiss();if(theme>=6)dismissTransientDialog();oem.onHostPaused();diagnostics.onPause();mediaPanel.pause();resumed=false;ui.removeCallbacks(tick);gps.pause();super.onPause();}
- @Override protected void onDestroy(){vehiclePanel.close();vehicles.close();connections.stop();diagnostics.close();mediaPanel.close();dismissTransientDialog();if(drawer!=null)drawer.dispose();ui.removeCallbacksAndMessages(null);root.removeCallbacks(renderLater);gps.close();apps.close();wallpapers.close();art.clear();super.onDestroy();}
+ @Override protected void onResume(){super.onResume();resumed=true;drivingRuntime.visible(true);if(TripTrackingService.enabled(this))TripTrackingService.enable(this,true);if(theme>=6)connections.start();applyGLight();oem.onHostResumed();diagnostics.onResume();mediaPanel.resume();ui.removeCallbacks(tick);ui.post(tick);if(screen==1)refreshApps();if(root!=null){root.requestLayout();root.postInvalidate();}}
+ @Override protected void onPause(){vehiclePanel.pause();drivingRuntime.visible(false);connections.stop();if(volumeDialog!=null)volumeDialog.dismiss();if(theme>=6)dismissTransientDialog();oem.onHostPaused();diagnostics.onPause();mediaPanel.pause();resumed=false;ui.removeCallbacks(tick);super.onPause();}
+ @Override protected void onDestroy(){vehiclePanel.close();vehicles.unobserve(vehicleChanged);drivingRuntime.unobserve(gpsChanged);connections.stop();diagnostics.close();mediaPanel.close();dismissTransientDialog();if(drawer!=null)drawer.dispose();ui.removeCallbacksAndMessages(null);root.removeCallbacks(renderLater);drivingRuntime.release();apps.close();wallpapers.close();art.clear();super.onDestroy();}
  @Override public void onRequestPermissionsResult(int c,String[] p,int[] r){super.onRequestPermissionsResult(c,p,r);if(c==41)gps.permissionResult(r.length>0&&r[0]==android.content.pm.PackageManager.PERMISSION_GRANTED);}
  @Override public boolean onKeyUp(int key,KeyEvent event){boolean result=super.onKeyUp(key,event);if((key==KeyEvent.KEYCODE_VOLUME_UP||key==KeyEvent.KEYCODE_VOLUME_DOWN||key==KeyEvent.KEYCODE_VOLUME_MUTE)&&volumeRefresh!=null){ui.removeCallbacks(volumeRefresh);ui.postDelayed(volumeRefresh,120);}return result;}
  @Override public void onBackPressed(){switch(HomeController.back(screen,homeEntry||isDefaultHome())){case CANCEL_SETTINGS:cancelSettings();break;case HOME:home();break;case JANCAR:openTarget("jancar");break;case STAY:break;}}
@@ -98,16 +97,16 @@ public class NativeDriveActivity extends Activity {
  private ImageView image(String name,float x,float y,float w,float h,boolean cover){ImageView v=new ImageView(this);v.setImageBitmap(bitmap(name));v.setScaleType(cover?ImageView.ScaleType.CENTER_CROP:ImageView.ScaleType.FIT_CENTER);return place(root,v,x,y,w,h);}
  private String letter(){return String.valueOf((char)('a'+theme));}
  private void begin(int to){
-  modularHome=null;connections.stop();gConnections=null;mediaPanel.setHomeVisible(false,null);gShortcuts=null;gArtwork=null;gTitle=null;
+  modularHome=null;classicWidgets=null;connections.stop();gConnections=null;mediaPanel.setHomeVisible(false,null);gShortcuts=null;gArtwork=null;gTitle=null;
   android.view.inputmethod.InputMethodManager keyboard=(android.view.inputmethod.InputMethodManager)getSystemService(Context.INPUT_METHOD_SERVICE);
   if(keyboard!=null&&root.getWindowToken()!=null)keyboard.hideSoftInputFromWindow(root.getWindowToken(),0);
   if(drawer!=null){drawer.dispose();drawer=null;drawerAdapter=null;}navigationEpoch++;root.cancelPendingInputEvents();screen=to;transitionUntil=SystemClock.uptimeMillis()+350;root.removeAllViews();clocks.clear();dates.clear();gpsNumbers.clear();gpsLabels.clear();adminGps=null;pageHost=null;
   root.setBackground(new GradientDrawable(GradientDrawable.Orientation.TL_BR,new int[]{0xff09223b,0xff02070f,0xff081a2c}));
   Bitmap backdrop=wallpaperBitmap(config.wallpaper());
-  if(backdrop!=null){ImageView bg=new ImageView(this);bg.setImageBitmap(backdrop);bg.setScaleType(ImageView.ScaleType.CENTER_CROP);
-   int[] shifts={-105,-20,-30,-12,-20,-15,0};boolean panorama="theme".equals(config.wallpaper());
+  if(backdrop!=null){ImageView bg=new ImageView(this);bg.setImageBitmap(backdrop);bg.setScaleType(config.layoutSettings(theme).optBoolean("wallpaperFit",false)?ImageView.ScaleType.FIT_CENTER:ImageView.ScaleType.CENTER_CROP);
+   int[] shifts={-105,-20,-30,-12,-20,-15,0};boolean panorama="theme".equals(config.wallpaper())&&!config.layoutSettings(theme).optBoolean("wallpaperFit",false);
    place(root,bg,0,panorama?shifts[Math.min(theme,6)]*600f/534f:0,1024,panorama?576f*600f/534f:600);
-   View tint=new View(this);tint.setBackgroundColor(theme==6?0x99030f1e:theme==5?0x46030f1e:0x1e030f1e);place(root,tint,0,0,1024,600);
+   View tint=new View(this);tint.setBackgroundColor(config.layoutSettings(theme).has("wallpaperShade")?((Math.max(0,Math.min(85,config.layoutSettings(theme).optInt("wallpaperShade",15)))*255/100)<<24)|0x030f1e:theme==6?0x99030f1e:theme==5?0x46030f1e:0x1e030f1e);place(root,tint,0,0,1024,600);
   }
 
  }
@@ -115,18 +114,25 @@ public class NativeDriveActivity extends Activity {
  void home(){
   begin(0);art.keySet().removeIf(k->!k.startsWith(letter()+"_")&&!k.equals("c30_panorama")&&!k.equals(config.wallpaper()));
   if(theme>=7)homeModular();else if(theme==0)homeA();else if(theme==1)homeB();else if(theme==2)homeC();else if(theme==6)homeG();else homeCar();
-  updateClock();updateGps();if(resumed){if(theme>=6)connections.start();else connections.stop();}applyGLight();
+  if(theme<7&&config.layoutSettings(theme).has("classicWidgets")){org.json.JSONArray saved=config.layoutSettings(theme).optJSONArray("classicWidgets");List<String> ids=new ArrayList<>();if(saved!=null)for(int i=0;i<saved.length();i++)ids.add(saved.optString(i));classicWidgets=new ClassicWidgets(this,ids,section->vehiclePanel.open(section));place(root,classicWidgets,theme==6?738:112,theme==6?66:260,theme==6?262:888,theme==6?220:84);classicWidgets.update(vehicles.snapshot());}
+  button("+ Añadir","home-edit",480,7,132,42,this::editHomeApps);updateClock();updateGps();if(resumed){if(theme>=6)connections.start();else connections.stop();}applyGLight();
  }
+ private void launchHomeApp(String id,int epoch){if(!resumed||screen!=0||epoch!=navigationEpoch||SystemClock.uptimeMillis()<transitionUntil)return;try{android.content.ComponentName component=android.content.ComponentName.unflattenFromString(id);if(component==null)oem.openPackage(id);else oem.openComponent(component);}catch(Exception e){Toast.makeText(this,"Aplicación no disponible. Mantenga pulsado para reemplazarla.",Toast.LENGTH_LONG).show();}}
+ View homeApps(){final int epoch=navigationEpoch;return new HomeAppStrip(this,config,theme,apps,inventory,id->launchHomeApp(id,epoch),this::editHomeApps,unit());}
+ View homeAppsGrid(){final int epoch=navigationEpoch;return new HomeAppGrid(this,config,theme,apps,inventory,id->launchHomeApp(id,epoch),this::editHomeApps,()->vehiclePanel.open(0),this::showApps,unit());}
+ void videoCenter(){activeDialog=VideoCenter.open(this,config,vehicles,apps,oem,mediaPanel);}
+ private void editHomeApps(){activeDialog=new AlertDialog.Builder(this).setTitle("Añadir y editar · "+ConfigStore.NAMES[theme]).setItems(new String[]{"Aplicaciones instaladas","Widgets: elegir, ocultar y ordenar","Personalización","Encuadre y oscurecimiento"},(d,n)->{if(n==0)activeDialog=new HomeEditor(this,config,apps,theme,inventory,this::home).show();else if(n==1)editHomeWidgets();else if(n==2)admin();else activeDialog=WallpaperAppearance.open(this,config,theme,this::home);}).setNegativeButton("Cancelar",null).show();}
+ private void editHomeWidgets(){String key=theme<7?"classicWidgets":"widgets";JSONObject layout=config.layoutSettings(theme);List<String> selected=new ArrayList<>();org.json.JSONArray stored=layout.optJSONArray(key);if(stored!=null){for(int i=0;i<stored.length();i++)selected.add(stored.optString(i));}else if(theme>=8)selected.addAll(config.layoutWidgets(theme));if(theme==11)selected.remove("speed");List<String> allowed=new ArrayList<>(Arrays.asList(DrivingWidgetRegistry.IDS));if(theme==11)allowed.remove("speed");String[] labels=new String[allowed.size()];boolean[] checked=new boolean[allowed.size()];for(int i=0;i<labels.length;i++){labels[i]=DrivingWidgetRegistry.title(allowed.get(i));checked[i]=selected.contains(allowed.get(i));}activeDialog=new AlertDialog.Builder(this).setTitle("Widgets · marcar añade al final; desmarcar oculta").setMultiChoiceItems(labels,checked,(d,n,on)->{selected.remove(allowed.get(n));if(on)selected.add(allowed.get(n));}).setPositiveButton("Aplicar",(d,n)->{try{int capacity=theme<7?10:theme==7?2:theme==8?5:theme==9?6:theme==10?3:theme==11?6:theme==12?1:10;if(selected.size()>capacity){Toast.makeText(this,"Esta carátula tiene "+capacity+" posiciones; seleccione menos widgets",Toast.LENGTH_LONG).show();return;}layout.put(key,new org.json.JSONArray(selected));config.layoutSettings(theme,layout);home();}catch(Exception e){Toast.makeText(this,"No se pudo guardar",Toast.LENGTH_LONG).show();}}).setNegativeButton("Cancelar",null).show();}
  private void header(){
   button("Multimedia","media-panel",650,7,170,35,()->mediaPanel.open());
   button("⌂","home",12,7,42,35,this::home);text(ConfigStore.NAMES[theme],15,68,7,280,35);
-  TextView t=text("",17,860,7,106,35);clocks.add(t);button("⚙","admin",975,7,35,35,this::admin).setContentDescription("Ajustes de Drive Home");
+  if(screen!=0){TextView t=text("",17,860,7,106,35);clocks.add(t);}button("⚙","admin",975,7,35,35,this::admin).setContentDescription("Ajustes de Drive Home");
  }
  private void rail(boolean drawer){
   FrameLayout bg=new FrameLayout(this);bg.setBackground(panel(0xdf07121e,0xff33536b,20));place(root,bg,5,48,88,541);
   String[] names,actions;int[] glyphs;
   if(drawer&&theme==3){names=new String[]{"Inicio","Aplicaciones","Ajustes"};actions=new String[]{"home","apps","admin"};glyphs=new int[]{0,5,6};}
-  else{names=new String[]{"Inicio","Radio FM","Música","Bluetooth","Navegación","Aplicaciones"};actions=new String[]{"home","radio","music","bluetooth","navigation","apps"};glyphs=new int[]{0,1,2,3,4,5};}
+  else{names=new String[]{"Inicio","Aplicaciones","Ajustes"};actions=new String[]{"home","apps","admin"};glyphs=new int[]{0,5,6};}
   for(int i=0;i<names.length;i++){
    final String action=actions[i];float step=names.length==3?125:names.length==5?105:87,ht=names.length==3?95:names.length==5?94:82,y=55+i*step;
    boolean selected=drawer?"apps".equals(action):"home".equals(action);
@@ -143,20 +149,22 @@ public class NativeDriveActivity extends Activity {
   TextView d=text("",21,x+18,y+h*.65f,w-26,h*.27f);dates.add(d);
  }
  private void grid(float x,float y,float w,float h,int columns){
-  int rows=(6+columns-1)/columns;float gap=10,cw=(w-gap*(columns-1))/columns,ch=(h-gap*(rows-1))/rows;
-  for(int i=0;i<6;i++)tile(i,x+(i%columns)*(cw+gap),y+(i/columns)*(ch+gap),cw,ch);
+  if(config.layoutSettings(theme).has("apps")){place(root,homeApps(),x,y,w,h);return;}
+  int rows=(6+columns-1)/columns;float gap=10,cw=(w-gap*(columns-1))/columns,ch=(h-gap*(rows-1))/rows;for(int i=0;i<6;i++)tile(i,x+(i%columns)*(cw+gap),y+(i/columns)*(ch+gap),cw,ch);
  }
  private void tile(int i,float x,float y,float w,float h){
   final String key=KEYS[i];FrameLayout box=new FrameLayout(this);box.setTag("target:"+key);box.setContentDescription(LABELS[i]);box.setFocusable(true);box.setClickable(true);
   box.setBackground(panel(0xec102235,0xff3a607b,17));box.setClipToOutline(true);
   String base=letter();Bitmap b=bitmap(base+"_art_"+key);
   if(b!=null){ImageView artView=new RoundedArtwork(this);artView.setImageBitmap(b);artView.setScaleType(ImageView.ScaleType.CENTER_CROP);FrameLayout.LayoutParams lp=new FrameLayout.LayoutParams(-1,Math.round(h*.72f*sy()));box.addView(artView,lp);}
+  String target=config.layoutTarget(theme,key);if(target.isEmpty())target=OemIntegration.defaultTarget(key);AppRepository.Entry installed=HomeApps.entry(target,inventory);if(!installed.label.equals("No disponible")){ImageView originalIcon=new ImageView(this);apps.icon(installed,originalIcon);FrameLayout.LayoutParams iconParams=new FrameLayout.LayoutParams(Math.round(64*unit()),Math.round(64*unit()),Gravity.TOP|Gravity.CENTER_HORIZONTAL);iconParams.topMargin=Math.round(12*sy());box.addView(originalIcon,iconParams);}
   String caption=LABELS[i];
   TextView label=label(caption,theme==0?23:19,Color.WHITE);label.setGravity(Gravity.CENTER);label.setTypeface(Typeface.DEFAULT,Typeface.BOLD);
   FrameLayout.LayoutParams lp=new FrameLayout.LayoutParams(-1,Math.round(h*.30f*sy()),Gravity.BOTTOM);box.addView(label,lp);
   bindClick(box,"target:"+key,()->{if(screen==0){if("apps".equals(key))showApps();else openTarget(key);}});place(root,box,x,y,w,h);
  }
  private void gps(float x,float y,float w,float h){
+  if(config.layoutSettings(theme).has("classicWidgets"))return;
   FrameLayout box=new FrameLayout(this);box.setBackground(panel(0xa5062238,0xff087ba5,24));place(root,box,x,y,w,h);
   boolean compact=h<260;
   place(root,new GpsDialView(this),x+8,y+25,w-16,h*(compact?.58f:.63f));
@@ -187,7 +195,7 @@ public class NativeDriveActivity extends Activity {
   text("Drive Home",22,28,10,220,40).setTypeface(Typeface.DEFAULT,Typeface.BOLD);
   TextView time=text("",19,817,10,105,40);clocks.add(time);
   button("⚙","admin",952,8,48,44,this::admin).setContentDescription("Ajustes de Drive Home");
-  gConnections=text("",12,248,12,430,35);gConnections.setTextColor(0xffb0c5d5);updateGConnections();
+  gConnections=text("",11,248,7,220,44);gConnections.setTextColor(0xffb0c5d5);updateGConnections();
   FrameLayout card=new FrameLayout(this);card.setBackground(panel(0xf00a1928,0xff244258,24));place(root,card,24,66,688,407);
   gArtwork=place(root,new ImageView(this),42,130,216,232);gArtwork.setScaleType(ImageView.ScaleType.FIT_CENTER);gArtwork.setBackground(panel(0xff13283a,0xff25485f,18));gArtwork.setContentDescription("Carátula");gArtwork.setTag("g-artwork");
   button("Fuente  ▾","g-source-picker",42,78,216,44,this::chooseGSource);
@@ -206,7 +214,7 @@ public class NativeDriveActivity extends Activity {
   button("Volumen","g-volume",738,300,262,52,this::openGVolume);
   drawGTools();
   text("ACCESOS · mantener pulsado para editar",12,28,480,700,22).setTextColor(0xffa5bccb);
-  gShortcuts=place(root,new FrameLayout(this),24,509,976,74);drawGShortcuts();
+  if(config.layoutSettings(theme).has("apps")){place(root,homeApps(),24,503,800,80);button("Aplicaciones","g-apps",844,509,156,72,this::showApps);}else{gShortcuts=place(root,new FrameLayout(this),24,509,976,74);drawGShortcuts();}
   mediaPanel.setHomeVisible(true,this::updateG);updateG();applyGLight();
  }
  private void glyph(TextView button,int type,String description){MediaGlyph d=new MediaGlyph(type);int size=Math.round(34*unit());d.setBounds(0,0,size,size);button.setCompoundDrawables(d,null,null,null);button.setPadding(Math.max(0,(button.getLayoutParams().width-size)/2),0,0,0);button.setContentDescription(description);}
@@ -259,11 +267,12 @@ public class NativeDriveActivity extends Activity {
  void admin(){
   draft=config.draft();settingsTab=0;drawSettings();
  }
+ private void functionalSettings(){String[] options={"Viaje y odómetro","Combustible","Mantenimiento","Perfil del vehículo","Instrumentos","Respaldo e importación",TripTrackingService.enabled(this)?"Desactivar GPS en segundo plano":"Activar GPS en segundo plano","Multimedia","Diagnóstico","Ajustes de Android"};activeDialog=new AlertDialog.Builder(this).setTitle("Ajustes de Drive Home").setItems(options,(dialog,n)->{if(n<6)vehiclePanel.open(n);else if(n==6){if(TripTrackingService.enabled(this))TripTrackingService.enable(this,false);else if(checkSelfPermission(android.Manifest.permission.ACCESS_FINE_LOCATION)!=android.content.pm.PackageManager.PERMISSION_GRANTED){gps.requestPermissionFromUser(this);Toast.makeText(this,"Autorice ubicación y active nuevamente esta opción",Toast.LENGTH_LONG).show();}else{config.gpsEnabled(true);gpsEnabled=true;gps.request(true);TripTrackingService.enable(this,true);}}else if(n==7)mediaPanel.open();else if(n==8)diagnostics.open();else openTarget("settings");}).setNegativeButton("Cerrar",null).show();}
  private void drawSettings(){
   if(draft==null)draft=config.draft();begin(2);
   View shade=new View(this);shade.setBackgroundColor(0xf5071625);place(root,shade,0,0,1024,600);
-  text("Ajustes de Drive Home",30,28,22,710,48).setTypeface(Typeface.DEFAULT,Typeface.BOLD);
-  text(BuildConfig.VERSION_NAME,15,890,28,105,35);
+  text("Personalización",30,28,22,430,48).setTypeface(Typeface.DEFAULT,Typeface.BOLD);
+  button("Ajustes funcionales","functional-settings",600,22,250,48,this::functionalSettings);text(BuildConfig.VERSION_NAME,15,890,28,105,35);
   String[] tabs={"Diseño","Fondo","Accesos"};for(int i=0;i<3;i++){final int t=i;TextView b=button(tabs[i],"settings-tab:"+i,28+i*122,83,112,54,()->{settingsTab=t;drawSettings();});b.setSelected(settingsTab==i);if(settingsTab==i)b.setBackground(panel(0xff094d70,0xff41cbff,12));}
   if(settingsTab==0){
    String[] collections={"Todas","Clásicas A–G","Nuevas H–N"};for(int i=0;i<3;i++){final int filter=i;button(collections[i],"gallery-filter:"+i,420+i*190,83,180,54,()->{galleryFilter=filter;drawSettings();});}
@@ -303,8 +312,8 @@ public class NativeDriveActivity extends Activity {
   }).setNegativeButton("Cancelar",null).show();
  }
  private void toggleGps(){
-  if(gpsEnabled){if(config.gpsEnabled(false)){gpsEnabled=false;gps.request(false);}else Toast.makeText(this,"No se pudo guardar GPS",Toast.LENGTH_SHORT).show();drawSettings();return;}
-  activeDialog=new AlertDialog.Builder(this).setTitle("Lectura GPS opcional").setMessage("Solo velocidad mientras Drive Home está visible. No se guardan coordenadas. ¿Activar esta lectura?").setNegativeButton("Cancelar",null).setPositiveButton("Activar",(d,w)->{if(config.gpsEnabled(true)){gpsEnabled=true;gps.request(true);gps.requestPermissionFromUser();}else Toast.makeText(this,"No se pudo guardar GPS",Toast.LENGTH_SHORT).show();drawSettings();}).show();
+  if(gpsEnabled){if(config.gpsEnabled(false)){gpsEnabled=false;TripTrackingService.enable(this,false);gps.request(false);}else Toast.makeText(this,"No se pudo guardar GPS",Toast.LENGTH_SHORT).show();drawSettings();return;}
+  activeDialog=new AlertDialog.Builder(this).setTitle("Lectura GPS opcional").setMessage("Solo velocidad mientras Drive Home está visible. No se guardan coordenadas. ¿Activar esta lectura?").setNegativeButton("Cancelar",null).setPositiveButton("Activar",(d,w)->{if(config.gpsEnabled(true)){gpsEnabled=true;gps.request(true);gps.requestPermissionFromUser(this);}else Toast.makeText(this,"No se pudo guardar GPS",Toast.LENGTH_SHORT).show();drawSettings();}).show();
  }
  private void saveSettings(){
   if(wallpaperBusy){Toast.makeText(this,"Esperá a que termine la imagen",Toast.LENGTH_SHORT).show();return;}
