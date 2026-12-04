@@ -1,0 +1,61 @@
+{
+    "date":  "2026-12-04",
+    "branch":  "experimental/drivehome-v40-designkit-integration",
+    "sourceCommit":  "9dcb3180acceb06999d49090c613067b4eec8629",
+    "fullRegressionCommit":  "dd8e9b0c3832b778047afec87b3fa994ec300044",
+    "version":  "4.0.0-experimental-local",
+    "versionCode":  18,
+    "applicationId":  "com.ac8227l.drivehome",
+    "minSdk":  27,
+    "targetSdk":  27,
+    "compileSdk":  34,
+    "apk":  "DriveHome-v4.0.0-experimental-LOCAL-NO-ACTUALIZAR.apk",
+    "bytes":  3555514,
+    "sha256":  "9e8250316254e0ddac3094a11b57430358429f9189f42d2c11c4ed34248e0fe0",
+    "certificateSha256":  "cbbb8d675628c975d3f775a897e4548761b6864b326f28f046e971c07c80d080",
+    "signatureV2Verified":  true,
+    "nativeLibraries":  0,
+    "galleryPreviews":  14,
+    "fullSuite":  {
+                      "skipped":  0,
+                      "errors":  0,
+                      "tests":  198,
+                      "failures":  0
+                  },
+    "finalUiSuite":  {
+                         "skipped":  0,
+                         "errors":  0,
+                         "tests":  9,
+                         "failures":  0
+                     },
+    "finalGalleryTest":  {
+                             "skipped":  0,
+                             "errors":  0,
+                             "tests":  1,
+                             "failures":  0
+                         },
+    "lint":  {
+                 "errors":  0,
+                 "warnings":  105
+             },
+    "originalResourceHashes":  {
+                                   "changed":  0,
+                                   "missing":  0,
+                                   "matched":  71
+                               },
+    "captures":  {
+                     "fixturesLabelled":  true,
+                     "origin":  "Android Views rendered by Robolectric API27 at 1024x600; not physical radio",
+                     "total":  22,
+                     "home":  14
+                 },
+    "performance":  {
+                        "fullJvmHeapBytes":  351744256,
+                        "physicalPssMeasured":  false,
+                        "fullJvmFourteenHomeAndPngMs":  4024
+                    },
+    "updateApproved":  false,
+    "reconciledV36":  false,
+    "installed":  false,
+    "privateKeyPublished":  false
+}

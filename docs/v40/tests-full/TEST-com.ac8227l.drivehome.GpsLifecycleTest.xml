@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.ac8227l.drivehome.GpsLifecycleTest" tests="8" skipped="0" failures="0" errors="0" timestamp="2026-12-04T17:06:18" hostname="local" time="3.548">
+  <properties/>
+  <testcase name="disablingPersistsAndDraftSaveCannotReenableGps" classname="com.ac8227l.drivehome.GpsLifecycleTest" time="0.091"/>
+  <testcase name="staleAndInvalidSpeedBecomeNoSignalWithoutFabricatedZero" classname="com.ac8227l.drivehome.GpsLifecycleTest" time="0.108"/>
+  <testcase name="missingProviderIsNotEnabledAndRecoversAfterExternalProviderChange" classname="com.ac8227l.drivehome.GpsLifecycleTest" time="0.102"/>
+  <testcase name="activityRecreationHonorsSavedDisabledPreference" classname="com.ac8227l.drivehome.GpsLifecycleTest" time="1.192"/>
+  <testcase name="missingPermissionNeverPromptsAutomatically" classname="com.ac8227l.drivehome.GpsLifecycleTest" time="0.065"/>
+  <testcase name="automaticResumeIsIdempotentAndPauseRemovesListenerAndLateCallbacks" classname="com.ac8227l.drivehome.GpsLifecycleTest" time="0.064"/>
+  <testcase name="revokedPermissionStopsUpdatesAndRemovesSpeed" classname="com.ac8227l.drivehome.GpsLifecycleTest" time="0.051"/>
+  <testcase name="sixThemesSettingsDrawersAndWallpapersKeepSameListener" classname="com.ac8227l.drivehome.GpsLifecycleTest" time="1.874"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[Intent = Intent { act=android.location.PROVIDERS_CHANGED }; Matching wrappers: []
+Intent = Intent { act=android.location.MODE_CHANGED }; Matching wrappers: []
+Intent = Intent { act=android.location.PROVIDERS_CHANGED }; Matching wrappers: [Wrapper[receiver=[com.ac8227l.drivehome.GpsSpeed$1@6d677283], context=[android.app.ContextImpl@49838629], intentFilter=[android.content.IntentFilter@44cca4f4]]]
+Intent = Intent { act=android.location.MODE_CHANGED }; Matching wrappers: []
+Intent = Intent { act=android.location.PROVIDERS_CHANGED }; Matching wrappers: [Wrapper[receiver=[com.ac8227l.drivehome.GpsSpeed$1@6d677283], context=[android.app.ContextImpl@49838629], intentFilter=[android.content.IntentFilter@44cca4f4]]]
+]]></system-err>
+</testsuite>

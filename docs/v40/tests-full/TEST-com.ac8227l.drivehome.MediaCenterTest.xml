@@ -1,0 +1,26 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.ac8227l.drivehome.MediaCenterTest" tests="13" skipped="0" failures="0" errors="0" timestamp="2026-12-04T17:06:28" hostname="local" time="6.491">
+  <properties/>
+  <testcase name="neutralStateRendersAndOriginalAppsRemainReachable" classname="com.ac8227l.drivehome.MediaCenterTest" time="0.789"/>
+  <testcase name="repeatedHomeRebuildDoesNotGrowChildrenOrObservers" classname="com.ac8227l.drivehome.MediaCenterTest" time="0.637"/>
+  <testcase name="volumePanelUsesActualAndroidValuesAndClosesOnPause" classname="com.ac8227l.drivehome.MediaCenterTest" time="0.534"/>
+  <testcase name="sourceChangeUsesExistingProviderAndFavoritesReuseCatalog" classname="com.ac8227l.drivehome.MediaCenterTest" time="0.341"/>
+  <testcase name="quickToolsNightWindowAndDifferentBackgrounds" classname="com.ac8227l.drivehome.MediaCenterTest" time="1.114"/>
+  <testcase name="panelAndHomeShareOneObserverAndSevenThemesReleaseIt" classname="com.ac8227l.drivehome.MediaCenterTest" time="0.511"/>
+  <testcase name="unsupportedAndRevokedSessionsClearControlsAndMetadata" classname="com.ac8227l.drivehome.MediaCenterTest" time="0.585"/>
+  <testcase name="realViewDisplaysSessionFixturesProgressAndArtwork" classname="com.ac8227l.drivehome.MediaCenterTest" time="0.523"/>
+  <testcase name="noPermanentDuplicatesAndNoTechnicalEmptyMessages" classname="com.ac8227l.drivehome.MediaCenterTest" time="0.131"/>
+  <testcase name="experimentalOffAndOversizedArtworkStayBounded" classname="com.ac8227l.drivehome.MediaCenterTest" time="0.146"/>
+  <testcase name="missingMetadataNeverAddsArtistOrProgress" classname="com.ac8227l.drivehome.MediaCenterTest" time="0.132"/>
+  <testcase name="themeSelectorPersistsGAndHistoricalNamesKeepTheirIndices" classname="com.ac8227l.drivehome.MediaCenterTest" time="0.657"/>
+  <testcase name="longPressEditsAndDeduplicatesFavoriteAlias" classname="com.ac8227l.drivehome.MediaCenterTest" time="0.389"/>
+  <system-out><![CDATA[LOCAL JVM G render+PNG ns=203409900 bitmap bytes=2457600 firstDraw logical ms=0
+LOCAL JVM G render+PNG ns=179447700 bitmap bytes=2457600 firstDraw logical ms=0
+LOCAL JVM G render+PNG ns=39144000 bitmap bytes=2457600 firstDraw logical ms=0
+LOCAL JVM G render+PNG ns=221629700 bitmap bytes=2457600 firstDraw logical ms=0
+LOCAL JVM G render+PNG ns=175076000 bitmap bytes=2457600 firstDraw logical ms=0
+LOCAL JVM G render+PNG ns=179879000 bitmap bytes=2457600 firstDraw logical ms=0
+LOCAL JVM G render+PNG ns=148507200 bitmap bytes=2457600 firstDraw logical ms=0
+]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

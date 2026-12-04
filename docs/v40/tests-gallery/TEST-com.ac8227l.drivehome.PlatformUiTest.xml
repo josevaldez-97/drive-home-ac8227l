@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.ac8227l.drivehome.PlatformUiTest" tests="1" skipped="0" failures="0" errors="0" timestamp="2026-12-04T17:11:38" hostname="local" time="9.642">
+  <properties/>
+  <testcase name="gallerySelectsNAndPersistsWithoutAutoChangingCurrentUntilSave" classname="com.ac8227l.drivehome.PlatformUiTest" time="9.642"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

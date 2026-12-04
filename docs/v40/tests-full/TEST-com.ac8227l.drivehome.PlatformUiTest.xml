@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.ac8227l.drivehome.PlatformUiTest" tests="9" skipped="0" failures="0" errors="0" timestamp="2026-12-04T17:06:46" hostname="local" time="8.24">
+  <properties/>
+  <testcase name="smartPagesAndInstrumentCarouselHaveRealActions" classname="com.ac8227l.drivehome.PlatformUiTest" time="0.348"/>
+  <testcase name="perLayoutWallpaperAccentTargetsAndWidgetOrderRemainIndependent" classname="com.ac8227l.drivehome.PlatformUiTest" time="0.165"/>
+  <testcase name="smartPageSwipeCancelsUnderlyingButton" classname="com.ac8227l.drivehome.PlatformUiTest" time="0.332"/>
+  <testcase name="nVideoCenterIsExternalAndRequiresParkedConfirmation" classname="com.ac8227l.drivehome.PlatformUiTest" time="0.445"/>
+  <testcase name="classicDefaultsStayBlueAndGCustomizationIsVisible" classname="com.ac8227l.drivehome.PlatformUiTest" time="0.326"/>
+  <testcase name="vehicleSectionsShowPersistedDataAndRealEditors" classname="com.ac8227l.drivehome.PlatformUiTest" time="0.881"/>
+  <testcase name="installedComponentLaunchesFromAllFourteenHomesAndStaleClicksAreIgnored" classname="com.ac8227l.drivehome.PlatformUiTest" time="0.957"/>
+  <testcase name="fourteenNativeLayoutsRenderAndOriginalIndicesStayStable" classname="com.ac8227l.drivehome.PlatformUiTest" time="4.124"/>
+  <testcase name="gallerySelectsNAndPersistsWithoutAutoChangingCurrentUntilSave" classname="com.ac8227l.drivehome.PlatformUiTest" time="0.661"/>
+  <system-out><![CDATA[LOCAL ONLY: fourteen native HOME render+PNG ms=4024 heap=351744256
+]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

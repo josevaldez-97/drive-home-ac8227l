@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.ac8227l.drivehome.VehicleRepositoryTest" tests="11" skipped="0" failures="0" errors="0" timestamp="2026-12-04T17:07:17" hostname="local" time="0.737">
+  <properties/>
+  <testcase name="invalidDuplicateIdsRejectedAtomically" classname="com.ac8227l.drivehome.VehicleRepositoryTest" time="0.041"/>
+  <testcase name="corruptPersistedStateIsNeverReplacedByDefaultCounters" classname="com.ac8227l.drivehome.VehicleRepositoryTest" time="0.056"/>
+  <testcase name="changeOfDayKeepsSeparateDistanceTotals" classname="com.ac8227l.drivehome.VehicleRepositoryTest" time="0.059"/>
+  <testcase name="importDoesNotStartRecording" classname="com.ac8227l.drivehome.VehicleRepositoryTest" time="0.059"/>
+  <testcase name="maintenancePersistsAndDeletes" classname="com.ac8227l.drivehome.VehicleRepositoryTest" time="0.042"/>
+  <testcase name="fuelHistoryHasNoThirtyRecordLimitAndSupportsEditDelete" classname="com.ac8227l.drivehome.VehicleRepositoryTest" time="0.225"/>
+  <testcase name="backupRoundTripAndInvalidImportPreservesData" classname="com.ac8227l.drivehome.VehicleRepositoryTest" time="0.056"/>
+  <testcase name="incompleteStructuredBackupCannotResetOdometer" classname="com.ac8227l.drivehome.VehicleRepositoryTest" time="0.047"/>
+  <testcase name="createsReadyDatabaseAndPersistsManualReference" classname="com.ac8227l.drivehome.VehicleRepositoryTest" time="0.08"/>
+  <testcase name="expiredSnapshotNeverKeepsOldSpeedOrBearing" classname="com.ac8227l.drivehome.VehicleRepositoryTest" time="0.034"/>
+  <testcase name="dailyTotalsUseSampleDateAndRemainSeparate" classname="com.ac8227l.drivehome.VehicleRepositoryTest" time="0.038"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[dic. 04, 2026 2:07:18 P. M. com.almworks.sqlite4java.Internal log
+ADVERTENCIA: [sqlite] DB[70]: error [5] finishing [BEGIN EXCLUSIVE;]DB[70][C][D]
+]]></system-err>
+</testsuite>
