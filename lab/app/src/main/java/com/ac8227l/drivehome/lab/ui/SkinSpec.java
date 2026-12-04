@@ -18,7 +18,7 @@ public final class SkinSpec {
     private SkinSpec(String id,String name,int background,List<Item> items){this.id=id;this.name=name;this.background=background;this.items=Collections.unmodifiableList(items);}
     private static void keys(JSONObject object,String... allowed){Set<String> set=new HashSet<>(Arrays.asList(allowed));for(Iterator<String> it=object.keys();it.hasNext();)if(!set.contains(it.next()))throw new IllegalArgumentException("Unknown skin key");}
     public static SkinSpec parse(String json){
-        if(json==null||json.length()>MAX_BYTES)throw new IllegalArgumentException("Skin size");
+        if(json==null||json.length()>MAX_BYTES||json.getBytes(java.nio.charset.StandardCharsets.UTF_8).length>MAX_BYTES)throw new IllegalArgumentException("Skin size");
         try{
             JSONObject root=new JSONObject(json);keys(root,"version","id","name","width","height","background","items");
             if(root.getInt("version")!=1||root.getInt("width")!=1024||root.getInt("height")!=600)throw new IllegalArgumentException("Skin version or viewport");
@@ -30,7 +30,7 @@ public final class SkinSpec {
                 JSONObject v=array.getJSONObject(i);keys(v,"id","type","x","y","w","h","text","icon","action","binding","visible","style");
                 Item item=new Item();item.id=v.getString("id");if(!item.id.matches("[a-z][a-z0-9_-]{0,40}")||!ids.add(item.id))throw new IllegalArgumentException("Item id");
                 item.type=Type.valueOf(v.getString("type"));item.x=v.getInt("x");item.y=v.getInt("y");item.w=v.getInt("w");item.h=v.getInt("h");
-                if(item.x<0||item.y<0||item.w<1||item.h<1||item.x+item.w>1024||item.y+item.h>600)throw new IllegalArgumentException("Item bounds");
+                if(item.x<0||item.y<0||item.w<1||item.h<1||(long)item.x+item.w>1024||(long)item.y+item.h>600)throw new IllegalArgumentException("Item bounds");
                 item.text=v.optString("text","");if(item.text.length()>160)throw new IllegalArgumentException("Text size");
                 item.icon=v.optString("icon","");if(!item.icon.isEmpty()&&!GlyphDrawable.valid(item.icon))throw new IllegalArgumentException("Icon whitelist");
                 item.action=v.has("action")?Action.valueOf(v.getString("action")):null;

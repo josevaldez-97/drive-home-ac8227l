@@ -1,5 +1,9 @@
 # Estado actual y continuidad
 
+## Jancar Functional Lab v0.2.0 - 2026-12-04
+
+Solo rama experimental del laboratorio. Diagnostico IMedia de lectura con activacion explicita, callbacks, timeout y exportacion saneada; silencio/restauracion STREAM_MUSIC. 64 ejecuciones correctas y lint sin incidencias. Entrega USB para validacion futura, sin ADB ni instalacion. [Detalles](lab/docs/V02_IMPLEMENTATION.md). Sin cambios a v3.6/v3.7/main.
+
 ## Laboratorio Jancar independiente ? 2026-12-04
 
 [Proyecto separado](lab/README.md), dos skins propias, variantes aisladas y cat?logo saneado. Build/lint correctos;43 pruebas sin fallos. Sin ADB/instalaci?n ni cambios a v3.6 o integraci?n v3.7.

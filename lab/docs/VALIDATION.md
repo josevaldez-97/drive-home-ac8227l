@@ -1,6 +1,8 @@
-# Validacion
+# Validacion historica v0.1
 
-Build final correcto: simulatorDebug, deviceDebug y deviceRelease sin firmar. lintDeviceDebug sin incidencias.43 ejecuciones (29 metodos distintos compartidos),0 fallos/errores. [Resultados/hashes](TEST_RESULTS.json).
+Entrega actual: [validacion v0.2](V02_VALIDATION.md) y [resultados actuales](TEST_RESULTS.json), 64 ejecuciones sin fallos. Los conteos de 43 corresponden al commit base 2a0483f.
+
+Build historico v0.1 correcto: simulatorDebug, deviceDebug y deviceRelease sin firmar. lintDeviceDebug sin incidencias.43 ejecuciones (29 metodos distintos compartidos),0 fallos/errores.
 
 Pruebas: parser/acciones cerradas, unidades/metadatos, mascara MediaSession, seleccion explicita, denegacion, actividades protegidas, rango de volumen y recuperacion.8 ciclos de lifecycle y 16 cambios de skin conservan1 listener y jerarquias acotadas. Variante device comprueba ausencia del backend simulado.
 

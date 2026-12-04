@@ -7,13 +7,13 @@ android {
         applicationId 'com.ac8227l.drivehome.lab'
         minSdk 27
         targetSdk 27
-        versionCode 1
-        versionName '0.1.0-lab'
+        versionCode 2
+        versionName '0.2.0'
     }
     buildFeatures { buildConfig true }
     flavorDimensions 'environment'
     productFlavors {
-        device { dimension 'environment'; buildConfigField 'boolean', 'SIMULATION', 'false'; manifestPlaceholders=[labLabel:'Drive Home Jancar Lab'] }
+        device { dimension 'environment'; buildConfigField 'boolean', 'SIMULATION', 'false'; manifestPlaceholders=[labLabel:'Drive Home Jancar Lab v0.2.0'] }
         simulator { dimension 'environment'; applicationIdSuffix '.sim'; buildConfigField 'boolean', 'SIMULATION', 'true'; manifestPlaceholders=[labLabel:'Jancar Lab SIMULACIÓN'] }
     }
     signingConfigs {

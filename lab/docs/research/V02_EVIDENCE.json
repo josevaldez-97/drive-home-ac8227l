@@ -1,0 +1,37 @@
+{
+  "records": [
+    {
+      "evidenceId": "ev_2c61358e553b8377ab14ac7b36b4fbd202a6ca92c9d2f36a6deead0d040bc3b0",
+      "method": "Ljancar/core/util/Markup;->ParseItem(ILjancar/core/util/Markup$XmlItem;)I",
+      "instructions": 148,
+      "coverage": {
+        "examined": 148,
+        "status": "complete",
+        "total": 148
+      },
+      "recordSha256": "23e3e7e29c3c80e6e26c451b82830db44b3e993844171ede470d3538a9742cbd"
+    },
+    {
+      "evidenceId": "ev_bfa7d4ae0d61010a7de71bc35d87313a452de8ed0d6e1da9baa280bc93abed2f",
+      "method": "Ljancar/core/util/Markup;->ReadXML(Ljava/lang/String;)V",
+      "instructions": 27,
+      "coverage": {
+        "examined": 27,
+        "status": "complete",
+        "total": 27
+      },
+      "recordSha256": "1af9993e267ec9286bd5554c154e9e71b9d21069a0da976a8731655db523b595"
+    },
+    {
+      "evidenceId": "ev_7343405908a349da446df282efa8720190d3dc7b1dd9229b82a3d19f8dc815ec",
+      "method": "Lcom/jancar/services/media/IMediaInfoCallback$Stub;->onTransact(ILandroid/os/Parcel;Landroid/os/Parcel;I)Z",
+      "instructions": 87,
+      "coverage": {
+        "examined": 87,
+        "status": "complete",
+        "total": 87
+      },
+      "recordSha256": "a0498d619d1a231fdf21521a4b7189868074d34999e09e96cf03e2bb98ed35ac"
+    }
+  ]
+}

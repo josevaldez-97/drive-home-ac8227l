@@ -1,4 +1,8 @@
-# Drive Home Jancar Lab 0.1.0
+# Drive Home Jancar Lab v0.2.0
+
+Diagnostico IMedia de solo lectura, apagado por defecto; silencio/restauracion STREAM_MUSIC y exportacion saneada a documentos/USB. [Implementacion](docs/V02_IMPLEMENTATION.md), [validacion v0.2](docs/V02_VALIDATION.md), [continuacion visual](docs/research/V02_VISUAL_ENGINE.md). Build final: 64 ejecuciones sin fallos y lint sin incidencias. Sin instalacion ni validacion fisica.
+
+Entrega USB: ejecutar tools/prepare-usb.cjs con destino explicito USB_JANCAR_LAB_V02 despues de compilar y resumir resultados. Incluye instrucciones y certificado publico; nunca claves privadas.
 
 Proyecto Java nativo independiente, min/target API27, lienzo 1024x600. No modifica v3.6/v3.7. No se utilizo ADB ni se instalo nada en la radio.
 
@@ -6,11 +10,11 @@ Dos skins propias, reference y split, comparten un controlador. Reference reprod
 
 | Variante | Paquete | Alcance |
 |---|---|---|
-| simulatorDebug | com.ac 8227l.drivehome.lab.sim | Fixtures explicitos, banda SIMULACION |
-| deviceDebug | com.ac 8227l.drivehome.lab | MediaSession estandar, STREAM_MUSIC, actividades validadas |
-| deviceRelease | com.ac 8227l.drivehome.lab | Sin firmar, sin clases simuladas |
+| simulatorDebug | com.ac8227l.drivehome.lab.sim | Fixtures explicitos, banda SIMULACION |
+| deviceDebug | com.ac8227l.drivehome.lab | MediaSession estandar, STREAM_MUSIC, actividades validadas |
+| deviceRelease | com.ac8227l.drivehome.lab | Sin firmar, sin clases simuladas |
 
-simulatorRelease esta deshabilitada. Backend real: concesion manual de acceso a sesiones en ajustes de notificaciones y seleccion explicita de sesion. Radio propia real deshabilitada. Sin Binder OEM ni concesion automatica de permisos. Java sin librerias nativas propias permite compatibilidad prevista ARMv7; no se ejecuto en ARM.
+simulatorRelease esta deshabilitada. Backend real: concesion manual de acceso a sesiones en ajustes de notificaciones y seleccion explicita de sesion. Radio propia real deshabilitada. Sin controles Binder OEM ni concesion automatica de permisos. Diagnostico aislado de lectura con boton explicito. Java sin librerias nativas propias permite compatibilidad prevista ARMv7; no se ejecuto en ARM.
 
 ## Construccion
 

@@ -2,7 +2,7 @@
   "date": "2026-12-04",
   "timezone": "America/Asuncion",
   "environment": "Windows x64; Java 17; Android SDK 34 compile; Robolectric 4.12.2 API27 native graphics; no emulator/device/ADB",
-  "testExecutions": 43,
+  "testExecutions": 64,
   "failures": 0,
   "suites": [
     {
@@ -11,7 +11,7 @@
       "tests": 4,
       "failures": 0,
       "errors": 0,
-      "seconds": 4.021,
+      "seconds": 3.461,
       "localRenderMeasurements": [],
       "localHeapMeasurements": []
     },
@@ -21,28 +21,38 @@
       "tests": 10,
       "failures": 0,
       "errors": 0,
-      "seconds": 0.666,
+      "seconds": 0.796,
+      "localRenderMeasurements": [],
+      "localHeapMeasurements": []
+    },
+    {
+      "variant": "testSimulatorDebugUnitTest",
+      "name": "com.ac8227l.drivehome.lab.DiagnosticV02Test",
+      "tests": 9,
+      "failures": 0,
+      "errors": 0,
+      "seconds": 0.477,
       "localRenderMeasurements": [],
       "localHeapMeasurements": []
     },
     {
       "variant": "testSimulatorDebugUnitTest",
       "name": "com.ac8227l.drivehome.lab.LabSimulatorTest",
-      "tests": 14,
+      "tests": 17,
       "failures": 0,
       "errors": 0,
-      "seconds": 14.262,
+      "seconds": 16.825,
       "localRenderMeasurements": [
-        "LAB_CAPTURE 01_reference_music_SIMULATED bitmapBytes=2457600 renderAndPngNs=160042900",
-        "LAB_CAPTURE 06_communication_error_SIMULATED bitmapBytes=2457600 renderAndPngNs=73707200",
-        "LAB_CAPTURE 07_permission_denied_SIMULATED bitmapBytes=2457600 renderAndPngNs=39636800",
-        "LAB_CAPTURE 03_reference_fm_SIMULATED bitmapBytes=2457600 renderAndPngNs=47433900",
-        "LAB_CAPTURE 02_split_paused_SIMULATED bitmapBytes=2457600 renderAndPngNs=40924500",
-        "LAB_CAPTURE 04_reference_a2dp_SIMULATED bitmapBytes=2457600 renderAndPngNs=60478800",
-        "LAB_CAPTURE 05_no_metadata_SIMULATED bitmapBytes=2457600 renderAndPngNs=50803500"
+        "LAB_CAPTURE 01_reference_music_SIMULATED bitmapBytes=2457600 renderAndPngNs=209280900",
+        "LAB_CAPTURE 06_communication_error_SIMULATED bitmapBytes=2457600 renderAndPngNs=132223200",
+        "LAB_CAPTURE 07_permission_denied_SIMULATED bitmapBytes=2457600 renderAndPngNs=166342900",
+        "LAB_CAPTURE 03_reference_fm_SIMULATED bitmapBytes=2457600 renderAndPngNs=58609200",
+        "LAB_CAPTURE 02_split_paused_SIMULATED bitmapBytes=2457600 renderAndPngNs=65398300",
+        "LAB_CAPTURE 04_reference_a2dp_SIMULATED bitmapBytes=2457600 renderAndPngNs=44618000",
+        "LAB_CAPTURE 05_no_metadata_SIMULATED bitmapBytes=2457600 renderAndPngNs=52784600"
       ],
       "localHeapMeasurements": [
-        "LAB_MEMORY JVM heapBefore=90116736 heapAfter=139982304 children=35 listeners=1; not device PSS"
+        "LAB_MEMORY JVM heapBefore=112078696 heapAfter=78213592 children=35 listeners=1; not device PSS"
       ]
     },
     {
@@ -51,7 +61,7 @@
       "tests": 4,
       "failures": 0,
       "errors": 0,
-      "seconds": 3.811,
+      "seconds": 3.562,
       "localRenderMeasurements": [],
       "localHeapMeasurements": []
     },
@@ -61,7 +71,7 @@
       "tests": 10,
       "failures": 0,
       "errors": 0,
-      "seconds": 0.676,
+      "seconds": 1.019,
       "localRenderMeasurements": [],
       "localHeapMeasurements": []
     },
@@ -71,7 +81,17 @@
       "tests": 1,
       "failures": 0,
       "errors": 0,
-      "seconds": 0.026,
+      "seconds": 0.043,
+      "localRenderMeasurements": [],
+      "localHeapMeasurements": []
+    },
+    {
+      "variant": "testDeviceDebugUnitTest",
+      "name": "com.ac8227l.drivehome.lab.DiagnosticV02Test",
+      "tests": 9,
+      "failures": 0,
+      "errors": 0,
+      "seconds": 0.489,
       "localRenderMeasurements": [],
       "localHeapMeasurements": []
     }
@@ -82,63 +102,63 @@
       "width": 1024,
       "height": 600,
       "kind": "Robolectric API27 native view rendering with simulated data",
-      "sha256": "15cf3d1a9e6c74e9ab2707e0c4855aeedaea0ce0d6f1f624ae126748f7f07a2f"
+      "sha256": "247116edef1e95ad1960ddf1e8b231309c69fb8c076ebf7ba0ca2f39059f6baa"
     },
     {
       "file": "02_split_paused_SIMULATED.png",
       "width": 1024,
       "height": 600,
       "kind": "Robolectric API27 native view rendering with simulated data",
-      "sha256": "a904141e748dd6f129dd8528224da5c414290f281fc93420c823b4f423debb6e"
+      "sha256": "3c2d9df66edf7bffba23c4f0c99e929bb0d4f96f4748c3792fb7bbf0c02b32b5"
     },
     {
       "file": "03_reference_fm_SIMULATED.png",
       "width": 1024,
       "height": 600,
       "kind": "Robolectric API27 native view rendering with simulated data",
-      "sha256": "a017256fd360bfc7cd582a1ceee8d608571441a2ff81d96683cf32d7fd5102ce"
+      "sha256": "2a278272c318d97143b731dadd8e89ca7a4fd17277ac9172bfc23efb8fc9f3bd"
     },
     {
       "file": "04_reference_a2dp_SIMULATED.png",
       "width": 1024,
       "height": 600,
       "kind": "Robolectric API27 native view rendering with simulated data",
-      "sha256": "40913d47e822514d354a66b41db877ea01c13373ac61179c336c66f30c8af8bb"
+      "sha256": "8e75c092b15b2d6157b703d680f0d2cf6e02fe36e399d2daa2dd1804f695ec70"
     },
     {
       "file": "05_no_metadata_SIMULATED.png",
       "width": 1024,
       "height": 600,
       "kind": "Robolectric API27 native view rendering with simulated data",
-      "sha256": "cff8b3d139df0a69f554666143a004cf5c2c25e456cd9e0cd7d2a7d4021681ff"
+      "sha256": "a794def17e806b9a35465ff38fa33253d842e45bb6780b77aed9db4a72e8dcf7"
     },
     {
       "file": "06_communication_error_SIMULATED.png",
       "width": 1024,
       "height": 600,
       "kind": "Robolectric API27 native view rendering with simulated data",
-      "sha256": "8ab1273d3095283918091bd03b19b4210c53387d2a004184682f77a263dac943"
+      "sha256": "eaf2454a94efe11399ecf3d089c8fc7c3ba6f6ffcc84763b72f64ea6ea7533bd"
     },
     {
       "file": "07_permission_denied_SIMULATED.png",
       "width": 1024,
       "height": 600,
       "kind": "Robolectric API27 native view rendering with simulated data",
-      "sha256": "bfd88dc085d2d9535481f5801291cbd25982fef49e4ad73fcbe501e37ca6a510"
+      "sha256": "6c05a1853e6439abb4d638ea6d7982ccf9181807a68c384c48b23e0ea2a38c01"
     },
     {
       "file": "08_volume_SIMULATED.png",
       "width": 1024,
       "height": 600,
       "kind": "Robolectric API27 native view rendering with simulated data",
-      "sha256": "0d4f35f917a986cf6c22a17992df675b1b116906a0e1ec1a8c58efae31555c61"
+      "sha256": "e490efa066d91b1489c7c386e33dab167870543aa28dd78379dc688f6cd03be7"
     },
     {
       "file": "09_tools_SIMULATED.png",
       "width": 1024,
       "height": 600,
       "kind": "Robolectric API27 native view rendering with simulated data",
-      "sha256": "d16970162dd6a47fe70709a9db969d610a32c36e54359d0b9a9cca056f3e3adb"
+      "sha256": "00a2444df5027ecb2d637484e5b4b1f5cde6bb2fd18155e662e051253d4c3104"
     },
     {
       "file": "10_drawer_fixture_SIMULATED.png",
@@ -146,6 +166,27 @@
       "height": 600,
       "kind": "Robolectric API27 native view rendering with simulated data",
       "sha256": "b2a1e4e7c4bc5e92b3814f4e1051cc2703ef14ef740c3c6527be7c608536e2d0"
+    },
+    {
+      "file": "11_diagnostic_disabled_SIMULATED.png",
+      "width": 1024,
+      "height": 600,
+      "kind": "Robolectric API27 native view rendering with simulated data",
+      "sha256": "c96fa5fc7ce553863b3165eedd6cb516b547c9897e76ec4dcd25084ccc008043"
+    },
+    {
+      "file": "12_diagnostic_connected_SIMULATED.png",
+      "width": 1024,
+      "height": 600,
+      "kind": "Robolectric API27 native view rendering with simulated data",
+      "sha256": "711e2d589420cee3eb2d752b68b39d952b31ff19952c08553b9abc84449f24d2"
+    },
+    {
+      "file": "13_diagnostic_denied_SIMULATED.png",
+      "width": 1024,
+      "height": 600,
+      "kind": "Robolectric API27 native view rendering with simulated data",
+      "sha256": "173c9cc126a9301104c8b3d0537b5cea5eb065eed1db4cc47178146a9118a6cf"
     },
     {
       "file": "OWN_WALLPAPER_1024x600.png",
@@ -160,22 +201,22 @@
       "flavor": "simulator",
       "type": "debug",
       "file": "app-simulator-debug.apk",
-      "bytes": 65784,
-      "sha256": "bef3a931859ffa396d6b351962211191f2ab45f451cefb2f91e3ee8e247d25af"
+      "bytes": 83267,
+      "sha256": "ac42f99cf90b074c1db8c6cc284047ed581412c8bb681534f3ce471aec8953ac"
     },
     {
       "flavor": "device",
       "type": "debug",
       "file": "app-device-debug.apk",
-      "bytes": 61565,
-      "sha256": "cc1da50b1c52338593deff420280447cc9c4d0ffa685f26055b324ba356c6ba6"
+      "bytes": 78019,
+      "sha256": "e04c392df588f203cb1796e244bd3d9e994c7e708669e96c2331ef7c1ffac5b2"
     },
     {
       "flavor": "device",
       "type": "release",
       "file": "app-device-release-unsigned.apk",
-      "bytes": 31541,
-      "sha256": "b8411638ee4d2043d448ff55d8cb848517df35a1c6aff17ea11fc2f0de5baa0f"
+      "bytes": 44281,
+      "sha256": "a2b702e12dd821ba1d52c5c89334b7329c29b89af88bf1ac103f3ab783706864"
     }
   ],
   "limitations": [
