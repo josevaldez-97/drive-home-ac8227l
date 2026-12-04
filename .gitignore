@@ -99,3 +99,4 @@ adbkey*
 
 *.bundle
 PRIVADO*/
+/app/src/main/assets/private-layout-previews/

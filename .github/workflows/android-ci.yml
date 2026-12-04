@@ -1,7 +1,7 @@
 name: API27 synthetic validation
 on:
   push:
-    branches: ['experimental/drivehome-v3.6-refinement']
+    branches: ['experimental/drivehome-v37-modular-development']
   pull_request:
   workflow_dispatch:
 permissions:
