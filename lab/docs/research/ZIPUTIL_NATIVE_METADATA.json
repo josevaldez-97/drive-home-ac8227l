@@ -1,0 +1,17 @@
+{
+  "format": "ELF32 little-endian",
+  "machine": 40,
+  "sha256": "5a5d8773b355d5e6c4f515931ee49aae00b597fb9cb5d5c7fda700368f7c0146",
+  "needed": [
+    "libandroid.so",
+    "libz.so",
+    "liblog.so",
+    "libstdc++.so",
+    "libm.so",
+    "libc.so",
+    "libdl.so"
+  ],
+  "jniExports": [
+    "JNI_OnLoad"
+  ]
+}

@@ -99,3 +99,7 @@ adbkey*
 
 *.bundle
 PRIVADO*/
+
+# Jancar Lab: own captures and standard Gradle wrapper.
+!lab/docs/captures/*.png
+!lab/gradle/wrapper/gradle-wrapper.jar

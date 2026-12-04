@@ -1,5 +1,9 @@
 # Estado actual y continuidad
 
+## Laboratorio Jancar independiente ? 2026-12-04
+
+[Proyecto separado](lab/README.md), dos skins propias, variantes aisladas y cat?logo saneado. Build/lint correctos;43 pruebas sin fallos. Sin ADB/instalaci?n ni cambios a v3.6 o integraci?n v3.7.
+
 ## Investigación estática adicional — 4 de diciembre de 2026
 
 Se publicó una [continuación técnica con Craft Anything](docs/research/jancar/CRAFT_ANYTHING_2026-12-04.md) basada en los cinco originales verificados. Incluye prueba MCP local, contraste DEX/JADX y límites pendientes. Esta actualización no cambia el estado instalado histórico descrito abajo ni modifica Drive Home v3.6. No se consultó ni operó la radio.

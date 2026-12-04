@@ -1,5 +1,9 @@
 # Historial de Drive Home
 
+## Laboratorio Jancar independiente ? 2026-12-04
+
+[Proyecto separado](lab/README.md), dos skins propias, variantes aisladas y cat?logo saneado. Build/lint correctos;43 pruebas sin fallos. Sin ADB/instalaci?n ni cambios a v3.6 o integraci?n v3.7.
+
 ## Investigación Jancar con Craft Anything — 2026-12-04
 
 Continuación estática sobre los cinco APK originales con hashes verificados. Instalación local de Craft Anything 0.6.1 y MCP para Codex; contraste DEX/JADX sobre métodos específicos. Nuevas precisiones de unidades, presintonías, volumen, silencio y brillo en [el informe](docs/research/jancar/CRAFT_ANYTHING_2026-12-04.md). Documentación únicamente; sin cambios a v3.6, compilación ni operaciones sobre la radio.

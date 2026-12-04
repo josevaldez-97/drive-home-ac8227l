@@ -1,0 +1,48 @@
+plugins { id 'com.android.application' }
+android {
+    namespace 'com.ac8227l.drivehome.lab'
+    compileSdk 34
+    buildToolsVersion '34.0.0'
+    defaultConfig {
+        applicationId 'com.ac8227l.drivehome.lab'
+        minSdk 27
+        targetSdk 27
+        versionCode 1
+        versionName '0.1.0-lab'
+    }
+    buildFeatures { buildConfig true }
+    flavorDimensions 'environment'
+    productFlavors {
+        device { dimension 'environment'; buildConfigField 'boolean', 'SIMULATION', 'false'; manifestPlaceholders=[labLabel:'Drive Home Jancar Lab'] }
+        simulator { dimension 'environment'; applicationIdSuffix '.sim'; buildConfigField 'boolean', 'SIMULATION', 'true'; manifestPlaceholders=[labLabel:'Jancar Lab SIMULACIÓN'] }
+    }
+    signingConfigs {
+        debug {
+            storeFile new File(rootProject.buildDir, 'lab-only-debug.keystore')
+            storePassword 'android'; keyAlias 'androiddebugkey'; keyPassword 'android'
+        }
+    }
+    buildTypes { release { minifyEnabled false } }
+    testOptions {
+        unitTests.includeAndroidResources = true
+        unitTests.all {
+            maxHeapSize = '1536m'
+            systemProperty 'robolectric.dependency.repo.url', 'https://repo.maven.apache.org/maven2'
+            systemProperty 'user.home', System.getenv('JANCAR_LAB_TEST_HOME') ?: new File(rootProject.buildDir, 'test-home').absolutePath
+            systemProperty 'java.io.tmpdir', System.getenv('JANCAR_LAB_TEST_TMP') ?: System.getProperty('java.io.tmpdir')
+            systemProperty 'lab.captures', new File(rootProject.buildDir, 'captures').absolutePath
+        }
+    }
+    compileOptions { sourceCompatibility JavaVersion.VERSION_1_8; targetCompatibility JavaVersion.VERSION_1_8 }
+    lint { disable 'ExpiredTargetSdkVersion' }
+}
+// Simulated services and fixtures cannot form a release artifact.
+androidComponents {
+    beforeVariants(selector().withBuildType('release')) { v ->
+        if (v.productFlavors.any { it.second == 'simulator' }) v.enable = false
+    }
+}
+dependencies {
+    testImplementation 'junit:junit:4.13.2'
+    testImplementation 'org.robolectric:robolectric:4.12.2'
+}
