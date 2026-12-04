@@ -41,7 +41,7 @@ final class ConfigStore {
  JSONObject layoutSettings(int index){try{JSONObject all=new JSONObject(prefs.getString("layout_settings_v37","{}"));JSONObject value=all.optJSONObject(THEMES[index]);return value==null?new JSONObject():new JSONObject(value.toString());}catch(Exception e){return new JSONObject();}}
  void layoutSettings(int index,JSONObject value){if(index<0||index>=THEMES.length)throw new IllegalArgumentException();try{JSONObject all=new JSONObject(prefs.getString("layout_settings_v37","{}"));all.put(THEMES[index],value);if(!prefs.edit().putString("layout_settings_v37",all.toString()).commit())throw new IllegalStateException();}catch(org.json.JSONException e){throw new IllegalArgumentException(e);}}
  void resetLayout(int index){layoutSettings(index,new JSONObject());}
- int layoutAccent(int index){return layoutSettings(index).optInt("accent",index==12?0xffffbf65:0xff56cfea);}
+ int layoutAccent(int index){return layoutSettings(index).optInt("accent",index<7?0xff0ab9ff:index==12?0xffffbf65:0xff56cfea);}
  int layoutOpacity(int index){return Math.max(100,Math.min(255,layoutSettings(index).optInt("opacity",225)));}
  String layoutTarget(int index,String key){JSONObject targets=layoutSettings(index).optJSONObject("targets");return targets!=null&&targets.has(key)?targets.optString(key):globalTarget(key);}
  List<String> layoutWidgets(int index){return order(index,"widgets",DrivingWidgetRegistry.IDS,new String[]{"speed","odometer","fuel","maintenance","today","compass"});}
