@@ -77,7 +77,7 @@ final class OemMediaObserver implements MediaProvider {
    releaseHandles();
    Set<MediaSession.Token> present=new HashSet<>();Map<String,Integer> counts=new HashMap<>();
    for(MediaController c:controllers){if(!present.add(c.getSessionToken())||!eligible(c))continue;String p=c.getPackageName();int ordinal=counts.containsKey(p)?counts.get(p)+1:1;counts.put(p,ordinal);Handle h=new Handle(c,ordinal);handles.add(h);c.registerCallback(h.callback,main);}
-   destroyed.retainAll(present);publish();
+   if(selected!=null&&!present.contains(selected))selected=null;destroyed.retainAll(present);publish();
   }catch(RuntimeException e){DiagnosticEvents.record(DiagnosticEvents.Code.MEDIA_ACCESS);clear();status="Sesiones no accesibles o acceso revocado";changed.run();}
  }
  private void publish(){
@@ -91,7 +91,7 @@ final class OemMediaObserver implements MediaProvider {
   final MediaController.Callback callback=new MediaController.Callback(){
    @Override public void onMetadataChanged(android.media.MediaMetadata m){if(handles.contains(Handle.this))publish();}
    @Override public void onPlaybackStateChanged(PlaybackState s){if(handles.contains(Handle.this))publish();}
-   @Override public void onSessionDestroyed(){if(!handles.contains(Handle.this))return;dead=true;destroyed.add(controller.getSessionToken());release();publish();}
+   @Override public void onSessionDestroyed(){if(!handles.contains(Handle.this))return;dead=true;if(controller.getSessionToken().equals(selected))selected=null;destroyed.add(controller.getSessionToken());release();publish();}
   };
   Handle(MediaController c,int n){controller=c;ordinal=n;}
   void release(){try{controller.unregisterCallback(callback);}catch(RuntimeException ignored){}}

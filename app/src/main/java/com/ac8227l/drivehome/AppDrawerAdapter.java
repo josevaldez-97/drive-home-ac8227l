@@ -29,6 +29,8 @@ final class AppDrawerAdapter extends BaseAdapter {
   void bind(AppRepository.Entry value){cancelPendingInputEvents();setPressed(false);entry=value;touchId=null;cancelled=false;setTag("app:"+entry.pkg);setContentDescription(entry.label);setActivated(favorites.contains(entry.id()));title.setText(entry.label);repository.icon(entry,icon);}
   @Override public boolean performClick(){if(entry==null||cancelled||!actions.valid(this))return false;return super.performClick();}
   @Override protected void onMeasure(int ws,int hs){int w=MeasureSpec.getSize(ws);if(w!=lastW){lastW=w;FrameLayout.LayoutParams image=new FrameLayout.LayoutParams(Math.round(Math.min(80,w/Math.max(.01f,sx)-6)*sx),Math.round(86*sy),Gravity.TOP|Gravity.CENTER_HORIZONTAL);image.topMargin=Math.round(22*sy);icon.setLayoutParams(image);}super.onMeasure(ws,hs);}
+  // Framework onTouchEvent dispatches the guarded performClick above; another call would launch twice.
+  @android.annotation.SuppressLint("ClickableViewAccessibility")
   @Override public boolean onTouchEvent(MotionEvent e){int action=e.getActionMasked();if(action==MotionEvent.ACTION_DOWN){touchId=entry==null?null:entry.id();cancelled=false;}if(action==MotionEvent.ACTION_CANCEL)cancelled=true;if(action==MotionEvent.ACTION_UP&&(entry==null||!entry.id().equals(touchId))){cancelled=true;MotionEvent cancel=MotionEvent.obtain(e);cancel.setAction(MotionEvent.ACTION_CANCEL);super.onTouchEvent(cancel);cancel.recycle();return true;}return super.onTouchEvent(e);}
  }
 }
