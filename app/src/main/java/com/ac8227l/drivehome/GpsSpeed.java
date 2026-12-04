@@ -25,7 +25,10 @@ final class GpsSpeed implements GpsWorker.Sink {
     private final Handler handler = new Handler(Looper.getMainLooper());
     private boolean requested, resumed, listening, watchingProviders, providerEnabled, starting, closed;
     private final Runnable watchdog=this::timeout;
-    private void timeout(){if(!starting)return;starting=false;worker.stop();DiagnosticEvents.record(DiagnosticEvents.Code.GPS_TIMEOUT);failure="GPS sin respuesta; inicio protegido";publish();}
+    private long retryDelay=30000;
+    private final Runnable retry=()->{if(!closed&&requested&&resumed&&!starting&&!listening&&hasPermission())start();};
+    private void scheduleRetry(){if(closed||!requested||!resumed||!hasPermission())return;handler.removeCallbacks(retry);handler.postDelayed(retry,retryDelay);retryDelay=Math.min(300000,retryDelay*2);}
+    private void timeout(){if(!starting)return;starting=false;worker.stop();if(segmentLost!=null)segmentLost.run();last=null;DiagnosticEvents.record(DiagnosticEvents.Code.GPS_TIMEOUT);failure="GPS sin respuesta; inicio protegido";publish();scheduleRetry();}
     private final BroadcastReceiver providers = new BroadcastReceiver() {
         @Override public void onReceive(Context c, Intent i) { if (resumed && requested) start(); }
     };
@@ -81,17 +84,18 @@ final class GpsSpeed implements GpsWorker.Sink {
     private void start() {
         if (closed || !requested || !resumed || starting || listening) return;
         if (activity.checkSelfPermission(Manifest.permission.ACCESS_FINE_LOCATION) != PackageManager.PERMISSION_GRANTED) { stop(); failure = "Permiso de ubicación necesario"; publish(); return; }
-        starting=true;last=null;failure="Sin señal GPS";handler.removeCallbacks(watchdog);handler.postDelayed(watchdog,6000);worker.start();publish();
+        handler.removeCallbacks(retry);starting=true;last=null;failure="Sin señal GPS";handler.removeCallbacks(watchdog);handler.postDelayed(watchdog,6000);worker.start();publish();
     }
     @Override public void started(boolean enabled,boolean denied){
         if(closed||!resumed||!requested||!starting)return;starting=false;handler.removeCallbacks(watchdog);
         if(!hasPermission()){worker.stop();failure="Permiso de ubicación necesario";publish();return;}
         providerEnabled=enabled;listening=enabled;failure=enabled?"Sin señal GPS":denied?"Permiso de ubicación necesario":"GPS desactivado o no disponible";
-        if(listening){handler.removeCallbacks(tick);handler.post(tick);}publish();
+        if(listening){retryDelay=30000;handler.removeCallbacks(retry);handler.removeCallbacks(tick);handler.post(tick);}else if(!denied)scheduleRetry();publish();
     }
     private void stop() {
         if(segmentLost!=null)segmentLost.run();
         handler.removeCallbacks(tick);
+        handler.removeCallbacks(retry);
         handler.removeCallbacks(watchdog);starting=false;listening=false;providerEnabled=false;last=null;worker.stop();
         failure = "GPS detenido"; publish();
     }
@@ -113,7 +117,7 @@ final class GpsSpeed implements GpsWorker.Sink {
             state.put("status", status); output.update(state.toString());
         } catch (Exception ignored) { }
     }
-    @Override public void onLocationChanged(Location location) { if (!requested || !resumed || !listening) return;notifiedStale=false;last = new Location(location);if(sample!=null)sample.accept(new Location(location));publish(); }
+    @Override public void onLocationChanged(Location location) { if (closed || !requested || !resumed || !listening || !providerEnabled || !hasPermission()) return;notifiedStale=false;last = new Location(location);if(sample!=null)sample.accept(new Location(location));publish(); }
     @Override public void onProviderDisabled(String provider) { if(!LocationManager.GPS_PROVIDER.equals(provider))return;if(segmentLost!=null)segmentLost.run();providerEnabled=false;last = null; failure = "GPS desactivado"; publish(); }
     @Override public void onProviderEnabled(String provider) { if(!LocationManager.GPS_PROVIDER.equals(provider))return;providerEnabled=true;last = null; failure = "Sin señal GPS"; publish(); }
     @Override public void onStatusChanged(String provider, int status, Bundle extras) { }
