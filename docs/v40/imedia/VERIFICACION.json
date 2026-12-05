@@ -1,0 +1,80 @@
+﻿{
+    "date":  "2026-12-05",
+    "branch":  "experimental/drivehome-v40-jancar-imedia",
+    "sourceCommit":  "848e9e317c457f211b8770b1c3ef2abf89f99363",
+    "baseCommit":  "a6183b9a3d59e758f041da068d4ac03a730dac66",
+    "version":  "4.0.0-experimental-imedia.1",
+    "versionCode":  21,
+    "applicationId":  "com.ac8227l.drivehome",
+    "minSdk":  27,
+    "targetSdk":  27,
+    "compileSdk":  34,
+    "apk":  "DriveHome-v4.0.0-IMedia-code21-NO-ACTUALIZAR.apk",
+    "bytes":  3669384,
+    "sha256":  "82ff810cbe7b5d9614c251dd0ab033aa8c96c66d2f1a4819a554e67663a22073",
+    "certificateSha256":  "cbbb8d675628c975d3f775a897e4548761b6864b326f28f046e971c07c80d080",
+    "signatureV2Verified":  true,
+    "fullSuite":  {
+                      "errors":  0,
+                      "tests":  236,
+                      "failures":  0,
+                      "suites":  27,
+                      "skipped":  0,
+                      "newTests":  18,
+                      "buildDuration":  "3m23s"
+                  },
+    "lint":  {
+                 "errors":  0,
+                 "warnings":  111,
+                 "newWarnings":  "3 SetTextI18n; no new permission/API/lifecycle warnings"
+             },
+    "originalResources":  {
+                              "changed":  0,
+                              "missing":  0,
+                              "matched":  71
+                          },
+    "apkComparedWithCode20":  {
+                                  "nonCodeEntriesMatched":  71,
+                                  "nonCodeEntriesChanged":  0,
+                                  "entriesNew":  75,
+                                  "entriesOld":  75
+                              },
+    "sqlite":  {
+                   "v36MigrationVerified":  false,
+                   "preferencesRenamed":  false,
+                   "schemaChanged":  false,
+                   "schema":  1,
+                   "file":  "drivehome_vehicle_v37.db"
+               },
+    "imedia":  {
+                   "bestEffortUnregisterOnStop":  true,
+                   "controlTransactions":  [
+                                               15,
+                                               16,
+                                               18,
+                                               19
+                                           ],
+                   "enabledByDefault":  false,
+                   "sourceTypes":  [
+                                       0,
+                                       1,
+                                       7,
+                                       20
+                                   ],
+                   "realServiceConnectionImplemented":  true,
+                   "sourceRequeriedBeforeEachCommand":  true,
+                   "androidAlternativeRetained":  true,
+                   "initialTransactions":  [
+                                               5,
+                                               7,
+                                               22
+                                           ]
+               },
+    "captures":  "Native Views API27 with local Binder fixtures; not physical radio",
+    "reconciledV36":  false,
+    "updateApproved":  false,
+    "physicalTested":  false,
+    "installed":  false,
+    "deviceCommandsExecuted":  false,
+    "mainModified":  false
+}
