@@ -200,7 +200,7 @@ public class NativeDriveActivity extends Activity {
   gArtwork=place(root,new ImageView(this),42,130,216,232);gArtwork.setScaleType(ImageView.ScaleType.FIT_CENTER);gArtwork.setBackground(panel(0xff13283a,0xff25485f,18));gArtwork.setContentDescription("Carátula");gArtwork.setTag("g-artwork");
   button("Fuente  ▾","g-source-picker",42,78,216,44,this::chooseGSource);
   gSource=text("",13,280,87,405,26);gSource.setTextColor(config.layoutSettings(theme).has("accent")?config.layoutAccent(theme):0xff66d3f5);gSource.setTag("g-source");
-  gTitle=text("",27,280,134,405,94);gTitle.setTypeface(Typeface.DEFAULT,Typeface.BOLD);gTitle.setTag("g-title");
+  gTitle=text("",27,280,134,405,94);gTitle.setTypeface(Typeface.DEFAULT,Typeface.BOLD);gTitle.setTag("g-title");gTitle.setOnClickListener(v->{if(resumed&&screen==0&&theme==6)mediaPanel.openCurrent(gSnapshot);});gArtwork.setOnClickListener(v->{if(resumed&&screen==0&&theme==6)mediaPanel.openCurrent(gSnapshot);});
   gArtist=text("",18,280,235,405,30);gArtist.setTextColor(0xffb0c5d5);gArtist.setTag("g-artist");
   gProgress=place(root,new ProgressBar(this,null,android.R.attr.progressBarStyleHorizontal),280,286,405,8);gProgress.setMax(1000);gProgress.setTag("g-progress");
   gProgressText=text("",13,280,303,405,24);gProgressText.setTag("g-progress-time");
@@ -218,9 +218,9 @@ public class NativeDriveActivity extends Activity {
   mediaPanel.setHomeVisible(true,this::updateG);updateG();applyGLight();
  }
  private void glyph(TextView button,int type,String description){MediaGlyph d=new MediaGlyph(type);int size=Math.round(34*unit());d.setBounds(0,0,size,size);button.setCompoundDrawables(d,null,null,null);button.setPadding(Math.max(0,(button.getLayoutParams().width-size)/2),0,0,0);button.setContentDescription(description);}
- private void updateG(){if(screen!=0||theme!=6||gTitle==null)return;MediaState state=mediaPanel.state();gSnapshot=state;boolean session=state.token!=null;
+ private void updateG(){if(screen!=0||theme!=6||gTitle==null)return;MediaState state=mediaPanel.state();gSnapshot=state;boolean session=state.hasSource();
   boolean title=session&&state.title!=null&&!state.title.trim().isEmpty();gTitle.setText(state.displayTitle());
-  gSource.setText(session&&state.source!=null?mediaSourceName(state.source):"");gSource.setVisibility(session?View.VISIBLE:View.INVISIBLE);
+  gSource.setText(session&&state.source!=null?(state.oemType>=0?state.source:mediaSourceName(state.source)):"");gSource.setVisibility(session?View.VISIBLE:View.INVISIBLE);
   boolean artist=session&&state.artist!=null&&!state.artist.trim().isEmpty();gArtist.setText(artist?state.artist:"");gArtist.setVisibility(artist?View.VISIBLE:View.INVISIBLE);gArtwork.setImageBitmap(session?state.artwork:null);
   gState.setText(mediaPanel.summary(state));gState.setOnClickListener(v->mediaPanel.open());
   boolean progress=session&&state.duration>0&&state.position>=0;gProgress.setVisibility(progress?View.VISIBLE:View.INVISIBLE);gProgress.setProgress(progress?(int)Math.min(1000,Math.max(0,state.position/(double)state.duration*1000)):0);gProgressText.setVisibility(progress?View.VISIBLE:View.INVISIBLE);gProgressText.setText(progress?formatMediaTime(state.position)+" / "+formatMediaTime(state.duration):"");
@@ -228,6 +228,7 @@ public class NativeDriveActivity extends Activity {
  }
  private String mediaSourceName(String source){for(AppRepository.Entry entry:inventory)if(entry.pkg.equals(source))return entry.label;return AppRepository.displayLabel(source,source);}
  private static String formatMediaTime(long millis){long seconds=millis/1000;return String.format(Locale.ROOT,"%d:%02d",seconds/60,seconds%60);}
+ String mediaDiagnostic(){return mediaPanel==null?"Multimedia sin inicializar":mediaPanel.diagnostic();}
  private void sendG(long action){if(!mediaPanel.send(action,gSnapshot))Toast.makeText(this,"Acción no disponible",Toast.LENGTH_SHORT).show();updateG();}
  private void chooseGSource(){String[] names={"Música","Radio FM","Bluetooth","Otras aplicaciones…","Sesiones disponibles"};String[] keys={"music","radio","bluetooth"};final int epoch=navigationEpoch;activeDialog=new AlertDialog.Builder(this).setTitle("Fuente multimedia").setItems(names,(d,n)->{if(!resumed||epoch!=navigationEpoch)return;if(n<3){String target=config.target(keys[n]);if(target.isEmpty())target=OemIntegration.defaultTarget(keys[n]);if(!mediaPanel.selectSource(GShortcuts.packageOf(target)))openTarget(keys[n]);}else if(n==3)chooseGApp();else mediaPanel.open();}).setNegativeButton("Cancelar",null).show();}
  private void chooseGApp(){

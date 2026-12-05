@@ -134,7 +134,7 @@ final class OemMediaObserver implements MediaProvider {
  String diagnostic(boolean packageNames){
   MediaState active=mediaState();StringBuilder text=new StringBuilder();
   text.append("Proveedor seleccionado: Android MediaSession\nProveedor activo: ").append(active.token==null?"ninguno":"Android MediaSession")
-   .append("\nJancar IMedia: cuarentena; no se conecta ni envía órdenes OEM")
+   .append("\nJancar IMedia: proveedor separado, activación manual en Multimedia")
    .append("\nConsulta habilitada: ").append(optedIn()).append("\nControles experimentales: ").append(controlsEnabled())
    .append("\nAcceso compatible (no low-RAM API27–29): ").append(supported())
    .append("\nAcceso a notificaciones concedido (ajuste Android): ").append(notificationAccessGranted())

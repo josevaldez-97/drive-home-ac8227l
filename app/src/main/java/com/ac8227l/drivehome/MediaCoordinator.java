@@ -1,14 +1,27 @@
 package com.ac8227l.drivehome;
 import android.media.session.MediaSession;
-/** Explicit capability boundary: only Android sessions may be enabled in this build. */
+/** Chooses one live route. A rejected command is never retried against another provider. */
 final class MediaCoordinator implements MediaProvider {
- enum Kind { ANDROID, JANCAR_QUARANTINED, OPEN_APP }
- private final MediaProvider android;private boolean running,faulted;private Kind selected=Kind.ANDROID;
- MediaCoordinator(MediaProvider android){this.android=android;}
- boolean select(Kind kind){if(kind==Kind.JANCAR_QUARANTINED)return false;if(selected==kind)return true;stopAndroid();selected=kind;if(running&&kind==Kind.ANDROID)start();return true;}
- public void start(){running=true;if(selected==Kind.ANDROID)try{faulted=false;android.start();}catch(RuntimeException e){faulted=true;DiagnosticEvents.record(DiagnosticEvents.Code.MEDIA_ACCESS);stopAndroid();}}
- private void stopAndroid(){try{android.stop();}catch(RuntimeException e){DiagnosticEvents.record(DiagnosticEvents.Code.MEDIA_ACCESS);}}
- public void stop(){running=false;stopAndroid();}
- public MediaState mediaState(){if(!running||faulted||selected!=Kind.ANDROID)return MediaState.empty("Abrir aplicación original");try{return android.mediaState();}catch(RuntimeException e){return MediaState.empty("Proveedor no disponible");}}
- public boolean command(long action,MediaSession.Token token){if(!running||faulted||selected!=Kind.ANDROID)return false;try{return android.command(action,token);}catch(RuntimeException e){DiagnosticEvents.record(DiagnosticEvents.Code.MEDIA_COMMAND);return false;}}
+ enum Kind { AUTO, ANDROID, JANCAR_MEDIA, JANCAR_QUARANTINED, OPEN_APP }
+ private final MediaProvider android,jancar;private boolean running,faulted;private Kind selected;
+ MediaCoordinator(MediaProvider android){this(android,null);selected=Kind.ANDROID;}
+ MediaCoordinator(MediaProvider android,MediaProvider jancar){this.android=android;this.jancar=jancar;selected=jancar==null?Kind.ANDROID:Kind.AUTO;}
+ boolean select(Kind kind){if(kind==Kind.JANCAR_QUARANTINED||kind==Kind.JANCAR_MEDIA&&jancar==null)return false;selected=kind;return true;}
+ Kind selected(){return selected;}
+ public void start(){if(running)return;running=true;faulted=false;try{android.start();}catch(RuntimeException e){faulted=true;DiagnosticEvents.record(DiagnosticEvents.Code.MEDIA_ACCESS);}if(jancar!=null)try{jancar.start();}catch(RuntimeException e){DiagnosticEvents.record(DiagnosticEvents.Code.MEDIA_ACCESS);}}
+ public void stop(){running=false;try{android.stop();}catch(RuntimeException e){DiagnosticEvents.record(DiagnosticEvents.Code.MEDIA_ACCESS);}if(jancar!=null)try{jancar.stop();}catch(RuntimeException e){DiagnosticEvents.record(DiagnosticEvents.Code.MEDIA_ACCESS);}}
+ private MediaState androidState(){return faulted?MediaState.empty("Proveedor Android no disponible"):android.mediaState();}
+ public MediaState mediaState(){
+  if(!running||selected==Kind.OPEN_APP)return MediaState.empty("Abrir aplicación original");
+  try{MediaState a=androidState(),j=jancar==null?MediaState.empty("IMedia no disponible"):jancar.mediaState();
+   if(selected==Kind.ANDROID)return a;if(selected==Kind.JANCAR_MEDIA)return j;
+   // OEM is authoritative for its own sources; type20 may be enriched by a real Android session.
+   if(j.hasSource()&&j.oemType!=20)return j;if(a.hasSource())return a;if(j.hasSource())return j;
+   return jancar instanceof JancarImediaProvider&&((JancarImediaProvider)jancar).enabled()?j:a;
+  }catch(RuntimeException e){return MediaState.empty("Proveedor no disponible");}
+ }
+ public boolean command(long action,MediaSession.Token token){if(!running||faulted||selected==Kind.OPEN_APP||selected==Kind.JANCAR_MEDIA)return false;try{if(jancar!=null){MediaState active=mediaState();if(!"Android".equals(active.provider)||token==null||!token.equals(active.token))return false;}return android.command(action,token);}catch(RuntimeException e){DiagnosticEvents.record(DiagnosticEvents.Code.MEDIA_COMMAND);return false;}}
+ @Override public boolean commandState(long action,MediaState expected){
+  if(!running||expected==null)return false;try{MediaState active=mediaState();if(!active.sameRoute(expected))return false;return "Jancar IMedia".equals(active.provider)&&jancar!=null?jancar.commandState(action,expected):!faulted&&android.commandState(action,expected);}catch(RuntimeException e){DiagnosticEvents.record(DiagnosticEvents.Code.MEDIA_COMMAND);return false;}
+ }
 }
