@@ -79,7 +79,7 @@ final class JancarImediaProvider implements MediaProvider {
   if(type==active&&route!=null)return;type=active;route=active==-1?null:new Object();
   state=snapshot(null,null,null,PlaybackState.STATE_NONE);status=active==-1?"IMedia conectado; sin fuente publicada":"IMedia conectado; fuente consultada";changed.run();
  }
- private MediaState snapshot(String title,String artist,android.graphics.Bitmap art,int playback){return new MediaState("Jancar IMedia",JancarContract.source(type),title,artist,"IMedia conectado; progreso sin unidades confirmadas",art,controllable(type)?ACTIONS:0,-1,-1,playback,null,route,type);}
+ private MediaState snapshot(String title,String artist,android.graphics.Bitmap art,int playback){return new MediaState("Jancar IMedia",JancarContract.source(type),title,artist,type==-1?"IMedia conectado; sin fuente activa publicada":"IMedia conectado; progreso sin unidades confirmadas",art,controllable(type)?ACTIONS:0,-1,-1,playback,null,route,type);}
  private void accept(JancarContract.Event event){
   if(event.code!=1&&event.code!=2)return;if(type!=event.type)source(event.type);if(type==-1)return;
   MediaState before=state;state=event.code==1?snapshot(event.title,event.artist,event.cover,before.playback):snapshot(before.title,before.artist,before.artwork,JancarContract.playback(event.state));changed.run();
@@ -88,7 +88,7 @@ final class JancarImediaProvider implements MediaProvider {
  public boolean command(long action,MediaSession.Token token){return false;}
  String blockedReason(long action,MediaState expected){
   if(!running)return "IMedia pausado";if(!optIn||!enabled())return "IMedia desactivado";if(!online||transport==null)return status;
-  if(pending)return "Consulta u orden IMedia en curso";if(expected==null||!state.sameRoute(expected))return "Fuente IMedia cambiada";
+  if(pending)return "Consulta u orden IMedia en curso";if(route==null)return "IMedia conectado; sin fuente activa publicada";if(expected==null||!state.sameRoute(expected))return "Fuente IMedia cambiada";
   if(!expected.supports(action)||!controllable(type))return "Acción no verificada para esta fuente IMedia";return null;
  }
  @Override public boolean commandState(long action,MediaState expected){
