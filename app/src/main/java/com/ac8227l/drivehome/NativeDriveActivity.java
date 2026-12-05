@@ -199,11 +199,11 @@ public class NativeDriveActivity extends Activity {
  private void homeG(){
   text("Drive Home",22,28,10,220,40).setTypeface(Typeface.DEFAULT,Typeface.BOLD);
   TextView time=text("",19,817,10,105,40);time.setTag("clock");clocks.add(time);
-  button("⚙","admin",952,8,48,44,this::admin).setContentDescription("Ajustes de Drive Home");
+  button("⚙","admin",952,8,48,48,this::admin).setContentDescription("Ajustes de Drive Home");
   gConnections=text("",11,248,7,220,44);gConnections.setTextColor(0xffb0c5d5);updateGConnections();
   FrameLayout card=new FrameLayout(this);card.setBackground(panel(0xf00a1928,0xff244258,24));place(root,card,24,66,688,407);
   gArtwork=place(root,new ImageView(this),42,130,216,232);gArtwork.setScaleType(ImageView.ScaleType.FIT_CENTER);gArtwork.setBackground(panel(0xff13283a,0xff25485f,18));gArtwork.setContentDescription("Carátula");gArtwork.setTag("g-artwork");
-  button("Fuente  ▾","g-source-picker",42,78,216,44,this::chooseGSource);
+  button("Fuente  ▾","g-source-picker",42,78,216,48,this::chooseGSource);
   gSource=text("",13,280,87,405,26);gSource.setTextColor(config.layoutSettings(theme).has("accent")?config.layoutAccent(theme):0xff66d3f5);gSource.setTag("g-source");
   gTitle=text("",27,280,134,405,94);gTitle.setTypeface(Typeface.DEFAULT,Typeface.BOLD);gTitle.setTag("g-title");gTitle.setOnClickListener(v->{if(resumed&&screen==0&&theme==6)mediaPanel.openCurrent(gSnapshot);});gArtwork.setOnClickListener(v->{if(resumed&&screen==0&&theme==6)mediaPanel.openCurrent(gSnapshot);});
   gArtist=text("",18,280,235,405,30);gArtist.setTextColor(0xffb0c5d5);gArtist.setTag("g-artist");
@@ -212,7 +212,7 @@ public class NativeDriveActivity extends Activity {
   gPrevious=button("","g-previous",280,359,112,78,()->sendG(android.media.session.PlaybackState.ACTION_SKIP_TO_PREVIOUS));
   gPlay=button("","g-play",404,350,157,96,()->sendG(gSnapshot.playback==3?2:4));
   gNext=button("","g-next",573,359,112,78,()->sendG(android.media.session.PlaybackState.ACTION_SKIP_TO_NEXT));
-  gState=text("",13,42,386,216,42);gState.setTag("g-state");
+  gState=text("",13,42,386,216,48);gState.setTag("g-state");
   gps(738,66,262,220);
   // G alone hides the diagnostic CANBUS caption; A-F retain their exact Views.
   for(int i=0;i<root.getChildCount();i++){View v=root.getChildAt(i);if(v instanceof TextView&&"Sin lectura de CANBUS".contentEquals(((TextView)v).getText()))v.setVisibility(View.GONE);}
@@ -254,7 +254,7 @@ public class NativeDriveActivity extends Activity {
  private void editGShortcut(int slot){List<AppRepository.Entry> entries=new ArrayList<>(inventory);List<String> names=new ArrayList<>();names.add("Automático / favoritos");names.add("Ocultar");for(AppRepository.Entry e:entries)names.add(e.label);final int epoch=navigationEpoch;activeDialog=new AlertDialog.Builder(this).setTitle("Editar acceso "+(slot+1)).setItems(names.toArray(new String[0]),(d,n)->{if(!resumed||epoch!=navigationEpoch)return;try{config.gTarget("g_slot"+slot,n==0?null:n==1?"hidden":entries.get(n-2).id());home();}catch(RuntimeException e){Toast.makeText(this,"No se pudo guardar",Toast.LENGTH_SHORT).show();}}).setNegativeButton("Cancelar",null).show();}
  private void updateGConnections(){if(gConnections==null||theme!=6||screen!=0||connections==null)return;String status=ConnectionStatus.gps(gpsStatus,gpsEnabled,speed);gConnections.setText("Wi-Fi · Bluetooth · GPS");}
  private void applyGLight(){WindowLight.apply(getWindow(),theme>=6?config.gBrightness():-1,theme>=6&&config.gNight());if(root!=null)root.setAlpha(theme>=6&&config.gNight()?.78f:1f);}
- private void drawGTools(){String[] names={config.gNight()?"Día":"Noche","Brillo","Almacenamiento","Reloj"};int used=0;for(int i=0;i<4;i++)if((config.gTools()&(1<<i))!=0){final int tool=i;button(names[i],"g-tool:"+i,738+(used%2)*134,368+(used/2)*57,128,50,()->runGTool(tool));used++;}button("Herramientas","g-tools",690,8,110,44,this::openGTools).setTextSize(android.util.TypedValue.COMPLEX_UNIT_PX,13*unit());}
+ private void drawGTools(){String[] names={config.gNight()?"Día":"Noche","Brillo","Almacenamiento","Reloj"};int used=0;for(int i=0;i<4;i++)if((config.gTools()&(1<<i))!=0){final int tool=i;button(names[i],"g-tool:"+i,738+(used%2)*134,368+(used/2)*57,128,50,()->runGTool(tool));used++;}button("Herramientas","g-tools",690,8,110,48,this::openGTools).setTextSize(android.util.TypedValue.COMPLEX_UNIT_PX,13*unit());}
  private void runGTool(int tool){if(tool==0){config.gNight(!config.gNight());home();}else if(tool==1)openGBrightness();else if(tool==2)openGStorage();else openGClock();}
  private void openGTools(){LinearLayout rows=new LinearLayout(this);rows.setOrientation(LinearLayout.VERTICAL);String[] labels={"Modo nocturno","Brillo de Drive Home","Almacenamiento extraíble","Reloj nocturno"};final int[] mask={config.gTools()};for(int i=0;i<4;i++){final int n=i;CheckBox check=new CheckBox(this);check.setText(labels[i]);check.setChecked((mask[0]&(1<<i))!=0);check.setOnCheckedChangeListener((v,on)->mask[0]=on?mask[0]|(1<<n):mask[0]&~(1<<n));rows.addView(check);}activeDialog=new AlertDialog.Builder(this).setTitle("Herramientas rápidas").setView(rows).setNeutralButton("Editar accesos",(d,n)->editGSlots()).setPositiveButton("Guardar",(d,n)->{config.gTools(mask[0]);home();}).setNegativeButton("Cancelar",null).show();}
  private void openGBrightness(){LinearLayout rows=new LinearLayout(this);rows.setOrientation(LinearLayout.VERTICAL);TextView title=new TextView(this);title.setText("Solo esta ventana · mínimo 10 %");rows.addView(title);SeekBar bar=new SeekBar(this);bar.setMax(90);bar.setProgress(config.gBrightness()<0?40:config.gBrightness()-10);rows.addView(bar);bar.setOnSeekBarChangeListener(new SeekBar.OnSeekBarChangeListener(){public void onProgressChanged(SeekBar b,int p,boolean user){if(user){config.gBrightness(p+10);applyGLight();}}public void onStartTrackingTouch(SeekBar b){}public void onStopTrackingTouch(SeekBar b){}});activeDialog=new AlertDialog.Builder(this).setTitle("Brillo de Drive Home").setView(rows).setNeutralButton("Usar sistema",(d,n)->{config.gBrightness(-1);applyGLight();}).setPositiveButton("Cerrar",null).show();}
