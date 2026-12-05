@@ -1,3 +1,5 @@
+> Checkpoint posterior 2026-12-05: continuar en `experimental/drivehome-v40-media-diagnostics`. Leer primero `INCIDENCIA_MULTIMEDIA_2026-12-05.md` y `media-incident/VERIFICACION.json`. Fuente definitiva `d2cce04d6da04dc442637298f5e0d8f36e80261a`, código20 local,218 pruebas aprobadas, lint0/108. Falta el diagnóstico físico de sesiones/permisos/acciones de la radio para cerrar la incidencia; IMedia sigue en cuarentena. Mantener NO-ACTUALIZAR por reconciliación pendiente. No repetir correcciones ya probadas. Lo siguiente conserva el cierre anterior.
+
 # Prompt final de continuidad — 2026-12-04
 
 Continuar Drive Home en `experimental/drivehome-v40-designkit-integration`.

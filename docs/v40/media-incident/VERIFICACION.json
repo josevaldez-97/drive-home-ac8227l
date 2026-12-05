@@ -1,0 +1,47 @@
+﻿{
+    "date":  "2026-12-05",
+    "branch":  "experimental/drivehome-v40-media-diagnostics",
+    "sourceCommit":  "d2cce04d6da04dc442637298f5e0d8f36e80261a",
+    "version":  "4.0.0-experimental-media.1",
+    "versionCode":  20,
+    "applicationId":  "com.ac8227l.drivehome",
+    "minSdk":  27,
+    "targetSdk":  27,
+    "compileSdk":  34,
+    "apk":  "DriveHome-v4.0.0-media.1-code20-NO-ACTUALIZAR.apk",
+    "bytes":  3484930,
+    "sha256":  "43650b38cf1114cac9279212a8a3738396b495d5b9673a71e96638ed1f81c839",
+    "certificateSha256":  "cbbb8d675628c975d3f775a897e4548761b6864b326f28f046e971c07c80d080",
+    "signatureV2Verified":  true,
+    "fullSuite":  {
+                      "newIncidentTests":  12,
+                      "errors":  0,
+                      "tests":  218,
+                      "failures":  0,
+                      "suites":  25,
+                      "skipped":  0
+                  },
+    "lint":  {
+                 "errors":  0,
+                 "warnings":  108,
+                 "newWarnings":  "4 SetTextI18n diagnostic strings; no new permission/lifecycle/resource warnings"
+             },
+    "originalResources":  {
+                              "changed":  0,
+                              "missing":  0,
+                              "matched":  71
+                          },
+    "apkNonCodeEntriesComparedWithCode19":  {
+                                                "changed":  0,
+                                                "removed":  0,
+                                                "matched":  71
+                                            },
+    "referenceCommit":  "e88da5330fdcb9c831ff6e53c35cba0e9c953698",
+    "jancarTransport":  "quarantined; no binding or OEM commands",
+    "physicalIncidentResolved":  false,
+    "physicalVerification":  "pending session/permission/action report from actual radio",
+    "reconciledV36":  false,
+    "updateApproved":  false,
+    "installed":  false,
+    "deviceCommandsExecuted":  false
+}
