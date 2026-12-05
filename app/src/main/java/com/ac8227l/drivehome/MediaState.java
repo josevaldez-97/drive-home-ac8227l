@@ -13,5 +13,10 @@ final class MediaState {
   return new MediaState("Android",c.getPackageName(),m==null?null:clean(m.getString(MediaMetadata.METADATA_KEY_TITLE)),m==null?null:clean(m.getString(MediaMetadata.METADATA_KEY_ARTIST)),"Sesión conectada",b,s==null?0:s.getActions(),m==null||!m.containsKey(MediaMetadata.METADATA_KEY_DURATION)?-1:m.getLong(MediaMetadata.METADATA_KEY_DURATION),s==null?-1:s.getPosition(),s==null?PlaybackState.STATE_NONE:s.getState(),c.getSessionToken());
  }
  private static String clean(String value){return value==null?null:value.substring(0,Math.min(value.length(),200));}
- boolean supports(long action){return token!=null&&(actions&action)!=0;}
+ boolean supports(long action){return token!=null&&MediaActions.supports(actions,playback,action);}
+ String displayTitle(){
+  if(title!=null&&!title.trim().isEmpty())return title;
+  if(token==null)return "Sin sesión accesible";
+  switch(playback){case PlaybackState.STATE_PLAYING:return "Reproduciendo";case PlaybackState.STATE_PAUSED:return "Pausado";case PlaybackState.STATE_STOPPED:return "Detenido";case PlaybackState.STATE_BUFFERING:return "Cargando";case PlaybackState.STATE_CONNECTING:return "Conectando";default:return "Estado no publicado";}
+ }
 }

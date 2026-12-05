@@ -219,12 +219,12 @@ public class NativeDriveActivity extends Activity {
  }
  private void glyph(TextView button,int type,String description){MediaGlyph d=new MediaGlyph(type);int size=Math.round(34*unit());d.setBounds(0,0,size,size);button.setCompoundDrawables(d,null,null,null);button.setPadding(Math.max(0,(button.getLayoutParams().width-size)/2),0,0,0);button.setContentDescription(description);}
  private void updateG(){if(screen!=0||theme!=6||gTitle==null)return;MediaState state=mediaPanel.state();gSnapshot=state;boolean session=state.token!=null;
-  boolean title=session&&state.title!=null&&!state.title.trim().isEmpty();gTitle.setText(title?state.title:session&&state.playback==3?"Reproduciendo":session&&state.playback==2?"Pausado":"Sin reproducción");
+  boolean title=session&&state.title!=null&&!state.title.trim().isEmpty();gTitle.setText(state.displayTitle());
   gSource.setText(session&&state.source!=null?mediaSourceName(state.source):"");gSource.setVisibility(session?View.VISIBLE:View.INVISIBLE);
   boolean artist=session&&state.artist!=null&&!state.artist.trim().isEmpty();gArtist.setText(artist?state.artist:"");gArtist.setVisibility(artist?View.VISIBLE:View.INVISIBLE);gArtwork.setImageBitmap(session?state.artwork:null);
-  gState.setText(session&&title?(state.playback==3?"Reproduciendo":state.playback==2?"Pausado":""):"");
+  gState.setText(mediaPanel.summary(state));gState.setOnClickListener(v->mediaPanel.open());
   boolean progress=session&&state.duration>0&&state.position>=0;gProgress.setVisibility(progress?View.VISIBLE:View.INVISIBLE);gProgress.setProgress(progress?(int)Math.min(1000,Math.max(0,state.position/(double)state.duration*1000)):0);gProgressText.setVisibility(progress?View.VISIBLE:View.INVISIBLE);gProgressText.setText(progress?formatMediaTime(state.position)+" / "+formatMediaTime(state.duration):"");
-  long toggle=state.playback==3?2:4;boolean enabled=mediaPanel.media.controlsEnabled();gPlay.setEnabled(enabled&&state.supports(toggle));gPrevious.setEnabled(enabled&&state.supports(16));gNext.setEnabled(enabled&&state.supports(32));glyph(gPrevious,2,"Anterior");glyph(gNext,3,"Siguiente");glyph(gPlay,toggle==2?1:0,toggle==2?"Pausar":"Reproducir");for(TextView control:new TextView[]{gPlay,gPrevious,gNext})control.setAlpha(control.isEnabled()?1f:.35f);
+  long toggle=state.playback==3?2:4;gPlay.setEnabled(mediaPanel.canSend(toggle,state));gPrevious.setEnabled(mediaPanel.canSend(16,state));gNext.setEnabled(mediaPanel.canSend(32,state));glyph(gPrevious,2,"Anterior");glyph(gNext,3,"Siguiente");glyph(gPlay,toggle==2?1:0,toggle==2?"Pausar":"Reproducir");for(TextView control:new TextView[]{gPlay,gPrevious,gNext})control.setAlpha(control.isEnabled()?1f:.35f);
  }
  private String mediaSourceName(String source){for(AppRepository.Entry entry:inventory)if(entry.pkg.equals(source))return entry.label;return AppRepository.displayLabel(source,source);}
  private static String formatMediaTime(long millis){long seconds=millis/1000;return String.format(Locale.ROOT,"%d:%02d",seconds/60,seconds%60);}

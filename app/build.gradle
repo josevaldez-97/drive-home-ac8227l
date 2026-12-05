@@ -10,8 +10,8 @@ android {
         applicationId 'com.ac8227l.drivehome'
         minSdk 27
         targetSdk 27
-        versionCode 19
-        versionName '4.0.0-experimental-local.2'
+        versionCode 20
+        versionName '4.0.0-experimental-media.1'
     }
 
     // Distribucion privada para esta unidad API 27; no se publica en Google Play.
