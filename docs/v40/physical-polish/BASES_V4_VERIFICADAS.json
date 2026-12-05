@@ -1,0 +1,38 @@
+﻿[
+    {
+        "artifact":  "DriveHome-v4.0.0-experimental-LOCAL-NO-ACTUALIZAR.apk",
+        "versionCode":  18,
+        "package":  "com.ac8227l.drivehome",
+        "sha256":  "9e8250316254e0ddac3094a11b57430358429f9189f42d2c11c4ed34248e0fe0",
+        "certificateSha256":  "cbbb8d675628c975d3f775a897e4548761b6864b326f28f046e971c07c80d080",
+        "signatureVerified":  true,
+        "actualInstalledIdentity":  false
+    },
+    {
+        "artifact":  "DriveHome-v4.0.0-local.2-code19-NO-ACTUALIZAR.apk",
+        "versionCode":  19,
+        "package":  "com.ac8227l.drivehome",
+        "sha256":  "bcf4b5feb0ef374803001547a27e9999440a84364e17009ac817eee1f25b522e",
+        "certificateSha256":  "cbbb8d675628c975d3f775a897e4548761b6864b326f28f046e971c07c80d080",
+        "signatureVerified":  true,
+        "actualInstalledIdentity":  false
+    },
+    {
+        "artifact":  "DriveHome-v4.0.0-media.1-code20-NO-ACTUALIZAR.apk",
+        "versionCode":  20,
+        "package":  "com.ac8227l.drivehome",
+        "sha256":  "43650b38cf1114cac9279212a8a3738396b495d5b9673a71e96638ed1f81c839",
+        "certificateSha256":  "cbbb8d675628c975d3f775a897e4548761b6864b326f28f046e971c07c80d080",
+        "signatureVerified":  true,
+        "actualInstalledIdentity":  false
+    },
+    {
+        "artifact":  "DriveHome-v4.0.0-IMedia-code21-NO-ACTUALIZAR.apk",
+        "versionCode":  21,
+        "package":  "com.ac8227l.drivehome",
+        "sha256":  "82ff810cbe7b5d9614c251dd0ab033aa8c96c66d2f1a4819a554e67663a22073",
+        "certificateSha256":  "cbbb8d675628c975d3f775a897e4548761b6864b326f28f046e971c07c80d080",
+        "signatureVerified":  true,
+        "actualInstalledIdentity":  false
+    }
+]
