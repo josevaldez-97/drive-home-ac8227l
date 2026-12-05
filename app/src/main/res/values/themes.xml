@@ -1,0 +1,37 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <style name="DriveHomeTheme" parent="android:style/Theme.Material.NoActionBar">
+        <item name="android:colorAccent">#39C6E8</item>
+        <item name="android:textColorPrimary">#F4F8FC</item>
+        <item name="android:textColorSecondary">#A5BCD0</item>
+        <item name="android:textColorHint">#A5BCD0</item>
+        <item name="android:alertDialogTheme">@style/DriveHomeDialog</item>
+        <item name="android:buttonStyle">@style/DriveHomeButton</item>
+        <item name="android:colorButtonNormal">#1B354C</item>
+    </style>
+    <style name="DriveHomeDialog" parent="android:style/Theme.Material.Dialog.Alert">
+        <item name="android:windowBackground">@drawable/dialog_surface</item>
+        <item name="android:windowMinWidthMajor">92%</item>
+        <item name="android:windowMinWidthMinor">92%</item>
+        <item name="android:colorAccent">#39C6E8</item>
+        <item name="android:colorButtonNormal">#1B354C</item>
+        <item name="android:textColorPrimary">#F4F8FC</item>
+        <item name="android:textColorSecondary">#A5BCD0</item>
+        <item name="android:textColorHint">#A5BCD0</item>
+        <item name="android:fontFamily">sans</item>
+        <item name="android:buttonStyle">@style/DriveHomeButton</item>
+    </style>
+    <style name="DriveHomeButton" parent="android:style/Widget.Material.Button">
+        <item name="android:background">@drawable/control_surface</item>
+        <item name="android:textColor">@color/control_text</item>
+        <item name="android:backgroundTint">@null</item>
+        <item name="android:textAllCaps">false</item>
+        <item name="android:textSize">16sp</item>
+        <item name="android:minHeight">48dp</item>
+        <item name="android:minWidth">48dp</item>
+        <item name="android:paddingLeft">12dp</item>
+        <item name="android:paddingRight">12dp</item>
+        <item name="android:paddingTop">6dp</item>
+        <item name="android:paddingBottom">6dp</item>
+    </style>
+</resources>

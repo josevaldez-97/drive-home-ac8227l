@@ -13,7 +13,7 @@
         android:icon="@drawable/ic_drive_home"
         android:allowBackup="false"
         android:usesCleartextTraffic="false"
-        android:theme="@android:style/Theme.Material.NoActionBar">
+        android:theme="@style/DriveHomeTheme">
         <!-- HOME candidate only: no preferred-activity writes or boot receiver. -->
         <activity android:name=".MainActivity"
             android:exported="true"

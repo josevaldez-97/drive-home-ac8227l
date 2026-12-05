@@ -34,8 +34,12 @@ final class AppRepository {
  }
  void icon(String pkg,ImageView target){icon(new Entry("",pkg),target);}
  void icon(Entry entry,ImageView target){
+  icon(entry,target,null);
+ }
+ void icon(Entry entry,ImageView target,Bitmap fallback){
+  target.setScaleType(ImageView.ScaleType.FIT_CENTER);target.setAdjustViewBounds(false);
   String key=entry.id();target.setTag(key);Bitmap cached=icons.get(key);if(cached!=null){target.setImageBitmap(cached);return;}
-  target.setImageResource(android.R.drawable.sym_def_app_icon);if(closed)return;
+  if(fallback!=null)target.setImageBitmap(fallback);else target.setImageResource(android.R.drawable.sym_def_app_icon);if(closed)return;
   IconRequest existing=pendingIcons.get(key);if(existing!=null){existing.views.add(new java.lang.ref.WeakReference<>(target));return;}
   final IconRequest request=new IconRequest(generation);request.views.add(new java.lang.ref.WeakReference<>(target));pendingIcons.put(key,request);
   worker.execute(()->{
