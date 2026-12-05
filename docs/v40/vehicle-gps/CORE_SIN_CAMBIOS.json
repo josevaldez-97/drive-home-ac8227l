@@ -1,0 +1,92 @@
+﻿[
+    {
+        "file":  "app/src/main/java/com/ac8227l/drivehome/GpsWorker.java",
+        "gitBlob":  "56abd306d7c436855c67a70a7a57067a077af128",
+        "unchangedFromCode22":  true
+    },
+    {
+        "file":  "app/src/main/java/com/ac8227l/drivehome/GpsSpeed.java",
+        "gitBlob":  "a30d2136dd435aa3a3f1ec9eb625b2a23a3b7823",
+        "unchangedFromCode22":  true
+    },
+    {
+        "file":  "app/src/main/java/com/ac8227l/drivehome/DrivingRuntime.java",
+        "gitBlob":  "220de3c8f132345e1623d74ff802aa989f907b70",
+        "unchangedFromCode22":  true
+    },
+    {
+        "file":  "app/src/main/java/com/ac8227l/drivehome/TripTrackingService.java",
+        "gitBlob":  "0453f83cff980712f13239aeab465dc1da2099ac",
+        "unchangedFromCode22":  true
+    },
+    {
+        "file":  "app/src/main/java/com/ac8227l/drivehome/JancarImediaProvider.java",
+        "gitBlob":  "e796eed9b8d131e6655a401f526360cf44676cbc",
+        "unchangedFromCode22":  true
+    },
+    {
+        "file":  "app/src/main/java/com/ac8227l/drivehome/JancarMediaProvider.java",
+        "gitBlob":  "018b9db7572a72cff212bfc962d4f7a2e4fbee94",
+        "unchangedFromCode22":  true
+    },
+    {
+        "file":  "app/src/main/java/com/ac8227l/drivehome/MediaCoordinator.java",
+        "gitBlob":  "144cadbb74dc2d129c0e9e3b55bd5143417cf3e7",
+        "unchangedFromCode22":  true
+    },
+    {
+        "file":  "app/src/main/java/com/ac8227l/drivehome/MediaProvider.java",
+        "gitBlob":  "7b1a0e7e137f96209aa87201b638ec08153eca5c",
+        "unchangedFromCode22":  true
+    },
+    {
+        "file":  "app/src/main/java/com/ac8227l/drivehome/MediaState.java",
+        "gitBlob":  "5c45d38d73ff02537c5da49c2e36f3025d5fd9b6",
+        "unchangedFromCode22":  true
+    },
+    {
+        "file":  "app/src/main/java/com/ac8227l/drivehome/MediaActions.java",
+        "gitBlob":  "f21a5898e184763df096e8c420fb964bc892375d",
+        "unchangedFromCode22":  true
+    },
+    {
+        "file":  "app/src/main/java/com/ac8227l/drivehome/PersonalizationBackup.java",
+        "gitBlob":  "2cbf271bfb448bcf0a6ab354ea6284af873b7169",
+        "unchangedFromCode22":  true
+    },
+    {
+        "file":  "app/src/main/java/com/ac8227l/drivehome/ConfigStore.java",
+        "gitBlob":  "4aeb5cd9c9fb0d739cdc17f7d9a642685fb934f0",
+        "unchangedFromCode22":  true
+    },
+    {
+        "file":  "app/src/main/java/com/ac8227l/drivehome/FavoriteStore.java",
+        "gitBlob":  "fd3754ba76cac8d299f2ed273323e6439a67b1a3",
+        "unchangedFromCode22":  true
+    },
+    {
+        "file":  "app/src/main/java/com/ac8227l/drivehome/WallpaperStore.java",
+        "gitBlob":  "ce08bf0520f654e2f5187246e434f4c67d380dc6",
+        "unchangedFromCode22":  true
+    },
+    {
+        "file":  "app/src/main/java/com/ac8227l/drivehome/driving/VehicleRepository.java",
+        "gitBlob":  "7f1cb040d4810beb00009a03a068f3a886923bed",
+        "unchangedFromCode22":  true
+    },
+    {
+        "file":  "app/src/main/java/com/ac8227l/drivehome/driving/TripComputer.java",
+        "gitBlob":  "81b0e67e03a6ba9ebedacf7abbd41f218c4f882f",
+        "unchangedFromCode22":  true
+    },
+    {
+        "file":  "app/src/main/java/com/ac8227l/drivehome/driving/FuelMath.java",
+        "gitBlob":  "fe48e290395ec07e46810eff4ee3775c876dc033",
+        "unchangedFromCode22":  true
+    },
+    {
+        "file":  "app/src/main/java/com/ac8227l/drivehome/driving/Maintenance.java",
+        "gitBlob":  "1a6eb4a63d6dbf92a2aa17fb948c682549b19a05",
+        "unchangedFromCode22":  true
+    }
+]

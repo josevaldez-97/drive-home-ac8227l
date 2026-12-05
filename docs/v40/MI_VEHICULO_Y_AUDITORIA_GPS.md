@@ -77,3 +77,6 @@ un APK anterior puede ser rechazado por tener menor código. No se instaló nada
 Resultados definitivos, hash y commit de fuente: `vehicle-gps/VERIFICACION.json`.
 Las capturas locales usan Robolectric API27, 1024×600 y datos de fixture rotulados;
 no representan lecturas o capturas de la autoradio.
+
+Cierre definitivo: fuente 47606c9ca6cf1719389bb0e31be8fbaf1af422e4. Compilación correcta; 256 pruebas en 30 suites, sin fallos, errores ni omitidas. Lint: 0 errores / 106 advertencias pendientes, sin ocultarlas. Se comprobaron 71 archivos originales locales (52 de producción incluidos byte a byte en el APK y 19 fixtures de pruebas). Firma histórica verificada para API27. Se revisaron 16 capturas de Mi vehículo y 14 carátulas regeneradas.
+APK SHA-256: 0aba8a8becbd16ed633acb1a38789a0a2223956dbf1f6ce9c77136676d1146a4

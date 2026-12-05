@@ -1,0 +1,179 @@
+{
+    "date":  "2026-12-05",
+    "branch":  "experimental/drivehome-v40-vehicle-gps-review",
+    "sourceCommit":  "47606c9ca6cf1719389bb0e31be8fbaf1af422e4",
+    "baseCheckpoint":  "efd19b1aca67eba921eee303c86fbb2b28b24071",
+    "package":  "com.ac8227l.drivehome",
+    "versionCode":  23,
+    "versionName":  "4.0.0-experimental-vehicle.1",
+    "versionCodeAvailableAtFetch":  true,
+    "minSdk":  27,
+    "targetSdk":  27,
+    "compileSdk":  34,
+    "apkSha256":  "0aba8a8becbd16ed633acb1a38789a0a2223956dbf1f6ce9c77136676d1146a4",
+    "apkBytes":  3507513,
+    "certificateSha256":  "cbbb8d675628c975d3f775a897e4548761b6864b326f28f046e971c07c80d080",
+    "signatureApi27Verified":  true,
+    "tests":  256,
+    "suites":  30,
+    "failures":  0,
+    "errors":  0,
+    "skipped":  0,
+    "lintErrors":  0,
+    "lintWarnings":  106,
+    "gpsImplementationChanged":  false,
+    "verifiedGpsInterferenceDefectFound":  false,
+    "uiDefectFixed":  "VehiclePanel recreated all views on each GPS repository update; now reuses metric views and preserves scroll/focus",
+    "gpsAuditCompared":  [
+                             "ae51215^",
+                             "ae51215",
+                             "70668dc",
+                             "efd19b1"
+                         ],
+    "gpsPhysicalFixClaim":  false,
+    "measuredPhysicalCpuOrMemory":  false,
+    "externalNavigationCoexistence":  "Synthetic listener lifecycle tests; physical check pending",
+    "coreFilesUnchangedFromCode22":  18,
+    "manifestUnchanged":  true,
+    "dataSchemaAndFormatsUnchanged":  true,
+    "originalLocalFilesVerified":  71,
+    "originalProductionResourceBytesInApkVerified":  52,
+    "originalTestFixturesVerified":  19,
+    "captureOrigin":  "Native Robolectric API27 1024x600 with labelled fixture data; not autoradio",
+    "capturesVisuallyReviewed":  [
+                                     {
+                                         "file":  "VEHICLE_GPS/COMBUSTIBLE.png",
+                                         "sha256":  "f823369bc18d30a129d299bc225e8d9a36f88fbe773a4411e43aa527a776c625"
+                                     },
+                                     {
+                                         "file":  "VEHICLE_GPS/ESTADISTICAS_0.png",
+                                         "sha256":  "af99ce92897aa80d23dd62b9ea43aab52945c50c4ab9173d63bdffc93d666337"
+                                     },
+                                     {
+                                         "file":  "VEHICLE_GPS/ESTADISTICAS_1.png",
+                                         "sha256":  "5650ee1a2f56c9c71ed5f0074772982f95b8765e44654b8485885c6aeac9f2aa"
+                                     },
+                                     {
+                                         "file":  "VEHICLE_GPS/ESTADISTICAS_2.png",
+                                         "sha256":  "a12397d5719b63e32e253ef601c1878bee153735c67f9e8b8f62b5354efb346b"
+                                     },
+                                     {
+                                         "file":  "VEHICLE_GPS/ESTADISTICAS_3.png",
+                                         "sha256":  "3768470263cb1aaf38ac2f44989b18294cfb072bd7401465f1286c1f4ad59dac"
+                                     },
+                                     {
+                                         "file":  "VEHICLE_GPS/FORMULARIO_CARGA.png",
+                                         "sha256":  "2a7ee3ec8eba2efa21de6a67d90a8ce794194101ada2ceaac98a949df804c9c4"
+                                     },
+                                     {
+                                         "file":  "VEHICLE_GPS/FORMULARIO_SERVICIO.png",
+                                         "sha256":  "b5190a49c93a2686d977c4a6ec7b977a5728756a5b4a56e48d8cb876e0d56fc2"
+                                     },
+                                     {
+                                         "file":  "VEHICLE_GPS/HISTORIAL_ODOMETRO.png",
+                                         "sha256":  "1d0447c373b2609e19c7eaf0d5e609b90c9b03204f724090a38f3d9c44b5f0cd"
+                                     },
+                                     {
+                                         "file":  "VEHICLE_GPS/HISTORIAL_VACIO.png",
+                                         "sha256":  "47156299884a2706b71b230ce422751db8fb7386668d8d23687aa42d4f957cfb"
+                                     },
+                                     {
+                                         "file":  "VEHICLE_GPS/HISTORIAL_VIAJES.png",
+                                         "sha256":  "fecaffad80fb79e1aa8a7fee743108a86beb98659fee0667ca5ac27fadff2511"
+                                     },
+                                     {
+                                         "file":  "VEHICLE_GPS/INSTRUMENTOS.png",
+                                         "sha256":  "e1de321cf6d5c1059ee3d932dd4aecc366afff003ae18e5603ec86933f91981d"
+                                     },
+                                     {
+                                         "file":  "VEHICLE_GPS/INSTRUMENTOS_SIN_SENAL.png",
+                                         "sha256":  "de166924c86bc581f07c7535becc3ba6359d453644951d0e812a33598a7ce01d"
+                                     },
+                                     {
+                                         "file":  "VEHICLE_GPS/MANTENIMIENTO.png",
+                                         "sha256":  "1e74208d63a7cdfdd05f4372a5af64bc9cdbc66b0e5bf0b72ca8138dad673af6"
+                                     },
+                                     {
+                                         "file":  "VEHICLE_GPS/MI_VEHICULO.png",
+                                         "sha256":  "353e6faf6aa5dcfc08f17fae271c3974c6dc310bb46f58193783a7b2f70622d8"
+                                     },
+                                     {
+                                         "file":  "VEHICLE_GPS/PERFIL.png",
+                                         "sha256":  "6e1202466fc0919086739f78807f4869706852152061de5f8880e31014def86e"
+                                     },
+                                     {
+                                         "file":  "VEHICLE_GPS/RESPALDO.png",
+                                         "sha256":  "e6ef9262196dced24f20f1b689faf6819da0cae9b6b6176054cbaa3bea3bd8ff"
+                                     },
+                                     {
+                                         "file":  "PHYSICAL_POLISH/A_HOME_FIXTURE_API27.png",
+                                         "sha256":  "078dbe8ec4fbca2b8129655906f0c9f74e543436cf08ed838c6304861ffb0413"
+                                     },
+                                     {
+                                         "file":  "PHYSICAL_POLISH/B_HOME_FIXTURE_API27.png",
+                                         "sha256":  "16464c310ead7b9851095b8e30123c70d30f84ee715616d1aeb4b1fa75c3df02"
+                                     },
+                                     {
+                                         "file":  "PHYSICAL_POLISH/C_HOME_FIXTURE_API27.png",
+                                         "sha256":  "76f770a5e1bedbf7ff07c5c8e51595398a2862efbb591e979c5fe0f90e95d74b"
+                                     },
+                                     {
+                                         "file":  "PHYSICAL_POLISH/D_HOME_FIXTURE_API27.png",
+                                         "sha256":  "23af5dc3a12c1ec36a45a29f79c133b9ce33e8eb5a58463857c867280d3f68ec"
+                                     },
+                                     {
+                                         "file":  "PHYSICAL_POLISH/E_HOME_FIXTURE_API27.png",
+                                         "sha256":  "878c513788d17f1e4d6dc186ca96474c3ce467dc0b704ed1c1ae3d03ea41e582"
+                                     },
+                                     {
+                                         "file":  "PHYSICAL_POLISH/F_HOME_FIXTURE_API27.png",
+                                         "sha256":  "bb68019065f3cb19f0d90e332be54c2a6cdf053380bcabaf6693644e5a069db5"
+                                     },
+                                     {
+                                         "file":  "PHYSICAL_POLISH/G_HOME_FIXTURE_API27.png",
+                                         "sha256":  "8142153f21d3919a2d6fbc75c116adf756e6286d1d2c0ae6dc906d07448528c4"
+                                     },
+                                     {
+                                         "file":  "PHYSICAL_POLISH/H_HOME_FIXTURE_API27.png",
+                                         "sha256":  "d93205345171874e422bb8bab0ac3c2e707a22e11ac0b6fc429d60a78a643ac9"
+                                     },
+                                     {
+                                         "file":  "PHYSICAL_POLISH/I_HOME_FIXTURE_API27.png",
+                                         "sha256":  "000c20b21f244ddd0b088fa17057f439f9040f553ec424d49bed69f4396d42ca"
+                                     },
+                                     {
+                                         "file":  "PHYSICAL_POLISH/J_HOME_FIXTURE_API27.png",
+                                         "sha256":  "2cd4840b52e2c7abdc6cb876c7d8628456b38702b23af6e70c93b6574a6f3cf0"
+                                     },
+                                     {
+                                         "file":  "PHYSICAL_POLISH/K_HOME_FIXTURE_API27.png",
+                                         "sha256":  "46fa5f7a2d990d414e91618a28b7998a90bad2bc33375b3da15cc4c1ed920edf"
+                                     },
+                                     {
+                                         "file":  "PHYSICAL_POLISH/L_HOME_FIXTURE_API27.png",
+                                         "sha256":  "8ea579c090ddb13221e012b4c85b7d92427d2fd6c189c77f951198e38cffcfeb"
+                                     },
+                                     {
+                                         "file":  "PHYSICAL_POLISH/M_HOME_FIXTURE_API27.png",
+                                         "sha256":  "b8dba81ea99f5d35156901ee73cc9950663a4a3824ba35811b0f56a61ad2bc59"
+                                     },
+                                     {
+                                         "file":  "PHYSICAL_POLISH/N_HOME_FIXTURE_API27.png",
+                                         "sha256":  "78a3a467cd1b90f6d19cf8bd6fad267559f2b85534c5651627c0371c6657e1e2"
+                                     }
+                                 ],
+    "installedIdentityConfirmed":  false,
+    "knownCode22ApkVerified":  {
+                                   "sha256":  "fecf929d8f821a43138a7b3adc4a6cc2712e9111438244979b781df279a06e27",
+                                   "versionCode":  22,
+                                   "package":  "com.ac8227l.drivehome",
+                                   "historicalCertificateVerified":  true,
+                                   "actualInstalledIdentity":  false
+                               },
+    "historicalV36Reconciled":  false,
+    "updateApproved":  false,
+    "status":  "NO-ACTUALIZAR: confirmar version, identidad y APK de origen instalado actualmente",
+    "automaticInstall":  false,
+    "mainModified":  false,
+    "oemOrFirmwareModified":  false
+}
