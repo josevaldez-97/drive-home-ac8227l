@@ -1,0 +1,10 @@
+# Multimedia
+Referencias de código bajo app/src/main/java/com/ac8227l/drivehome, base 4b3d61d.
+## Hallazgos comprobados en código
+MediaPanel.sync mantiene el coordinador solamente si resumed y homeVisible o existe su diálogo. NativeDriveActivity limpia HOME con setHomeVisible(false,null) al navegar. Eso llama coordinator.stop y JancarImediaProvider.stop publica el mensaje de detención aun cuando la actividad continúa visible. El ámbito observado representa HOME y su diálogo, no todas las pantallas internas.
+NativeDriveActivity usa gSnapshot.playback==3 para decidir pausa; UniversalMediaTile hace lo mismo. Con STATE_NONE seleccionan PLAY. MediaPanel ofrece botones PLAY y PAUSE separados. JancarImediaProvider solo publica un estado nuevo por callback; al completar una orden actualiza el diagnóstico, no inventa playback. La falta de callback puede convertir el centro en un botón de reproducir reiterado.
+source conserva la información si tipo y ruta coinciden. El sondeo de cinco segundos no borra siempre los metadatos. Un cambio de tipo o release sí los vacía. El timeout de cuatro segundos libera conexión y no reintenta automáticamente cuando retryAllowed=false.
+JancarBinderTransport.start llama registro5, consulta7 y solicitud22 antes de online=true. El receptor de callbacks y el proveedor comprueban online. Debe reproducirse con Binder simulado el callback síncrono durante el handshake, porque puede descartarse antes de completar el inicio. Es una hipótesis causal para metadatos ausentes, no una conclusión física.
+## Corrección propuesta
+Conservar 15/16/18/19 y validación de ruta. Mantener el proveedor durante navegación interna mediante un propietario del ámbito de actividad. Definir política explícita para estado desconocido del botón central, usando controles separados o alternancia OEM solo tras validar su contrato y resultado. Nunca simular estado por el mero envío.
+Probar callbacks antes, durante y después del handshake, cambio de fuente, ausencia de metadatos, polling, timeout, muerte Binder y cola llena. Separar observación Android e IMedia en la interfaz común existente MediaProvider/MediaState.
