@@ -1,0 +1,5 @@
+# Consolidación de Drive Home
+La base examinada es 4b3d61d, rama experimental/drivehome-v40-vehicle-gps-review. Su manifiesto de entrega vincula código 23 con fuente 47606c9. Las observaciones físicas del usuario del 6 de diciembre muestran una regresión GPS y validación parcial IMedia. La equivalencia binaria del APK instalado requiere cotejar su hash.
+La prioridad es reparar el ciclo de vida multimedia, resolver el estado desconocido del control central y medir los motivos de pérdida de velocidad. Después conviene extraer estado y navegación de las vistas y modernizar ajustes por incrementos.
+El proyecto ya usa Android Views. Java y Views con recursos XML de estilo permiten consolidarlo en API 27. Compose o una migración total a Kotlin no tienen una ventaja demostrada para esta etapa.
+El conjunto incluye los trece documentos solicitados y FUENTES.md. La comparación Light queda abierta porque su fuente y APK inequívocos no se localizaron. La base de rendimiento físico también queda pendiente. Las pruebas históricas no se ejecutaron nuevamente.
