@@ -1,0 +1,12 @@
+# Plan de implementación
+Orden obligatorio propuesto de etapas, con cambios pequeños dentro de cada una.
+| Etapa | Objetivo y cambios | Archivos | Dependencia | Riesgo | Prueba y aceptación | Recuperación |
+|---|---|---|---|---|---|---|
+| 1 | Reconciliar versiones, instrumentar recepción y medir línea base | docs, DiagnosticEvents, fixtures de pruebas futuros | APK exactos/Light y radio para medidas | Confundir reconstrucción con original | Hash/certificado/código vinculados; muestra física trazable | Documentación versionada |
+| 2 | Corregir ámbito multimedia, centro desconocido y regresión GPS demostrada | MediaPanel, JancarBinderTransport, UniversalMediaTile, GpsSpeed según evidencia | Instrumentación etapa1 | Descartar callbacks, cambiar filtros sin causa | Menú y carátulas coherentes; ajustes conservan proveedor; GPS estable en recorrido equivalente | Revertir cambio aislado y conservar datos |
+| 3 | Extraer navegación/estado de vistas y propietarios | NativeDriveActivity, DrivingRuntime, MediaPanel, MediaCoordinator | Regresiones estabilizadas | Doble listener o fuga de Activity | Un registro por motor; carátula no reinicia motores | Adaptador a interfaz anterior |
+| 4 | Centralizar tokens y componentes nativos | res/values, MediaControlStyle, UniversalMediaTile, diales | Contratos de estado estables | Geometría/contraste | Tamaños y contraste comprobados en API27 | Activar componentes por pantalla |
+| 5 | Ajustes por categorías, editor aplicar/cancelar, diagnóstico separado | NativeDriveActivity, HomeEditor, MediaAccessOptions, VehiclePanel | Componentes comunes | Pérdida preferencias/foco | Edición cancelable y navegación estable | Conservar lectura de formato anterior |
+| 6 | Refinar A–N por familias con preferencias independientes | ModularHome, NativeDriveActivity, HomeController, WallpaperAppearance | Etapas4–5 | Homogeneizar identidad o tapar fondos | 14 diseños revisados, accesos y fondos preservados | Volver por diseño individual |
+| 7 | Optimizar trabajo medido, listeners, bitmaps y persistencia | Clases señaladas por medición | Base funcional validada | Optimización que cambia comportamiento | Comparativa PSS/CPU/latencias y batería de pruebas física | Revertir optimización por commit |
+Cada etapa requiere su propia revisión y pruebas existentes relevantes. Definir umbrales de mejora tras medir la línea base; no inventar cifras de rendimiento. La instrumentación propuesta pertenece a la implementación posterior.
