@@ -274,7 +274,17 @@ public class NativeDriveActivity extends Activity {
  void admin(){
   draft=config.draft();settingsTab=0;drawSettings();
  }
- private void functionalSettings(){String[] options={"Viaje y odómetro","Combustible","Mantenimiento","Perfil del vehículo","Instrumentos","Respaldo e importación",TripTrackingService.enabled(this)?"Desactivar GPS en segundo plano":"Activar GPS en segundo plano","Multimedia","Diagnóstico","Ajustes de Android"};activeDialog=new AlertDialog.Builder(this).setTitle("Ajustes de Drive Home").setItems(options,(dialog,n)->{if(n<6)vehiclePanel.open(n);else if(n==6){if(TripTrackingService.enabled(this)){if(!TripTrackingService.enable(this,false))Toast.makeText(this,"No se pudo guardar o detener el seguimiento",Toast.LENGTH_LONG).show();}else if(checkSelfPermission(android.Manifest.permission.ACCESS_FINE_LOCATION)!=android.content.pm.PackageManager.PERMISSION_GRANTED){gps.requestPermissionFromUser(this);Toast.makeText(this,"Autorice ubicación y active nuevamente esta opción",Toast.LENGTH_LONG).show();}else{config.gpsEnabled(true);gpsEnabled=true;gps.request(true);if(!TripTrackingService.enable(this,true))Toast.makeText(this,"No se pudo activar GPS en segundo plano",Toast.LENGTH_LONG).show();}}else if(n==7)mediaPanel.open();else if(n==8)diagnostics.open();else openTarget("settings");}).setNegativeButton("Cerrar",null).show();}
+ private void functionalSettings(){
+  NativeSettingsMenu.Action[] vehicle=new NativeSettingsMenu.Action[6];String[] labels={"Viaje y odómetro","Combustible","Mantenimiento","Perfil del vehículo","Instrumentos","Respaldo e importación"};for(int i=0;i<6;i++){final int section=i;vehicle[i]=new NativeSettingsMenu.Action("vehicle-"+i,labels[i],()->vehiclePanel.open(section));}
+  activeDialog=NativeSettingsMenu.show(this,
+   new NativeSettingsMenu.Group("vehicle","Mi vehículo",vehicle),
+   new NativeSettingsMenu.Group("media","Multimedia",new NativeSettingsMenu.Action("media","Fuentes, controles y acceso a sesiones",()->mediaPanel.open())),
+   new NativeSettingsMenu.Group("gps","GPS y navegación",new NativeSettingsMenu.Action("tracking",TripTrackingService.enabled(this)?"Desactivar GPS en segundo plano":"Activar GPS en segundo plano",this::toggleBackgroundTracking),new NativeSettingsMenu.Action("gps-diagnostic","Consultar recepción GPS",()->diagnostics.open())),
+   new NativeSettingsMenu.Group("system","Sistema",new NativeSettingsMenu.Action("android-settings","Ajustes de Android",()->openTarget("settings"))),
+   new NativeSettingsMenu.Group("diagnostic","Diagnóstico",new NativeSettingsMenu.Action("diagnostic","Abrir diagnóstico de Drive Home",()->diagnostics.open())));
+ }
+ private void toggleBackgroundTracking(){if(TripTrackingService.enabled(this)){if(!TripTrackingService.enable(this,false))Toast.makeText(this,"No se pudo guardar o detener el seguimiento",Toast.LENGTH_LONG).show();}else if(checkSelfPermission(android.Manifest.permission.ACCESS_FINE_LOCATION)!=android.content.pm.PackageManager.PERMISSION_GRANTED){gps.requestPermissionFromUser(this);Toast.makeText(this,"Autorice ubicación y active nuevamente esta opción",Toast.LENGTH_LONG).show();}else{config.gpsEnabled(true);gpsEnabled=true;gps.request(true);if(!TripTrackingService.enable(this,true))Toast.makeText(this,"No se pudo activar GPS en segundo plano",Toast.LENGTH_LONG).show();}}
+
  private void drawSettings(){
   if(draft==null)draft=config.draft();begin(2);
   View shade=new View(this);shade.setBackgroundColor(0xf5071625);place(root,shade,0,0,1024,600);
