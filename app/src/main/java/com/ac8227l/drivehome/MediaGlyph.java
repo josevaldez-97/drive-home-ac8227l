@@ -4,8 +4,9 @@ import android.graphics.drawable.Drawable;
 /** Scalable vector geometry shared by the three G transport controls. */
 final class MediaGlyph extends Drawable {
  static final int PLAY=0,PAUSE=1,PREVIOUS=2,NEXT=3,PLAY_PAUSE=4;
- private final Paint paint=new Paint(Paint.ANTI_ALIAS_FLAG);private final Path path=new Path();private final int type;
+ private final Paint paint=new Paint(Paint.ANTI_ALIAS_FLAG);private final Path path=new Path();private int type;
  MediaGlyph(int type){this.type=type;paint.setColor(Color.WHITE);}
+ void type(int value){if(type!=value){type=value;invalidateSelf();}}
  @Override public void draw(Canvas c){c.save();Rect b=getBounds();c.translate(b.left,b.top);c.scale(b.width()/24f,b.height()/24f);path.reset();
   if(type==PAUSE){c.drawRect(6,4,10,20,paint);c.drawRect(14,4,18,20,paint);}
   else if(type==PLAY){path.moveTo(7,3);path.lineTo(21,12);path.lineTo(7,21);path.close();}

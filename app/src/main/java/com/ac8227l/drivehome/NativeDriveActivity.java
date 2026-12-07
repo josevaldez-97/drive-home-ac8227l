@@ -212,7 +212,7 @@ public class NativeDriveActivity extends Activity {
   gPrevious=button("","g-previous",280,359,112,78,()->sendG(android.media.session.PlaybackState.ACTION_SKIP_TO_PREVIOUS));
   gPlay=button("","g-play",404,350,157,96,()->mediaPanel.center(gSnapshot));
   gNext=button("","g-next",573,359,112,78,()->sendG(android.media.session.PlaybackState.ACTION_SKIP_TO_NEXT));
-  gState=text("",13,42,386,216,48);gState.setTag("g-state");
+  gState=text("",13,42,386,216,48);gState.setTag("g-state");gState.setOnClickListener(v->{if(resumed&&screen==0&&theme==6)mediaPanel.open();});
   gps(738,66,262,220);
   // G alone hides the diagnostic CANBUS caption; A-F retain their exact Views.
   for(int i=0;i<root.getChildCount();i++){View v=root.getChildAt(i);if(v instanceof TextView&&"Sin lectura de CANBUS".contentEquals(((TextView)v).getText()))v.setVisibility(View.GONE);}
@@ -222,14 +222,14 @@ public class NativeDriveActivity extends Activity {
   if(config.layoutSettings(theme).has("apps")){place(root,homeApps(),24,503,800,80);button("Aplicaciones","g-apps",844,509,156,72,this::showApps);}else{gShortcuts=place(root,new FrameLayout(this),24,509,976,74);drawGShortcuts();}
   mediaPanel.setHomeVisible(true,this::updateG);updateG();applyGLight();
  }
- private void glyph(TextView button,int type,String description){MediaGlyph d=new MediaGlyph(type);int size=Math.round(34*unit());d.setBounds(0,0,size,size);button.setCompoundDrawables(d,null,null,null);button.setPadding(Math.max(0,(button.getLayoutParams().width-size)/2),0,0,0);button.setContentDescription(description);}
+ private void glyph(TextView button,int type,String description){MediaControlStyle.bindGlyph(button,type,Math.round(34*unit()),true);NativeUi.description(button,description);}
  private void updateG(){if(screen!=0||theme!=6||gTitle==null)return;MediaState state=mediaPanel.state();gSnapshot=state;boolean session=state.hasSource();
-  boolean title=session&&state.title!=null&&!state.title.trim().isEmpty();gTitle.setText(state.hasSource()?state.displayTitle():"Elige una fuente");
-  gSource.setText(session&&state.source!=null?(state.oemType>=0?state.source:mediaSourceName(state.source)):"");gSource.setVisibility(session?View.VISIBLE:View.INVISIBLE);
-  boolean artist=session&&state.artist!=null&&!state.artist.trim().isEmpty();gArtist.setText(artist?state.artist:"");gArtist.setVisibility(artist?View.VISIBLE:View.INVISIBLE);gArtwork.setImageBitmap(session?state.artwork:null);
-  gState.setText(state.hasSource()?(state.playback==3?"Reproduciendo":state.playback==2?"Pausado":state.playback==1?"Detenido":"Estado desconocido"):"Configurar multimedia");gState.setOnClickListener(v->mediaPanel.open());
-  boolean progress=session&&state.duration>0&&state.position>=0;gProgress.setVisibility(progress?View.VISIBLE:View.INVISIBLE);gProgress.setProgress(progress?(int)Math.min(1000,Math.max(0,state.position/(double)state.duration*1000)):0);gProgressText.setVisibility(progress?View.VISIBLE:View.INVISIBLE);gProgressText.setText(progress?formatMediaTime(state.position)+" / "+formatMediaTime(state.duration):"");
-  gPrevious.setEnabled(mediaPanel.canSend(16,state));gNext.setEnabled(mediaPanel.canSend(32,state));glyph(gPrevious,2,"Anterior");glyph(gNext,3,"Siguiente");gPrevious.setAlpha(gPrevious.isEnabled()?1f:.35f);gNext.setAlpha(gNext.isEnabled()?1f:.35f);MediaControlStyle.bindCenterControl(gPlay,mediaPanel,state,Math.round(34*unit()),true,.35f);
+  boolean title=session&&state.title!=null&&!state.title.trim().isEmpty();NativeUi.text(gTitle,state.hasSource()?state.displayTitle():"Elige una fuente");
+  NativeUi.text(gSource,session&&state.source!=null?(state.oemType>=0?state.source:mediaSourceName(state.source)):"");NativeUi.visible(gSource,session?View.VISIBLE:View.INVISIBLE);
+  boolean artist=session&&state.artist!=null&&!state.artist.trim().isEmpty();NativeUi.text(gArtist,artist?state.artist:"");NativeUi.visible(gArtist,artist?View.VISIBLE:View.INVISIBLE);NativeUi.image(gArtwork,session?state.artwork:null);
+  NativeUi.text(gState,state.hasSource()?(state.playback==3?"Reproduciendo":state.playback==2?"Pausado":state.playback==1?"Detenido":"Estado desconocido"):"Configurar multimedia");
+  boolean progress=session&&state.duration>0&&state.position>=0;NativeUi.visible(gProgress,progress?View.VISIBLE:View.INVISIBLE);NativeUi.progress(gProgress,progress?(int)Math.min(1000,Math.max(0,state.position/(double)state.duration*1000)):0);NativeUi.visible(gProgressText,progress?View.VISIBLE:View.INVISIBLE);NativeUi.text(gProgressText,progress?formatMediaTime(state.position)+" / "+formatMediaTime(state.duration):"");
+  NativeUi.enabled(gPrevious,mediaPanel.canSend(16,state));NativeUi.enabled(gNext,mediaPanel.canSend(32,state));glyph(gPrevious,2,"Anterior");glyph(gNext,3,"Siguiente");NativeUi.alpha(gPrevious,gPrevious.isEnabled()?1f:.35f);NativeUi.alpha(gNext,gNext.isEnabled()?1f:.35f);MediaControlStyle.bindCenterControl(gPlay,mediaPanel,state,Math.round(34*unit()),true,.35f);
  }
  private String mediaSourceName(String source){for(AppRepository.Entry entry:inventory)if(entry.pkg.equals(source))return entry.label;return AppRepository.displayLabel(source,source);}
  private static String formatMediaTime(long millis){long seconds=millis/1000;return String.format(Locale.ROOT,"%d:%02d",seconds/60,seconds%60);}
