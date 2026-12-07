@@ -1,5 +1,10 @@
 # Instrucciones permanentes para agentes
 
+## Fase aprobada code24 — 07/12/2026
+
+Base experimental aprobada por el usuario: 9983d62. La fase de controles persistentes y componentes nativos esta completada; no repetirla. Fuente final probada: 085c38cc9903d33dca490bb938a46e973cdf91d5. Entrega candidata24, 281 pruebas, lint0/100. Leer primero docs/v40/componentes-nativos-code24/CONTINUIDAD.md y NEXT_TASK.md. Esta APK fue solicitada expresamente y conserva firma/recursos; no es una autorizacion para instalarla automaticamente. La candidata23 permanece intacta. Mantener la rama experimental y main/OEM intactos.
+
+
 ## Continuidad compartida — 2026-12-07
 
 Estas reglas son comunes para Codex, Copilot, Antigravity y ChatGPT. Leer primero

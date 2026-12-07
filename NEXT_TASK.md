@@ -1,34 +1,41 @@
-# Siguiente tarea — 07/12/2026
+# Continuidad tras candidata code24 — 07/12/2026
 
-Rama: `experimental/consolidacion-funcional-20261206`.
-Base recuperada: `5f541d6`; fuente final probada: `5439cd5b5627f35338df50ae1ba06a25d3f5f882`.
-Leer `AGENTS.md`, `PLANS.md`, `STATUS.md` y
-`docs/v40/consolidacion-funcional-2026-12-07/CONTINUIDAD.md` + `VERIFICACION.json`.
+Rama: experimental/consolidacion-funcional-20261206.
+Base aprobada: 9983d62. Fuente final: 085c38cc9903d33dca490bb938a46e973cdf91d5.
+Leer AGENTS.md, PLANS.md, STATUS.md y docs/v40/componentes-nativos-code24/CONTINUIDAD.md
+junto con VERIFICACION.json. Las fases anteriores permanecen como historial.
 
-Hecho: suite completa base261; suite final273 en33 suites, sin fallos/errores ni
-omitidas; lint0 errores (cantidad de advertencias en VERIFICACION.json).
-Recepcion IMedia separada en JancarMediaReception, portadas acotadas hasta512px
-retenidos con lados de entrada hasta1024 dentro del presupuesto original.
-GPS con GpsQuality compartido, contadores transitorios y latencia sin coordenadas.
-NativeSettingsMenu reutilizable organiza las acciones funcionales existentes.
-Las73 pruebas multimedia anteriores y las14 caratulas se conservan.
+HECHO — NO REPETIR
+- MediaPanelView persistente: bind de propiedades cambiadas; foco/scroll/dialogos.
+- Liberacion explicita y proteccion ante cierres tardios/reapertura.
+- Estado actual y validacion de rutas al usar controles retenidos.
+- Glifos persistentes G/Universal/Compact; desconocido conserva acciones explicitas.
+- NativeUi y recursos compartidos aplicados a componentes nativos sin redisenar A-N.
+- 281 pruebas aprobadas en34 suites (273 existentes +8 nuevas), lint0/100 y assembleDebug.
+- Firma historica, paquete, API27, 71 originales locales y52 recursos de produccion verificados byte por byte en APK.
+- Preferencias/formatos/motores/manifiesto intactos respecto de9983d62.
 
-Siguiente incremento independiente del hardware: extraer poco a poco los controles
-persistentes de MediaPanel para actualizar propiedades sin reconstruir el arbol
-con cada evento. Conservar centro desconocido explicito, rutas, consentimiento,
-permisos y alta/baja de proveedores ya corregidos. Probar foco/scroll y callbacks.
-No rehacer este incremento ni las correcciones del06/12.
+ENTREGA
+Escritorio/DriveHome_24_Experimental/DriveHome-code24-CANDIDATA-EXPERIMENTAL.apk
+VersionName 4.0.0-experimental-native.1; codigo24, libre al comprobar ramas.
+SHA256 d912ca0382c364e44b4f8dc174d9eb93eb7307b3e652f1cd057a456ff93775de.
+La APK code23 del Escritorio sigue intacta (SHA0aba8a8b...); no sobrescribirla.
+La candidata24 sirve para validacion fisica manual, limpia o actualizacion normal
+compatible desde23 si coincide la identidad/firma. No se inspecciono la instalacion
+actual de la radio ni se instalo nada automaticamente. No forzar downgrade.
 
-Pendiente fisico: correlacionar edad/rechazos/permiso/proveedor/latencia GPS y
-verificar titulo/artista/portada/estado USB/FM/A2DP y control central. No hay causa
-fisica GPS demostrada ni validacion real de metadatos de este incremento.
-La auditoria esta en origin/docs/auditoria-integral-20261206, directorio
-docs/auditoria-2026-12-06; su base es anterior a las73 pruebas, no el estado actual.
+SIGUIENTE
+Recoger resultados fisicos con version/hash: controles USB/FM/A2DP, centro conocido/
+desconocido, titulo/artista/portada, retorno de apps, foco/scroll y cierres/reapertura.
+Correlacionar GPS con permiso/proveedor/edad/rechazos/latencia antes de alterar filtros.
+La intermitencia GPS y los metadatos reales siguen pendientes; no declararlos resueltos.
+Si se reporta un defecto, reproducirlo acotadamente sobre este checkpoint y conservar
+la evidencia. Seguir consolidando componentes por incrementos, sin reescribir las14
+caratulas ni crear propietarios multimedia/GPS adicionales.
 
-Trabajo local: C:/APK aUTO RADIO/drivehome-v37. Otras copias/ramas se conservaron.
-JDK17/Gradle8.4/AGP8.1.4/SDK34 y clave/recursos privados locales disponibles;
-no instalar herramientas por rutina. Los recursos excluidos y la clave no estan
-publicados en Git. Ver EXCLUSIONES.json y scripts/build-local.ps1.
-No nueva APK en esta fase: code23 del Escritorio sigue identico y no incluye estos
-cambios. Una entrega futura requiere version nueva y firma/hashes verificados.
-No instalar automaticamente ni modificar main, Jancar, firmware, MCU o CANBUS.
+ENTORNO Y SEGURIDAD
+C:/APK aUTO RADIO/drivehome-v37; JDK17/Gradle8.4/AGP8.1.4/SDK34 existentes.
+La clave historica y los recursos excluidos permanecen locales, fuera de Git.
+No generar claves/imagenes sustitutas; consultar EXCLUSIONES.json y build-local.ps1.
+No modificar main, Jancar, firmware, MCU, CANBUS, ACC o camara. No root ni instalacion
+automatica. Para probar, conservar Jancar original accesible e intacto.

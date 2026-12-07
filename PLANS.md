@@ -42,3 +42,7 @@ Recepción real de títulos/artistas/portadas/estado en USB, A2DP y FM; efecto d
 control central corregido el06/12; correlación temporal GPS/permiso/proveedor/
 ciclo de vida en condiciones comparables. No abrir ni controlar la radio sin
 autorización específica. No tocar Jancar, firmware, MCU, CANBUS, ACC ni cámara.
+
+## Fase componentes persistentes y entrega24 — completada
+
+Base aprobada9983d62. MediaPanelView conserva vistas y libera recursos por instancia; NativeUi y tokens Android se aplican progresivamente; glifos G/Universal/Compact reutilizados. Se ejecutaron las273 pruebas existentes mas8 nuevas: 281 aprobadas, lint0 errores/100 advertencias, assembleDebug correcto. Capturas antes/despues y14 caratulas revisadas. Codigo24 libre antes de asignar, APK firmado historicamente y recursos comprobados. Entrega local en Escritorio/DriveHome_24_Experimental, code23 preservado. Ver VERIFICACION.json para fuente y SHA. Falta validacion fisica; no desarrollar otra migracion masiva ni repetir las extracciones terminadas.
