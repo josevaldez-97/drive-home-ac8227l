@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <color name="dh_surface">#14283B</color>
+    <color name="dh_border">#29475F</color>
+    <color name="dh_text_primary">#F4F8FC</color>
+    <color name="dh_text_secondary">#A5BCD0</color>
+    <color name="dh_accent">#39C6E8</color>
+    <dimen name="dh_touch_min">48dp</dimen>
+    <dimen name="dh_gap">8dp</dimen>
+    <dimen name="dh_card_radius">16dp</dimen>
+    <dimen name="dh_dialog_padding">16dp</dimen>
+    <dimen name="dh_button_text">16sp</dimen>
+    <item name="media_glyph_binding" type="id" />
+</resources>

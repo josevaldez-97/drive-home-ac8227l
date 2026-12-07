@@ -10,7 +10,8 @@ import java.util.Map;
 final class VehicleUi {
  private VehicleUi(){}
  static TextView text(Context c,String value,int size,int color){TextView v=new TextView(c);v.setText(value);v.setTextSize(size);v.setTextColor(color);v.setPadding(6,4,6,4);return v;}
- static LinearLayout card(Context c){LinearLayout v=new LinearLayout(c);v.setOrientation(LinearLayout.VERTICAL);v.setPadding(12,10,12,10);GradientDrawable bg=new GradientDrawable();bg.setColor(0xff14283b);bg.setCornerRadius(16);bg.setStroke(1,0xff29475f);v.setBackground(bg);return v;}
+ static LinearLayout card(Context c){return NativeUi.card(c);}
+
  static LinearLayout bars(Context c,String title,Map<String,Double> values,String unit){
   LinearLayout card=card(c);card.setTag("vehicle:chart");card.addView(text(c,title,18,0xfff4f8fc));double max=0;for(double n:values.values())if(Double.isFinite(n)&&n>max)max=n;
   if(values.isEmpty()){card.addView(text(c,"Sin registros para este período",18,0xffa5bcd0));return card;}

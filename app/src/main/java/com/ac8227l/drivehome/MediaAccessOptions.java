@@ -13,9 +13,9 @@ final class MediaAccessOptions {
  void open(BooleanSupplier ownerActive,Runnable update){
   close();final int epoch=generation;BooleanSupplier valid=()->epoch==generation&&ownerActive.getAsBoolean()&&!activity.isDestroyed();
   String[] options={"Preparar consulta opcional","Abrir acceso en Android","Desactivar consulta opcional","Activar controles experimentales","Desactivar controles experimentales","Exportar diagnóstico sin metadatos personales"};
-  dialog=new AlertDialog.Builder(activity).setTitle("Acceso especial opcional").setItems(options,(d,index)->{
+  dialog=NativeUi.dialog(activity).setTitle("Acceso especial opcional").setItems(options,(d,index)->{
    if(!valid.getAsBoolean())return;
-   if(index==0){dialog=new AlertDialog.Builder(activity).setTitle("Consulta de sesiones Android")
+   if(index==0){dialog=NativeUi.dialog(activity).setTitle("Consulta de sesiones Android")
     .setMessage("Android permitiría recibir notificaciones. Drive Home no analiza ni guarda su contenido: consulta sesiones multimedia. Al activar controles también admite sesiones de aplicaciones de terceros. Preparar solo habilita el servicio propio; después debes conceder el acceso manualmente en Android.")
     .setNegativeButton("Cancelar",null).setPositiveButton("Preparar",(dd,w)->{if(!valid.getAsBoolean())return;if(!media.setOptIn(true))message("Android low-RAM o servicio no disponible; no se habilitó la consulta");update.run();}).show();}
    else if(index==1){if(!media.optedIn()){message("Primero revisá y aceptá Preparar consulta opcional");return;}

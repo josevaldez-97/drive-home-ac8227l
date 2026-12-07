@@ -13,7 +13,7 @@ final class OemDiagnostics {
   generation++;
   content=new TextView(activity);content.setTextColor(Color.WHITE);content.setTextSize(16);content.setPadding(24,12,24,12);
   ScrollView scroll=new ScrollView(activity);scroll.addView(content);
-  dialog=new AlertDialog.Builder(activity).setTitle("Integración con Jancar · consulta").setView(scroll).setPositiveButton("Cerrar",null).setNegativeButton("Actualizar",null).setNeutralButton("Acceso a sesiones…",null).create();
+  dialog=NativeUi.dialog(activity).setTitle("Integración con Jancar · consulta").setView(scroll).setPositiveButton("Cerrar",null).setNegativeButton("Actualizar",null).setNeutralButton("Acceso a sesiones…",null).create();
   final AlertDialog opened=dialog;dialog.setOnDismissListener(d->{generation++;media.stop();accessOptions.close();content=null;dialog=null;});dialog.show();
   dialog.getButton(AlertDialog.BUTTON_NEGATIVE).setOnClickListener(v->{if(resumed&&dialog==opened&&opened.isShowing()){media.refresh();render();}});
   dialog.getButton(AlertDialog.BUTTON_NEUTRAL).setOnClickListener(v->{if(resumed&&dialog==opened&&opened.isShowing())accessOptions();});
@@ -32,7 +32,7 @@ final class OemDiagnostics {
   MediaState active=media.mediaState();b.append("\nFuente seleccionada: ").append(active.source==null?"ninguna inequívoca":active.source).append("\nAcciones publicadas: ").append(active.actions);
   for(OemMediaSnapshot row:media.snapshots())b.append("\n\n").append(row.describe());
   b.append("\n\n").append(media.diagnostic(true));
-  b.append("\n\nNo se deduce reproducción, conexión telefónica o independencia de Jancar de la sola existencia de procesos o servicios.");content.setText(b);
+  b.append("\n\nNo se deduce reproducción, conexión telefónica o independencia de Jancar de la sola existencia de procesos o servicios.");NativeUi.text(content,b);
  }
  private boolean active(int epoch){return epoch==generation&&resumed&&dialog!=null&&dialog.isShowing();}
  private void accessOptions(){final int expected=generation;accessOptions.open(()->active(expected),this::render);}
