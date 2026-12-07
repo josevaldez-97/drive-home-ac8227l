@@ -36,7 +36,7 @@ Leer README, STATUS, ROADMAP, CHANGELOG y la ficha técnica en docs/. Consultar 
 ## Contratos que deben conservarse
 
 - Paquete `com.ac8227l.drivehome`, certificado de actualización, datos y preferencias.
-- Seis diseños A–F, identidad visual C30, GPS funcional B/E, iconos originales, favoritos y cajones paginados.
+- Catorce diseños A–N, identidad visual C30, GPS, iconos originales, favoritos y cajones paginados.
 - La base3.x usa vistas Android nativas; los assets WebView de1.x son históricos. No suponer una WebView activa sin revisar código.
 - Radio FM, Música y Bluetooth abren aplicaciones originales mediante componentes verificados. No inventar metadatos ni reintroducir reproductores decorativos.
 - Jancar, Land93/AppLand46 y todos los servicios críticos permanecen intactos.
@@ -51,7 +51,7 @@ No conceder accesos especiales automáticamente. La existencia de un proceso o s
 
 1. Leer antecedentes y definir un problema concreto y criterio de aceptación.
 2. Crear una rama y modificar el código existente de manera acotada.
-3. Probar compatibilidad API27, navegación, A–F, GPS y persistencia según el alcance.
+3. Probar compatibilidad API27, navegación, A–N, GPS y persistencia según el alcance.
 4. Distinguir prueba local, observación física y confirmación del usuario.
 5. Documentar resultados y límites; actualizar STATUS y CHANGELOG.
 6. Registrar mediante commits descriptivos y conservar recuperación.

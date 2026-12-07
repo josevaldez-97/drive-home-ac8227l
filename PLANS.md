@@ -3,6 +3,11 @@
 Fecha de inicio: 07/12/2026. Base `5f541d6`, rama
 `experimental/consolidacion-funcional-20261206`. No migrar a Kotlin/Compose.
 
+Estado del primer incremento: puntos1–3 implementados y verificados localmente;
+punto4 iniciado con estado IMedia separado y menú nativo reutilizable. Suite
+final273 aprobada, lint0 errores/106 advertencias. Comprobación física pendiente.
+Ver `NEXT_TASK.md` para continuar la extracción de MediaPanel sin rehacer lo hecho.
+
 1. Recuperar checkpoint, leer continuidad y auditoría, verificar entorno local y
    ejecutar toda la suite existente. Conservar las 73 pruebas multimedia como
    regresión; su repetición dentro de la suite no implica rehacer sus correcciones.

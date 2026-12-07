@@ -1,0 +1,80 @@
+{
+    "date":  "2026-12-07",
+    "branch":  "experimental/consolidacion-funcional-20261206",
+    "baselineCommit":  "5f541d61c85bb45c547cb2dd5873a533028f5c18",
+    "sourceCommit":  "5439cd5b5627f35338df50ae1ba06a25d3f5f882",
+    "auditBranch":  "docs/auditoria-integral-20261206",
+    "auditCommit":  "5dcc66deae79b1770945bde2158771a71bd94091",
+    "referenceCommit":  "e88da5330fdcb9c831ff6e53c35cba0e9c953698",
+    "referenceLicense":  "Unlicense; no ISystem/ICar code imported",
+    "baselineTests":  261,
+    "baselineSuites":  30,
+    "tests":  273,
+    "suites":  33,
+    "failures":  0,
+    "errors":  0,
+    "skipped":  0,
+    "previousMultimediaTestsPreserved":  73,
+    "newTests":  12,
+    "lintErrors":  0,
+    "lintWarnings":  106,
+    "toolchain":  {
+                      "jdk":  "17.0.17",
+                      "gradle":  "8.4",
+                      "agp":  "8.1.4",
+                      "compileSdk":  34,
+                      "buildTools":  "34.0.0",
+                      "minSdk":  27,
+                      "targetSdk":  27,
+                      "offline":  true,
+                      "toolsInstalled":  false
+                  },
+    "originalFilesVerified":  71,
+    "manifestUnchanged":  true,
+    "signingConfigurationUnchanged":  true,
+    "versionCodeUnchanged":  23,
+    "dataFormatsUnchanged":  true,
+    "fourteenLayoutsPreserved":  true,
+    "gpsThresholdsUnchanged":  true,
+    "gpsCoordinatesStoredOrLogged":  false,
+    "physicalGpsCauseResolved":  false,
+    "imediaPhysicalMetadataValidated":  false,
+    "capturesOrigin":  "Native Robolectric API27 1024x600; not autoradio",
+    "captures":  [
+                     {
+                         "file":  "AJUSTES_diagnostic.png",
+                         "sha256":  "59e45288d9874b50ac418a4e922bddb6b02331ea4680944bf678450b40f181f8",
+                         "reviewed":  true
+                     },
+                     {
+                         "file":  "AJUSTES_gps.png",
+                         "sha256":  "2fe636f1c83278f0ba244a3d4f71d7342aa13a32628f5011289e763362013c63",
+                         "reviewed":  true
+                     },
+                     {
+                         "file":  "AJUSTES_media.png",
+                         "sha256":  "9ef150fbf9e5f0516d3e5753dbccb104f0c08bd3ffd311c2b3d2c722b45edbc3",
+                         "reviewed":  true
+                     },
+                     {
+                         "file":  "AJUSTES_system.png",
+                         "sha256":  "e0b35a2710f7119e9aee45cadc3dc762267244d2492baea58c0fb2f9aab941bc",
+                         "reviewed":  true
+                     },
+                     {
+                         "file":  "AJUSTES_vehicle.png",
+                         "sha256":  "7b7f37e198b1d2f27bede78a133fb2b9dba7616101cf92e7878e4169ee3f0cfb",
+                         "reviewed":  true
+                     }
+                 ],
+    "newInstallableApkGenerated":  false,
+    "desktopCode23Sha256Unchanged":  "0aba8a8becbd16ed633acb1a38789a0a2223956dbf1f6ce9c77136676d1146a4",
+    "automaticInstall":  false,
+    "mainModified":  false,
+    "oemOrFirmwareModified":  false,
+    "pending":  [
+                    "Physical GPS age/rejection/permission/provider/latency correlation",
+                    "Physical IMedia metadata and center control validation",
+                    "Further small MediaPanel state/presentation extraction"
+                ]
+}

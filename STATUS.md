@@ -1,3 +1,5 @@
+Checkpoint 07/12/2026: rama experimental/consolidacion-funcional-20261206; fuente 5439cd5b5627f35338df50ae1ba06a25d3f5f882. Suite completa: 273 pruebas aprobadas (base261), lint0 errores/106 advertencias. Estado recibido IMedia separado y portadas mayores acotadas; GPS con clasificacion compartida y contadores sin coordenadas; Ajustes nativos por categorias. AGENTS/PLANS/NEXT_TASK actualizados. No nueva APK ni instalacion; candidata limpia code23 intacta. Leer docs/v40/consolidacion-funcional-2026-12-07/CONTINUIDAD.md. GPS intermitente y metadatos reales pendientes de comprobacion fisica.
+
 ## Checkpoint de consolidación experimental — 2026-12-06
 
 Rama `experimental/consolidacion-funcional-20261206`, basada en `4b3d61d`.
