@@ -1,5 +1,34 @@
 # Instrucciones permanentes para agentes
 
+## Continuidad compartida — 2026-12-07
+
+Estas reglas son comunes para Codex, Copilot, Antigravity y ChatGPT. Leer primero
+`NEXT_TASK.md`, `PLANS.md`, `STATUS.md` y
+`docs/v40/consolidacion-funcional-2026-12-06/CONTINUIDAD.md`.
+Base de esta fase: `5f541d6`, rama `experimental/consolidacion-funcional-20261206`.
+La auditoría está en la rama `docs/auditoria-integral-20261206`, directorio
+`docs/auditoria-2026-12-06/`; es análisis del código23, anterior a las 73 pruebas
+multimedia del checkpoint. No volver a implementar correcciones ya presentes.
+
+Conservar las **14 carátulas A–N**, Java/Android Views, API27, firma histórica,
+preferencias, motores existentes y recursos privados. Antes de actualizar:
+comprobar rama, HEAD y cambios, hacer fetch y conservar cualquier trabajo ajeno.
+No hacer reset, clean ni sobrescribir archivos locales. No instalar herramientas
+antes de comprobar JDK17, Gradle8.4, SDK34/Build Tools34 y las cachés existentes.
+Los recursos originales excluidos y la clave son locales: nunca publicarlos.
+
+Continuar por incrementos verificables según `PLANS.md`. La autorización permite
+modificaciones reversibles, pruebas, compilación y publicación experimental;
+no exige confirmar cada decisión ordinaria. No modificar main ni servicios OEM.
+Al terminar cada incremento, actualizar `NEXT_TASK.md` con commit de fuente,
+pruebas efectivamente ejecutadas, bloqueos y siguiente acción concreta. Separar
+evidencia física del usuario, pruebas locales y supuestos. No afirmar que un
+callback simulado demuestra recepción real del servicio.
+
+El usuario informó la desinstalación de Drive Home el 05/12: no tratar la entrega
+code23 como actualización obligatoria. La copia limpia preparada en Escritorio
+permanece intacta; no generar ni instalar otra APK por rutina.
+
 ## Antes de trabajar
 
 Leer README, STATUS, ROADMAP, CHANGELOG y la ficha técnica en docs/. Consultar el mapa OEM y los informes existentes antes de repetir investigaciones. Proyecto exclusivo AC8227L/8227L_demo, independiente de XQ4.
