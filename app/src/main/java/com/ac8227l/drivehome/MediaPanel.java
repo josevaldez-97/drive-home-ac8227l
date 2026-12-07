@@ -6,20 +6,36 @@ import android.media.session.MediaController;
 import android.widget.*;
 import android.view.View;
 import java.util.*;
-/** Optional panel shared by all six HOME layouts, observing only while visible. */
+/** Coordinator panel shared by HOME (G-N) and the optional media dialog (A-N). */
 final class MediaPanel {
  private final Activity activity;private final OemIntegration integration;final OemMediaObserver media;
  private final MediaCoordinator coordinator;
  private final JancarImediaProvider jancar;private final MusicVolume volume;
  private final MediaAccessOptions accessOptions;
- private AlertDialog dialog,selector;private LinearLayout body;private boolean resumed,homeVisible;private Runnable homeChanged;
+ private AlertDialog dialog,selector,centerDialog;private LinearLayout body;private boolean resumed,homeVisible,homeMediaActive;private Runnable homeChanged;
  MediaPanel(Activity a,OemIntegration i){activity=a;integration=i;media=new OemMediaObserver(a,this::changed);jancar=new JancarImediaProvider(a,this::changed);coordinator=new MediaCoordinator(media,jancar);accessOptions=new MediaAccessOptions(a,media);volume=new MusicVolume(a);}
  private void changed(){render();if(homeVisible&&homeChanged!=null)homeChanged.run();}
- private void sync(){if(resumed&&(homeVisible||dialog!=null))coordinator.start();else coordinator.stop();}
- void setHomeVisible(boolean visible,Runnable update){homeVisible=visible;homeChanged=visible?update:null;sync();}
+ private void sync(){if(resumed&&(homeVisible||homeMediaActive||dialog!=null))coordinator.start();else coordinator.stop();}
+ void setMediaHomeActive(boolean active){homeMediaActive=active;sync();}
+ void setHomeVisible(boolean visible,Runnable update){homeVisible=visible;homeChanged=visible?update:null;if(visible)homeMediaActive=true;sync();}
  MediaState state(){return coordinator.mediaState();}
+ void center(MediaState expected){
+  if(!resumed||expected==null||!state().sameRoute(expected)){Toast.makeText(activity,"Acción no disponible; revisar diagnóstico",Toast.LENGTH_SHORT).show();return;}
+  long action=MediaActions.centerAction(expected.playback);
+  if(action!=0){if(!send(action,expected))Toast.makeText(activity,"Acción no disponible; revisar diagnóstico",Toast.LENGTH_SHORT).show();changed();return;}
+  List<String> labels=new ArrayList<>();List<Long> actions=new ArrayList<>();
+  if(canSend(PlaybackState.ACTION_PLAY,expected)){labels.add("Reproducir");actions.add(PlaybackState.ACTION_PLAY);}
+  if(canSend(PlaybackState.ACTION_PAUSE,expected)){labels.add("Pausar");actions.add(PlaybackState.ACTION_PAUSE);}
+  if(actions.isEmpty()){Toast.makeText(activity,"Acción no disponible; revisar diagnóstico",Toast.LENGTH_SHORT).show();return;}
+  if(centerDialog!=null)centerDialog.dismiss();
+  centerDialog=new AlertDialog.Builder(activity).setTitle("Estado de reproducción no disponible")
+   .setItems(labels.toArray(new String[0]),(d,which)->{
+    if(resumed&&state().sameRoute(expected)){if(!send(actions.get(which),expected))Toast.makeText(activity,"Acción no disponible; revisar diagnóstico",Toast.LENGTH_SHORT).show();changed();}
+   }).setNegativeButton("Cancelar",null).show();
+ }
  boolean send(long action,MediaState expected){return resumed&&expected!=null&&coordinator.commandState(action,expected);}
  String blockedReason(long action,MediaState state){if(!resumed)return "Consulta pausada";if(state!=null&&"Jancar IMedia".equals(state.provider))return jancar.blockedReason(action,state);if(state!=null&&!state.hasSource()&&jancar.enabled()&&coordinator.selected()!=MediaCoordinator.Kind.ANDROID)return state.connection;return media.blockedReason(action,state);}
+ String centerBlockedReason(MediaState state){if(!resumed)return "Consulta pausada";if(state==null)return "Sin sesión accesible";long action=MediaActions.centerAction(state.playback);if(action!=0)return blockedReason(action,state);String playReason=blockedReason(PlaybackState.ACTION_PLAY,state);String pauseReason=blockedReason(PlaybackState.ACTION_PAUSE,state);return playReason==null||pauseReason==null?null:playReason;}
  boolean canSend(long action,MediaState state){return blockedReason(action,state)==null;}
  String summary(MediaState state){return "Jancar IMedia".equals(state.provider)?state.hasSource()?state.source+" · IMedia experimental":state.connection:media.summary(state);}
  String diagnostic(){return "Coordinador multimedia: "+coordinator.selected()+"\nProveedor activo HOME: "+state().provider+"\n"+jancar.diagnostic();}
@@ -31,8 +47,8 @@ final class MediaPanel {
   dialog.setOnDismissListener(d->{accessOptions.close();if(selector!=null)selector.dismiss();selector=null;dialog=null;body=null;sync();});dialog.show();dialog.getButton(-2).setOnClickListener(v->choose());sync();render();
  }
  void resume(){resumed=true;sync();if(media.running())media.refresh();jancar.refresh();}
- void pause(){resumed=false;accessOptions.close();sync();if(selector!=null)selector.dismiss();render();}
- void close(){accessOptions.close();homeVisible=false;homeChanged=null;if(dialog!=null)dialog.dismiss();coordinator.stop();}
+ void pause(){if(centerDialog!=null){centerDialog.dismiss();centerDialog=null;}resumed=false;accessOptions.close();sync();if(selector!=null)selector.dismiss();render();}
+ void close(){if(centerDialog!=null){centerDialog.dismiss();centerDialog=null;}accessOptions.close();homeVisible=false;homeMediaActive=false;homeChanged=null;if(dialog!=null)dialog.dismiss();coordinator.stop();}
  private void choose(){if(!resumed||dialog==null)return;List<MediaController> candidates=media.candidates();String[] names=new String[candidates.size()+2];names[0]="Automática (IMedia / sesión Android inequívoca)";names[1]="IMedia Jancar (requiere activación manual)";for(int i=0;i<candidates.size();i++)names[i+2]=candidates.get(i).getPackageName()+" · sesión "+(i+1);
   final AlertDialog owner=dialog;selector=new AlertDialog.Builder(activity).setTitle("Fuente multimedia").setItems(names,(d,n)->{if(resumed&&dialog==owner){if(n<2){media.select(null);coordinator.select(n==0?MediaCoordinator.Kind.AUTO:MediaCoordinator.Kind.JANCAR_MEDIA);}else{media.select(candidates.get(n-2).getSessionToken());coordinator.select(MediaCoordinator.Kind.ANDROID);}changed();}}).show();
  }

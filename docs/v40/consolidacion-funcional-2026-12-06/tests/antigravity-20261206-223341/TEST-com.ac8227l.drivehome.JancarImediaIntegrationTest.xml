@@ -1,0 +1,26 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.ac8227l.drivehome.JancarImediaIntegrationTest" tests="20" skipped="0" failures="0" errors="0" timestamp="2026-12-07T01:33:35" hostname="DESKTOP-O19RUOU" time="4.783">
+  <properties/>
+  <testcase name="pauseAndReturnRebindRequeryAndRejectPreviousRoute" classname="com.ac8227l.drivehome.JancarImediaIntegrationTest" time="0.156"/>
+  <testcase name="manualCheckboxRequiresConfirmationAndCanBeDisabledWithoutAndroidNotificationAccess" classname="com.ac8227l.drivehome.JancarImediaIntegrationTest" time="1.957"/>
+  <testcase name="disablingWhileSourceQueryWaitsCancelsQueuedCommand" classname="com.ac8227l.drivehome.JancarImediaIntegrationTest" time="0.229"/>
+  <testcase name="musicFmAndA2dpDispatchAllFourVerifiedCommandsOnly" classname="com.ac8227l.drivehome.JancarImediaIntegrationTest" time="0.183"/>
+  <testcase name="freshSourceQueryRejectsOldUiWithoutSendingCommand" classname="com.ac8227l.drivehome.JancarImediaIntegrationTest" time="0.115"/>
+  <testcase name="defaultOffNeverBindsAndConsentPersistsWithoutSchemaChanges" classname="com.ac8227l.drivehome.JancarImediaIntegrationTest" time="0.185"/>
+  <testcase name="coordinatorPicksOemAndUsesAndroidForThirdPartyWithoutDualDispatch" classname="com.ac8227l.drivehome.JancarImediaIntegrationTest" time="0.172"/>
+  <testcase name="wrongDescriptorAndServerPermissionDenialNeverEnableControls" classname="com.ac8227l.drivehome.JancarImediaIntegrationTest" time="0.159"/>
+  <testcase name="titleArtistAndFmFrequencyAreOnlyPublishedDataAndUnitsStayUnknown" classname="com.ac8227l.drivehome.JancarImediaIntegrationTest" time="0.17"/>
+  <testcase name="timedOutCommandCannotResumeLaterOrAutomaticallyRepeat" classname="com.ac8227l.drivehome.JancarImediaIntegrationTest" time="0.159"/>
+  <testcase name="securityRejectionLeavesCurrentSignatureAndOtherProvidersAlone" classname="com.ac8227l.drivehome.JancarImediaIntegrationTest" time="0.142"/>
+  <testcase name="internalNavigationKeepsProviderRunning" classname="com.ac8227l.drivehome.JancarImediaIntegrationTest" time="0.164"/>
+  <testcase name="unknownAndVideoSourcesHaveNoInventedControlCapabilities" classname="com.ac8227l.drivehome.JancarImediaIntegrationTest" time="0.123"/>
+  <testcase name="declaredPermissionAndUnexportedServiceNeverBind" classname="com.ac8227l.drivehome.JancarImediaIntegrationTest" time="0.126"/>
+  <testcase name="synchronousHandshakeCallbacksAreRetained" classname="com.ac8227l.drivehome.JancarImediaIntegrationTest" time="0.142"/>
+  <testcase name="centerActionDoesNotInventPlayback" classname="com.ac8227l.drivehome.JancarImediaIntegrationTest" time="0.117"/>
+  <testcase name="nullBindingAndBindingRejectionAreNotMisreportedAsConnected" classname="com.ac8227l.drivehome.JancarImediaIntegrationTest" time="0.138"/>
+  <testcase name="handshakeQueriesActiveSourceBeforeAnyCommand" classname="com.ac8227l.drivehome.JancarImediaIntegrationTest" time="0.109"/>
+  <testcase name="deathClearsStateReleasesBindingAndReconnectsWithoutReplaying" classname="com.ac8227l.drivehome.JancarImediaIntegrationTest" time="0.114"/>
+  <testcase name="connectedServiceWithoutActiveSourceExplainsWhyControlsRemainOff" classname="com.ac8227l.drivehome.JancarImediaIntegrationTest" time="0.117"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

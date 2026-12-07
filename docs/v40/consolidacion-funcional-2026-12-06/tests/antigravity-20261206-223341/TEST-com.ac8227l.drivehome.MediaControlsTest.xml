@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.ac8227l.drivehome.MediaControlsTest" tests="12" skipped="0" failures="0" errors="0" timestamp="2026-12-07T01:33:00" hostname="DESKTOP-O19RUOU" time="16.627">
+  <properties/>
+  <testcase name="revokedAndroidPermissionDoesNotDispatch" classname="com.ac8227l.drivehome.MediaControlsTest" time="4.167"/>
+  <testcase name="staleUiCannotSendToAnotherActiveSource" classname="com.ac8227l.drivehome.MediaControlsTest" time="0.262"/>
+  <testcase name="genuineMetadataAndBoundedArtwork" classname="com.ac8227l.drivehome.MediaControlsTest" time="0.111"/>
+  <testcase name="thirdPartyDiscoveryIsOptInAndMetadataRemainsUnknown" classname="com.ac8227l.drivehome.MediaControlsTest" time="0.133"/>
+  <testcase name="ambiguousPlayingSessionsRequireSelection" classname="com.ac8227l.drivehome.MediaControlsTest" time="0.135"/>
+  <testcase name="unsupportedNullAndUnknownActionsNeverDispatch" classname="com.ac8227l.drivehome.MediaControlsTest" time="0.123"/>
+  <testcase name="experimentalDefaultsOffAndDoesNotDispatch" classname="com.ac8227l.drivehome.MediaControlsTest" time="0.085"/>
+  <testcase name="fourSupportedCommandsReachExactlySelectedController" classname="com.ac8227l.drivehome.MediaControlsTest" time="0.127"/>
+  <testcase name="panelAvailableAcrossSixThemesAndStopsWhenPaused" classname="com.ac8227l.drivehome.MediaControlsTest" time="11.141"/>
+  <testcase name="disablePersistsAndStopsCommandsAcrossRecreation" classname="com.ac8227l.drivehome.MediaControlsTest" time="0.141"/>
+  <testcase name="revokedAccessRemovedAndDestroyedSessionAreNeutral" classname="com.ac8227l.drivehome.MediaControlsTest" time="0.105"/>
+  <testcase name="exportOmitsMediaAndPrivateIdentifiers" classname="com.ac8227l.drivehome.MediaControlsTest" time="0.092"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[Dec 06, 2026 10:33:06 PM com.almworks.sqlite4java.Internal log
+WARNING: [sqlite] SQLite: cannot set library path, library already loaded
+]]></system-err>
+</testsuite>

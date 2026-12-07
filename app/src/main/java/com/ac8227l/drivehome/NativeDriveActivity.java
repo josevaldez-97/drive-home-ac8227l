@@ -40,7 +40,7 @@ public class NativeDriveActivity extends Activity {
  private final List<TextView> clocks=new ArrayList<>(),dates=new ArrayList<>(),gpsNumbers=new ArrayList<>(),gpsLabels=new ArrayList<>();
  private PagedAppDrawer drawer;private AppDrawerAdapter drawerAdapter;
  private String gpsStatus="GPS detenido",speed="—";private boolean gpsEnabled=false,resumed=false,ready=false,fixtureMode=false;
- String gpsDiagnostic(){return gpsStatus;}
+ String gpsDiagnostic(){return gpsStatus+(gps==null?"":" · "+gps.diagnostic());}
  private final Handler ui=new Handler(Looper.getMainLooper());private long transitionUntil=0,createdAt,firstDrawMs;
  private final HashMap<String,Bitmap> art=new HashMap<>();private LinearLayout dots;private TextView adminGps;
  private int navigationEpoch=0,touchEpoch=0;private boolean blockedGesture;private String lastResult="Sin aperturas";
@@ -112,7 +112,7 @@ public class NativeDriveActivity extends Activity {
  }
  private void render(){if(screen==1)showApps();else if(screen==2)drawSettings();else home();}
  void home(){
-  begin(0);art.keySet().removeIf(k->!k.startsWith(letter()+"_")&&!k.equals("c30_panorama")&&!k.equals(config.wallpaper()));
+  begin(0);mediaPanel.setMediaHomeActive(theme>=6);art.keySet().removeIf(k->!k.startsWith(letter()+"_")&&!k.equals("c30_panorama")&&!k.equals(config.wallpaper()));
   if(theme>=7)homeModular();else if(theme==0)homeA();else if(theme==1)homeB();else if(theme==2)homeC();else if(theme==6)homeG();else homeCar();
   if(theme<7&&config.layoutSettings(theme).has("classicWidgets")){org.json.JSONArray saved=config.layoutSettings(theme).optJSONArray("classicWidgets");List<String> ids=new ArrayList<>();if(saved!=null)for(int i=0;i<saved.length();i++)ids.add(saved.optString(i));classicWidgets=new ClassicWidgets(this,ids,section->vehiclePanel.open(section));place(root,classicWidgets,theme==6?738:112,theme==6?66:260,theme==6?262:888,theme==6?220:84);classicWidgets.update(vehicles.snapshot());}
   if((theme==1||theme==2)&&config.layoutSettings(theme).has("apps"))button("Aplicaciones","home-apps",834,7,128,48,this::showApps);
@@ -210,7 +210,7 @@ public class NativeDriveActivity extends Activity {
   gProgress=place(root,new ProgressBar(this,null,android.R.attr.progressBarStyleHorizontal),280,286,405,8);gProgress.setMax(1000);gProgress.setTag("g-progress");
   gProgressText=text("",13,280,303,405,24);gProgressText.setTag("g-progress-time");
   gPrevious=button("","g-previous",280,359,112,78,()->sendG(android.media.session.PlaybackState.ACTION_SKIP_TO_PREVIOUS));
-  gPlay=button("","g-play",404,350,157,96,()->sendG(gSnapshot.playback==3?2:4));
+  gPlay=button("","g-play",404,350,157,96,()->mediaPanel.center(gSnapshot));
   gNext=button("","g-next",573,359,112,78,()->sendG(android.media.session.PlaybackState.ACTION_SKIP_TO_NEXT));
   gState=text("",13,42,386,216,48);gState.setTag("g-state");
   gps(738,66,262,220);
@@ -227,9 +227,9 @@ public class NativeDriveActivity extends Activity {
   boolean title=session&&state.title!=null&&!state.title.trim().isEmpty();gTitle.setText(state.hasSource()?state.displayTitle():"Elige una fuente");
   gSource.setText(session&&state.source!=null?(state.oemType>=0?state.source:mediaSourceName(state.source)):"");gSource.setVisibility(session?View.VISIBLE:View.INVISIBLE);
   boolean artist=session&&state.artist!=null&&!state.artist.trim().isEmpty();gArtist.setText(artist?state.artist:"");gArtist.setVisibility(artist?View.VISIBLE:View.INVISIBLE);gArtwork.setImageBitmap(session?state.artwork:null);
-  gState.setText(state.hasSource()?(state.playback==3?"Reproduciendo":state.playback==2?"Pausado":"Fuente seleccionada"):"Configurar multimedia");gState.setOnClickListener(v->mediaPanel.open());
+  gState.setText(state.hasSource()?(state.playback==3?"Reproduciendo":state.playback==2?"Pausado":state.playback==1?"Detenido":"Estado desconocido"):"Configurar multimedia");gState.setOnClickListener(v->mediaPanel.open());
   boolean progress=session&&state.duration>0&&state.position>=0;gProgress.setVisibility(progress?View.VISIBLE:View.INVISIBLE);gProgress.setProgress(progress?(int)Math.min(1000,Math.max(0,state.position/(double)state.duration*1000)):0);gProgressText.setVisibility(progress?View.VISIBLE:View.INVISIBLE);gProgressText.setText(progress?formatMediaTime(state.position)+" / "+formatMediaTime(state.duration):"");
-  long toggle=state.playback==3?2:4;gPlay.setEnabled(mediaPanel.canSend(toggle,state));gPrevious.setEnabled(mediaPanel.canSend(16,state));gNext.setEnabled(mediaPanel.canSend(32,state));glyph(gPrevious,2,"Anterior");glyph(gNext,3,"Siguiente");glyph(gPlay,toggle==2?1:0,toggle==2?"Pausar":"Reproducir");for(TextView control:new TextView[]{gPlay,gPrevious,gNext})control.setAlpha(control.isEnabled()?1f:.35f);
+  gPrevious.setEnabled(mediaPanel.canSend(16,state));gNext.setEnabled(mediaPanel.canSend(32,state));glyph(gPrevious,2,"Anterior");glyph(gNext,3,"Siguiente");gPrevious.setAlpha(gPrevious.isEnabled()?1f:.35f);gNext.setAlpha(gNext.isEnabled()?1f:.35f);MediaControlStyle.bindCenterControl(gPlay,mediaPanel,state,Math.round(34*unit()),true,.35f);
  }
  private String mediaSourceName(String source){for(AppRepository.Entry entry:inventory)if(entry.pkg.equals(source))return entry.label;return AppRepository.displayLabel(source,source);}
  private static String formatMediaTime(long millis){long seconds=millis/1000;return String.format(Locale.ROOT,"%d:%02d",seconds/60,seconds%60);}

@@ -1,3 +1,11 @@
+## Checkpoint de consolidación experimental — 2026-12-06
+
+Rama `experimental/consolidacion-funcional-20261206`, basada en `4b3d61d`.
+Compilación Java completada; cinco suites multimedia: **73 pruebas aprobadas,
+0 fallos/errores/omitidas**. No se generó ni instaló APK; validación física
+pendiente. Ver [checkpoint, límites y XML](docs/v40/consolidacion-funcional-2026-12-06/CONTINUIDAD.md).
+Se conserva íntegro el historial documental que sigue.
+
 Checkpoint 2026-12-05: experimental/drivehome-v40-vehicle-gps-review, code23, fuente 47606c9ca6cf1719389bb0e31be8fbaf1af422e4. Mi vehículo con tarjetas/gráficos reales y reutilización de vistas entre muestras; GPS auditado y conservado, sin defecto verificable de interferencia ni confirmación física. 256 pruebas aprobadas, lint 0/106. Firma histórica y recursos intactos. NO-ACTUALIZAR hasta confirmar identidad/versión/APK instalado. Leer docs/v40/MI_VEHICULO_Y_AUDITORIA_GPS.md y vehicle-gps/VERIFICACION.json. No modificar main/OEM, no instalar automáticamente.
 
 Checkpoint 2026-12-05: rama experimental/drivehome-v40-physical-polish; fuente 2c87a5f3b9044381ae05ce065c892a758f922d01; code22; 245 pruebas aprobadas, lint 0 errores/106 advertencias. Iconos unicos, ajustes A-N y dialogos; IMedia conservado. NO-ACTUALIZAR hasta confirmar version/identidad/procedencia instalada real. V3.6 historica pendiente por separado. Leer docs/v40/CORRECCIONES_FISICAS_V22.md y physical-polish/VERIFICACION.json. No reconstruir, no modificar main/firma/OEM ni instalar automaticamente.

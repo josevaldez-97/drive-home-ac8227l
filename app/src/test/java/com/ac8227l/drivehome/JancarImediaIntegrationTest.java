@@ -28,14 +28,14 @@ public class JancarImediaIntegrationTest {
   @Override public void unbindService(ServiceConnection connection){assertNotNull(connection);unbinds++;}
  }
  static class Endpoint extends Binder {
-  final List<Integer> calls=new CopyOnWriteArrayList<>();volatile IBinder callback;IBinder.DeathRecipient death;volatile int type=0,playback=2,reject=-1;boolean mainCall;CountDownLatch entered,release;
+  final List<Integer> calls=new CopyOnWriteArrayList<>();volatile IBinder callback;IBinder.DeathRecipient death;volatile int type=0,playback=2,reject=-1;boolean handshakeEvents;boolean mainCall;CountDownLatch entered,release;
   Endpoint(){attachInterface(null,JancarContract.MEDIA);}
   @Override public void linkToDeath(IBinder.DeathRecipient recipient,int flags){death=recipient;}
   @Override public boolean unlinkToDeath(IBinder.DeathRecipient recipient,int flags){death=null;return true;}
   @Override protected boolean onTransact(int code,Parcel data,Parcel reply,int flags){
    mainCall|=Looper.myLooper()==Looper.getMainLooper();data.enforceInterface(JancarContract.MEDIA);assertEquals(0,flags);calls.add(code);
    if(code==5||code==6){IBinder cb=data.readStrongBinder();if(code==5)callback=cb;}assertEquals(0,data.dataAvail());
-   if(code==reject){reply.writeException(new SecurityException("fixture denied"));return true;}
+   if(handshakeEvents&&(code==5||code==22)){try{event(1,type,"Inicio real "+code,"Artista");event(2,type,null,null);}catch(Exception e){throw new AssertionError(e);}} if(code==reject){reply.writeException(new SecurityException("fixture denied"));return true;}
    if(code==7&&entered!=null){entered.countDown();try{if(!release.await(3,TimeUnit.SECONDS))throw new AssertionError("fixture timeout");}catch(InterruptedException e){throw new AssertionError(e);}}
    if(code==15)playback=3;if(code==16)playback=2;reply.writeNoException();if(code==7)reply.writeInt(type);
    return true;
@@ -46,6 +46,24 @@ public class JancarImediaIntegrationTest {
  @After public void cleanup(){if(endpoint.release!=null)endpoint.release.countDown();provider.stop();drain();OemSessionAccessService.connected=false;}
  private void drain(){for(int i=0;i<3;i++){provider.awaitIdle();shadowOf(Looper.getMainLooper()).idle();}}
  private void connect(){assertTrue(provider.setEnabled(true));provider.start();assertEquals(1,host.binds);assertEquals(component,host.intent.getComponent());assertNull(host.intent.getExtras());host.connection.onServiceConnected(component,endpoint);drain();assertTrue(provider.mediaState().hasSource());}
+ @Test public void internalNavigationKeepsProviderRunning(){
+  org.robolectric.android.controller.ActivityController<Activity> ctl=Robolectric.buildActivity(Activity.class).setup().visible();
+  Activity activity=ctl.get();MediaPanel panel=new MediaPanel(activity,new OemIntegration(activity));
+  try {panel.resume();panel.setHomeVisible(true,()->{});panel.setHomeVisible(false,null);
+   assertFalse(panel.diagnostic().contains("detenido mientras"));
+   panel.pause();assertTrue(panel.diagnostic().contains("detenido mientras"));
+  } finally {panel.close();ctl.pause().stop().destroy();}
+ }
+ @Test public void synchronousHandshakeCallbacksAreRetained() {
+  endpoint.handshakeEvents=true;endpoint.playback=3;connect();drain();
+  assertEquals("Inicio real 22",provider.mediaState().title);
+  assertEquals(3,provider.mediaState().playback);
+ }
+ @Test public void centerActionDoesNotInventPlayback(){
+  assertEquals(0,MediaActions.centerAction(PlaybackState.STATE_NONE));
+  assertEquals(2,MediaActions.centerAction(PlaybackState.STATE_PLAYING));
+  assertEquals(4,MediaActions.centerAction(PlaybackState.STATE_PAUSED));
+ }
  @Test public void defaultOffNeverBindsAndConsentPersistsWithoutSchemaChanges(){provider.start();assertEquals(0,host.binds);assertFalse(provider.mediaState().hasSource());assertTrue(provider.setEnabled(true));assertEquals(1,host.binds);assertTrue(new JancarImediaProvider(host,()->{}).enabled());assertTrue(provider.setEnabled(false));assertFalse(provider.mediaState().hasSource());assertEquals(1,host.unbinds);}
  @Test public void handshakeQueriesActiveSourceBeforeAnyCommand(){provider.setEnabled(true);provider.start();assertFalse(provider.commandState(4,provider.mediaState()));host.connection.onServiceConnected(component,endpoint);drain();assertEquals(Arrays.asList(5,7,22),endpoint.calls);assertEquals("Jancar IMedia",provider.mediaState().provider);assertNull(provider.mediaState().token);assertFalse(endpoint.mainCall);}
  @Test public void musicFmAndA2dpDispatchAllFourVerifiedCommandsOnly()throws Exception{

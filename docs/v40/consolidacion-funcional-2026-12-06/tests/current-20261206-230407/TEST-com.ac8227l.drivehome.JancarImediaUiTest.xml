@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.ac8227l.drivehome.JancarImediaUiTest" tests="3" skipped="0" failures="0" errors="0" timestamp="2026-12-07T02:00:07" hostname="DESKTOP-O19RUOU" time="56.971">
+  <properties/>
+  <testcase name="unknownPlaybackCenterControlOffersExplicitChoicesAcrossGHLAndHandlesFailure" classname="com.ac8227l.drivehome.JancarImediaUiTest" time="42.64"/>
+  <testcase name="internalNavigationAndThemeSwitchingKeepSingleConnectionWhenMediaVisibleAndReleaseOnClassic" classname="com.ac8227l.drivehome.JancarImediaUiTest" time="5.992"/>
+  <testcase name="realProviderUpdatesGAndHControlsOpensMusicAndUsesPublicVolume" classname="com.ac8227l.drivehome.JancarImediaUiTest" time="8.338"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>
