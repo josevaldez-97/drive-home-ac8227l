@@ -17,6 +17,7 @@ final class JancarImediaProvider implements MediaProvider {
  private final Handler main=new Handler(Looper.getMainLooper());
  private volatile boolean running,optIn;private volatile Object route;private volatile int type=-1,generation;
  private boolean bound,online,pending;private int retry;private ServiceConnection connection;private JancarBinderTransport transport;
+ private final JancarMediaReception reception=new JancarMediaReception();
  private MediaState state=MediaState.empty("IMedia desactivado; activación manual en Multimedia");
  private String status="IMedia desactivado",lastCommand="Sin órdenes IMedia enviadas";
  private final Runnable reconnect=()->{if(running&&optIn)connect();};
@@ -64,7 +65,7 @@ final class JancarImediaProvider implements MediaProvider {
   catch(RuntimeException e){fail("BIND_"+e.getClass().getSimpleName(),false);}
  }
  private void release(){
-  generation++;online=false;pending=false;route=null;type=-1;main.removeCallbacks(timeout);main.removeCallbacks(poll);main.removeCallbacks(reconnect);
+  generation++;online=false;pending=false;route=null;type=-1;reception.clear();main.removeCallbacks(timeout);main.removeCallbacks(poll);main.removeCallbacks(reconnect);
   JancarBinderTransport old=transport;transport=null;if(old!=null)old.close();ServiceConnection oldConnection=connection;connection=null;
   if(bound){bound=false;try{context.unbindService(oldConnection);}catch(RuntimeException ignored){}}
  }
@@ -76,13 +77,13 @@ final class JancarImediaProvider implements MediaProvider {
  }
  private static boolean controllable(int active){return active==0||active==1||active==7||active==20;}
  private void source(int active){
-  if(type==active&&route!=null)return;type=active;route=active==-1?null:new Object();
+  if(type==active&&route!=null)return;reception.clear();type=active;route=active==-1?null:new Object();
   state=snapshot(null,null,null,PlaybackState.STATE_NONE);status=active==-1?"IMedia conectado; sin fuente publicada":"IMedia conectado; fuente consultada";changed.run();
  }
  private MediaState snapshot(String title,String artist,android.graphics.Bitmap art,int playback){return new MediaState("Jancar IMedia",JancarContract.source(type),title,artist,type==-1?"IMedia conectado; sin fuente activa publicada":"IMedia conectado; progreso sin unidades confirmadas",art,controllable(type)?ACTIONS:0,-1,-1,playback,null,route,type);}
  private void accept(JancarContract.Event event){
   if(event.code!=1&&event.code!=2)return;if(type!=event.type)source(event.type);if(type==-1)return;
-  MediaState before=state;state=event.code==1?snapshot(event.title,event.artist,event.cover,before.playback):snapshot(before.title,before.artist,before.artwork,JancarContract.playback(event.state));changed.run();
+  reception.accept(event);state=snapshot(reception.title,reception.artist,reception.artwork,reception.playback());changed.run();
  }
  public MediaState mediaState(){return state;}
  public boolean command(long action,MediaSession.Token token){return false;}
@@ -98,6 +99,6 @@ final class JancarImediaProvider implements MediaProvider {
   boolean queued=transport.send(code,active,()->running&&optIn&&enabled()&&target==route&&active==type,result->{pending=false;main.removeCallbacks(timeout);lastCommand=result;schedulePoll();changed.run();});
   if(!queued){pending=false;main.removeCallbacks(timeout);lastCommand="Orden no encolada";schedulePoll();}changed.run();return queued;
  }
- String diagnostic(){return "Proveedor IMedia experimental: "+enabled()+"\nEnlace Android: "+bound+" · contrato aceptado: "+online+"\nEstado IMedia: "+status+"\nTipo activo: "+type+" · operación pendiente: "+pending+"\n"+lastCommand+"\nNo se usan ISystem, ICar, ACC ni cámara. No se modifican servicios OEM.";}
+ String diagnostic(){return "Proveedor IMedia experimental: "+enabled()+"\nEnlace Android: "+bound+" · contrato aceptado: "+online+"\nEstado IMedia: "+status+"\nTipo activo: "+type+" · operación pendiente: "+pending+"\n"+lastCommand+"\n"+reception.diagnostic()+"\nNo se usan ISystem, ICar, ACC ni cámara. No se modifican servicios OEM.";}
  void awaitIdle(){try{IPC.submit(()->{}).get(5,TimeUnit.SECONDS);}catch(Exception e){throw new AssertionError(e);}}
 }

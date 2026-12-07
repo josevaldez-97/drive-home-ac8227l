@@ -59,6 +59,9 @@ public class JancarImediaIntegrationTest {
   assertEquals("Inicio real 22",provider.mediaState().title);
   assertEquals(3,provider.mediaState().playback);
  }
+ @Test public void extendedArtworkMetadataAndPlaybackReachProviderAndSurvivePolling()throws Exception{
+  connect();Parcel data=Parcel.obtain(),reply=Parcel.obtain();try{data.writeInterfaceToken(JancarContract.CALLBACK);data.writeInt(0);data.writeString("USB recibido");data.writeString("Artista recibido");data.writeInt(800);data.writeInt(600);data.writeByteArray(new byte[800*600*2]);data.writeInt(1);data.writeInt(4);data.writeInt(0);assertTrue(endpoint.callback.transact(1,data,reply,0));}finally{data.recycle();reply.recycle();}drain();endpoint.playback=3;endpoint.event(2,0,null,null);drain();assertEquals("USB recibido",provider.mediaState().title);assertEquals("Artista recibido",provider.mediaState().artist);assertEquals(512,provider.mediaState().artwork.getWidth());assertEquals(3,provider.mediaState().playback);Object route=provider.mediaState().route;provider.refresh();drain();assertSame(route,provider.mediaState().route);assertEquals("USB recibido",provider.mediaState().title);assertTrue(provider.diagnostic().contains("Título publicado: true"));assertFalse(provider.diagnostic().contains("USB recibido"));endpoint.type=7;provider.refresh();drain();assertNull(provider.mediaState().title);assertNull(provider.mediaState().artwork);
+ }
  @Test public void centerActionDoesNotInventPlayback(){
   assertEquals(0,MediaActions.centerAction(PlaybackState.STATE_NONE));
   assertEquals(2,MediaActions.centerAction(PlaybackState.STATE_PLAYING));

@@ -20,11 +20,13 @@ final class JancarContract {
   if(code<1||code>4||p.dataSize()>MAX_PARCEL)throw new IllegalArgumentException("Callback size/code");p.enforceInterface(CALLBACK);
   int type=integer(p),state=-1,position=-1,duration=-1,index=0,total=0;String title=null,artist=null;Bitmap cover=null;boolean favorite=false;
   if(code==1){title=string(p);artist=string(p);int w=integer(p),h=integer(p);
-   if(w<0||h<0||w>512||h>512||(long)w*h>MAX_PIXELS)throw new IllegalArgumentException("Cover dimensions");
+   // The reference service can send RGB565 artwork wider than 512 within the
+   // existing Binder byte budget. Retain at most 512px in the presentation state.
+   if(w<0||h<0||w>1024||h>1024)throw new IllegalArgumentException("Cover dimensions");
    if(p.dataAvail()<4)throw new IllegalArgumentException("Truncated cover");byte[] pixels=p.createByteArray();
    index=integer(p);total=integer(p);int fav=integer(p);if(index<0||total<0||fav<0||fav>1)throw new IllegalArgumentException("Metadata values");favorite=fav==1;
    if(p.dataAvail()!=0)throw new IllegalArgumentException("Trailing callback data");
-   if(pixels!=null&&pixels.length>0){long count=(long)w*h;if(count==0||pixels.length>MAX_BYTES||(pixels.length!=count*4&&pixels.length!=count*2))throw new IllegalArgumentException("Cover buffer");cover=Bitmap.createBitmap(w,h,pixels.length==count*4?Bitmap.Config.ARGB_8888:Bitmap.Config.RGB_565);cover.copyPixelsFromBuffer(ByteBuffer.wrap(pixels));}
+   if(pixels!=null&&pixels.length>0){long count=(long)w*h;if(count==0||pixels.length>MAX_BYTES||(pixels.length!=count*4&&pixels.length!=count*2))throw new IllegalArgumentException("Cover buffer");cover=Bitmap.createBitmap(w,h,pixels.length==count*4?Bitmap.Config.ARGB_8888:Bitmap.Config.RGB_565);cover.copyPixelsFromBuffer(ByteBuffer.wrap(pixels));if(w>512||h>512){float scale=512f/Math.max(w,h);Bitmap small=Bitmap.createScaledBitmap(cover,Math.max(1,Math.round(w*scale)),Math.max(1,Math.round(h*scale)),true);if(small!=cover)cover.recycle();cover=small;}}
   }else if(code==2){state=integer(p);position=integer(p);duration=integer(p);if(position<0||duration<0)throw new IllegalArgumentException("Negative progress");}
   else if(code==3){integer(p);} // Media zone identifiers are retained only as protocol data.
   if(p.dataAvail()!=0)throw new IllegalArgumentException("Trailing callback data");
