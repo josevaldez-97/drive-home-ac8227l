@@ -32,21 +32,9 @@ final class GpsSpeed implements GpsWorker.Sink {
     private final BroadcastReceiver providers = new BroadcastReceiver() {
         @Override public void onReceive(Context c, Intent i) { if (resumed && requested) start(); }
     };
-    private long receivedSamples, acceptedSamples, lastAgeMs=-1;
-    private String lastRejection="Sin muestras";
-    String diagnostic(){return "Muestras recibidas="+receivedSamples+" · aceptadas="+acceptedSamples+" · antigüedad/latencia="+lastAgeMs+" ms · motivo="+lastRejection;}
-    private void recordSample(Location location){
-        receivedSamples++;
-        lastAgeMs=(SystemClock.elapsedRealtimeNanos()-location.getElapsedRealtimeNanos())/1000000L;
-        if(!location.hasSpeed())lastRejection="Sin velocidad directa";
-        else if(location.isFromMockProvider())lastRejection="Proveedor simulado";
-        else if(lastAgeMs<0||lastAgeMs>5000)lastRejection="Antigüedad";
-        else if(!location.hasAccuracy()||!Float.isFinite(location.getAccuracy())||location.getAccuracy()<0||location.getAccuracy()>50)lastRejection="Exactitud de posición";
-        else if(location.hasSpeedAccuracy()&&(!Float.isFinite(location.getSpeedAccuracyMetersPerSecond())||location.getSpeedAccuracyMetersPerSecond()<0||location.getSpeedAccuracyMetersPerSecond()>5))lastRejection="Exactitud de velocidad";
-        else if(System.currentTimeMillis()-location.getTime() < -1000||System.currentTimeMillis()-location.getTime()>60000)lastRejection="Fecha de muestra";
-        else if(!Float.isFinite(location.getSpeed())||location.getSpeed()<0)lastRejection="Velocidad inválida";
-        else {lastRejection="Aceptada";acceptedSamples++;}
-    }
+    private final GpsReceptionStats stats=new GpsReceptionStats();
+    String diagnostic(){return "Solicitado="+requested+" · visible/propietario="+resumed+" · inicio="+starting+" · escuchando="+listening+" · proveedor="+providerEnabled+"\n"+stats.diagnostic()+"\n"+worker.diagnostic();}
+    private void recordSample(Location location,boolean eligible){long age=(SystemClock.elapsedRealtimeNanos()-location.getElapsedRealtimeNanos())/1000000L;stats.record(eligible,age,GpsQuality.classify(location.getSpeed(),location.hasSpeed(),location.isFromMockProvider(),age,System.currentTimeMillis()-location.getTime(),location.hasAccuracy(),location.getAccuracy(),location.hasSpeedAccuracy(),location.hasSpeedAccuracy()?location.getSpeedAccuracyMetersPerSecond():0));}
     private Location last;private boolean notifiedStale;
     private String failure = "Sin señal GPS";
     private java.util.function.Consumer<Location> sample;private Runnable segmentLost;
@@ -132,7 +120,7 @@ final class GpsSpeed implements GpsWorker.Sink {
             state.put("status", status); output.update(state.toString());
         } catch (Exception ignored) { }
     }
-    @Override public void onLocationChanged(Location location) { if (closed || !requested || !resumed || !listening || !providerEnabled || !hasPermission()) return;recordSample(location);notifiedStale=false;last = new Location(location);if(sample!=null)sample.accept(new Location(location));publish(); }
+    @Override public void onLocationChanged(Location location) { boolean eligible=!closed&&requested&&resumed&&listening&&providerEnabled&&hasPermission();recordSample(location,eligible);if(!eligible)return;notifiedStale=false;last = new Location(location);if(sample!=null)sample.accept(new Location(location));publish(); }
     @Override public void onProviderDisabled(String provider) { if(!LocationManager.GPS_PROVIDER.equals(provider))return;if(segmentLost!=null)segmentLost.run();providerEnabled=false;last = null; failure = "GPS desactivado"; publish(); }
     @Override public void onProviderEnabled(String provider) { if(!LocationManager.GPS_PROVIDER.equals(provider))return;providerEnabled=true;last = null; failure = "Sin señal GPS"; publish(); }
     @Override public void onStatusChanged(String provider, int status, Bundle extras) { }

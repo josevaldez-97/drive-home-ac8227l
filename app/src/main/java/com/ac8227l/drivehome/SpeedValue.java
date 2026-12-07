@@ -5,8 +5,7 @@ final class SpeedValue {
     private SpeedValue() { }
     static Integer qualified(float speed, boolean hasSpeed, boolean mock, long monotonicAge,
             long wallAge, boolean hasAccuracy, float accuracy, boolean hasSpeedAccuracy, float speedAccuracy) {
-        if (wallAge < -1000 || wallAge > 60000 || !hasAccuracy || !Float.isFinite(accuracy) || accuracy < 0 || accuracy > 50 ||
-                (hasSpeedAccuracy && (!Float.isFinite(speedAccuracy) || speedAccuracy < 0 || speedAccuracy > 5))) return null;
+        if (GpsQuality.classify(speed,hasSpeed,mock,monotonicAge,wallAge,hasAccuracy,accuracy,hasSpeedAccuracy,speedAccuracy)!=GpsQuality.Reason.ACCEPTED) return null;
         return kmh(speed, hasSpeed, mock, monotonicAge);
     }
     static Integer kmh(float metresPerSecond, boolean hasSpeed, boolean mock, long ageMillis) {

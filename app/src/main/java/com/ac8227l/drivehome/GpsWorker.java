@@ -13,6 +13,8 @@ final class GpsWorker {
  interface Source {boolean enabled();void register(LocationListener listener);void remove(LocationListener listener);}
  private static final ExecutorService THREAD=Executors.newSingleThreadExecutor(r->{Thread t=new Thread(r,"DriveHome-GPS");t.setDaemon(true);return t;});
  private final Source source;private final WeakReference<Sink> sink;private final Handler main=new Handler(Looper.getMainLooper());
+ private volatile long registrations,removals,lastDeliveryMs,maxDeliveryMs;private final java.util.concurrent.atomic.AtomicLong queuedCallbacks=new java.util.concurrent.atomic.AtomicLong(),staleCallbacks=new java.util.concurrent.atomic.AtomicLong();
+ String diagnostic(){return "Suscripciones confirmadas="+registrations+" · retiradas confirmadas="+removals+" · callbacks pendientes="+queuedCallbacks.get()+" · tardíos descartados="+staleCallbacks.get()+" · entrega al hilo principal="+lastDeliveryMs+" ms · máxima="+maxDeliveryMs+" ms";}
  private volatile int generation;private volatile boolean active;private LocationListener installed;
  GpsWorker(Source source,Sink sink){this.source=source;this.sink=new WeakReference<>(sink);}
  static Source androidSource(Context context){return new AndroidSource(context.getApplicationContext());}
@@ -27,15 +29,15 @@ final class GpsWorker {
  void start(){final int ticket=++generation;active=true;THREAD.execute(()->{
   if(!current(ticket))return;removeInstalled();
   try{boolean enabled=source.enabled();if(!current(ticket))return;if(!enabled){dispatch(ticket,s->s.started(false,false));return;}
-   installed=new Relay(this,ticket);source.register(installed);
+   installed=new Relay(this,ticket);source.register(installed);registrations++;
    if(!current(ticket)){removeInstalled();return;}dispatch(ticket,s->s.started(true,false));
   }catch(RuntimeException e){removeInstalled();DiagnosticEvents.record(DiagnosticEvents.Code.GPS_ACCESS);boolean denied=e instanceof SecurityException;dispatch(ticket,s->s.started(false,denied));}
  });}
  void stop(){active=false;generation++;THREAD.execute(this::removeInstalled);}
  void close(){stop();sink.clear();}
  private boolean current(int ticket){return active&&ticket==generation;}
- private void dispatch(int ticket,Consumer<Sink> event){main.post(()->{Sink owner=sink.get();if(owner!=null&&current(ticket))event.accept(owner);});}
- private void removeInstalled(){LocationListener old=installed;installed=null;if(old!=null)try{source.remove(old);}catch(RuntimeException e){DiagnosticEvents.record(DiagnosticEvents.Code.GPS_ACCESS);}}
+ private void dispatch(int ticket,Consumer<Sink> event){long queued=SystemClock.elapsedRealtime();queuedCallbacks.incrementAndGet();main.post(()->{queuedCallbacks.decrementAndGet();lastDeliveryMs=Math.max(0,SystemClock.elapsedRealtime()-queued);maxDeliveryMs=Math.max(maxDeliveryMs,lastDeliveryMs);Sink owner=sink.get();if(owner!=null&&current(ticket))event.accept(owner);else staleCallbacks.incrementAndGet();});}
+ private void removeInstalled(){LocationListener old=installed;installed=null;if(old!=null)try{source.remove(old);removals++;}catch(RuntimeException e){DiagnosticEvents.record(DiagnosticEvents.Code.GPS_ACCESS);}}
  private static final class Relay implements LocationListener {
   private final WeakReference<GpsWorker> worker;private final int ticket;
   Relay(GpsWorker w,int ticket){worker=new WeakReference<>(w);this.ticket=ticket;}
