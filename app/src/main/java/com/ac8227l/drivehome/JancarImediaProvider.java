@@ -25,12 +25,18 @@ final class JancarImediaProvider implements MediaProvider {
  private final Runnable timeout=()->fail("TIMEOUT: IMedia no respondió; resultado desconocido, sin reenvío automático",false);
  private final Runnable preferenceChanged=()->{if(running){boolean enabled=enabled();if(optIn!=enabled){optIn=enabled;release();if(optIn)connect();else publishEmpty("IMedia desactivado por el usuario");}}};
  private final SharedPreferences.OnSharedPreferenceChangeListener preferences=(p,key)->{if(PREFERENCE.equals(key)){main.removeCallbacks(preferenceChanged);main.post(preferenceChanged);}};
+ // Single shared media engine (one per process; caratulas subscribe as listeners).
+ private final SharedMediaEngine engine=new SharedMediaEngine();
+ SharedMediaEngine engine(){return engine;}
+ private void refreshEngine(){
+  if(!running||!optIn||!online)engine.onTransportFailure();else engine.onReconnected(type);
+ }
 
  JancarImediaProvider(Context context,Runnable changed){this.context=context.getApplicationContext();this.changed=changed;prefs=this.context.getSharedPreferences("oem_integration_v32",0);optIn=enabled();}
  boolean enabled(){return prefs.getBoolean(PREFERENCE,false);}
  boolean setEnabled(boolean enabled){if(!prefs.edit().putBoolean(PREFERENCE,enabled).commit())return false;preferenceChanged.run();return true;}
- public void start(){if(running)return;running=true;optIn=enabled();prefs.registerOnSharedPreferenceChangeListener(preferences);if(optIn)connect();else publishEmpty("IMedia desactivado; activación manual en Multimedia");}
- public void stop(){running=false;prefs.unregisterOnSharedPreferenceChangeListener(preferences);main.removeCallbacksAndMessages(null);release();publishEmpty("IMedia detenido mientras Drive Home no está visible");}
+ public void start(){if(running)return;running=true;optIn=enabled();prefs.registerOnSharedPreferenceChangeListener(preferences);if(optIn)connect();else publishEmpty("IMedia desactivado; activación manual en Multimedia");refreshEngine();}
+ public void stop(){running=false;prefs.unregisterOnSharedPreferenceChangeListener(preferences);main.removeCallbacksAndMessages(null);release();publishEmpty("IMedia detenido mientras Drive Home no está visible");refreshEngine();}
  private void publishEmpty(String reason){status=reason;state=MediaState.empty(reason);changed.run();}
  private boolean valid(int epoch){return running&&optIn&&epoch==generation;}
  private void connect(){
@@ -48,7 +54,7 @@ final class JancarImediaProvider implements MediaProvider {
      if(!valid(epoch)||connection!=this)return;if(!expected.equals(name)||endpoint==null){fail("BIND_WRONG_ENDPOINT_OR_NULL",false);return;}
      status="Validando descriptor, registro y consulta inicial IMedia";pending=true;main.removeCallbacks(timeout);main.postDelayed(timeout,4000);
      transport=new JancarBinderTransport(endpoint,new JancarBinderTransport.Listener(){
-      public void status(boolean connected){if(!valid(epoch))return;online=connected;if(!connected)fail("IMEDIA_DISCONNECTED",true);}
+      public void status(boolean connected){if(!valid(epoch))return;online=connected;refreshEngine();if(!connected)fail("IMEDIA_DISCONNECTED",true);}
       public void failure(String reason){if(valid(epoch))fail(reason,reason.startsWith("BINDER_DIED"));}
       public void activeType(int active){if(valid(epoch))source(active);}
       public void queryComplete(){if(valid(epoch)){pending=false;retry=0;main.removeCallbacks(timeout);schedulePoll();changed.run();}}
@@ -68,6 +74,7 @@ final class JancarImediaProvider implements MediaProvider {
   generation++;online=false;pending=false;route=null;type=-1;reception.clear();main.removeCallbacks(timeout);main.removeCallbacks(poll);main.removeCallbacks(reconnect);
   JancarBinderTransport old=transport;transport=null;if(old!=null)old.close();ServiceConnection oldConnection=connection;connection=null;
   if(bound){bound=false;try{context.unbindService(oldConnection);}catch(RuntimeException ignored){}}
+  refreshEngine();
  }
  private void fail(String reason,boolean retryAllowed){release();publishEmpty(reason);if(retryAllowed&&running&&optIn){long[] delays={1000,2000,5000,10000,30000};main.postDelayed(reconnect,delays[Math.min(retry++,delays.length-1)]);}}
  private void schedulePoll(){main.removeCallbacks(poll);if(running&&optIn&&online)main.postDelayed(poll,5000);}
@@ -79,26 +86,37 @@ final class JancarImediaProvider implements MediaProvider {
  private void source(int active){
   if(type==active&&route!=null)return;reception.clear();type=active;route=active==-1?null:new Object();
   state=snapshot(null,null,null,PlaybackState.STATE_NONE);status=active==-1?"IMedia conectado; sin fuente publicada":"IMedia conectado; fuente consultada";changed.run();
+  engine.onReconnected(type);
  }
  private MediaState snapshot(String title,String artist,android.graphics.Bitmap art,int playback){return new MediaState("Jancar IMedia",JancarContract.source(type),title,artist,type==-1?"IMedia conectado; sin fuente activa publicada":"IMedia conectado; progreso sin unidades confirmadas",art,controllable(type)?ACTIONS:0,-1,-1,playback,null,route,type);}
  private void accept(JancarContract.Event event){
   if(event.code!=1&&event.code!=2)return;if(type!=event.type)source(event.type);if(type==-1)return;
   reception.accept(event);state=snapshot(reception.title,reception.artist,reception.artwork,reception.playback());changed.run();
+  // Real Jancar callbacks feed the shared engine: caratulas update automatically.
+  engine.onEvent(event.code,type,JancarContract.playback(event.state),event.code==2?event.position:-1,event.code==2?event.duration:-1,
+   event.code==1?event.title:null,event.code==1?event.artist:null,event.code==1?event.index:-1,event.code==1?event.total:-1);
  }
  public MediaState mediaState(){return state;}
  public boolean command(long action,MediaSession.Token token){return false;}
  String blockedReason(long action,MediaState expected){
   if(!running)return "IMedia pausado";if(!optIn||!enabled())return "IMedia desactivado";if(!online||transport==null)return status;
   if(pending)return "Consulta u orden IMedia en curso";if(route==null)return "IMedia conectado; sin fuente activa publicada";if(expected==null||!state.sameRoute(expected))return "Fuente IMedia cambiada";
-  if(!expected.supports(action)||!controllable(type))return "Acción no verificada para esta fuente IMedia";return null;
+  if(!expected.supports(action))return "Acción no verificada para esta fuente IMedia";if(!controllable(type))return "Acción no verificada para esta fuente IMedia";return null;
  }
  @Override public boolean commandState(long action,MediaState expected){
   String reason=blockedReason(action,expected);if(reason!=null){lastCommand="Orden rechazada: "+reason;return false;}
-  int code=action==PlaybackState.ACTION_PLAY?15:action==PlaybackState.ACTION_PAUSE?16:action==PlaybackState.ACTION_SKIP_TO_PREVIOUS?18:action==PlaybackState.ACTION_SKIP_TO_NEXT?19:-1;
+  // Launcher behavior: FM(1)/A2DP(7) and unknown playback state use the single toggle 17;
+  // music sources with published state keep the precise 15/16 pair. Skips stay 18/19.
+  int code;
+  if(action==PlaybackState.ACTION_SKIP_TO_PREVIOUS)code=18;
+  else if(action==PlaybackState.ACTION_SKIP_TO_NEXT)code=19;
+  else if(type==1||type==7||!stateKnown())code=17;
+  else code=reception.playback()==PlaybackState.STATE_PLAYING?16:15;
   if(code<0)return false;final Object target=route;final int active=type;pending=true;main.removeCallbacks(poll);main.postDelayed(timeout,4000);
   boolean queued=transport.send(code,active,()->running&&optIn&&enabled()&&target==route&&active==type,result->{pending=false;main.removeCallbacks(timeout);lastCommand=result;schedulePoll();changed.run();});
   if(!queued){pending=false;main.removeCallbacks(timeout);lastCommand="Orden no encolada";schedulePoll();}changed.run();return queued;
  }
+ private boolean stateKnown(){return reception.playback()==PlaybackState.STATE_PLAYING||reception.playback()==PlaybackState.STATE_PAUSED;}
  String diagnostic(){return "Proveedor IMedia experimental: "+enabled()+"\nEnlace Android: "+bound+" · contrato aceptado: "+online+"\nEstado IMedia: "+status+"\nTipo activo: "+type+" · operación pendiente: "+pending+"\n"+lastCommand+"\n"+reception.diagnostic()+"\nNo se usan ISystem, ICar, ACC ni cámara. No se modifican servicios OEM.";}
  void awaitIdle(){try{IPC.submit(()->{}).get(5,TimeUnit.SECONDS);}catch(Exception e){throw new AssertionError(e);}}
 }
