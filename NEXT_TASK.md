@@ -58,3 +58,17 @@ Validacion code25: 281 pruebas aprobadas, lint 0 errores/101 advertencias. Firma
 
 Extended code27 (644965e40b7b4acd44430cbdb2daa449ee532349). 282 pruebas, lint sin errores y 101 advertencias. Firma historica, API27 y 52 recursos originales comprobados. SHA256 85ebb93e3d41e7f6055372a533ddc37a2817eef98af684bdbe72563c33b407bf.
 Pendientes: modernizacion A–N, widgets, favoritos por caratula y mantenimiento. Validacion fisica pendiente.
+## Incremento posterior a code27 · en curso
+
+Base aprobada: e7b1437, rama experimental/drivehome-visual-personalization.
+El editor de accesos marca favoritos independientes por carátula, conservados en
+el respaldo de personalización; el selector reutiliza filas y admite actividades.
+El catálogo de widgets comparte su entrada entre HOME y personalización, y permite
+ordenar explícitamente. El dock usa un layout adaptado de Dash Car Launcher; ver
+THIRD_PARTY_NOTICES.md. Las 14 capturas locales se generan mediante PhysicalPolishTest.
+
+Pendiente para cerrar este encargo: modernización integral de A–N y reutilización
+funcional adicional de Dash Car Launcher y DashFlow; verificar navegación, favoritos,
+orden y sustitución de widgets en todas las carátulas y producir una candidata con
+código de versión nuevo. No distribuir como candidata la compilación de desarrollo
+que conserva versionCode 27. La APK code27 anterior es el respaldo.
