@@ -21,6 +21,11 @@ final class MediaPanel {
  MediaState state(){return coordinator.mediaState();}
  void center(MediaState expected){
   if(!resumed||expected==null||!state().sameRoute(expected)){Toast.makeText(activity,"Acción no disponible; revisar diagnóstico",Toast.LENGTH_SHORT).show();return;}
+  if ("Jancar IMedia".equals(expected.provider)) {
+   if (!send(PlaybackState.ACTION_PLAY_PAUSE, expected)) Toast.makeText(activity,"Acción no disponible; revisar diagnóstico",Toast.LENGTH_SHORT).show();
+   changed();
+   return;
+  }
   long action=MediaActions.centerAction(expected.playback);
   if(action!=0){if(!send(action,expected))Toast.makeText(activity,"Acción no disponible; revisar diagnóstico",Toast.LENGTH_SHORT).show();changed();return;}
   List<String> labels=new ArrayList<>();List<Long> actions=new ArrayList<>();
@@ -35,7 +40,7 @@ final class MediaPanel {
  }
  boolean send(long action,MediaState expected){return resumed&&expected!=null&&coordinator.commandState(action,expected);}
  String blockedReason(long action,MediaState state){if(!resumed)return "Consulta pausada";if(state!=null&&"Jancar IMedia".equals(state.provider))return jancar.blockedReason(action,state);if(state!=null&&!state.hasSource()&&jancar.enabled()&&coordinator.selected()!=MediaCoordinator.Kind.ANDROID)return state.connection;return media.blockedReason(action,state);}
- String centerBlockedReason(MediaState state){if(!resumed)return "Consulta pausada";if(state==null)return "Sin sesión accesible";long action=MediaActions.centerAction(state.playback);if(action!=0)return blockedReason(action,state);String playReason=blockedReason(PlaybackState.ACTION_PLAY,state);String pauseReason=blockedReason(PlaybackState.ACTION_PAUSE,state);return playReason==null||pauseReason==null?null:playReason;}
+ String centerBlockedReason(MediaState state){if(!resumed)return "Consulta pausada";if(state==null)return "Sin sesión accesible";if ("Jancar IMedia".equals(state.provider)) return blockedReason(PlaybackState.ACTION_PLAY_PAUSE,state);long action=MediaActions.centerAction(state.playback);if(action!=0)return blockedReason(action,state);String playReason=blockedReason(PlaybackState.ACTION_PLAY,state);String pauseReason=blockedReason(PlaybackState.ACTION_PAUSE,state);return playReason==null||pauseReason==null?null:playReason;}
  boolean canSend(long action,MediaState state){return blockedReason(action,state)==null;}
  String summary(MediaState state){return "Jancar IMedia".equals(state.provider)?state.hasSource()?state.source+" · IMedia experimental":state.connection:media.summary(state);}
  String diagnostic(){return "Coordinador multimedia: "+coordinator.selected()+"\nProveedor activo HOME: "+state().provider+"\n"+jancar.diagnostic();}

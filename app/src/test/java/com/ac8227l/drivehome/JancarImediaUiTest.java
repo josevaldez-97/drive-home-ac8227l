@@ -32,16 +32,16 @@ public class JancarImediaUiTest {
   org.robolectric.android.controller.ActivityController<HostActivity> ctl=Robolectric.buildActivity(HostActivity.class).setup().visible();HostActivity activity=ctl.get();
   try{
    host.connection.onServiceConnected(component,endpoint);drain(consent);endpoint.event(1,0,"IMedia · fixture USB","Artista de prueba local");endpoint.event(2,0,null,null);drain(consent);
-   ViewGroup root=layout(activity);assertEquals("IMedia · fixture USB",((TextView)root.findViewWithTag("g-title")).getText().toString());assertTrue(root.findViewWithTag("g-play").isEnabled());root.findViewWithTag("g-play").performClick();drain(consent);assertTrue(endpoint.calls.contains(15));assertEquals("Reproducir",root.findViewWithTag("g-play").getContentDescription().toString());endpoint.event(2,0,null,null);drain(consent);assertEquals("Pausar",root.findViewWithTag("g-play").getContentDescription().toString());assertFalse(OemSessionAccessService.connected);capture(root,"G_IMEDIA_USB_FIXTURE_LOCAL.png");
+   ViewGroup root=layout(activity);assertEquals("IMedia · fixture USB",((TextView)root.findViewWithTag("g-title")).getText().toString());assertTrue(root.findViewWithTag("g-play").isEnabled());root.findViewWithTag("g-play").performClick();drain(consent);assertTrue(endpoint.calls.contains(17));endpoint.playback=3;assertEquals("Reproducir",root.findViewWithTag("g-play").getContentDescription().toString());endpoint.event(2,0,null,null);drain(consent);assertEquals("Pausar",root.findViewWithTag("g-play").getContentDescription().toString());assertFalse(OemSessionAccessService.connected);capture(root,"G_IMEDIA_USB_FIXTURE_LOCAL.png");
    ComponentName music=ComponentName.unflattenFromString(OemIntegration.defaultTarget("music"));ActivityInfo info=shadowOf(app.getPackageManager()).addActivityIfNotPresent(music);info.enabled=true;info.exported=true;info.applicationInfo.enabled=true;
    root.findViewWithTag("g-title").performClick();assertEquals(music,shadowOf(activity).getNextStartedActivity().getComponent());
    // Switching between media-capable layouts (G -> H) preserves the single IMedia connection without rebinding.
-   activity.applyTheme(7);drain(consent);assertEquals(1,host.binds);assertEquals(0,host.unbinds);root=layout(activity);assertEquals("IMedia · fixture USB",((TextView)root.findViewWithTag("universal-title")).getText().toString());assertTrue(root.findViewWithTag("universal-media:1").isEnabled());root.findViewWithTag("universal-media:1").performClick();drain(consent);assertEquals(1,java.util.Collections.frequency(endpoint.calls,15));assertEquals(1,java.util.Collections.frequency(endpoint.calls,16));endpoint.event(2,0,null,null);drain(consent);capture(root,"H_IMEDIA_USB_FIXTURE_LOCAL.png");
+   activity.applyTheme(7);drain(consent);assertEquals(1,host.binds);assertEquals(0,host.unbinds);root=layout(activity);assertEquals("IMedia · fixture USB",((TextView)root.findViewWithTag("universal-title")).getText().toString());assertTrue(root.findViewWithTag("universal-media:1").isEnabled());root.findViewWithTag("universal-media:1").performClick();drain(consent);assertEquals(2,java.util.Collections.frequency(endpoint.calls,17));endpoint.event(2,0,null,null);drain(consent);capture(root,"H_IMEDIA_USB_FIXTURE_LOCAL.png");
    Field field=NativeDriveActivity.class.getDeclaredField("mediaPanel");field.setAccessible(true);MediaPanel panel=(MediaPanel)field.get(activity);AudioManager audio=(AudioManager)activity.getSystemService(Context.AUDIO_SERVICE);audio.setStreamVolume(AudioManager.STREAM_MUSIC,3,0);panel.open();AlertDialog dialog=ShadowAlertDialog.getLatestAlertDialog();View mute=dialog.getWindow().getDecorView().findViewWithTag("media-volume:0");assertTrue(mute.isEnabled());mute.performClick();assertEquals(0,audio.getStreamVolume(AudioManager.STREAM_MUSIC));dialog.getWindow().getDecorView().findViewWithTag("media-volume:0").performClick();assertEquals(3,audio.getStreamVolume(AudioManager.STREAM_MUSIC));
    endpoint.type=7;endpoint.event(2,7,null,null);drain(consent);
    shadowOf((ActivityManager)activity.getSystemService(Context.ACTIVITY_SERVICE)).setIsLowRamDevice(false);panel.media.setOptIn(true);panel.media.setControlsEnabled(true);OemSessionAccessService.connected=true;
    android.media.session.MediaController youtube=new android.media.session.MediaSession(app,"fixture-youtube").getController();shadowOf(youtube).setPackageName("com.google.android.youtube");shadowOf(youtube).setPlaybackState(new android.media.session.PlaybackState.Builder().setState(2,0,0).setActions(4).build());shadowOf((android.media.session.MediaSessionManager)app.getSystemService(Context.MEDIA_SESSION_SERVICE)).addController(youtube);panel.media.refresh();
-   assertTrue(panel.selectSource("com.google.android.youtube"));assertTrue(panel.send(4,panel.state()));assertEquals(4,shadowOf(youtube.getTransportControls()).getLastPerformedAction());assertEquals(1,java.util.Collections.frequency(endpoint.calls,15));
+   assertTrue(panel.selectSource("com.google.android.youtube"));assertTrue(panel.send(4,panel.state()));assertEquals(4,shadowOf(youtube.getTransportControls()).getLastPerformedAction());assertEquals(0,java.util.Collections.frequency(endpoint.calls,15));
    assertFalse(panel.selectSource("com.jancar.music"));assertTrue(panel.diagnostic().contains("Coordinador multimedia: AUTO"));assertEquals(7,panel.state().oemType); // Music opens first; only its real source callback may change this to0.
   }finally{ctl.pause().stop().destroy();consent.awaitIdle();GpsWorker.awaitIdle();shadowOf(Looper.getMainLooper()).idle();appContext=null;OemSessionAccessService.connected=false;}
   assertEquals(1,host.binds);assertEquals(1,host.unbinds);assertTrue(OemSessionAccessService.observers.isEmpty());
@@ -76,26 +76,19 @@ public class JancarImediaUiTest {
    ViewGroup root=layout(activity);
    View gPlay=root.findViewWithTag("g-play");assertTrue(gPlay.isEnabled());
    assertEquals("Reproducir o pausar",gPlay.getContentDescription().toString());
-   gPlay.performClick();assertFalse(endpoint.calls.contains(15));
-   AlertDialog chooser=ShadowAlertDialog.getLatestAlertDialog();assertTrue(chooser.isShowing());
-   assertEquals(2,chooser.getListView().getCount());
-   chooser.getListView().performItemClick(null,1,1);drain(consent);
-   assertFalse(endpoint.calls.contains(15));assertTrue(endpoint.calls.contains(16));
+   gPlay.performClick();drain(consent);assertEquals(1,java.util.Collections.frequency(endpoint.calls,17));assertFalse(endpoint.calls.contains(15));assertFalse(endpoint.calls.contains(16));
    // Re-set to unknown state and test H (UniversalMediaTile) and L (CompactMediaTile).
    endpoint.playback=0;endpoint.event(2,0,null,null);drain(consent);
    activity.applyTheme(7);root=layout(activity);
    View hPlay=root.findViewWithTag("universal-media:1");assertTrue(hPlay.isEnabled());
    assertEquals("Reproducir o pausar",hPlay.getContentDescription().toString());
-   hPlay.performClick();assertFalse(endpoint.calls.contains(15));
-   ShadowAlertDialog.getLatestAlertDialog().getListView().performItemClick(null,0,0);drain(consent);
-   assertEquals(1,java.util.Collections.frequency(endpoint.calls,15));
+   hPlay.performClick();drain(consent);assertEquals(2,java.util.Collections.frequency(endpoint.calls,17));
    endpoint.playback=0;endpoint.event(2,0,null,null);drain(consent);
    activity.applyTheme(11);root=layout(activity);
    View lPlay=root.findViewWithTag("compact-media:1");assertTrue(lPlay.isEnabled());
    assertEquals("Reproducir o pausar",lPlay.getContentDescription().toString());
-   lPlay.performClick();
-   AlertDialog lDialog=ShadowAlertDialog.getLatestAlertDialog();assertTrue(lDialog.isShowing());
-   ctl.pause();assertFalse(lDialog.isShowing());ctl.resume();drain(consent);
+   lPlay.performClick();drain(consent);assertEquals(3,java.util.Collections.frequency(endpoint.calls,17));
+   ctl.pause();ctl.resume();drain(consent);
    // Stale/invalid route feedback shows toast without crashing.
    Field field=NativeDriveActivity.class.getDeclaredField("mediaPanel");field.setAccessible(true);MediaPanel panel=(MediaPanel)field.get(activity);
    panel.center(MediaState.empty("obsoleto"));

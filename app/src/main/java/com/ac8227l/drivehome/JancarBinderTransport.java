@@ -35,7 +35,7 @@ final class JancarBinderTransport {
  Future<Integer> activeForTest(){return worker.submit(()->{if(closed||!online)return -1;return call(7);});}
  /** Revalidate the active OEM source on the worker immediately before exactly one command. */
  boolean send(int code,int expectedType,BooleanSupplier valid,Consumer<String> result){
-  if(closed||!online||!(code==15||code==16||code==18||code==19))return false;
+  if(closed||!online||!(code==15||code==16||code==17||code==18||code==19))return false;
   try{worker.execute(()->{
    String answer="CANCELLED: fuente o consentimiento cambió";
    try{if(!closed&&online&&valid.getAsBoolean()){

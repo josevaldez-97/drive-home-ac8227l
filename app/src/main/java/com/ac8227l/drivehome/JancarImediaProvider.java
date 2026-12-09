@@ -22,7 +22,7 @@ final class JancarImediaProvider implements MediaProvider {
  private String status="IMedia desactivado",lastCommand="Sin órdenes IMedia enviadas";
  private final Runnable reconnect=()->{if(running&&optIn)connect();};
  private final Runnable poll=()->{if(running&&optIn&&online&&!pending)refresh();};
- private final Runnable timeout=()->fail("TIMEOUT: IMedia no respondió; resultado desconocido, sin reenvío automático",false);
+ private final Runnable timeout=()->fail("TIMEOUT: IMedia no respondió; resultado desconocido, sin reenvío automático",true);
  private final Runnable preferenceChanged=()->{if(running){boolean enabled=enabled();if(optIn!=enabled){optIn=enabled;release();if(optIn)connect();else publishEmpty("IMedia desactivado por el usuario");}}};
  private final SharedPreferences.OnSharedPreferenceChangeListener preferences=(p,key)->{if(PREFERENCE.equals(key)){main.removeCallbacks(preferenceChanged);main.post(preferenceChanged);}};
 
@@ -90,11 +90,11 @@ final class JancarImediaProvider implements MediaProvider {
  String blockedReason(long action,MediaState expected){
   if(!running)return "IMedia pausado";if(!optIn||!enabled())return "IMedia desactivado";if(!online||transport==null)return status;
   if(pending)return "Consulta u orden IMedia en curso";if(route==null)return "IMedia conectado; sin fuente activa publicada";if(expected==null||!state.sameRoute(expected))return "Fuente IMedia cambiada";
-  if(!expected.supports(action)||!controllable(type))return "Acción no verificada para esta fuente IMedia";return null;
+  if((action!=PlaybackState.ACTION_PLAY_PAUSE&&!expected.supports(action))||!controllable(type))return "Acción no verificada para esta fuente IMedia";return null;
  }
  @Override public boolean commandState(long action,MediaState expected){
   String reason=blockedReason(action,expected);if(reason!=null){lastCommand="Orden rechazada: "+reason;return false;}
-  int code=action==PlaybackState.ACTION_PLAY?15:action==PlaybackState.ACTION_PAUSE?16:action==PlaybackState.ACTION_SKIP_TO_PREVIOUS?18:action==PlaybackState.ACTION_SKIP_TO_NEXT?19:-1;
+  int code=action==PlaybackState.ACTION_PLAY_PAUSE?17:action==PlaybackState.ACTION_PLAY?15:action==PlaybackState.ACTION_PAUSE?16:action==PlaybackState.ACTION_SKIP_TO_PREVIOUS?18:action==PlaybackState.ACTION_SKIP_TO_NEXT?19:-1;
   if(code<0)return false;final Object target=route;final int active=type;pending=true;main.removeCallbacks(poll);main.postDelayed(timeout,4000);
   boolean queued=transport.send(code,active,()->running&&optIn&&enabled()&&target==route&&active==type,result->{pending=false;main.removeCallbacks(timeout);lastCommand=result;schedulePoll();changed.run();});
   if(!queued){pending=false;main.removeCallbacks(timeout);lastCommand="Orden no encolada";schedulePoll();}changed.run();return queued;
