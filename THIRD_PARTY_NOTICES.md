@@ -1,6 +1,8 @@
-# Referencias de este incremento
+# Código externo y licencias
 
-Laucher_8227L_JCAC10003, revisión e88da5330fdcb9c831ff6e53c35cba0e9c953698, The Unlicense. Referencia para la alternancia IMedia mediante operación 17. Se conserva el transporte existente de Drive Home.
+## Laucher_8227L_JCAC10003
+
+Repositorio https://github.com/web-gdl/Laucher_8227L_JCAC10003, revisión e88da5330fdcb9c831ff6e53c35cba0e9c953698, The Unlicense. Se adapta la recepción de MediaInfoCallback de JancarBridge.java (campos, respuesta Binder opcional y eventos de tipo y zona) en JancarContract.java y JancarBinderTransport.java, y los tipos, estados y unidades de MediaState.java en JancarContract.java y JancarMediaReception.java. Se adapta también el filtro isSystemSource de SessionProbe.java para el caso de una fuente de terceros, manteniendo el acceso a sesiones que autoriza Android. Se mantienen los límites de memoria, el trabajador IPC compartido, la validación de permisos y fuente de Drive Home y las vistas Android existentes. Licencia incluida en app/src/main/assets/licenses/Jancar-Unlicense.txt. El cambio de iconos usa los componentes de Drive Home y el mismo criterio de estado publicado que MediaWidget.render.
 
 ## Dash Car Launcher
 

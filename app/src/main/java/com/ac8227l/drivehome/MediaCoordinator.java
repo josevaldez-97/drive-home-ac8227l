@@ -10,13 +10,24 @@ final class MediaCoordinator implements MediaProvider {
  Kind selected(){return selected;}
  public void start(){if(running)return;running=true;faulted=false;try{android.start();}catch(RuntimeException e){faulted=true;DiagnosticEvents.record(DiagnosticEvents.Code.MEDIA_ACCESS);}if(jancar!=null)try{jancar.start();}catch(RuntimeException e){DiagnosticEvents.record(DiagnosticEvents.Code.MEDIA_ACCESS);}}
  public void stop(){running=false;try{android.stop();}catch(RuntimeException e){DiagnosticEvents.record(DiagnosticEvents.Code.MEDIA_ACCESS);}if(jancar!=null)try{jancar.stop();}catch(RuntimeException e){DiagnosticEvents.record(DiagnosticEvents.Code.MEDIA_ACCESS);}}
+ // Adapted from SessionProbe.isSystemSource. USB/FM OEM sessions are also excluded
+ // when IMedia explicitly reports a third-party source.
+ private static boolean oemSession(String pkg){
+  return pkg==null||pkg.equals("com.jancar.services")||pkg.equals("com.android.bluetooth")
+   ||pkg.startsWith("com.jancar.bt")||pkg.equals("com.jancar.music")
+   ||pkg.equals("com.jancar.radio")||pkg.equals("com.jancar.bluetooth");
+ }
  private MediaState androidState(){return faulted?MediaState.empty("Proveedor Android no disponible"):android.mediaState();}
  public MediaState mediaState(){
   if(!running||selected==Kind.OPEN_APP)return MediaState.empty("Abrir aplicación original");
   try{MediaState a=androidState(),j=jancar==null?MediaState.empty("IMedia no disponible"):jancar.mediaState();
    if(selected==Kind.ANDROID)return a;if(selected==Kind.JANCAR_MEDIA)return j;
    // OEM is authoritative for its own sources; type20 may be enriched by a real Android session.
-   if(j.hasSource()&&j.oemType!=20)return j;if(a.hasSource())return a;if(j.hasSource())return j;
+   if(j.hasSource()){
+    if(j.oemType!=JancarContract.TYPE_THIRD_PARTY||!a.hasSource()||oemSession(a.source))return j;
+    return a;
+   }
+   if(a.hasSource())return a;
    return jancar instanceof JancarImediaProvider&&((JancarImediaProvider)jancar).enabled()?j:a;
   }catch(RuntimeException e){return MediaState.empty("Proveedor no disponible");}
  }

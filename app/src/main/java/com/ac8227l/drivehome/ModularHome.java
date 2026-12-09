@@ -15,7 +15,7 @@ final class ModularHome {
  void clockChanged(){Date now=new Date();String time=new java.text.SimpleDateFormat("HH:mm",Locale.getDefault()).format(now),day=new java.text.SimpleDateFormat("EEE, d MMM yyyy",new Locale("es")).format(now);for(TextView clock:clocks)clock.setText(time);for(TextView date:dates)date.setText(day);}
  private void media(float x,float y,float w,float h){UniversalMediaTile tile=new UniversalMediaTile(activity,media,host::source,active,unit);tile.setBackground(panel());place(tile,x,y,w,h);mediaTiles.add(tile);}
  private void apps(float y){place(((NativeDriveActivity)activity).homeApps(),24,y,640,78);button("Mi vehículo","modular-vehicle",680,y,154,78,()->host.vehicle(0));button("Aplicaciones","modular-apps",844,y,156,78,host::apps);}
- private void build(){button("Multimedia","modular-media-panel",24,8,160,44,media::open);button("Herramientas","modular-tools",630,8,148,44,host::tools);button("Volumen","modular-volume",790,8,130,44,host::volume);button("⚙","admin",952,8,48,44,host::settings);
+ private void build(){button("Herramientas","modular-tools",24,8,148,44,host::tools);button("Volumen","modular-volume",790,8,130,44,host::volume);button("⚙","admin",952,8,48,44,host::settings);
   if(theme==7){boolean widgets=config.layoutSettings(theme).has("widgets")&&!config.layoutWidgets(theme).isEmpty();place(((NativeDriveActivity)activity).homeAppsGrid(),20,76,510,widgets?330:420);if(widgets){card("today",20,440,242,136);card("fuel",278,440,242,136);}media(542,76,462,500);}
 
   else if(theme==8&&config.layoutSettings(theme).has("widgets")&&config.layoutWidgets(theme).isEmpty()){clock(24,110,340,250,86);media(388,70,612,416);apps(510);}

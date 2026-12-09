@@ -16,11 +16,11 @@ final class JancarBinderTransport {
  private final Binder callback=new Binder(){
   @Override protected boolean onTransact(int code,Parcel data,Parcel reply,int flags){
    if(code==INTERFACE_TRANSACTION){if(reply!=null)reply.writeString(JancarContract.CALLBACK);return true;}
-   if(closed||code<1||code>4||flags!=0||reply==null||data.dataSize()>JancarContract.MAX_PARCEL)return false;
-   if(pendingCallbacks.incrementAndGet()>4){pendingCallbacks.decrementAndGet();fail("CALLBACK_OVERFLOW: cola de eventos llena");return false;}
+   if(closed||code<1||code>4||data.dataSize()>JancarContract.MAX_PARCEL)return false;
+   if(pendingCallbacks.incrementAndGet()>4){pendingCallbacks.decrementAndGet();if(reply!=null)reply.writeNoException();return true;}
    final int ticket=generation;Parcel copy=Parcel.obtain();copy.appendFrom(data,0,data.dataSize());copy.setDataPosition(0);
-   try{worker.execute(()->{try{if(closed||!online||ticket!=generation)return;JancarContract.Event event=JancarContract.parse(code,copy);main.post(()->{if(!closed&&online&&ticket==generation)listener.event(event);else if(event.cover!=null)event.cover.recycle();});}catch(RuntimeException e){fail("CALLBACK_INVALID: "+e.getClass().getSimpleName());}finally{copy.recycle();pendingCallbacks.decrementAndGet();}});}catch(RejectedExecutionException e){copy.recycle();pendingCallbacks.decrementAndGet();fail("IPC_QUEUE_FULL");return false;}
-   reply.writeNoException();return true;
+   try{worker.execute(()->{try{if(closed||!online||ticket!=generation)return;JancarContract.Event event=JancarContract.parse(code,copy);main.post(()->{if(!closed&&online&&ticket==generation)listener.event(event);else if(event.cover!=null)event.cover.recycle();});}catch(RuntimeException malformed){/* Ignore an isolated frame; periodic refresh can recover. */}finally{copy.recycle();pendingCallbacks.decrementAndGet();}});}catch(RejectedExecutionException e){copy.recycle();pendingCallbacks.decrementAndGet();fail("IPC_QUEUE_FULL");return false;}
+   if(reply!=null)reply.writeNoException();return true;
   }
  };
  JancarBinderTransport(IBinder endpoint,Listener listener){this(endpoint,listener,Executors.newSingleThreadExecutor(r->{Thread t=new Thread(r,"Jancar-media-test");t.setDaemon(true);return t;}),false,true);}
@@ -39,7 +39,7 @@ final class JancarBinderTransport {
   try{worker.execute(()->{
    String answer="CANCELLED: fuente o consentimiento cambió";
    try{if(!closed&&online&&valid.getAsBoolean()){
-    int actual=call(7);if(actual!=expectedType){answer="SOURCE_CHANGED: no se envió orden";postActive(actual);}
+    int actual=call(7);if(actual!=expectedType){answer="SOURCE_CHANGED: no se envió orden";postActive(actual);call(22);}
     else if(!closed&&online&&valid.getAsBoolean()){call(code);answer="OK: IMedia aceptó la orden; esperar estado publicado";call(22);}
    }}catch(RemoteException|RuntimeException e){answer="COMMAND_"+code+": "+e.getClass().getSimpleName()+"; resultado no confirmado";fail(answer);}
    final String finished=answer;main.post(()->{if(!closed)result.accept(finished);});

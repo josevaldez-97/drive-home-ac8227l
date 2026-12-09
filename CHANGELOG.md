@@ -1,3 +1,11 @@
+## Drive Home Extended code29 · 09/12/2026
+
+- IMedia se intenta enlazar al abrir Drive Home con la configuración predeterminada. La desactivación explícita se conserva en la preferencia existente.
+- Los eventos IMedia actualizan el estado y los metadatos. Los cambios de zona o del tipo mostrado adelantan la consulta de la fuente activa. Se conserva la validación de la fuente antes de cada orden y la recuperación sin reenvío.
+- El icono central sigue el estado publicado. FM añade MHz cuando recibe el título con el formato comprobado en RadioService/IVIRadio. La música A2DP tiene una entrada distinta de la pantalla Bluetooth de conexión y llamadas.
+- Se retiraron los botones superiores Multimedia y + Añadir. El panel se abre desde Ajustes funcionales → Multimedia o con pulsación larga en el widget. La edición de apps y widgets está en Personalización.
+- Validación en la autoradio pendiente. La advertencia de instalación limpia para instalaciones históricas incompatibles sigue vigente.
+
 ## Extended · 09/12/2026
 
 Code26 añade un centro de control ordenable por carátula, efectos táctiles nativos en H–N, distancia diaria opcional con las muestras del GPS compartido y tres montos rápidos de combustible. El tanque usa 40 L como capacidad configurable inicial.

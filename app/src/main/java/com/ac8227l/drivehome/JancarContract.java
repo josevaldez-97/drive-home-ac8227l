@@ -4,11 +4,12 @@ import android.media.session.PlaybackState;
 import android.os.*;
 import java.nio.ByteBuffer;
 
-/** Independently implemented from the verified Proxy/Stub wire contract of the local APK.
- * Position/duration units are NOT established by that contract and remain raw integers.
- */
+/** Media callback payload adapted from web-gdl JancarBridge.MediaInfoCallback (The Unlicense). */
 final class JancarContract {
  static final String MEDIA="com.jancar.services.media.IMedia",CALLBACK="com.jancar.services.media.IMediaInfoCallback";
+ // IVIMedia.Type and IVIMedia.MediaState from upstream MediaState.java.
+ static final int TYPE_NONE=-1,TYPE_MUSIC=0,TYPE_RADIO=1,TYPE_VIDEO=2,TYPE_A2DP=7,TYPE_THIRD_PARTY=20;
+ static final int STATE_STOPPED=1,STATE_PAUSED=2,STATE_PLAYING=3;
  static final int MAX_PIXELS=512*512,MAX_BYTES=MAX_PIXELS*4,MAX_PARCEL=MAX_BYTES+32768;
  static final class Event {
   final int code,type,state,position,duration,index,total;final String title,artist;final Bitmap cover;final boolean favorite;
@@ -22,17 +23,17 @@ final class JancarContract {
   if(code==1){title=string(p);artist=string(p);int w=integer(p),h=integer(p);
    // The reference service can send RGB565 artwork wider than 512 within the
    // existing Binder byte budget. Retain at most 512px in the presentation state.
-   if(w<0||h<0||w>1024||h>1024)throw new IllegalArgumentException("Cover dimensions");
+
    if(p.dataAvail()<4)throw new IllegalArgumentException("Truncated cover");byte[] pixels=p.createByteArray();
-   index=integer(p);total=integer(p);int fav=integer(p);if(index<0||total<0||fav<0||fav>1)throw new IllegalArgumentException("Metadata values");favorite=fav==1;
+   index=integer(p);total=integer(p);int fav=integer(p);favorite=fav!=0;
    if(p.dataAvail()!=0)throw new IllegalArgumentException("Trailing callback data");
-   if(pixels!=null&&pixels.length>0){long count=(long)w*h;if(count==0||pixels.length>MAX_BYTES||(pixels.length!=count*4&&pixels.length!=count*2))throw new IllegalArgumentException("Cover buffer");cover=Bitmap.createBitmap(w,h,pixels.length==count*4?Bitmap.Config.ARGB_8888:Bitmap.Config.RGB_565);cover.copyPixelsFromBuffer(ByteBuffer.wrap(pixels));if(w>512||h>512){float scale=512f/Math.max(w,h);Bitmap small=Bitmap.createScaledBitmap(cover,Math.max(1,Math.round(w*scale)),Math.max(1,Math.round(h*scale)),true);if(small!=cover)cover.recycle();cover=small;}}
-  }else if(code==2){state=integer(p);position=integer(p);duration=integer(p);if(position<0||duration<0)throw new IllegalArgumentException("Negative progress");}
-  else if(code==3){integer(p);} // Media zone identifiers are retained only as protocol data.
+   if(pixels!=null&&pixels.length>0){long count=(long)w*h;if(w<=0||h<=0||w>1024||h>1024||pixels.length>MAX_BYTES||(pixels.length!=count*4&&pixels.length!=count*2))throw new IllegalArgumentException("Cover buffer");cover=Bitmap.createBitmap(w,h,pixels.length==count*4?Bitmap.Config.ARGB_8888:Bitmap.Config.RGB_565);cover.copyPixelsFromBuffer(ByteBuffer.wrap(pixels));if(w>512||h>512){float scale=512f/Math.max(w,h);Bitmap small=Bitmap.createScaledBitmap(cover,Math.max(1,Math.round(w*scale)),Math.max(1,Math.round(h*scale)),true);if(small!=cover)cover.recycle();cover=small;}}
+  }else if(code==2){state=integer(p);position=integer(p);duration=integer(p);}
+  else if(code==3){state=integer(p);} // Media zone identifiers are retained only as protocol data.
   if(p.dataAvail()!=0)throw new IllegalArgumentException("Trailing callback data");
   return new Event(code,type,state,position,duration,index,total,title,artist,cover,favorite);
  }
- static String source(int type){switch(type){case -1:return null;case 0:return "Jancar · Música";case 1:return "Jancar · Radio FM";case 2:return "Jancar · Vídeo";case 7:return "Jancar · Bluetooth A2DP";case 20:return "Jancar · aplicación no identificada";default:return "Jancar · tipo "+type;}}
- static int playback(int raw){switch(raw){case 1:return PlaybackState.STATE_STOPPED;case 2:return PlaybackState.STATE_PAUSED;case 3:return PlaybackState.STATE_PLAYING;default:return PlaybackState.STATE_NONE;}}
+ static String source(int type){switch(type){case TYPE_NONE:return null;case TYPE_MUSIC:return "Jancar · Música";case TYPE_RADIO:return "Jancar · Radio FM";case TYPE_VIDEO:return "Jancar · Vídeo";case TYPE_A2DP:return "Jancar · Bluetooth A2DP";case TYPE_THIRD_PARTY:return "Jancar · aplicación no identificada";default:return "Jancar · tipo "+type;}}
+ static int playback(int raw){switch(raw){case STATE_STOPPED:return PlaybackState.STATE_STOPPED;case STATE_PAUSED:return PlaybackState.STATE_PAUSED;case STATE_PLAYING:return PlaybackState.STATE_PLAYING;default:return PlaybackState.STATE_NONE;}}
  static void writeRequest(Parcel data,int code,IBinder callback){data.writeInterfaceToken(MEDIA);switch(code){case 5:case 6:if(callback==null)throw new IllegalArgumentException("Missing callback");data.writeStrongBinder(callback);break;case 7:case 15:case 16:case 17:case 18:case 19:case 22:break;default:throw new IllegalArgumentException("Unverified operation");}}
 }

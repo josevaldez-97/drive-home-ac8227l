@@ -7,7 +7,7 @@ import android.os.*;
 import java.util.*;
 import java.util.concurrent.*;
 
-/** Opt-in ordinary app client for the verified exported IMedia service only. */
+/** Ordinary app client for the verified exported IMedia service only. */
 final class JancarImediaProvider implements MediaProvider {
  static final String PACKAGE="com.jancar.services",ACTION="com.jancar.services.action.media",PREFERENCE="jancar_imedia_enabled";
  private static final long ACTIONS=PlaybackState.ACTION_PLAY|PlaybackState.ACTION_PAUSE|PlaybackState.ACTION_SKIP_TO_NEXT|PlaybackState.ACTION_SKIP_TO_PREVIOUS;
@@ -18,18 +18,26 @@ final class JancarImediaProvider implements MediaProvider {
  private volatile boolean running,optIn;private volatile Object route;private volatile int type=-1,generation;
  private boolean bound,online,pending;private int retry;private ServiceConnection connection;private JancarBinderTransport transport;
  private final JancarMediaReception reception=new JancarMediaReception();
- private MediaState state=MediaState.empty("IMedia desactivado; activación manual en Multimedia");
- private String status="IMedia desactivado",lastCommand="Sin órdenes IMedia enviadas";
+ private MediaState state=MediaState.empty("IMedia desactivado por el usuario");
+ private String status="IMedia sin conectar",lastCommand="Sin órdenes IMedia enviadas";
  private final Runnable reconnect=()->{if(running&&optIn)connect();};
+  private boolean sourceCheckRequested;
+ private int lastShownType=Integer.MIN_VALUE;
+ private int lastZone=Integer.MIN_VALUE;
+ private int lastZoneType=Integer.MIN_VALUE;
  private final Runnable poll=()->{if(running&&optIn&&online&&!pending)refresh();};
+ private void sourceHint() {
+  sourceCheckRequested=true;
+  if(!pending)schedulePoll();
+ }
  private final Runnable timeout=()->fail("TIMEOUT: IMedia no respondió; resultado desconocido, sin reenvío automático",true);
  private final Runnable preferenceChanged=()->{if(running){boolean enabled=enabled();if(optIn!=enabled){optIn=enabled;release();if(optIn)connect();else publishEmpty("IMedia desactivado por el usuario");}}};
  private final SharedPreferences.OnSharedPreferenceChangeListener preferences=(p,key)->{if(PREFERENCE.equals(key)){main.removeCallbacks(preferenceChanged);main.post(preferenceChanged);}};
 
  JancarImediaProvider(Context context,Runnable changed){this.context=context.getApplicationContext();this.changed=changed;prefs=this.context.getSharedPreferences("oem_integration_v32",0);optIn=enabled();}
- boolean enabled(){return prefs.getBoolean(PREFERENCE,false);}
+ boolean enabled(){return prefs.getBoolean(PREFERENCE,true);}
  boolean setEnabled(boolean enabled){if(!prefs.edit().putBoolean(PREFERENCE,enabled).commit())return false;preferenceChanged.run();return true;}
- public void start(){if(running)return;running=true;optIn=enabled();prefs.registerOnSharedPreferenceChangeListener(preferences);if(optIn)connect();else publishEmpty("IMedia desactivado; activación manual en Multimedia");}
+ public void start(){if(running)return;running=true;optIn=enabled();prefs.registerOnSharedPreferenceChangeListener(preferences);if(optIn)connect();else publishEmpty("IMedia desactivado por el usuario");}
  public void stop(){running=false;prefs.unregisterOnSharedPreferenceChangeListener(preferences);main.removeCallbacksAndMessages(null);release();publishEmpty("IMedia detenido mientras Drive Home no está visible");}
  private void publishEmpty(String reason){status=reason;state=MediaState.empty(reason);changed.run();}
  private boolean valid(int epoch){return running&&optIn&&epoch==generation;}
@@ -37,7 +45,7 @@ final class JancarImediaProvider implements MediaProvider {
   if(!running||!optIn||connection!=null)return;main.removeCallbacks(reconnect);publishEmpty("Conectando IMedia con identidad y permisos actuales");
   try{
    Intent request=new Intent(ACTION).setPackage(PACKAGE);List<ResolveInfo> services=context.getPackageManager().queryIntentServices(request,0);
-   if(services==null||services.isEmpty()){fail("SERVICE_NOT_FOUND: no hay servicio IMedia resoluble",false);return;}
+   if(services==null||services.isEmpty()){fail("SERVICE_NOT_FOUND: no hay servicio IMedia resoluble",true);return;}
    if(services.size()!=1){fail("SERVICE_AMBIGUOUS: varios servicios IMedia; no se elige uno por suposición",false);return;}
    ServiceInfo service=services.get(0).serviceInfo;
    if(service==null||!PACKAGE.equals(service.packageName)||!service.exported||!service.enabled||service.applicationInfo==null||!service.applicationInfo.enabled){fail("SERVICE_NOT_EXPORTED_OR_DISABLED: enlace no permitido",false);return;}
@@ -49,7 +57,7 @@ final class JancarImediaProvider implements MediaProvider {
      status="Validando descriptor, registro y consulta inicial IMedia";pending=true;main.removeCallbacks(timeout);main.postDelayed(timeout,4000);
      transport=new JancarBinderTransport(endpoint,new JancarBinderTransport.Listener(){
       public void status(boolean connected){if(!valid(epoch))return;online=connected;if(!connected)fail("IMEDIA_DISCONNECTED",true);}
-      public void failure(String reason){if(valid(epoch))fail(reason,reason.startsWith("BINDER_DIED"));}
+      public void failure(String reason){if(valid(epoch))fail(reason,(reason.startsWith("BINDER_DIED")||reason.endsWith("DeadObjectException")||reason.endsWith("RemoteException")));}
       public void activeType(int active){if(valid(epoch))source(active);}
       public void queryComplete(){if(valid(epoch)){pending=false;retry=0;main.removeCallbacks(timeout);schedulePoll();changed.run();}}
       public void event(JancarContract.Event event){if(valid(epoch)&&online)accept(event);}
@@ -60,29 +68,40 @@ final class JancarImediaProvider implements MediaProvider {
     @Override public void onNullBinding(ComponentName name){if(valid(epoch)&&connection==this)fail("NULL_BINDING: servicio rechazó el enlace",false);}
    };
    pending=true;main.postDelayed(timeout,8000);bound=true;
-   if(!context.bindService(request.setComponent(expected),connection,Context.BIND_AUTO_CREATE)){bound=false;fail("BIND_RETURNED_FALSE: Android no aceptó el enlace",false);}
+   if(!context.bindService(request.setComponent(expected),connection,Context.BIND_AUTO_CREATE)){bound=false;fail("BIND_RETURNED_FALSE: Android no aceptó el enlace",true);}
   }catch(SecurityException e){fail("BIND_SECURITY_EXCEPTION: Android rechazó identidad o permisos actuales",false);}
   catch(RuntimeException e){fail("BIND_"+e.getClass().getSimpleName(),false);}
  }
  private void release(){
-  generation++;online=false;pending=false;route=null;type=-1;reception.clear();main.removeCallbacks(timeout);main.removeCallbacks(poll);main.removeCallbacks(reconnect);
+  generation++;online=false;pending=false;sourceCheckRequested=false;lastShownType=lastZone=lastZoneType=Integer.MIN_VALUE;route=null;type=-1;reception.clear();main.removeCallbacks(timeout);main.removeCallbacks(poll);main.removeCallbacks(reconnect);
   JancarBinderTransport old=transport;transport=null;if(old!=null)old.close();ServiceConnection oldConnection=connection;connection=null;
   if(bound){bound=false;try{context.unbindService(oldConnection);}catch(RuntimeException ignored){}}
  }
  private void fail(String reason,boolean retryAllowed){release();publishEmpty(reason);if(retryAllowed&&running&&optIn){long[] delays={1000,2000,5000,10000,30000};main.postDelayed(reconnect,delays[Math.min(retry++,delays.length-1)]);}}
- private void schedulePoll(){main.removeCallbacks(poll);if(running&&optIn&&online)main.postDelayed(poll,5000);}
+ private void schedulePoll(){main.removeCallbacks(poll);if(running&&optIn&&online)main.postDelayed(poll,sourceCheckRequested?200:5000);}
  void refresh(){
   if(!running||!optIn)return;if(connection==null){connect();return;}if(!online||pending)return;
-  pending=true;main.removeCallbacks(poll);main.postDelayed(timeout,4000);if(transport==null||!transport.query())fail("QUERY_NOT_QUEUED",false);
+  sourceCheckRequested=false;pending=true;main.removeCallbacks(poll);main.postDelayed(timeout,4000);if(transport==null||!transport.query())fail("QUERY_NOT_QUEUED",false);
  }
- private static boolean controllable(int active){return active==0||active==1||active==7||active==20;}
+ private static boolean controllable(int active){return active==JancarContract.TYPE_MUSIC||active==JancarContract.TYPE_RADIO||active==JancarContract.TYPE_A2DP||active==JancarContract.TYPE_THIRD_PARTY;}
  private void source(int active){
   if(type==active&&route!=null)return;reception.clear();type=active;route=active==-1?null:new Object();
   state=snapshot(null,null,null,PlaybackState.STATE_NONE);status=active==-1?"IMedia conectado; sin fuente publicada":"IMedia conectado; fuente consultada";changed.run();
  }
- private MediaState snapshot(String title,String artist,android.graphics.Bitmap art,int playback){return new MediaState("Jancar IMedia",JancarContract.source(type),title,artist,type==-1?"IMedia conectado; sin fuente activa publicada":"IMedia conectado; progreso sin unidades confirmadas",art,controllable(type)?ACTIONS:0,-1,-1,playback,null,route,type);}
+ private MediaState snapshot(String title,String artist,android.graphics.Bitmap art,int playback){return new MediaState("Jancar IMedia",JancarContract.source(type),title,artist,type==-1?"IMedia conectado; sin fuente activa publicada":"IMedia conectado",art,controllable(type)?ACTIONS:0,reception.durationMs(type),reception.positionMs(type),playback,null,route,type);}
  private void accept(JancarContract.Event event){
-  if(event.code!=1&&event.code!=2)return;if(type!=event.type)source(event.type);if(type==-1)return;
+  if(event.code==3){
+   if(lastZone!=event.type||lastZoneType!=event.state)sourceHint();
+   lastZone=event.type;lastZoneType=event.state;
+   return;
+  }
+  if(event.code==4){
+   if(lastShownType!=event.type&&type!=event.type)sourceHint();
+   lastShownType=event.type;
+   return;
+  }
+  if(type!=event.type)source(event.type);
+  if(type==-1)return;
   reception.accept(event);state=snapshot(reception.title,reception.artist,reception.artwork,reception.playback());changed.run();
  }
  public MediaState mediaState(){return state;}

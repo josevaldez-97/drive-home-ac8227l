@@ -18,6 +18,7 @@ public final class OemIntegration {
             case "radio": return "com.jancar.radio/.activity.RadioMainActivity";
             case "video": return "com.jancar.video";
             case "music": return "com.jancar.music/.activity.MainActivity";
+            case "bluetooth_audio": return "com.jancar.music/.activity.BTMusicActivity";
             case "bluetooth": return "com.jancar.bluetooth/.ui.MainActivity";
             case "navigation": return "com.google.android.apps.maps/com.google.android.maps.MapsActivity";
             case "settings": return "com.android.settings/.Settings";
