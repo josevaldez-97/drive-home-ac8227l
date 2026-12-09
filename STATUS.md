@@ -99,3 +99,5 @@ Se conservaron 71 informes históricos saneados, un inventario histórico de 115
 Los historiales originales completos permanecen en dos bundles privados verificados. La copia transferida conserva la historia saneada y su correspondencia de hashes. Los 71 recursos gráficos con derechos pendientes siguen excluidos también de los commits históricos; la recuperación local está documentada en README.
 
 Pendientes: licencia del código propio, derechos de recursos, compilación reproducible y pruebas funcionales indicadas arriba. El respaldo remoto de la copia saneada queda confirmado; los recursos y respaldos privados locales no forman parte de ese respaldo.
+
+Validacion code25: 281 pruebas aprobadas, lint 0 errores/101 advertencias. Firma historica/API27 verificadas. Fuente 5f5e3b8. SHA256 b4d0f635ea12090660a1b5d8b5dc2e9d9e6bb695cd4eea6a7643bb24deb8d8c3. Entrega local en Escritorio/DriveHome_25_Experimental.

@@ -45,3 +45,5 @@ La clave historica y los recursos excluidos permanecen locales, fuera de Git.
 No generar claves/imagenes sustitutas; consultar EXCLUSIONES.json y build-local.ps1.
 No modificar main, Jancar, firmware, MCU, CANBUS, ACC o camara. No root ni instalacion
 automatica. Para probar, conservar Jancar original accesible e intacto.
+
+Validacion code25: 281 pruebas aprobadas, lint 0 errores/101 advertencias. Firma historica/API27 verificadas. Fuente 5f5e3b8. SHA256 b4d0f635ea12090660a1b5d8b5dc2e9d9e6bb695cd4eea6a7643bb24deb8d8c3. Entrega local en Escritorio/DriveHome_25_Experimental.
