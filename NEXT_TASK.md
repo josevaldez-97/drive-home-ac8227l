@@ -1,3 +1,9 @@
+## Plan maestro integral · 09/12/2026
+
+Rama experimental/drivehome-visual-personalization, base 9506ebb. Primer incremento: alternancia IMedia 17 con validación de ruta, órdenes explícitas 15/16 separadas, reconexión tras timeout sin repetir órdenes, acceso Multimedia en H–N, nombres retirados de HOME y carga rápida en PYG con el kilometraje estimado existente.
+
+Pendientes: validación física IMedia/GPS, personalización integral, centro de control por carátula, viajes automáticos y ampliación de estadísticas. Conservar la firma histórica, Jancar y el code24.
+
 # Continuidad tras candidata code24 — 07/12/2026
 
 Rama: experimental/consolidacion-funcional-20261206.
