@@ -12,6 +12,10 @@ public final class TripComputer {
   public double vehicleKm(){return Double.isFinite(vehicleBaseKm)?vehicleBaseKm+(totalM-vehicleReferenceM)/1000d:Double.NaN;}
   public double averageKmh(){return elapsedMs>0&&validFixes>0?tripM/elapsedMs*3600d:Double.NaN;}
  }
+ private long segmentMillis;
+ private double segmentPeak;
+ long segmentMillis(){return segmentMillis;}
+ double segmentPeak(){return segmentPeak;}
  private State state;private Fix anchor,last;private long resumedAt=-1;
  public TripComputer(State saved){state=saved.copy();}
  public void start(long now){if(!state.recording){state.recording=true;resume(now);}}
@@ -31,6 +35,7 @@ public final class TripComputer {
  public long validUntil(){return last==null?0:last.monoMs+5000;}
  public double accept(Fix fix,long now){return accept(fix,now,false);}
  public double accept(Fix fix,long now,boolean automatic){
+  segmentMillis=0;segmentPeak=0;
   // A duplicate cannot extend time, move an anchor or clear a valid observation.
   if(last!=null&&fix.monoMs<=last.monoMs)return 0;
   if(!valid(fix,now)){breakSegment();return 0;}
@@ -39,6 +44,7 @@ public final class TripComputer {
   if(fix.speed*3.6<4||previous.speed*3.6<4)return 0;
   double metres=distance(previous.lat,previous.lon,fix.lat,fix.lon),seconds=dt/1000d;
   if(metres/seconds*3.6>260||metres>Math.max(15,(fix.speed+previous.speed)/2*seconds+fix.accuracy+previous.accuracy))return 0;
+  segmentMillis=dt;segmentPeak=Math.max(fix.speed,previous.speed)*3.6;
   state.partialM+=metres;state.totalM+=metres;if(manual){state.tripM+=metres;state.movingMs+=dt;state.maxKmh=Math.max(state.maxKmh,Math.max(fix.speed,previous.speed)*3.6);}return metres;
  }
  private static boolean valid(Fix f,long now){return !f.mock&&Double.isFinite(f.lat)&&Math.abs(f.lat)<=90&&Double.isFinite(f.lon)&&Math.abs(f.lon)<=180&&Double.isFinite(f.accuracy)&&f.accuracy>=0&&f.accuracy<=30&&Double.isFinite(f.speed)&&f.speed>=0&&f.speed*3.6<=260&&f.monoMs>=0&&now>=f.monoMs&&now-f.monoMs<=5000;}

@@ -17,8 +17,8 @@ final class VehiclePanel {
  private void liveRow(){navigation=new LinearLayout(activity);body.addView(navigation);}
  private void refresh(){if(body==null)return;VehicleRepository.Snapshot s=repository.snapshot();if(rendered==null||rendered.ready!=s.ready||rendered.trip.recording!=s.trip.recording||rendered.trips!=s.trips||!rendered.fuel.equals(s.fuel)||!rendered.maintenance.equals(s.maintenance)||!rendered.profile.toString().equals(s.profile.toString())){int y=scroll.getScrollY();render();ScrollView owner=scroll;owner.post(()->{if(scroll==owner)owner.scrollTo(0,y);});}else for(Runnable update:bindings)update.run();}
  private Button action(String title,String tag,Runnable run){Button button=new Button(activity);button.setText(title);button.setTag(tag);button.setMinHeight(52);button.setAllCaps(false);button.setGravity(Gravity.CENTER_VERTICAL);button.setPadding(18,8,18,8);button.setOnClickListener(v->run.run());body.addView(button);return button;}
- private void tabs(){tabBar.removeAllViews();LinearLayout row=new LinearLayout(activity);tabBar.addView(row,new LinearLayout.LayoutParams(-1,-2));String[] names={"Mi vehículo","Combustible","Servicios","Perfil","Instrumentos","Respaldo"};for(int i=0;i<names.length;i++){final int n=i;Button b=new Button(activity);b.setText(names[i]);b.setTextSize(12);b.setAllCaps(false);b.setPadding(4,0,4,0);b.setSelected(page==i);b.setTextColor(page==i?0xff39c6e8:0xffa5bcd0);b.setContentDescription(names[i]+(page==i?", seleccionado":""));b.setTag("vehicle:tab:"+i);row.addView(b,new LinearLayout.LayoutParams(0,52,1));b.setOnClickListener(v->{page=n;render();scroll.scrollTo(0,0);});}}
- private void render(){if(body==null)return;bindings.clear();body.removeAllViews();body.setBackgroundColor(0xff091827);tabs();VehicleRepository.Snapshot s=repository.snapshot();rendered=s;if(!s.ready){line(s.error.isEmpty()?"Cargando datos…":"Datos del vehículo no disponibles; se conservaron los archivos existentes.");return;}if(page==0)trip(s);else if(page==1)fuel(s);else if(page==2)maintenance(s);else if(page==3)profile(s);else if(page==4)instruments(s);else backup();}
+ private void tabs(){tabBar.removeAllViews();LinearLayout row=new LinearLayout(activity);tabBar.addView(row,new LinearLayout.LayoutParams(-1,-2));String[] names={"Mis viajes","Combustible","Mantenimiento","Perfil","Instrumentos","Respaldo","Estadísticas"};for(int i=0;i<names.length;i++){final int n=i;Button b=new Button(activity);b.setText(names[i]);b.setTextSize(12);b.setAllCaps(false);b.setPadding(4,0,4,0);b.setSelected(page==i);b.setTextColor(page==i?0xff39c6e8:0xffa5bcd0);b.setContentDescription(names[i]+(page==i?", seleccionado":""));b.setTag("vehicle:tab:"+i);row.addView(b,new LinearLayout.LayoutParams(0,52,1));b.setOnClickListener(v->{page=n;render();scroll.scrollTo(0,0);});}}
+ private void render(){if(body==null)return;bindings.clear();body.removeAllViews();body.setBackgroundColor(0xff091827);tabs();VehicleRepository.Snapshot s=repository.snapshot();rendered=s;if(!s.ready){line(s.error.isEmpty()?"Cargando datos…":"Datos del vehículo no disponibles; se conservaron los archivos existentes.");return;}if(page==0)trip(s);else if(page==1)fuel(s);else if(page==2)maintenance(s);else if(page==3)profile(s);else if(page==4)instruments(s);else if(page==6){heading("Estadísticas","Distancia y velocidad durante movimiento registrado");action("Distancia por período","vehicle:stats-distance",this::dailyHistory);action("Tiempo y velocidades por período","vehicle:stats-motion",this::motionHistory);action("Gastos de combustible por período","vehicle:stats-fuel",this::fuelFilter);}else backup();}
  static String number(double n,String unit){return Double.isFinite(n)?String.format(Locale.getDefault(),"%.1f %s",n,unit):"No disponible";}
  private void trip(VehicleRepository.Snapshot s){
  action(repository.automaticDistance()?"Desactivar distancia diaria automática":"Activar distancia diaria automática","vehicle:auto-distance",()->{boolean enable=!repository.automaticDistance();if(enable)enableGps.run();repository.automaticDistance(enable);render();});
@@ -36,7 +36,7 @@ final class VehiclePanel {
  }
  private static String minutes(long ms){return String.format(Locale.ROOT,"%d:%02d",ms/60000,(ms/1000)%60);}
  private void fuel(VehicleRepository.Snapshot s){
- heading("Combustible y autonomía","Historial de cargas · consumo observado y estimaciones");action("+ Registrar carga","vehicle:add-fuel",()->fuelEditor(null));action("Carga rápida en guaraníes","vehicle:quick-fuel",this::quickFuel);FuelMath.Result r=s.consumption();String currency=r.currency==null?"monedas múltiples":r.currency;
+ heading("Combustible y autonomía","Historial de cargas · consumo observado y estimaciones");action("+ Registrar carga","vehicle:add-fuel",()->fuelEditor(null));action("Carga rápida en guaraníes","vehicle:quick-fuel",this::quickFuel);action("Editar montos rápidos","vehicle:fuel-presets",this::editFuelAmounts);FuelMath.Result r=s.consumption();String currency=r.currency==null?"monedas múltiples":r.currency;
  metrics("Consumo observado",number(r.kmPerL,"km/L"),"Consumo cada 100 km",number(r.lPer100(),"L/100 km"),"Costo por km",number(r.costPerKm,currency+"/km"));
  liveRow();live("Autonomía estimada",v->number(v.range(),"km"));live("Combustible estimado",v->number(v.remaining(),"L"));live("Tanque completo estimado",v->number(v.profile.optDouble("tank",40d)*v.efficiency(),"km"));
  metrics("Combustible comprado",number(r.litresPurchased,"L"),"Gasto registrado",number(r.totalCost,currency));
@@ -63,6 +63,18 @@ final class VehiclePanel {
  private EditText field(LinearLayout form,String label,String value,boolean numeric){TextView t=new TextView(activity);t.setText(label);t.setTextColor(0xffa5bcd0);t.setTextSize(15);t.setPadding(6,12,6,2);form.addView(t);EditText e=new EditText(activity);e.setSingleLine(true);e.setMinHeight(52);e.setTextSize(20);e.setTextColor(0xfff4f8fc);e.setText(value);e.setContentDescription(label);if(numeric)e.setInputType(InputType.TYPE_CLASS_NUMBER|InputType.TYPE_NUMBER_FLAG_DECIMAL);form.addView(e);return e;}
  private void edit(String title,LinearLayout fields,Runnable save,Runnable delete){editing=true;ScrollView scroll=new ScrollView(activity);scroll.addView(fields);AlertDialog.Builder b=new AlertDialog.Builder(activity).setTitle(title).setView(scroll).setPositiveButton("Guardar",null).setNegativeButton("Cancelar",null);if(delete!=null)b.setNeutralButton("Eliminar",null);editor=b.create();editor.setOnDismissListener(d->{editing=false;render();});editor.show();editor.getWindow().setSoftInputMode(WindowManager.LayoutParams.SOFT_INPUT_ADJUST_RESIZE);editor.getButton(-1).setOnClickListener(v->{try{save.run();}catch(Exception e){toast("Revise los valores y fechas; no se guardó");}});if(delete!=null)editor.getButton(-3).setOnClickListener(v->confirm("¿Eliminar este registro?",delete));}
  void openQuickFuel(){open(1);quickFuel();}
+ private android.content.SharedPreferences fuelAmounts(){return activity.getSharedPreferences("drivehome",0);}
+ private int presetAmount(int slot){return fuelAmounts().getInt("fuel_amount_"+slot,new int[]{30000,50000,100000}[slot]);}
+ private void editFuelAmounts(){
+  LinearLayout fields=form();EditText[] amounts=new EditText[3];
+  for(int i=0;i<3;i++)amounts[i]=field(fields,"Monto "+(i+1)+" (Gs.)",String.valueOf(presetAmount(i)),true);
+  edit("Montos rápidos",fields,()->{
+   android.content.SharedPreferences.Editor preferences=fuelAmounts().edit();
+   for(int i=0;i<3;i++){double value=decimal(amounts[i]);if(value<1||value>Integer.MAX_VALUE||value!=Math.floor(value))throw new IllegalArgumentException();preferences.putInt("fuel_amount_"+i,(int)value);}
+   if(!preferences.commit())throw new IllegalStateException();
+   editor.dismiss();
+  },null);
+ }
  private void quickFuel(){
   double km=repository.snapshot().trip.vehicleKm();
   if(!Double.isFinite(km)){toast("Registre primero el kilometraje de referencia en Mi vehículo");return;}
@@ -70,7 +82,7 @@ final class VehiclePanel {
   EditText total=field(fields,"Monto (Gs.)","",true);
   EditText litres=field(fields,"Litros","",true);
   LinearLayout presets=new LinearLayout(activity);fields.addView(presets);
-  for(int amount:new int[]{30000,50000,100000}){Button preset=NativeUi.action(activity,java.text.NumberFormat.getIntegerInstance().format(amount)+" Gs.",null);presets.addView(preset,new LinearLayout.LayoutParams(0,-2,1));preset.setOnClickListener(v->total.setText(String.valueOf(amount)));}
+  for(int slot=0;slot<3;slot++){int amount=presetAmount(slot);Button preset=NativeUi.action(activity,java.text.NumberFormat.getIntegerInstance().format(amount)+" Gs.",null);presets.addView(preset,new LinearLayout.LayoutParams(0,-2,1));preset.setOnClickListener(v->total.setText(String.valueOf(amount)));}
   CheckBox full=new CheckBox(activity);full.setText("Tanque lleno");fields.addView(full);
   edit("Carga rápida",fields,()->{
    double amount=decimal(total),quantity=decimal(litres);
@@ -88,6 +100,29 @@ final class VehiclePanel {
  private void profileEditor(){VehicleRepository.Snapshot s=repository.snapshot();JSONObject prior=s.profile;LinearLayout f=form();EditText brand=field(f,"Marca",prior.optString("brand","Great Wall"),false),model=field(f,"Modelo",prior.optString("model","Voleex C30"),false),year=field(f,"Año (opcional)",prior.optString("year",""),false),tank=field(f,"Capacidad de tanque (L; opcional)",optional(prior.optDouble("tank",40d)),true),eff=field(f,"Rendimiento manual (km/L; opcional)",optional(prior.optDouble("efficiency",Double.NaN)),true),fuel=field(f,"Combustible",prior.optString("fuelType",""),false),currency=field(f,"Moneda (PYG, USD…)",prior.optString("currency","PYG"),false),remaining=field(f,"Combustible restante estimado AHORA (L; opcional)","",true);edit("Perfil y referencia manual",f,()->{try{JSONObject p=new JSONObject(prior.toString());p.put("brand",brand.getText().toString());p.put("model",model.getText().toString());p.put("year",year.getText().toString());p.put("fuelType",fuel.getText().toString());String code=currency.getText().toString().trim().toUpperCase(Locale.ROOT);if(!code.matches("[A-Z]{3}"))throw new IllegalArgumentException();p.put("currency",code);putOptional(p,"tank",optionalDecimal(tank));putOptional(p,"efficiency",optionalDecimal(eff));double reference=optionalDecimal(remaining);if(Double.isFinite(reference)){p.put("fuelReference",reference);p.put("fuelGpsM",s.trip.totalM);}repository.updateProfile(p,saveResult());}catch(JSONException e){throw new IllegalArgumentException(e);}},null);}
  private void fuelFilter(){LinearLayout f=form();EditText filter=field(f,"AAAA o AAAA-MM","",false);edit("Resumen por fecha",f,()->{String prefix=filter.getText().toString().trim();if(!prefix.matches("\\d{4}(-\\d{2})?"))throw new IllegalArgumentException();double total=0,litres=0;Set<String> currencies=new HashSet<>();for(FuelMath.Entry e:repository.snapshot().fuel)if(date(e.time).startsWith(prefix)){total+=e.total;litres+=e.litres;currencies.add(e.currency);}final double money=currencies.size()>1?Double.NaN:total,amount=litres;final String currency=currencies.size()==1?currencies.iterator().next():currencies.isEmpty()?repository.snapshot().profile.optString("currency","PYG"):"Monedas múltiples";editor.dismiss();editor=new AlertDialog.Builder(activity).setTitle(prefix).setMessage(number(amount,"L comprados")+"\n"+number(money,currency)).setPositiveButton("Cerrar",null).show();},null);}
  private void showDetails(String title,LinearLayout content){if(closed||dialog==null)return;ScrollView view=new ScrollView(activity);view.addView(content);editor=new AlertDialog.Builder(activity).setTitle(title).setView(view).setPositiveButton("Cerrar",null).show();}
+ private void motionHistory(){
+  String[] labels={"Día","Semana (lunes)","Mes"};
+  editor=NativeUi.dialog(activity).setTitle("Movimiento registrado").setItems(labels,(d,n)->repository.dailyMotion(days->{
+   if(closed||dialog==null)return;
+   Map<String,Double> metres=new TreeMap<>(),time=new TreeMap<>();
+   Map<String,Double> peaks=new TreeMap<>();
+   DistanceHistory.Period period=DistanceHistory.Period.values()[n];
+   for(Iterator<String> keys=days.keys();keys.hasNext();){
+    String day=keys.next();JSONObject item=days.optJSONObject(day);if(item==null)continue;
+    metres.put(day,item.optDouble("metres",0));time.put(day,(double)item.optLong("millis"));
+    String group=DistanceHistory.aggregate(Collections.singletonMap(day,1d),period).firstKey();
+    peaks.merge(group,item.optDouble("peak",0),Math::max);
+   }
+   Map<String,Double> durations=DistanceHistory.aggregate(time,period);
+   LinearLayout content=form();
+   for(Map.Entry<String,Double> row:DistanceHistory.aggregate(metres,period).entrySet()){
+    long ms=durations.get(row.getKey()).longValue();
+    content.addView(VehicleUi.text(activity,row.getKey()+" · "+number(row.getValue()/1000,"km")+" · "+minutes(ms)+" · media "+number(ms>0?row.getValue()*3600/ms:Double.NaN,"km/h")+" · máx. "+number(peaks.get(row.getKey()),"km/h"),18,0xfff4f8fc));
+   }
+   if(metres.isEmpty())content.addView(VehicleUi.text(activity,"Sin registros de movimiento",18,0xffa5bcd0));
+   showDetails(labels[n],content);
+  })).setNegativeButton("Cancelar",null).show();
+ }
  private void dailyHistory(){String[] labels={"Día","Semana (lunes)","Mes","Año"};editor=new AlertDialog.Builder(activity).setTitle("Distancia GPS registrada por período").setItems(labels,(d,n)->repository.dailyHistory(days->{if(closed||dialog==null)return;SortedMap<String,Double> totals=DistanceHistory.aggregate(days,DistanceHistory.Period.values()[n]);LinearLayout content=form();LinkedHashMap<String,Double> recent=new LinkedHashMap<>();int skip=Math.max(0,totals.size()-7),i=0;double sum=0,max=0;for(Map.Entry<String,Double> row:totals.entrySet()){double km=row.getValue()/1000;sum+=km;max=Math.max(max,km);if(i++>=skip)recent.put(row.getKey(),km);}content.addView(VehicleUi.text(activity,"Total registrado: "+number(sum,"km")+"  ·  Mayor período: "+number(max,"km"),20,0xfff4f8fc));content.addView(VehicleUi.bars(activity,"Últimos períodos · "+labels[n],recent,"km"));for(Map.Entry<String,Double> row:totals.entrySet())content.addView(VehicleUi.text(activity,row.getKey()+"  ·  "+number(row.getValue()/1000,"km"),18,0xffa5bcd0));showDetails(labels[n],content);})).setNegativeButton("Cancelar",null).show();}
  private void history(String table){repository.history(table,array->{if(closed||dialog==null)return;LinearLayout content=form();if(array.length()==0)content.addView(VehicleUi.text(activity,"Sin registros",20,0xffa5bcd0));for(int i=array.length()-1;i>=0;i--){JSONObject j=array.optJSONObject(i);LinearLayout card=VehicleUi.card(activity);String title=table.equals("trips")?date(j.optLong("finishedAt")):date(j.optLong("time"));String value=table.equals("trips")?number(j.optDouble("tripM")/1000,"km")+"  ·  "+minutes(j.optLong("elapsedMs")):number(j.optDouble("before",Double.NaN),"km")+" · "+number(j.optDouble("after"),"km");card.addView(VehicleUi.text(activity,title,15,0xffa5bcd0));card.addView(VehicleUi.text(activity,value,24,0xfff4f8fc));LinearLayout.LayoutParams lp=new LinearLayout.LayoutParams(-1,-2);lp.setMargins(0,4,0,4);content.addView(card,lp);}showDetails(table.equals("trips")?"Viajes guardados":"Correcciones manuales",content);});}
  private void confirm(String question,Runnable accepted){new AlertDialog.Builder(activity).setMessage(question).setPositiveButton("Confirmar",(d,n)->accepted.run()).setNegativeButton("Cancelar",null).show();}

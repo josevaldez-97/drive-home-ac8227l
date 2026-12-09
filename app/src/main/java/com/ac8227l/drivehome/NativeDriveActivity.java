@@ -128,6 +128,7 @@ public class NativeDriveActivity extends Activity {
   button("Multimedia","media-panel",650,7,170,48,()->mediaPanel.open());
   if(screen!=0)button("⌂","home",12,7,48,48,this::home);
   if(screen!=0){TextView t=text("",17,860,7,106,35);clocks.add(t);}button("⚙","admin",975,7,48,48,this::admin).setContentDescription("Ajustes de Drive Home");
+  View settingsControl=root.findViewWithTag("admin");if(settingsControl!=null)settingsControl.setBackgroundResource(R.drawable.dashflow_control_surface);
  }
  private void rail(boolean drawer){
   FrameLayout bg=new FrameLayout(this);bg.setBackground(panel(0xdf07121e,0xff33536b,20));place(root,bg,5,48,88,260);
@@ -220,6 +221,7 @@ public class NativeDriveActivity extends Activity {
   text("Drive Home",22,28,10,220,40).setTypeface(Typeface.DEFAULT,Typeface.BOLD);
   TextView time=text("",19,817,10,105,40);time.setTag("clock");clocks.add(time);
   button("⚙","admin",952,8,48,48,this::admin).setContentDescription("Ajustes de Drive Home");
+  View settingsControl=root.findViewWithTag("admin");if(settingsControl!=null)settingsControl.setBackgroundResource(R.drawable.dashflow_control_surface);
   gConnections=text("",11,248,7,220,44);gConnections.setTextColor(0xffb0c5d5);updateGConnections();
   FrameLayout card=new FrameLayout(this);card.setBackground(panel(0xf00a1928,0xff244258,24));place(root,card,24,66,688,407);
   gArtwork=place(root,new ImageView(this),42,130,216,232);gArtwork.setScaleType(ImageView.ScaleType.FIT_CENTER);gArtwork.setBackground(panel(0xff13283a,0xff25485f,18));gArtwork.setContentDescription("Carátula");gArtwork.setTag("g-artwork");
