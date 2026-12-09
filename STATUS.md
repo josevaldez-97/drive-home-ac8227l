@@ -1,3 +1,11 @@
+## Extended · 09/12/2026
+
+Code26 añade un centro de control ordenable por carátula, efectos táctiles nativos en H–N, distancia diaria opcional con las muestras del GPS compartido y tres montos rápidos de combustible. El tanque usa 40 L como capacidad configurable inicial.
+
+Activar distancia automática desde Mis viajes. Los segmentos válidos actualizan el odómetro y el historial por fecha local incluso sin iniciar un viaje manual. Las estadísticas de tiempo y velocidad de la grabación automática quedan pendientes. Se mantiene el ciclo de vida existente del GPS y su autorización para segundo plano.
+
+Pendientes del Plan Maestro: aplicación más amplia de las referencias visuales a A–N, favoritos y catálogo completos por carátula, montos rápidos configurables, estadísticas automáticas por período y validación física. La apariencia de Dash Car Launcher y DashFlow fue consultada como referencia. No se importaron recursos ni código externo en code26.
+
 ## Plan maestro integral · 09/12/2026
 
 Rama experimental/drivehome-visual-personalization, base 9506ebb. Primer incremento: alternancia IMedia 17 con validación de ruta, órdenes explícitas 15/16 separadas, reconexión tras timeout sin repetir órdenes, acceso Multimedia en H–N, nombres retirados de HOME y carga rápida en PYG con el kilometraje estimado existente.
@@ -101,3 +109,5 @@ Los historiales originales completos permanecen en dos bundles privados verifica
 Pendientes: licencia del código propio, derechos de recursos, compilación reproducible y pruebas funcionales indicadas arriba. El respaldo remoto de la copia saneada queda confirmado; los recursos y respaldos privados locales no forman parte de ese respaldo.
 
 Validacion code25: 281 pruebas aprobadas, lint 0 errores/101 advertencias. Firma historica/API27 verificadas. Fuente 5f5e3b8. SHA256 b4d0f635ea12090660a1b5d8b5dc2e9d9e6bb695cd4eea6a7643bb24deb8d8c3. Entrega local en Escritorio/DriveHome_25_Experimental.
+
+Validacion Extended code26. Fuente 679b78b232d10aeddaf169964ad16cd3bbbbbc66. 282 pruebas, lint 0 errores/101 advertencias. Firma historica/API27 verificadas, 52 recursos originales dentro del APK. SHA256 4fcf0bbed4961bc037436b6f1b2e9f7d54a90f22e957c90970d2f120b57fbbc2.
