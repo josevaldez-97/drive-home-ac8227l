@@ -31,4 +31,15 @@ public class DrivingEngineTest {
  @Test public void mixedCurrenciesNeverProduceInventedConversion(){FuelMath.Entry a=fuel(1,100,40,true),b=fuel(2,500,40,true);b.currency="USD";FuelMath.Result result=FuelMath.calculate(Arrays.asList(a,b));assertEquals(10,result.kmPerL,0);assertTrue(Double.isNaN(result.totalCost));assertTrue(Double.isNaN(result.costPerKm));}
  @Test public void regressingPartialOdometerInvalidatesThatInterval(){FuelMath.Result r=FuelMath.calculate(Arrays.asList(fuel(1,100,40,true),fuel(2,300,10,false),fuel(3,250,10,false),fuel(4,500,20,true)));assertTrue(Double.isNaN(r.kmPerL));}
  @Test public void badAccuracyCannotExtendMotionTime(){engine.accept(fix(0,10,1000),1000);engine.accept(new TripComputer.Fix(0,.0001,10,100,0,0,2000,1,false),2000);assertEquals(0,engine.snapshot(2000).movingMs);assertTrue(Double.isNaN(engine.speedKmh(2000)));}
+
+ @Test public void automaticDistanceSharesValidatedSegmentsWithoutStartingManualTrip(){
+  TripComputer machine=new TripComputer(new TripComputer.State());
+  machine.accept(fix(0,10,1000),1000,true);
+  assertTrue(machine.accept(fix(.00009,10,2000),2000,true)>0);
+  double distance=machine.snapshot(2000).totalM;
+  assertFalse(machine.snapshot(2000).recording);
+  assertEquals(0,machine.snapshot(2000).tripM,0);
+  assertEquals(0,machine.accept(fix(.00018,10,8000),8000,true),0);
+  assertEquals(distance,machine.snapshot(8000).totalM,0);
+ }
 }
