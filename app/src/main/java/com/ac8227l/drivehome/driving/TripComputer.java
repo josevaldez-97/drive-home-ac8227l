@@ -29,16 +29,17 @@ public final class TripComputer {
  public double altitude(long now){return recent(now)&&Double.isFinite(last.altitude)&&last.altitude>=-500&&last.altitude<=9000?last.altitude:Double.NaN;}
  private boolean recent(long now){return last!=null&&now>=last.monoMs&&now-last.monoMs<=5000;}
  public long validUntil(){return last==null?0:last.monoMs+5000;}
- public double accept(Fix fix,long now){
+ public double accept(Fix fix,long now){return accept(fix,now,false);}
+ public double accept(Fix fix,long now,boolean automatic){
   // A duplicate cannot extend time, move an anchor or clear a valid observation.
   if(last!=null&&fix.monoMs<=last.monoMs)return 0;
   if(!valid(fix,now)){breakSegment();return 0;}
-  Fix previous=anchor;last=fix;anchor=fix;if(!state.recording||resumedAt<0)return 0;state.validFixes++;state.maxKmh=Math.max(state.maxKmh,fix.speed*3.6);if(previous==null)return 0;
+  Fix previous=anchor;last=fix;anchor=fix;boolean manual=state.recording&&resumedAt>=0;if(!manual&&!automatic)return 0;if(manual){state.validFixes++;state.maxKmh=Math.max(state.maxKmh,fix.speed*3.6);}if(previous==null)return 0;
   long dt=fix.monoMs-previous.monoMs;if(dt<=0||dt>5000)return 0;
   if(fix.speed*3.6<4||previous.speed*3.6<4)return 0;
   double metres=distance(previous.lat,previous.lon,fix.lat,fix.lon),seconds=dt/1000d;
   if(metres/seconds*3.6>260||metres>Math.max(15,(fix.speed+previous.speed)/2*seconds+fix.accuracy+previous.accuracy))return 0;
-  state.tripM+=metres;state.partialM+=metres;state.totalM+=metres;state.movingMs+=dt;state.maxKmh=Math.max(state.maxKmh,Math.max(fix.speed,previous.speed)*3.6);return metres;
+  state.partialM+=metres;state.totalM+=metres;if(manual){state.tripM+=metres;state.movingMs+=dt;state.maxKmh=Math.max(state.maxKmh,Math.max(fix.speed,previous.speed)*3.6);}return metres;
  }
  private static boolean valid(Fix f,long now){return !f.mock&&Double.isFinite(f.lat)&&Math.abs(f.lat)<=90&&Double.isFinite(f.lon)&&Math.abs(f.lon)<=180&&Double.isFinite(f.accuracy)&&f.accuracy>=0&&f.accuracy<=30&&Double.isFinite(f.speed)&&f.speed>=0&&f.speed*3.6<=260&&f.monoMs>=0&&now>=f.monoMs&&now-f.monoMs<=5000;}
  public static double distance(double lat1,double lon1,double lat2,double lon2){double p=Math.toRadians(lat2-lat1),l=Math.toRadians(lon2-lon1);double a=Math.sin(p/2)*Math.sin(p/2)+Math.cos(Math.toRadians(lat1))*Math.cos(Math.toRadians(lat2))*Math.sin(l/2)*Math.sin(l/2);return 6371008.8*2*Math.asin(Math.min(1,Math.sqrt(a)));}
