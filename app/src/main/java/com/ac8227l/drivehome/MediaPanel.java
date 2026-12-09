@@ -19,6 +19,8 @@ final class MediaPanel {
  void setMediaHomeActive(boolean active){homeMediaActive=active;sync();}
  void setHomeVisible(boolean visible,Runnable update){homeVisible=visible;homeChanged=visible?update:null;if(visible)homeMediaActive=true;sync();}
  MediaState state(){return coordinator.mediaState();}
+ /** Single shared media engine for all caratulas (no duplicated state or observers). */
+ SharedMediaEngine engine(){return jancar.engine();}
  void center(MediaState expected){
   if(!resumed||expected==null||!state().sameRoute(expected)){Toast.makeText(activity,"Acción no disponible; revisar diagnóstico",Toast.LENGTH_SHORT).show();return;}
   long action=MediaActions.centerAction(expected.playback);
@@ -45,6 +47,9 @@ final class MediaPanel {
  private boolean activeDialog(int epoch){return !closed&&resumed&&dialogEpoch==epoch&&dialog!=null&&dialog.isShowing()&&panelView!=null;}
  private void releaseDialog(AlertDialog owner,MediaPanelView content,int epoch){if(dialog!=owner||dialogEpoch!=epoch)return;accessOptions.close();if(selector!=null)selector.dismiss();selector=null;dialog=null;dialogEpoch++;panelView=null;if(content!=null)content.dispose();sync();}
  void open(){if(closed)return;if(dialog!=null){if(dialog.isShowing())return;releaseDialog(dialog,panelView,dialogEpoch);}final int epoch=++dialogEpoch;
+  // The panel builds its UI before any service interaction, so it opens normally even when
+  // the IMedia service is disconnected: state shows "IMedia desactivado/desconectado" and the
+  // Android session route keeps working.
   panelView=new MediaPanelView(activity,new MediaPanelView.Actions(){
    public void consent(boolean on){requestImedia(on,epoch);}
    public void command(long action,MediaState expected){if(!activeDialog(epoch)||!panelView.root.isAttachedToWindow())return;if(!send(action,expected))Toast.makeText(activity,"Acción no disponible; revisar diagnóstico",Toast.LENGTH_SHORT).show();render();}
