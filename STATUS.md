@@ -111,3 +111,5 @@ Pendientes: licencia del código propio, derechos de recursos, compilación repr
 Validacion code25: 281 pruebas aprobadas, lint 0 errores/101 advertencias. Firma historica/API27 verificadas. Fuente 5f5e3b8. SHA256 b4d0f635ea12090660a1b5d8b5dc2e9d9e6bb695cd4eea6a7643bb24deb8d8c3. Entrega local en Escritorio/DriveHome_25_Experimental.
 
 Validacion Extended code26. Fuente 679b78b232d10aeddaf169964ad16cd3bbbbbc66. 282 pruebas, lint 0 errores/101 advertencias. Firma historica/API27 verificadas, 52 recursos originales dentro del APK. SHA256 4fcf0bbed4961bc037436b6f1b2e9f7d54a90f22e957c90970d2f120b57fbbc2.
+
+Extended code27 (644965e40b7b4acd44430cbdb2daa449ee532349). 282 pruebas, lint sin errores y 101 advertencias. Firma historica, API27 y 52 recursos originales comprobados. SHA256 85ebb93e3d41e7f6055372a533ddc37a2817eef98af684bdbe72563c33b407bf.
