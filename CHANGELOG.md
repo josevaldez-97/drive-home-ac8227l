@@ -111,3 +111,8 @@ Diagnóstico OEM de solo lectura, Bluetooth limitado y sesiones opcionales; 75 p
 Evidencia: [INFORME_DRIVEHOME_V3_2.md](docs/historico/DRIVEHOME_V3_2_INTEGRACION/INFORME_DRIVEHOME_V3_2.md).
 
 Las versiones 1.x/2.x no tienen commits Git locales encontrados; no se crean tags retrospectivos a partir de APK o nombres de carpetas. Las fechas y el alcance completos permanecen en los informes históricos.
+# Code28 experimental · cierre visual parcial
+
+Miniaturas de diseños y fondos, conservación de imágenes importadas, acceso al editor
+por carátula, iconos de apps sin artes antiguas, cajón más limpio y escala GPS vectorial.
+La validación física y las tareas pendientes se describen en `NEXT_TASK.md`.

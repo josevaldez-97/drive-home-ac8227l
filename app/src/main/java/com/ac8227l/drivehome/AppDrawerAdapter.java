@@ -20,7 +20,6 @@ final class AppDrawerAdapter extends BaseAdapter {
  private final class Cell extends FrameLayout {
   final ImageView icon;final TextView title;AppRepository.Entry entry;String touchId;boolean cancelled;int lastW=-1;
   Cell(){super(context);setFocusable(true);setClickable(true);setLongClickable(true);
-   if(theme==0||theme==1||theme==4){GradientDrawable d=new GradientDrawable();d.setColor(0xad102438);d.setCornerRadius(17*unit);d.setStroke(Math.max(1,(int)unit),0xff34556c);setBackground(d);}
    icon=new ImageView(context);icon.setScaleType(ImageView.ScaleType.FIT_CENTER);addView(icon);
    title=new TextView(context);title.setTextColor(Color.WHITE);title.setTextSize(android.util.TypedValue.COMPLEX_UNIT_PX,(theme==2?15:17)*unit);title.setGravity(Gravity.CENTER);title.setMaxLines(2);title.setEllipsize(TextUtils.TruncateAt.END);FrameLayout.LayoutParams text=new FrameLayout.LayoutParams(-1,Math.round(58*sy),Gravity.BOTTOM);text.bottomMargin=Math.round(12*sy);addView(title,text);
    setOnClickListener(v->{if(entry!=null&&!cancelled&&actions.valid(this))actions.open(entry);});

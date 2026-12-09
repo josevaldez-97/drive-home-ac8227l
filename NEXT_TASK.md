@@ -72,3 +72,18 @@ funcional adicional de Dash Car Launcher y DashFlow; verificar navegación, favo
 orden y sustitución de widgets en todas las carátulas y producir una candidata con
 código de versión nuevo. No distribuir como candidata la compilación de desarrollo
 que conserva versionCode 27. La APK code27 anterior es el respaldo.
+
+## Cierre visual experimental · code28
+
+La galería usa 14 miniaturas privadas generadas localmente desde capturas de prueba;
+`scripts/generate-layout-previews.ps1` permite regenerarlas sin publicarlas. La pestaña
+de fondos tiene miniaturas y conserva los archivos importados que otras carátulas usan.
+El editor de aplicaciones abre para la carátula elegida, el dock y el cajón reducen
+recuadros, los iconos de aplicaciones se cargan desde el sistema y la escala GPS se
+dibuja sin valores inventados. Se conserva la configuración funcional previa.
+
+Pendientes: separar por completo los ajustes funcionales heredados de la pestaña de
+accesos; profundizar la reutilización funcional de DashFlow y el rediseño individual
+de A–N; validar con apps y sensores reales en la autoradio. La reconciliación v3.6
+histórica no se ha resuelto en este incremento: no afirmar compatibilidad de datos
+de actualización desde esa base. La carpeta code27 se conserva como recuperación.

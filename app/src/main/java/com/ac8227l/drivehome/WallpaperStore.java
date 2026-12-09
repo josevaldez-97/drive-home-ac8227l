@@ -15,6 +15,7 @@ final class WallpaperStore {
  private final Context context;private final ExecutorService worker=Executors.newSingleThreadExecutor();private final Handler ui=new Handler(Looper.getMainLooper());private volatile boolean closed;
  WallpaperStore(Context c){context=c.getApplicationContext();}
  File file(String name){if(name==null||!name.equals(ConfigStore.validWallpaper(name))||!name.startsWith("wall_"))return null;return new File(new File(context.getFilesDir(),"wallpapers"),name);}
+ java.util.List<String> saved(){File directory=new File(context.getFilesDir(),"wallpapers");String[] names=directory.list((dir,name)->name.startsWith("wall_")&&name.equals(ConfigStore.validWallpaper(name))&&new File(dir,name).isFile());java.util.List<String> result=new java.util.ArrayList<>();if(names!=null){java.util.Arrays.sort(names);java.util.Collections.addAll(result,names);}return result;}
  void importUri(Uri uri,Result result){worker.execute(()->{String name=null;java.io.File temp=null;try{
   temp=File.createTempFile("wallpaper-import-",".tmp",context.getCacheDir());
   try(InputStream in=context.getContentResolver().openInputStream(uri);OutputStream out=new FileOutputStream(temp)){if(in==null)throw new IOException();byte[] buf=new byte[8192];int n,total=0;while((n=in.read(buf))!=-1){total+=n;if(total>20*1024*1024||Thread.currentThread().isInterrupted())throw new IOException();out.write(buf,0,n);}}
