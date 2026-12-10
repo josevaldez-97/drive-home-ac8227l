@@ -1,3 +1,7 @@
+> Entrada vigente: [AGENTS](../AGENTS.md), [STATUS](../STATUS.md),
+> [NEXT_TASK](../NEXT_TASK.md) y [continuidad entre PCs](CONTINUIDAD.md).
+> Los informes y prompts anteriores son historia, no órdenes de ejecución.
+
 # Base de conocimiento permanente
 
 | Tema | Documento |

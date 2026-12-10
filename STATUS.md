@@ -1,130 +1,29 @@
-## Drive Home Extended code29 · 09/12/2026
+# Estado vigente — 10/12/2026
 
-Fuente de la APK: 27c81f838c2db6e46b0b3f12ac6f8fb0ce9c450b. Rama experimental/drivehome-visual-personalization.
-Versión 4.0.0-extended.4 (29), com.ac8227l.drivehome, API 27.
-Compilación correcta. 288 pruebas aprobadas en 35 suites tras repetir JancarImediaUiTest con la aserción de desconexión corregida. Lint 0 errores y 105 advertencias.
-Certificado histórico verificado. 71 recursos restaurados localmente, 52 verificados byte por byte dentro del APK.
-SHA256 del APK: e90053c51c1a9c30a4013ad40978fd4c6fce6b9ab251b55dec83b476ef44c030.
-
-IMedia se activa por defecto, respeta la desactivación guardada y conserva los comandos 15–19.
-Los indicios de cambio adelantan la consulta de fuente. El estado recibido guía los controles.
-La frecuencia FM se muestra en MHz cuando el título coincide con el formato de RadioService/IVIRadio.
-El APK y las vistas A–N de Robolectric API 27 quedan en el Escritorio en DriveHome_Code29_Prueba_Fisica. Se incluye code28 recompilado desde 564efba como recuperación.
-
-Pendiente: probar cambios FM, USB, A2DP y sesión Android en la autoradio, comparar la frecuencia y los contadores con sus apps originales y comprobar recuperación de la conexión. La migración desde instalaciones históricas incompatibles sigue pendiente, con la advertencia de instalación limpia y respaldo previo.
-
-## Extended · 09/12/2026
-
-Code26 añade un centro de control ordenable por carátula, efectos táctiles nativos en H–N, distancia diaria opcional con las muestras del GPS compartido y tres montos rápidos de combustible. El tanque usa 40 L como capacidad configurable inicial.
-
-Activar distancia automática desde Mis viajes. Los segmentos válidos actualizan el odómetro y el historial por fecha local incluso sin iniciar un viaje manual. Las estadísticas de tiempo y velocidad de la grabación automática quedan pendientes. Se mantiene el ciclo de vida existente del GPS y su autorización para segundo plano.
-
-Pendientes del Plan Maestro: aplicación más amplia de las referencias visuales a A–N, favoritos y catálogo completos por carátula, montos rápidos configurables, estadísticas automáticas por período y validación física. La apariencia de Dash Car Launcher y DashFlow fue consultada como referencia. No se importaron recursos ni código externo en code26.
-
-## Plan maestro integral · 09/12/2026
-
-Rama experimental/drivehome-visual-personalization, base 9506ebb. Primer incremento: alternancia IMedia 17 con validación de ruta, órdenes explícitas 15/16 separadas, reconexión tras timeout sin repetir órdenes, acceso Multimedia en H–N, nombres retirados de HOME y carga rápida en PYG con el kilometraje estimado existente.
-
-Pendientes: validación física IMedia/GPS, personalización integral, centro de control por carátula, viajes automáticos y ampliación de estadísticas. Conservar la firma histórica, Jancar y el code24.
-
-Checkpoint code24 — 07/12/2026: componentes multimedia persistentes, glifos reutilizados y componentes visuales nativos compartidos. Fuente 085c38cc9903d33dca490bb938a46e973cdf91d5, rama experimental/consolidacion-funcional-20261206. Compilacion correcta; 281 pruebas aprobadas y lint0 errores/100 advertencias. APK candidata firmada historicamente en Escritorio/DriveHome_24_Experimental; code23 intacto. Validacion fisica pendiente; ninguna instalacion automatica. Leer docs/v40/componentes-nativos-code24/CONTINUIDAD.md y NEXT_TASK.md.
-
-Checkpoint 07/12/2026: rama experimental/consolidacion-funcional-20261206; fuente 5439cd5b5627f35338df50ae1ba06a25d3f5f882. Suite completa: 273 pruebas aprobadas (base261), lint0 errores/106 advertencias. Estado recibido IMedia separado y portadas mayores acotadas; GPS con clasificacion compartida y contadores sin coordenadas; Ajustes nativos por categorias. AGENTS/PLANS/NEXT_TASK actualizados. No nueva APK ni instalacion; candidata limpia code23 intacta. Leer docs/v40/consolidacion-funcional-2026-12-07/CONTINUIDAD.md. GPS intermitente y metadatos reales pendientes de comprobacion fisica.
-
-## Checkpoint de consolidación experimental — 2026-12-06
-
-Rama `experimental/consolidacion-funcional-20261206`, basada en `4b3d61d`.
-Compilación Java completada; cinco suites multimedia: **73 pruebas aprobadas,
-0 fallos/errores/omitidas**. No se generó ni instaló APK; validación física
-pendiente. Ver [checkpoint, límites y XML](docs/v40/consolidacion-funcional-2026-12-06/CONTINUIDAD.md).
-Se conserva íntegro el historial documental que sigue.
-
-Checkpoint 2026-12-05: experimental/drivehome-v40-vehicle-gps-review, code23, fuente 47606c9ca6cf1719389bb0e31be8fbaf1af422e4. Mi vehículo con tarjetas/gráficos reales y reutilización de vistas entre muestras; GPS auditado y conservado, sin defecto verificable de interferencia ni confirmación física. 256 pruebas aprobadas, lint 0/106. Firma histórica y recursos intactos. NO-ACTUALIZAR hasta confirmar identidad/versión/APK instalado. Leer docs/v40/MI_VEHICULO_Y_AUDITORIA_GPS.md y vehicle-gps/VERIFICACION.json. No modificar main/OEM, no instalar automáticamente.
-
-Checkpoint 2026-12-05: rama experimental/drivehome-v40-physical-polish; fuente 2c87a5f3b9044381ae05ce065c892a758f922d01; code22; 245 pruebas aprobadas, lint 0 errores/106 advertencias. Iconos unicos, ajustes A-N y dialogos; IMedia conservado. NO-ACTUALIZAR hasta confirmar version/identidad/procedencia instalada real. V3.6 historica pendiente por separado. Leer docs/v40/CORRECCIONES_FISICAS_V22.md y physical-polish/VERIFICACION.json. No reconstruir, no modificar main/firma/OEM ni instalar automaticamente.
-
-> IMedia real experimental 05/12/2026: rama `experimental/drivehome-v40-jancar-imedia`, código21. Activación manual en **Ajustes → Multimedia**; conexión normal IMedia, estados y comandos verificados, alternativa Android conservada. **236 pruebas aprobadas**, lint **0 errores / 111 advertencias**. Firma y recursos históricos conservados. **NO-ACTUALIZAR** por reconciliación v3.6 pendiente; validación física todavía pendiente. Ver [implementación y activación](docs/v40/IMEDIA_EXPERIMENTAL.md).
-
-> Incidencia multimedia 05/12/2026: rama `experimental/drivehome-v40-media-diagnostics`, código20 local. **218 pruebas aprobadas**, lint **0 errores / 108 advertencias**. Diagnóstico de permisos, sesiones y capacidades; refresco al volver y soporte dirigido de ACTION_PLAY_PAUSE. **Control OEM físico pendiente; NO-ACTUALIZAR**. Ver [incidencia y límites](docs/v40/INCIDENCIA_MULTIMEDIA_2026-12-05.md).
-
-> Cierre v4.0 local.2 (código19): **206 pruebas completas aprobadas**, lint **0 errores / 104 advertencias**. Fuente del APK `3d0063443ecdb68e41a0bb2d97c0b1c15c6e3738`. **NO-ACTUALIZAR**: v3.6 auténtica aún ausente. Ver [reconciliación y cierre](docs/v40/CIERRE_Y_RECONCILIACION.md) y [verificación final](docs/v40/cierre/VERIFICACION.json).
-
-> Integración local Design Kit 0.5: **4.0.0-experimental-local (18)**, rama `experimental/drivehome-v40-designkit-integration`. No apta para actualizar la radio hasta reconciliar v3.6. Ver [integración y límites](docs/v40/INTEGRACION.md).
-
-# Avance modular local — 04/12/2026
-
-3.7.0-modular-experimental (17), sin instalar ni publicar; reconciliación pendiente. Ver docs/v37/CHECKPOINT.md y VERIFICACION.json. Se preservan abajo los antecedentes.
-
-# Estado actual y continuidad
-
-## Estado de desarrollo — 2026-12-03
-
-Versión experimental local3.5.0 (15), sin instalar:118/118 pruebas API27; lint0
-errores/65 advertencias. G Media Center, GPS asíncrono y contrato Binder inyectado
-se documentan en [informe actual](docs/continuity-v35/REPORT.md).
-MediaController continúa opt-in; Binder no se habilita en producción.
-Referencia binaria3.4 conservada. v3.3(13) es última validación física según usuario,
-sin fuente/APK recuperados; no afirmar continuidad exacta con ella.
-
-El contenido de2026-11-24 a continuación es histórico, no una consulta actual.
-
-
-Actualizado el **24 de noviembre de 2026**, America/Asuncion.
-
-| Elemento | Última comprobación |
+| Frente | Estado y referencia |
 |---|---|
-| Dispositivo | `8227L_demo`, hardware `ac8227l`, ADB estado `device` |
-| Aplicación instalada | `com.ac8227l.drivehome`, `3.2.0-experimental`, versionCode 11 |
-| HOME resuelto | `com.ac8227l.drivehome/.MainActivity` |
-| Actividad en primer plano | `com.ac8227l.drivehome/.MainActivity` |
-| Jancar | Instalado en `/system/priv-app/ivi-launcher/ivi-launcher.apk`; proceso activo |
-| Configuración original | `/jancar/config/ivi-launcher.json`: `Land=93`, `AppLand=46` |
-| Memoria de Drive Home | PSS 43.473 KiB, aproximadamente 42,45 MiB; muestra puntual |
-| ADB | Desconectado después de la consulta |
+| Code28 | Referencia física según el propietario; no se consultó la instalación actual |
+| Code29 | Publicado: `3ea45c41b7e74f2ff3179d55ef2838d3ad01cd7d`, rama `experimental/drivehome-visual-personalization` |
+| Code30 | Desarrollado en la segunda PC; recuperación original pendiente. No reconstruir |
+| Visual Lab | Terminado y publicado: `32768e00aa1df0546e0e3c4e093bb5ac702081b1`, rama `experimental/drivehome-visual-lab` |
+| Code31 | Integración funcional y visual futura; no iniciada en esta fase |
+| Limpieza de PC principal | Cerrada: 705 archivos eliminados, 2,35 GiB netos recuperados. No repetir |
 
-El usuario informa que v3.2 funciona como launcher principal. La consulta actual confirma versión, primer plano, resolución HOME y conservación de Jancar; no es una prueba completa de todas las funciones.
+## Evidencia y límites
 
-**Antecedente importante:** durante la instalación de octubre, HOME resolvía al selector de Android. Ahora resuelve directamente a Drive Home. Esta tarea no cambió preferencias HOME ni abrió aplicaciones: solo consultó el estado que el usuario ya había configurado.
+- Code29 registró 288 pruebas aprobadas y lint sin errores, con 105 advertencias.
+  [Checkpoint publicado](https://github.com/josevaldez-97/drive-home-ac8227l/blob/3ea45c41b7e74f2ff3179d55ef2838d3ad01cd7d/NEXT_TASK.md).
+- Visual Lab registró 293 pruebas, 36 suites y lint sin errores, con 112 advertencias.
+  [Verificación publicada](https://github.com/josevaldez-97/drive-home-ac8227l/blob/32768e00aa1df0546e0e3c4e093bb5ac702081b1/docs/visual-lab/VERIFICACION.md).
+- Son resultados de sus entregas originales; no se repitieron durante esta fase
+  documental y no demuestran validación física de sensores o IMedia.
+- El SHA-256 y la firma deben corresponder al APK concreto; un versionCode no
+  identifica por sí solo el contenido ni su procedencia.
 
-## Avances comprobados anteriormente
+## Trabajo local protegido
 
-- v3.1 fue confirmada estable por el usuario.
-- v3.2 se actualizó con el mismo paquete y certificado, conservando datos y preferencias.
-- Los seis diseños A–F se mostraron correctamente y con fluidez según el usuario.
-- Radio FM abrió desde Drive Home, conservó audio normal y regresó mediante Atrás.
-- Música abrió y reprodujo una canción USB iniciada manualmente; Atrás devolvió Drive Home.
-- El usuario confirmó continuidad de la música con el diagnóstico abierto.
-- El GPS fue confirmado funcional por el usuario en etapas anteriores. La lectura estacionada de 0 km/h no demuestra precisión en marcha.
-
-## Resultados que siguen pendientes
-
-- Lectura final de título, artista, estado y carátula después del acceso especial de sesiones v3.2.
-- Confirmación de la concesión actual del acceso a notificaciones. Se autorizó prepararlo y guiar su activación manual, pero eso no demuestra una concesión del sistema.
-- Estado real del módulo Bluetooth Jancar: la pila Android figuraba apagada en una lectura anterior y puede ser distinta.
-- Independencia de las aplicaciones OEM respecto de Jancar. No se detuvo Jancar para ensayarla.
-- Recuperación de Land/AppLand por shell si Jancar queda inutilizable.
-- Botón físico HOME, suspensión, encendido, cámara, CANBUS y MCU: no comprobados en esta consulta.
-
-## Cómo retomar sin repetir el historial
-
-1. Leer este archivo, `AGENTS.md` y la ficha técnica de la radio.
-2. Consultar el mapa Jancar y elegir una tarea del ROADMAP.
-3. Trabajar localmente cuando no sea necesaria la radio.
-4. Registrar versión, cambio, pruebas, evidencia y pendientes en AVANCES y CHANGELOG.
-5. Mantener paquete, certificado y preferencias. Instalar únicamente con autorización del APK concreto.
-
-## Consolidación y respaldo remoto
-
-El 24/11/2026 se confirmó el push inicial de la historia saneada a `josevaldez-97/drive-home-ac8227l`, que continúa privado. Se verificaron `main` en `cfe9cb7daf7c657a85fecf5c906ac69279616dd1`, las tres etiquetas experimentales y la disponibilidad de los documentos maestros. El commit documental posterior registra ese resultado; no es una nueva versión funcional.
-
-Se conservaron 71 informes históricos saneados, un inventario histórico de 115 paquetes y 29 componentes OEM. No constituyen una nueva lectura de aplicaciones instaladas. Esta operación no ejecutó ADB, instaló APK ni cambió código funcional.
-
-Los historiales originales completos permanecen en dos bundles privados verificados. La copia transferida conserva la historia saneada y su correspondencia de hashes. Los 71 recursos gráficos con derechos pendientes siguen excluidos también de los commits históricos; la recuperación local está documentada en README.
-
-Pendientes: licencia del código propio, derechos de recursos, compilación reproducible y pruebas funcionales indicadas arriba. El respaldo remoto de la copia saneada queda confirmado; los recursos y respaldos privados locales no forman parte de ese respaldo.
-
-Validacion code25: 281 pruebas aprobadas, lint 0 errores/101 advertencias. Firma historica/API27 verificadas. Fuente 5f5e3b8. SHA256 b4d0f635ea12090660a1b5d8b5dc2e9d9e6bb695cd4eea6a7643bb24deb8d8c3. Entrega local en Escritorio/DriveHome_25_Experimental.
-
-Validacion Extended code26. Fuente 679b78b232d10aeddaf169964ad16cd3bbbbbc66. 282 pruebas, lint 0 errores/101 advertencias. Firma historica/API27 verificadas, 52 recursos originales dentro del APK. SHA256 4fcf0bbed4961bc037436b6f1b2e9f7d54a90f22e957c90970d2f120b57fbbc2.
-
-Extended code27 (644965e40b7b4acd44430cbdb2daa449ee532349). 282 pruebas, lint sin errores y 101 advertencias. Firma historica, API27 y 52 recursos originales comprobados. SHA256 85ebb93e3d41e7f6055372a533ddc37a2817eef98af684bdbe72563c33b407bf.
+En PC principal, integral mantiene HEAD `26b62a2`, dos commits locales propios
+y cambios pendientes; su referencia remota almacenada indica cuatro commits detrás.
+Virtual-lab conserva once entradas sin seguimiento. V37 conserva investigación de
+volumen preparada en el índice. Visual Lab está limpio en `32768e0`.
+Estos trabajos no se incorporan ni se sobrescriben en la rama documental.

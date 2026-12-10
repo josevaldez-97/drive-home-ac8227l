@@ -1,14 +1,19 @@
-## Problema y cambio
+## Problema y resultado
 
-Describir el comportamiento final y por qué cambia.
+Describir el problema concreto y el comportamiento o documento resultante.
 
-## Validación
+## Alcance y validación
 
-- Pruebas locales y versiónAPI:
-- Evidencias físicas autorizadas, si corresponde:
-- A–F/GPS/cajón/persistencia:
-- Riesgos y pendientes:
+- Rama y base:
+- Archivos/frentes modificados:
+- Comprobaciones ejecutadas y resultados:
+- Pruebas no ejecutadas y motivo:
+- Evidencia física autorizada, solo si corresponde:
+- Riesgos y siguiente tarea:
 
-## Documentación
+## Continuidad y privacidad
 
-Actualizar ESTADO_ACTUAL, AVANCES y CHANGELOG. No incluir datos privados, claves ni APK OEM.
+Actualizar STATUS.md/NEXT_TASK.md o PLANS.md cuando cambien hechos o planificación.
+Conservar CHANGELOG.md y evidencias; no cargar todo el historial por rutina.
+Verificar exclusiones y ausencia de claves, recursos privados, APK OEM o bundles.
+Para cambios documentales: confirmar que no hay cambios Android ni APK nueva.

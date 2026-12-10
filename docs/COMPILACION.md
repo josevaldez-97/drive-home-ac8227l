@@ -1,31 +1,30 @@
-# Compilación: limitación actual
-
-**La copia para GitHub excluye temporalmente recursos con derechos pendientes. No es autocontenida para compilar.** Antes de usar el procedimiento conservado abajo, restaurar los archivos exactos de EXCLUSIONES.json desde el archivo privado y verificar SHA256. No subirlos al repositorio: sus patrones están ignorados. También sigue pendiente eliminar la dependencia de rutas relativas del toolchain y validar un checkout limpio.
-
-No se recompiló, creó APK o cambió código funcional durante esta consolidación. No generar binarios públicos de cada modificación documental.
-
 # Compilación y firma
 
-La entrega v3.2 utiliza Android Gradle Plugin 8.1.4, compileSdk 34, build-tools 34.0.0 y minSdk/targetSdk 27. Las fuentes usan Java 8; para ejecutar Gradle se necesita JDK 17 y una versión de Gradle compatible con AGP 8.1.4. Pruebas: JUnit 4.13.2 y Robolectric 4.12.2.
+Para una tarea funcional autorizada; no ejecutar como comprobación documental.
+Referencia del proyecto: JDK17, Gradle8.4, AGP8.1.4, SDK34/Build Tools34,
+min/target API27, JUnit4 y Robolectric4.12.2. El Wrapper Gradle sí está versionado.
 
-La copia conserva el build original. No incluye SDK, JDK, Gradle ni Gradle Wrapper. El toolchain privado existente es la referencia para repetir la compilación anterior.
+## Antes de compilar
 
-## Entorno Windows
+1. Confirmar rama/HEAD y conservar cambios ajenos según AGENTS.
+2. Localizar herramientas y cachés existentes mediante
+   [CONTINUIDAD.md](CONTINUIDAD.md#herramientas-y-rutas-de-la-pc-principal).
+3. Restaurar únicamente recursos autorizados de EXCLUSIONES.json, verificar sus
+   SHA-256 y exclusión de Git. La clave histórica se proporciona por separado.
+4. Definir DRIVEHOME_DEBUG_KEYSTORE explícitamente. El fallback global
+   ~/.android/debug.keystore no garantiza la firma histórica.
+5. Revisar scripts/build-local.ps1: fija JDK/Gradle/cachés, escribe local.properties,
+   ejecuta assembleDebug, testDebugUnitTest y lintDebug; genera una APK local.
+   -Offline requiere que las dependencias y runtimes ya estén cacheados.
 
-Configurar JAVA_HOME, ANDROID_HOME y la ruta de Gradle. Mantener fuera del repositorio la clave original. Desde la raíz del proyecto:
+No generar claves ni recursos sustitutos para hacer pasar una compilación.
+No instalar automáticamente. Una entrega debe verificar el APK concreto y su
+certificado, no solo su nombre o versionCode.
 
-```powershell
-$env:DRIVEHOME_DEBUG_KEYSTORE = 'RUTA_LOCAL_PRIVADA/debug.keystore'
-$GradleDriveHome = 'RUTA_GRADLE/bin/gradle.bat'
-& $GradleDriveHome --no-daemon testDebugUnitTest lintDebug assembleDebug
-```
+La variante CI usa recursos sintéticos y paquete separado: no es una entrega
+de producción. No lanzar Actions ni abrir un PR por rutina en una tarea sin APK.
+El workflow existente escucha PR y una rama experimental específica; no se modifica aquí.
 
-Revisar tests, Lint y certificado mediante apksigner antes de ofrecer una actualización. No instalar automáticamente. Las contraseñas estándar `android` del build debug no sustituyen al archivo privado de firma, que no se distribuye.
-
-## Portabilidad pendiente
-
-El build de pruebas conserva rutas relativas al antiguo toolchain y a outputs: revisar `testHome`, `drivehome.output` y el fallback del keystore antes de CI. La variable anterior permite proporcionar la clave sin utilizar ese fallback. No se cambió el build auditado ni se afirma compilación reproducible desde un checkout limpio todavía.
-
-Un APK compilado con otra clave no puede actualizar la instalación original. Si difiere la firma, detenerse: no desinstalar ni borrar datos. Conservar un APK anterior no garantiza poder instalar una versión de menor versionCode sobre la actual.
-
-Las dependencias proceden de Google/Maven Central. Una máquina nueva necesita herramientas y acceso a dependencias o cachés; este paquete no contiene esos binarios.
+La [guía previa](https://github.com/josevaldez-97/drive-home-ac8227l/blob/3ea45c41b7e74f2ff3179d55ef2838d3ad01cd7d/docs/COMPILACION.md)
+es histórica; sus afirmaciones de ausencia de Wrapper y rutas relativas no
+sustituyen la configuración del checkout actual.

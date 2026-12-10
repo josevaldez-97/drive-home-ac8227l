@@ -1,12 +1,13 @@
 ---
 name: Mejora de Drive Home
-about: Cambio pequeño con criterios de prueba
+about: Cambio acotado con criterios verificables
 ---
 
-Versión/base:
+Checkpoint y rama:
 Problema observable:
 Cambio propuesto:
 Criterios de aceptación:
-Pruebas locales:
+Pruebas locales necesarias:
 Prueba física necesaria y autorización:
-Impacto en A–F/GPS/persistencia/OEM:
+Impacto en HOME, GPS, multimedia, persistencia y Jancar:
+Relación con NEXT_TASK.md y PLANS.md:
