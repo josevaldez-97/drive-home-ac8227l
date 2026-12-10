@@ -1,3 +1,14 @@
+## Drive Home Extended code30 · 09/12/2026
+
+Fuente de la APK b5f176fa2eea6284964f50433a1c3808c50daa46 en experimental/drivehome-visual-personalization.
+Versión 4.0.0-extended.5 (30), com.ac8227l.drivehome, API 27.
+294 pruebas verificadas en 37 suites. Se repitió Code30VehicleDateTest tras corregir la espera del selector de fecha en el ensayo. Lint con 0 errores y 107 advertencias.
+Firma histórica y 52 recursos originales verificados dentro del APK. SHA256 19285ab3276602a9c0b52b1a2e788e71601adbd1e3be3a7e5fa7a224ea37b2ec.
+
+El viaje manual y la distancia diaria explícitamente autorizados comparten GPS y SQLite con el HOME y continúan bajo la notificación silenciosa Odómetro. Los segmentos aceptados se suman una sola vez incluso con ambos modos activos. Los formularios usan fecha civil por selector y calculan el precio por litro desde el importe y la cantidad.
+
+Entrega local en el Escritorio, DriveHome_Code30_Prueba_Fisica. Code29 permanece en su carpeta original. Falta comprobar en la AC8227L un recorrido comparable al reportado por el propietario, con YouTube u otra app delante, interrupción y recuperación GPS, y guardado de carga y mantenimiento con la zona horaria de la unidad. Los resultados multimedia físicos de code29 siguen pendientes.
+
 ## Drive Home Extended code29 · 09/12/2026
 
 Fuente de la APK: 27c81f838c2db6e46b0b3f12ac6f8fb0ce9c450b. Rama experimental/drivehome-visual-personalization.
