@@ -30,9 +30,16 @@ import static org.robolectric.Shadows.shadowOf;
 @RunWith(RobolectricTestRunner.class) @Config(sdk=27,qualifiers="w1024dp-h600dp-land-mdpi")
 public class Code30TrackingTest {
  @Test public void manualTripKeepsTheSameGpsListenerThroughPauseLossAndReturn()throws Exception{
+  driveThroughPause(false);
+ }
+ @Test public void visualHomeKeepsTheSameGpsListenerThroughPauseLossAndReturn()throws Exception{
+  driveThroughPause(true);
+ }
+ private void driveThroughPause(boolean visualHome)throws Exception{
   Application app=RuntimeEnvironment.getApplication();
   shadowOf(app).grantPermissions(Manifest.permission.ACCESS_FINE_LOCATION);
   new ConfigStore(app).gpsEnabled(true);
+  if(visualHome)assertTrue(VisualLabState.homePreset(app,2));
   LocationManager manager=(LocationManager)app.getSystemService(Context.LOCATION_SERVICE);
   shadowOf(manager).setProviderEnabled(LocationManager.GPS_PROVIDER,true);
   ActivityController<NativeDriveActivity> home=Robolectric.buildActivity(NativeDriveActivity.class).setup().visible();
@@ -47,6 +54,13 @@ public class Code30TrackingTest {
   boolean paused=false;
   try{
    drain(runtime);
+   if(visualHome){
+    View root=activity.findViewById(android.R.id.content);
+    root.measure(View.MeasureSpec.makeMeasureSpec(1024,View.MeasureSpec.EXACTLY),View.MeasureSpec.makeMeasureSpec(600,View.MeasureSpec.EXACTLY));
+    root.layout(0,0,1024,600);
+    drain(runtime);
+    assertNotNull(root.findViewWithTag("visual-lab"));
+   }
    panel.open(0);
    AlertDialog dialog=ShadowAlertDialog.getLatestAlertDialog();
    View start=dialog.getWindow().getDecorView().findViewWithTag("vehicle:trip-toggle");
