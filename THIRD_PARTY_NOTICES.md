@@ -23,7 +23,7 @@ conserva el XML adaptado de Dash Car Launcher documentado más abajo.
 
 ## Laucher_8227L_JCAC10003
 
-Repositorio https://github.com/web-gdl/Laucher_8227L_JCAC10003, revisión e88da5330fdcb9c831ff6e53c35cba0e9c953698, The Unlicense. Se adapta la recepción de MediaInfoCallback de JancarBridge.java (campos, respuesta Binder opcional y eventos de tipo y zona) en JancarContract.java y JancarBinderTransport.java, y los tipos, estados y unidades de MediaState.java en JancarContract.java y JancarMediaReception.java. Se adapta también el filtro isSystemSource de SessionProbe.java para el caso de una fuente de terceros, manteniendo el acceso a sesiones que autoriza Android. Se mantienen los límites de memoria, el trabajador IPC compartido, la validación de permisos y fuente de Drive Home y las vistas Android existentes. Licencia incluida en app/src/main/assets/licenses/Jancar-Unlicense.txt. El cambio de iconos usa los componentes de Drive Home y el mismo criterio de estado publicado que MediaWidget.render.
+Repositorio https://github.com/web-gdl/Laucher_8227L_JCAC10003, revisión e88da5330fdcb9c831ff6e53c35cba0e9c953698, The Unlicense. Se adapta la recepción de MediaInfoCallback de JancarBridge.java (campos, respuesta Binder opcional y eventos de tipo y zona) en JancarContract.java y JancarBinderTransport.java, y los tipos y estados de MediaState.java en JancarContract.java y JancarMediaReception.java. Se adapta también el filtro isSystemSource de SessionProbe.java para el caso de una fuente de terceros, manteniendo el acceso a sesiones que autoriza Android. Se mantienen los límites de memoria, el trabajador IPC compartido, la validación de permisos y fuente de Drive Home y las vistas Android existentes. Licencia incluida en app/src/main/assets/licenses/Jancar-Unlicense.txt. El cambio de iconos usa los componentes de Drive Home y el mismo criterio de estado publicado que MediaWidget.render.
 
 
 ### GPS, odómetro y combustible en code30
@@ -46,3 +46,5 @@ de permisos y el repositorio de iconos propio de Drive Home.
 ## DashFlow
 
 `app/src/main/res/drawable/bg_card_frosted_rect.xml` from HarideepS/DashFlow, revision `34a235cb5ccbbc9657c9fdd0e0a0263090867cd8`, imported as `dashflow_control_surface.xml`. MIT notice bundled in `app/src/main/assets/licenses/DashFlow-MIT.txt`.
+
+En code32, el productor OEM App_Music confirma que Música USB transmite los tiempos de PlayerCore en milisegundos. La comparación con JancarBridge y MediaState se usó como referencia del contrato. Esta corrección, la confirmación de fuente mediante la consulta 7 y el manejo de callbacks tardíos se implementaron en Drive Home.
