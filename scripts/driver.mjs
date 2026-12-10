@@ -2,6 +2,7 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import os from 'node:os';
+import {isDeepStrictEqual} from 'node:util';
 import {fileURLToPath} from 'node:url';
 import {spawnSync, spawn} from 'node:child_process';
 
@@ -46,7 +47,7 @@ function detect() {
   const extRoot=path.join(os.homedir(),'.vscode/extensions');
   const ext=exists(extRoot)?fs.readdirSync(extRoot).filter(n=>/^redhat\.java-/.test(n)).sort((a,b)=>b.localeCompare(a,undefined,{numeric:true})).map(n=>path.join(extRoot,n)).find(q=>exists(path.join(q,'server/config_win'))):null;
   const javaExt=ext?{jdtls:path.join(ext,'server'),lombok:fs.readdirSync(path.join(ext,'lombok')).filter(n=>n.endsWith('.jar')).map(n=>path.join(ext,'lombok',n))[0],javaHome:fs.readdirSync(path.join(ext,'jre')).map(n=>path.join(ext,'jre',n)).find(q=>exists(path.join(q,'bin/java.exe')))}:{};
-  return {managedBy:'drivehome-driver',toolchain,serena:{...javaExt,...settings.serena},codex:codexNative()||null};
+  return {managedBy:'drivehome-driver',toolchain,serena:{...javaExt,...settings.serena},adbMcp:{...settings.adbMcp},codex:codexNative()||null};
 }
 export function doctor() {
   const d=detect(),targets=d.toolchain?{
@@ -60,7 +61,7 @@ export function doctor() {
   return {node:process.version,rtk:version('rtk'),git:version('git'),codex:d.codex?version(d.codex):null,
     copilot:version('copilot'),toolchain:d.toolchain,tools:Object.fromEntries(Object.entries(targets).map(([n,p])=>[n,exists(p)])),
     javaSemanticPrerequisites:{jdtls:exists(d.serena.jdtls),lombok:exists(d.serena.lombok),javaHome:exists(d.serena.javaHome)},
-    serenaInstalled:exists(d.serena.command),configuredGlobalMcpNames:mcp,
+    serenaInstalled:exists(d.serena.command),adbMcpPrerequisites:{python:exists(d.adbMcp.python),sharedAdb:exists(d.adbMcp.adb)},configuredGlobalMcpNames:mcp,
     note:'Lectura acotada. No comprueba dispositivos, no copia secretos, no instala ni arranca servidores.'};
 }
 export function writeManaged(file,content) {
@@ -70,30 +71,56 @@ export function writeManaged(file,content) {
   return file;
 }
 export function setup() {return {localConfig:writeManaged(localPath,JSON.stringify(detect(),null,2)),note:'Solo rutas locales ignoradas; no cambia clientes globales.'};}
-export function mcpDocument(agent,script=path.join(root,'scripts/driver.mjs')) {
+export function mcpDocument(agent,script=path.join(root,'scripts/driver.mjs'),tool='serena') {
+  if(tool==='context7') {
+    const url='https://mcp.context7.com/mcp',tools=spec().optional.context7.tools;
+    if(agent==='codex')return '# Context7 remoto opcional, sin credenciales.\n[mcp_servers.driver_context7]\nurl = "'+url+'"\nenabled = false\nenabled_tools = '+JSON.stringify(tools)+'\n';
+    if(agent==='copilot')return JSON.stringify({mcpServers:{driver_context7:{type:'http',url,tools}}},null,2);
+    if(agent==='vscode')return JSON.stringify({servers:{driver_context7:{type:'http',url}}},null,2);
+    throw Error('Cliente no admitido');
+  }
+  if(tool==='adb') {
+    if(agent==='codex')return '# ADB API27 opcional, desactivado.\n[mcp_servers.driver_adb]\ncommand = '+JSON.stringify(process.execPath)+'\nargs = '+JSON.stringify([script,'adb-server'])+'\nenabled = false\nenabled_tools = ["take_screenshot"]\n';
+    if(agent==='copilot')return JSON.stringify({mcpServers:{driver_adb:{type:'local',command:process.execPath,args:[script,'adb-server'],tools:['take_screenshot']}}},null,2);
+    if(agent==='vscode')return JSON.stringify({servers:{driver_adb:{type:'stdio',command:process.execPath,args:[script,'adb-server']}}},null,2);
+    throw Error('Cliente no admitido');
+  }
+  if(tool!=='serena')throw Error('Herramienta no admitida');
   const s=spec().optional.serena;
   if (agent==='codex') return `# Local, generado por driver; desactivado hasta una prueba explícita.\n[mcp_servers.driver_serena]\ncommand = ${JSON.stringify(process.execPath)}\nargs = ${JSON.stringify([script,'serena-server'])}\nenabled = false\nenabled_tools = ${JSON.stringify(s.tools)}\nstartup_timeout_sec = 90\n`;
   if (agent==='copilot') return JSON.stringify({mcpServers:{driver_serena:{type:'local',command:process.execPath,args:[script,'serena-server'],tools:s.tools}}},null,2);
   if (agent==='vscode') return JSON.stringify({servers:{driver_serena:{type:'stdio',command:process.execPath,args:[script,'serena-server']}}},null,2);
   throw new Error('Agente admitido: codex, copilot o vscode');
 }
-export function configure(agent) {
-  const file=agent==='codex'?path.join(root,'.codex/config.toml'):path.join(root,'.driver',`${agent}-mcp.json`);
-  return {file:writeManaged(file,mcpDocument(agent)),enabled:false,
+export function configure(agent,tool='serena') {
+  const file=tool==='serena'?(agent==='codex'?path.join(root,'.codex/config.toml'):path.join(root,'.driver',`${agent}-mcp.json`)):path.join(root,'.driver',`${agent}-${tool}-mcp.${agent==='codex'?'toml':'json'}`);
+  return {file:writeManaged(file,mcpDocument(agent,undefined,tool)),enabled:false,
     note:agent==='codex'?'Entrada local desactivada. No se tocó config.toml global.':'Perfil adicional sin registrar; no reemplaza conexiones existentes.'};
 }
 export function serenaProject(settings) {
   for (const key of ['jdtls','lombok','javaHome']) if (!exists(settings[key])) throw new Error(`Falta requisito local Serena: ${key}`);
   const j=JSON.stringify;
-  return `project_name: drivehome-extended\nlanguage_servers: [java]\nencoding: utf-8\nread_only: true\nignore_all_files_in_gitignore: true\nls_specific_settings:\n  java:\n    jdtls_path: ${j(settings.jdtls)}\n    lombok_path: ${j(settings.lombok)}\n    java_home: ${j(settings.javaHome)}\n    gradle_import_enabled: false\n    maven_import_enabled: false\n    autobuild_enabled: false\n    update_build_configuration: disabled\n    jdtls_xmx: 768m\n    jdtls_xms: 100m\n`;
+  return `project_name: drivehome-extended\nlanguage_servers: [java]\nencoding: utf-8\nread_only: true\nagent_interface: tools\nfixed_tools: [get_symbols_overview, find_symbol, find_referencing_symbols]\nignore_all_files_in_gitignore: true\nls_specific_settings:\n  java:\n    jdtls_path: ${j(settings.jdtls)}\n    lombok_path: ${j(settings.lombok)}\n    java_home: ${j(settings.javaHome)}\n    gradle_import_enabled: false\n    maven_import_enabled: false\n    autobuild_enabled: false\n    update_build_configuration: disabled\n    jdtls_xmx: 768m\n    jdtls_xms: 100m\n`;
+}
+export function serenaConfigurationMatches(actual, expected) {
+  return Object.entries(expected).every(([key,value])=>isDeepStrictEqual(actual[key],value)) &&
+    !actual.on_activate && !actual.initialization_command && !actual.startup_command &&
+    !(actual.ls_additional_workspace_folders||[]).length && !actual.project_init_command && !actual.activation_command;
 }
 async function serveSerena() {
   const d=detect();
   if (!exists(d.serena.command)) throw new Error('Serena no instalado/configurado. No se descarga al arrancar. Usar rg; consultar docs/INFRAESTRUCTURA.md.');
+  const home=path.join(root,'.driver/serena-home'),config=path.join(home,'serena_config.yml');
+  if(!exists(config))writeManaged(config,'projects: []\ntrusted_project_path_patterns: ['+JSON.stringify(root.replaceAll('\\','/'))+']\nagent_interface: tools\nweb_dashboard: false\ngui_log_window: false\n');
   const project=path.join(root,'.serena/project.yml'),expected=serenaProject(d.serena);
-  if(exists(project)){if(fs.readFileSync(project,'utf8')!==expected)throw Error('Se conserva project.yml existente; revisar diferencias antes de activar');}
+  if(exists(project)){
+    const python=path.join(path.dirname(d.serena.command),'python.exe');
+    const actual=JSON.parse(run(python,['-c','import yaml,json,sys; print(json.dumps(yaml.safe_load(open(sys.argv[1],encoding="utf-8"))))',project]));
+    const expectedObject=JSON.parse(run(python,['-c','import yaml,json,sys; print(json.dumps(yaml.safe_load(sys.argv[1])))',expected]));
+    if(!serenaConfigurationMatches(actual,expectedObject))throw Error('Se conserva project.yml existente; revisar diferencias antes de activar');
+  }
   else writeManaged(project,expected);
-  const child=spawn(d.serena.command,['start-mcp-server','--context','ide-assistant','--project',root,'--enable-web-dashboard','false','--enable-gui-log-window','false'],{cwd:root,stdio:'inherit',windowsHide:true});
+  const child=spawn(d.serena.command,['start-mcp-server','--context','ide-assistant','--agent-interface','tools','--project',root,'--enable-web-dashboard','false','--enable-gui-log-window','false'],{cwd:root,stdio:'inherit',windowsHide:true,env:{...process.env,SERENA_HOME:path.join(root,'.driver/serena-home')}});
   child.on('error',e=>{console.error(e.message);process.exitCode=1;});
   await new Promise(resolve=>child.on('close',code=>{process.exitCode=code??1;resolve();}));
 }
@@ -135,15 +162,19 @@ export function measure(repo=root) {
 }
 export function check() {
   const conf=spec(),problems=[];
+  for(const p of ['scripts/driver-adb.py','scripts/driver-adb.test.py','scripts/driver-mcp.mjs','infra/context7.codex.toml'])if(!exists(path.join(root,p)))problems.push('Falta infraestructura '+p);
+  if(new Set(conf.skills).size!==conf.skills.length)problems.push('Skills duplicadas');
+  if(conf.optional.serena.readOnly!==true||conf.optional.serena.downloadOnLaunch!==false)problems.push('Serena requiere lectura sin descargas al arrancar');
+  if(conf.optional['adb-mcp'].serial!=='emulator-5580'||conf.optional['adb-mcp'].api!==27||conf.optional['adb-mcp'].avd!=='DriveHome_API27')problems.push('Destino ADB no autorizado');
   for (const name of conf.skills) {
     const dir=path.join(root,conf.skillsDirectory,name),file=path.join(dir,'SKILL.md');
     if(!exists(file)){problems.push(`Falta ${name}`);continue;}
-    const text=fs.readFileSync(file,'utf8'),front=text.match(/^---\nname: ([\w-]+)\ndescription: ([^\n]+)\n---\n/);
+    const text=fs.readFileSync(file,'utf8').replace(/\r\n/g,'\n'),front=text.match(/^---\nname: ([\w-]+)\ndescription: ([^\n]+)\n---\n/);
     if(!front||front[1]!==name)problems.push(`Frontmatter ${name}`);
     if(!text.includes('[AGENTS.md](../../../AGENTS.md)'))problems.push(`Contrato ${name}`);
     for(const m of text.matchAll(/\[[^\]]+\]\(([^)]+)\)/g))if(!/^https?:/.test(m[1])&&!exists(path.resolve(dir,m[1].split('#')[0])))problems.push(`Enlace ${name}: ${m[1]}`);
   }
-  if(conf.contract!=='AGENTS.md'||conf.skills.length!==4)problems.push('Contrato/catálogo inesperado');
+  if(conf.contract!=='AGENTS.md'||conf.skills.length!==8)problems.push('Contrato/catálogo inesperado');
   return {skills:conf.skills.length,failures:problems};
 }
 export async function discoverCodex() {
@@ -159,7 +190,7 @@ export async function discoverCodex() {
       child.stdin.write(JSON.stringify({jsonrpc:'2.0',method:'initialized'})+'\n');
       const result=await request('skills/list',{cwds:[root],forceReload:true});
       const found=(result.data||[]).flatMap(x=>x.skills||[]).filter(x=>spec().skills.includes(x.name)).map(x=>({name:x.name,enabled:x.enabled,path:x.path}));
-      if(found.length!==4)throw Error(`Codex detectó ${found.length}/4 Skills; recargar o revisar el cliente`);
+      if(found.length!==spec().skills.length)throw Error(`Codex detectó ${found.length}/${spec().skills.length} Skills; recargar o revisar el cliente`);
       return {client:'Codex app-server',found,modelRequests:0};
     })(),failure]);
   } finally {clearTimeout(timer);child.stdin.end();setTimeout(()=>{if(child.exitCode===null)child.kill();},2000).unref();}
@@ -170,8 +201,15 @@ async function main(argv) {
   if(command==='doctor')result=doctor();
   else if(command==='status')result=status(arg('--repo')||root);
   else if(command==='setup')result=setup();
-  else if(command==='mcp-config')result=configure(arg('--agent'));
+  else if(command==='mcp-config')result=configure(arg('--agent'),arg('--tool')||'serena');
   else if(command==='serena-server')return serveSerena();
+  else if(command==='adb-server'){
+    const local=readJSON(localPath),python=local.adbMcp?.python;
+    if(!exists(python)||!exists(local.adbMcp?.adb))throw Error('Falta runtime ADB MCP local; no se descarga');
+    const p=spawn(python,['-I',path.join(root,'scripts/driver-adb.py')],{cwd:root,windowsHide:true,stdio:'inherit'});
+    p.on('error',e=>{console.error(e.message);process.exitCode=1;});
+    await new Promise(resolve=>p.on('close',code=>{process.exitCode=code??1;resolve();}));return;
+  }
   else if(command==='check'){result=check();if(result.failures.length)process.exitCode=1;}
   else if(command==='measure-rtk')result=measure(arg('--repo')||root);
   else if(command==='test-report')result=report(arg('--reports'));

@@ -3,6 +3,8 @@ on:
   push:
     branches: ['docs/drivehome-continuity-20261210']
     paths: ['.agents/skills/**', 'infra/**', 'scripts/driver*', '.github/workflows/driver-infra.yml', 'AGENTS.md']
+  pull_request:
+    paths: ['.agents/skills/**', 'infra/**', 'scripts/driver*', '.github/workflows/driver-infra.yml', 'AGENTS.md']
   workflow_dispatch:
 permissions:
   contents: read
@@ -12,8 +14,11 @@ jobs:
     timeout-minutes: 5
     steps:
       - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
       - uses: actions/setup-node@v4
         with:
           node-version: '22'
       - run: node scripts/driver.mjs check
       - run: node --test scripts/driver.test.mjs
+      - run: python3 scripts/driver-adb.test.py

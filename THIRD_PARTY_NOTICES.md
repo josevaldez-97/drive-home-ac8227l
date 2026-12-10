@@ -15,3 +15,13 @@ de permisos y el repositorio de iconos propio de Drive Home.
 ## DashFlow
 
 `app/src/main/res/drawable/bg_card_frosted_rect.xml` from HarideepS/DashFlow, revision `34a235cb5ccbbc9657c9fdd0e0a0263090867cd8`, imported as `dashflow_control_surface.xml`. MIT notice bundled in `app/src/main/assets/licenses/DashFlow-MIT.txt`.
+
+## Herramientas externas de desarrollo (2026-12-10)
+
+No se incluyen en el APK ni se redistribuyen sus fuentes o binarios en esta rama.
+Serena: oraios/serena 09b14b9, GPL-3.0-or-later (SolidLSP MIT).
+ADB MCP Bridge: aerickson/adb_mcp_bridge 2e1f11d, MPL-2.0; el wrapper propio importa
+el paquete externo sin copiarlo. Context7 oficial Upstash MIT, servicio remoto sujeto
+a sus términos. JADX1.5.7 Apache-2.0 reutilizado mediante Craft existente.
+Android Skills oficial Apache-2.0 solo consultado, no copiado ni instalado.
+Procedencia completa, revisiones y límites en docs/INFRAESTRUCTURA.md.

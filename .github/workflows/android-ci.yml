@@ -2,7 +2,9 @@ name: API27 synthetic validation
 on:
   push:
     branches: ['experimental/drivehome-v37-modular-development']
+    paths: ['app/**', 'gradle/**', 'gradlew*', '*.gradle', 'gradle.properties', 'ci/**', 'EXCLUSIONES.json', '.github/workflows/android-ci.yml']
   pull_request:
+    paths: ['app/**', 'gradle/**', 'gradlew*', '*.gradle', 'gradle.properties', 'ci/**', 'EXCLUSIONES.json', '.github/workflows/android-ci.yml']
   workflow_dispatch:
 permissions:
   contents: read
@@ -15,6 +17,8 @@ jobs:
     timeout-minutes: 20
     steps:
       - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
       - uses: actions/setup-java@v4
         with:
           distribution: temurin

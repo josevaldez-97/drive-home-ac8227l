@@ -1,0 +1,6 @@
+# Importar solo esta entrada en el cliente requerido; opcional y desactivada.
+[mcp_servers.driver_context7]
+url = "https://mcp.context7.com/mcp"
+enabled = false
+enabled_tools = ["resolve-library-id", "query-docs"]
+# Si exige autenticación: bearer_token_env_var = "CONTEXT7_API_KEY"

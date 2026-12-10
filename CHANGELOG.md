@@ -124,3 +124,11 @@ Las versiones 1.x/2.x no tienen commits Git locales encontrados; no se crean tag
 Miniaturas de diseños y fondos, conservación de imágenes importadas, acceso al editor
 por carátula, iconos de apps sin artes antiguas, cajón más limpio y escala GPS vectorial.
 La validación física y las tareas pendientes se describen en `NEXT_TASK.md`.
+
+## 2026-12-10 — Finalización de infraestructura unificada
+
+- Ocho Skills compartidas; Serena/JDTLS en lectura, ADB MCP con serial/API/AVD fijos,
+  Context7 remoto y JADX reutilizado por Craft con pruebas reales y límites documentados.
+- Diez pruebas Node, tres pruebas Python, perfiles opcionales portables y CI separado
+  de Android. Sin cambios de aplicación, APK ni operación física.
+- Referencias y mediciones en docs/INFRAESTRUCTURA.md; base 5c68cce.

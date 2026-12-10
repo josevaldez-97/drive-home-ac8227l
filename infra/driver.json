@@ -2,21 +2,66 @@
   "schemaVersion": 1,
   "contract": "AGENTS.md",
   "skillsDirectory": ".agents/skills",
-  "skills": ["driver-continuity", "driver-development", "driver-testing", "driver-github"],
+  "skills": [
+    "driver-continuity",
+    "driver-development",
+    "driver-testing",
+    "driver-github",
+    "driver-visual",
+    "driver-jancar",
+    "driver-release",
+    "driver-tooling"
+  ],
   "optional": {
     "serena": {
-      "state": "evaluated-not-installed",
+      "state": "tested-symbols-and-local-references; cross-file-limited",
       "source": "https://github.com/oraios/serena",
       "reviewedRevision": "09b14b9bdb688bb911d7084b729283fe38de913c",
       "license": "GPL-3.0-or-later; external developer tool only",
       "language": "java",
       "readOnly": true,
       "downloadOnLaunch": false,
-      "tools": ["get_symbols_overview", "find_symbol", "find_referencing_symbols"]
+      "tools": [
+        "get_symbols_overview",
+        "find_symbol",
+        "find_referencing_symbols"
+      ]
     },
-    "github": {"state": "reuse-existing-connector-and-git", "install": false},
-    "context7": {"state": "on-demand", "install": false},
-    "adb-mcp": {"state": "on-demand; reuse-existing-adb", "install": false},
-    "jadx-mcp": {"state": "on-demand; reuse-existing-jadx", "install": false}
+    "github": {
+      "state": "reuse-existing-connector-and-git",
+      "install": false
+    },
+    "context7": {
+      "state": "remote-tools-and-doc-query-tested; exact-version-gaps",
+      "install": false,
+      "url": "https://mcp.context7.com/mcp",
+      "tools": [
+        "resolve-library-id",
+        "query-docs"
+      ],
+      "sendPrivateCode": false
+    },
+    "adb-mcp": {
+      "state": "installed-configured-capture-tested",
+      "install": false,
+      "source": "https://github.com/aerickson/adb_mcp_bridge",
+      "reviewedRevision": "2e1f11dc743935bd973cbdc94490078aa6439be0",
+      "license": "MPL-2.0",
+      "serial": "emulator-5580",
+      "api": 27,
+      "avd": "DriveHome_API27",
+      "installedVersion": "1.0.0"
+    },
+    "jadx-mcp": {
+      "state": "reuse-craft-anything-tested",
+      "install": false,
+      "version": "1.5.7",
+      "tools": [
+        "android_classes_find",
+        "android_class_show",
+        "android_class_users_find",
+        "android_method_show"
+      ]
+    }
   }
 }

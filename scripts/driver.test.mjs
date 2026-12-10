@@ -3,10 +3,10 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
-import {check,junitSummary,mcpDocument,serenaProject,writeManaged} from './driver.mjs';
+import {serenaConfigurationMatches,check,junitSummary,mcpDocument,serenaProject,writeManaged} from './driver.mjs';
 
-test('los cuatro workflows resuelven su contrato y referencias',()=>{
-  assert.deepEqual(check(),{skills:4,failures:[]});
+test('las ocho Skills resuelven su contrato y referencias',()=>{
+  assert.deepEqual(check(),{skills:8,failures:[]});
 });
 test('un perfil adicional Copilot reutiliza un solo servidor y permite solo consultas',()=>{
   const config=JSON.parse(mcpDocument('copilot','C:\\work\\driver.mjs'));
@@ -42,4 +42,18 @@ test('Serena reutiliza JDTLS y evita compilaciones/importaciones automáticas',(
   const dir=fs.mkdtempSync(path.join(os.tmpdir(),'driver-lsp-test-'));
   try {const y=serenaProject({jdtls:dir,lombok:dir,javaHome:dir});assert.ok(y.includes('read_only: true'));assert.ok(y.includes('gradle_import_enabled: false'));assert.ok(y.includes('autobuild_enabled: false'));assert.ok(y.includes('jdtls_xmx: 768m'));}
   finally {fs.rmdirSync(dir);}
+});
+
+test('Serena acepta defaults serializados, pero bloquea cambios de seguridad y rutas',()=>{
+ const required={read_only:true,fixed_tools:['find_symbol'],ls_specific_settings:{java:{gradle_import_enabled:false}}};
+ assert.equal(serenaConfigurationMatches({...required,initial_prompt:''},required),true);
+ for(const altered of [{...required,read_only:false},{...required,fixed_tools:['execute_shell_command']},{...required,ls_additional_workspace_folders:['../other']},{...required,activation_command: "anything"},{...required,startup_command:'anything'}])assert.equal(serenaConfigurationMatches(altered,required),false);
+});
+test('perfiles opcionales no añaden permisos universales ni servidores duplicados',()=>{
+ for(const tool of ['adb','context7'])for(const agent of ['codex','copilot','vscode']){
+  const text=mcpDocument(agent,'/workspace/scripts/driver.mjs',tool);
+  assert.ok(!text.includes('driver_serena'));assert.ok(!text.includes('api_key'));
+  if(agent==='codex')assert.ok(text.includes('enabled = false'));
+  else assert.equal(Object.keys(JSON.parse(text)[agent==='copilot'?'mcpServers':'servers']).length,1);
+ }
 });

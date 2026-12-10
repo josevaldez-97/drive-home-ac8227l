@@ -105,3 +105,6 @@ PRIVADO*/
 /.driver/
 /.codex/config.toml
 /.serena/
+
+# Cachés Python de pruebas de infraestructura
+__pycache__/

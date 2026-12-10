@@ -1,29 +1,17 @@
-# Siguiente tarea: recuperar Code30 original
+# Siguiente tarea tras el checkpoint de infraestructura
 
-## Punto de partida
+Infraestructura completada sobre 5c68cce en docs/drivehome-continuity-20261210.
+Estado, uso, mediciones y límites: [INFRAESTRUCTURA](docs/INFRAESTRUCTURA.md).
+Ocho Skills descubiertas en Codex y Copilot; 10 pruebas Node y 3 Python aprobadas.
+No hubo build Android, APK, cambios de motores ni operación del autoradio.
 
-Code29 publicado: `3ea45c4`. Visual Lab publicado y terminado: `32768e0`.
-La reorganización documental vive en `docs/drivehome-continuity-20261210`;
-no autoriza fusionarla automáticamente en otras ramas ni modificar main.
+Pendientes de herramientas: referencias Serena entre archivos (usar rg), snapshots
+exactos Context7 (validar API/versión oficial), proxy Headroom y comprobación en
+segunda PC/escritorio. MCP opcionales desactivados; no activar todos por rutina.
 
-## En la segunda PC
-
-1. Localizar el checkout original de Code30 y registrar rama, HEAD, base, estado
-   del índice y cambios sin commit. No crear una implementación sustituta.
-2. Identificar TripService, GpsTracker, Trip, FuelLog, selector de fecha y los
-   resultados de pruebas/compilación realmente disponibles; no darlos por cerrados.
-3. Conservar commits, diffs y archivos sin seguimiento. Un bundle no incluye
-   cambios sin commit, archivos ignorados o recursos privados.
-4. Preparar el traspaso verificable descrito en
-   [continuidad entre PCs](docs/CONTINUIDAD.md#traspaso-entre-computadoras),
-   manteniendo firma, recursos y credenciales fuera de GitHub.
-
-## Cierre esperado
-
-Fuente original recuperada con procedencia y hashes; lista explícita de cambios
-y pendientes; evidencia disponible separada de pruebas todavía no realizadas.
-Después se planifican pruebas finales, selector de fecha y publicación de Code30
-según el estado recuperado. Code31 requiere una tarea posterior.
-
-Hasta disponer de esa fuente, preservar los worktrees y no reconstruir Code30,
-integrar ramas, generar APK ni repetir la limpieza del equipo.
+La siguiente tarea funcional sigue siendo recuperar Code30 original en la segunda PC,
+según [CONTINUIDAD](docs/CONTINUIDAD.md#traspaso-entre-computadoras). Registrar rama,
+HEAD, índice y cambios; preservar commits, archivos privados/ignorados y procedencia.
+Identificar fuente y evidencia reales de TripService/GpsTracker/Trip/FuelLog y selector
+de fecha antes de planificar pruebas o publicación. No reconstruir Code30 ni integrar
+Code31, main, Code29 o Visual Lab desde esta rama.
