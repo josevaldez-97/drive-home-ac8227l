@@ -44,7 +44,7 @@ public class JancarImediaUiTest {
    assertTrue(panel.selectSource("com.google.android.youtube"));assertTrue(panel.send(4,panel.state()));assertEquals(4,shadowOf(youtube.getTransportControls()).getLastPerformedAction());assertEquals(0,java.util.Collections.frequency(endpoint.calls,15));
    assertFalse(panel.selectSource("com.jancar.music"));assertTrue(panel.diagnostic().contains("Coordinador multimedia: AUTO"));assertEquals(7,panel.state().oemType); // Music opens first; only its real source callback may change this to0.
   }finally{ctl.pause().stop().destroy();consent.awaitIdle();GpsWorker.awaitIdle();shadowOf(Looper.getMainLooper()).idle();appContext=null;OemSessionAccessService.connected=false;}
-  assertEquals(1,host.binds);assertEquals(0,host.unbinds);assertTrue(OemSessionAccessService.observers.isEmpty());
+  assertEquals(1,host.binds);assertEquals(1,host.unbinds);assertTrue(OemSessionAccessService.observers.isEmpty());
  }
  @Test public void internalNavigationAndThemeSwitchingKeepASingleConnectionUntilPause()throws Exception{
   Application app=RuntimeEnvironment.getApplication();JancarImediaIntegrationTest.Host host=new JancarImediaIntegrationTest.Host(app);appContext=host;
