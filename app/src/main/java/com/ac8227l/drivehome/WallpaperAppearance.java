@@ -17,10 +17,18 @@ final class WallpaperAppearance {
   fit.setChecked(settings.wallpaperFit);
   content.addView(fit);
   backgroundAdjustment(activity,content,settings);
+  Spinner vehicle=new Spinner(activity);
+  ArrayAdapter<String> photos=new ArrayAdapter<>(activity,android.R.layout.simple_spinner_dropdown_item,
+      new String[]{"Sin foto del vehículo","C30 frontal","C30 trasero"});
+  vehicle.setAdapter(photos);
+  vehicle.setSelection(settings.vehiclePhoto);
+  vehicle.setContentDescription("Foto del vehículo");
+  content.addView(vehicle);
   SeekBar shade=slider(activity,content,"Oscurecimiento",85,settings.wallpaperShade);
   SeekBar alpha=slider(activity,content,"Opacidad de la imagen",100,settings.wallpaperAlpha);
   return new AlertDialog.Builder(activity).setTitle("Encuadre y fondo").setView(scroll).setPositiveButton("Guardar",(d,n)->{
    settings.wallpaperFit=fit.isChecked();
+   settings.vehiclePhoto=vehicle.getSelectedItemPosition();
    settings.wallpaperShade=shade.getProgress();
    settings.wallpaperAlpha=alpha.getProgress();
    if(!settings.save(activity))Toast.makeText(activity,"No se pudo guardar el encuadre",Toast.LENGTH_SHORT).show();

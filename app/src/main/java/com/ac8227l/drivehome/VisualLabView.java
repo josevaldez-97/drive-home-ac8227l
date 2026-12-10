@@ -11,7 +11,7 @@ import java.util.*;
 
 /** Five compositions of shared native presenters; contains no service or data producer. */
 final class VisualLabView extends FrameLayout {
- interface Host { void begin(); View media(boolean compact); View instrument(String id,int speedStyle,int accent); View shortcuts(int preset); View appGrid(); void apps(); void vehicle(); void controls(); void backgrounds(); void settings(); android.graphics.Bitmap wallpaper(String id); List<String> wallpapers(); }
+ interface Host { default android.graphics.Bitmap vehiclePhoto(int style){return null;} void begin(); View media(boolean compact); View instrument(String id,int speedStyle,int accent); View shortcuts(int preset); View appGrid(); void apps(); void vehicle(); void controls(); void backgrounds(); void settings(); android.graphics.Bitmap wallpaper(String id); List<String> wallpapers(); }
  private final Activity activity;private final Host host;private VisualLabState state;private boolean editing;private float scale=1;
  private final List<TextView> clocks=new ArrayList<>();private AlertDialog editor,auxiliary;
  VisualLabView(Activity activity,Host host){super(activity);this.activity=activity;this.host=host;state=VisualLabState.load(activity,0);setTag("visual-lab");setOnLongClickListener(v->{edit();return true;});}
@@ -36,6 +36,17 @@ final class VisualLabView extends FrameLayout {
   String backgroundId=state.wallpaper;
   if(activity instanceof NativeDriveActivity){NativeDriveActivity owner=(NativeDriveActivity)activity;backgroundId=owner.nightWallpaper(backgroundId,state.preset,owner.selectedTheme());}
   if(!backgroundId.isEmpty()||state.wallpaperZoom>100||state.wallpaperFit||state.wallpaperShade!=33||state.wallpaperAlpha!=100){ImageView background=new ImageView(activity);background.setImportantForAccessibility(IMPORTANT_FOR_ACCESSIBILITY_NO);background.setScaleType(state.wallpaperFit?ImageView.ScaleType.FIT_CENTER:ImageView.ScaleType.CENTER_CROP);background.setAlpha(state.wallpaperAlpha/100f);android.graphics.Bitmap bitmap=host.wallpaper(backgroundId.isEmpty()?"current":backgroundId);if(bitmap==null)background.setBackgroundColor(0xff102b45);else background.setImageBitmap(bitmap);float zoom=state.wallpaperZoom/100f;background.setScaleX(zoom);background.setScaleY(zoom);background.setTranslationX((zoom-1)*512*scale*state.wallpaperX/100f);background.setTranslationY((zoom-1)*300*scale*state.wallpaperY/100f);place(background,0,0,1024,600);View shade=new View(activity);shade.setBackgroundColor(((state.wallpaperShade*255/100)<<24)|0x040c14);place(shade,0,0,1024,600);}
+  if(state.vehiclePhoto!=0){
+   android.graphics.Bitmap photo=host.vehiclePhoto(state.vehiclePhoto);
+   if(photo!=null){
+    ImageView car=new ImageView(activity);
+    car.setTag("lab-vehicle-photo");
+    car.setScaleType(ImageView.ScaleType.FIT_CENTER);
+    car.setImageBitmap(photo);
+    car.setContentDescription("Voleex C30");
+    place(car,299,178,426,230);
+   }
+  }
   for(int i=0;i<state.widgets.size();i++){String id=state.widgets.get(i);int[] slot=VisualLabState.SLOTS[state.preset][i];int w=slot[2]*state.sizes.get(i)/100,h=slot[3]*state.sizes.get(i)/100;FrameLayout frame=new FrameLayout(activity);frame.setTag("lab-slot:"+i);frame.setContentDescription(VisualLabState.LABELS[Arrays.asList(VisualLabState.WIDGETS).indexOf(id)]);frame.setBackground(surface());View content;
    if("clock".equals(id)){LinearLayout clock=new LinearLayout(activity);clock.setOrientation(LinearLayout.VERTICAL);clock.setGravity(Gravity.CENTER_VERTICAL);clock.setPadding(20,0,16,0);TextView time=text("",Math.min(h/2,state.compactClock?40:Math.min(86,w/4)));time.setTextColor(state.accent);time.setTypeface(Typeface.create("sans-serif-light",Typeface.NORMAL));time.setTag("lab-clock");clocks.add(time);clock.addView(time,new LinearLayout.LayoutParams(-1,-2));TextView date=text(new SimpleDateFormat("EEEE, d MMMM",new Locale("es")).format(new Date()),15);date.setTextColor(0xffb6c8d2);clock.addView(date);content=clock;
    }else if("media".equals(id)){content=host.media(h<250||w<380);}else if("apps".equals(id)){if(h>=300&&w>=300)content=host.appGrid();else{TextView launch=text("Aplicaciones ›",16);launch.setGravity(Gravity.CENTER);launch.setOnClickListener(v->host.apps());content=launch;}}else content=host.instrument(id,state.speedStyle,state.accent);

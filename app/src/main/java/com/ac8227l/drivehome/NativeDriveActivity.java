@@ -488,6 +488,7 @@ public class NativeDriveActivity extends Activity {
   Bitmap b=art.get(selected);if(b==null){java.io.File f=wallpapers.file(selected);if(f!=null&&f.isFile()){b=BitmapFactory.decodeFile(f.getAbsolutePath());if(b!=null)art.put(selected,b);}}return b==null?bitmap("c30_panorama"):b;
  }
  Bitmap visualWallpaper(String id){if("current".equals(id))id=config.wallpaper();if(id.startsWith("wall_")&&(wallpapers.file(id)==null||!wallpapers.file(id).isFile()))return null;return wallpaperBitmap(id);}
+ Bitmap visualVehiclePhoto(int style){return bitmap(style==1?"d_car":"f_car");}
  List<String> visualWallpapers(){return wallpapers.saved();}
  Bitmap visualWallpaperThumbnail(String id){return wallpapers.thumbnail(id.isEmpty()?config.wallpaper():id);}
 

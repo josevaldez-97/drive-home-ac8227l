@@ -55,10 +55,13 @@ final class WallpaperStore {
    int orientation=ExifInterface.ORIENTATION_NORMAL;try{orientation=new ExifInterface(input.getAbsolutePath()).getAttributeInt(ExifInterface.TAG_ORIENTATION,ExifInterface.ORIENTATION_NORMAL);}catch(IOException ignored){}
    Matrix m=new Matrix();switch(orientation){case 2:m.setScale(-1,1);break;case 3:m.setRotate(180);break;case 4:m.setScale(1,-1);break;case 5:m.setRotate(90);m.postScale(-1,1);break;case 6:m.setRotate(90);break;case 7:m.setRotate(270);m.postScale(-1,1);break;case 8:m.setRotate(270);break;default:break;}
    if(!m.isIdentity())oriented=Bitmap.createBitmap(source,0,0,source.getWidth(),source.getHeight(),m,true);
-   target=Bitmap.createBitmap(1024,600,Bitmap.Config.ARGB_8888);Canvas canvas=new Canvas(target);float s=Math.max(1024f/oriented.getWidth(),600f/oriented.getHeight());float w=oriented.getWidth()*s,h=oriented.getHeight()*s;canvas.drawBitmap(oriented,null,new RectF((1024-w)/2,(600-h)/2,(1024+w)/2,(600+h)/2),new Paint(Paint.FILTER_BITMAP_FLAG));
+   float scale=Math.min(1024f/oriented.getWidth(),600f/oriented.getHeight());
+   int width=Math.max(1,Math.round(oriented.getWidth()*scale));
+   int height=Math.max(1,Math.round(oriented.getHeight()*scale));
+   target=Bitmap.createScaledBitmap(oriented,width,height,true);
    File dir=new File(context.getFilesDir(),"wallpapers");if(!dir.isDirectory()&&!dir.mkdirs())throw new IOException("Sin espacio");String name="wall_"+UUID.randomUUID().toString().replace("-","")+".jpg";output=new File(dir,name);
    try(OutputStream out=new FileOutputStream(output)){if(!target.compress(Bitmap.CompressFormat.JPEG,90,out))throw new IOException();}markDuplicate(output);success=true;return name;
-  }finally{if(target!=null)target.recycle();if(oriented!=source)oriented.recycle();source.recycle();if(!success&&output!=null)output.delete();}
+  }finally{if(target!=null&&target!=oriented)target.recycle();if(oriented!=source)oriented.recycle();source.recycle();if(!success&&output!=null)output.delete();}
  }
  private void markDuplicate(File output){
   for(String id:saved()){

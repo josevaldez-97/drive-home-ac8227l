@@ -92,5 +92,18 @@ public class VisualLabTest {
   shadowOf(Looper.getMainLooper()).idle();
   assertTrue(OemSessionAccessService.observers.isEmpty());
  }
+ @Test public void vehiclePhotoIsIndependentOfSolidWallpaper()throws Exception{
+  lab.preset(2);
+  lab.state().wallpaper="plain";
+  lab.state().vehiclePhoto=1;
+  assertTrue(lab.state().save(activity));
+  lab.preset(2);
+  layout(lab);
+  ImageView photo=lab.findViewWithTag("lab-vehicle-photo");
+  assertNotNull(photo);
+  assertNotNull(photo.getDrawable());
+  assertEquals("plain",lab.state().wallpaper);
+  capture("c30-foto-independiente");
+ }
  @Test public void activeMediaUsesOnlySimulatedSessionMetadata()throws Exception{Application app=RuntimeEnvironment.getApplication();OemMediaObserver observer=new OemMediaObserver(app,()->{});assertTrue(observer.setOptIn(true));observer.setControlsEnabled(true);OemSessionAccessService.connected=true;android.media.session.MediaSession session=new android.media.session.MediaSession(app,"fixture-visual-lab");android.media.session.MediaController controller=session.getController();shadowOf(controller).setPackageName("demo.music");shadowOf(controller).setPlaybackState(new android.media.session.PlaybackState.Builder().setState(3,42000,1).setActions(4|2|16|32).build());Bitmap cover=Bitmap.createBitmap(64,64,Bitmap.Config.ARGB_8888);cover.eraseColor(0xff287e92);shadowOf(controller).setMetadata(new android.media.MediaMetadata.Builder().putString(android.media.MediaMetadata.METADATA_KEY_TITLE,"Canción de prueba").putString(android.media.MediaMetadata.METADATA_KEY_ARTIST,"Sesión simulada").putLong(android.media.MediaMetadata.METADATA_KEY_DURATION,180000).putBitmap(android.media.MediaMetadata.METADATA_KEY_ART,cover).build());shadowOf((android.media.session.MediaSessionManager)app.getSystemService(android.content.Context.MEDIA_SESSION_SERVICE)).addController(controller);Field mediaField=NativeDriveActivity.class.getDeclaredField("mediaPanel");mediaField.setAccessible(true);MediaPanel media=(MediaPanel)mediaField.get(activity);media.media.setOptIn(true);media.media.setControlsEnabled(true);media.media.refresh();shadowOf(Looper.getMainLooper()).idle();lab.preset(4);layout(lab);assertNotNull(lab.findViewWithTag("lab-media-artwork"));ImageView image=lab.findViewWithTag("lab-media-artwork");assertNotNull(image.getDrawable());capture("multimedia-activa-simulada");OemSessionAccessService.connected=false;session.release();}
 }

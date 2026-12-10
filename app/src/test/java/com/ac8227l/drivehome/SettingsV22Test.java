@@ -50,7 +50,7 @@ public class SettingsV22Test {
  }
  @Test public void wallpaperDecodeBoundedPrivateAndInvalidImportKeepsConfiguration()throws Exception{
   Context c=RuntimeEnvironment.getApplication();WallpaperStore store=new WallpaperStore(c);File sample=new File(c.getCacheDir(),"sample.png");Bitmap b=Bitmap.createBitmap(800,500,Bitmap.Config.ARGB_8888);new Canvas(b).drawColor(Color.BLUE);try(OutputStream out=new FileOutputStream(sample)){assertTrue(b.compress(Bitmap.CompressFormat.PNG,100,out));}b.recycle();
-  String name=store.importFile(sample);assertNotNull(store.file(name));Bitmap decoded=BitmapFactory.decodeFile(store.file(name).getAbsolutePath());assertEquals(1024,decoded.getWidth());assertEquals(600,decoded.getHeight());decoded.recycle();assertEquals("theme",new ConfigStore(c).wallpaper());
+  String name=store.importFile(sample);assertNotNull(store.file(name));Bitmap decoded=BitmapFactory.decodeFile(store.file(name).getAbsolutePath());assertEquals(960,decoded.getWidth());assertEquals(600,decoded.getHeight());decoded.recycle();assertEquals("theme",new ConfigStore(c).wallpaper());
   File invalid=new File(c.getCacheDir(),"invalid.bin");try(FileOutputStream out=new FileOutputStream(invalid)){out.write(new byte[]{1,2,3});}assertThrows(IOException.class,()->store.importFile(invalid));assertEquals("theme",new ConfigStore(c).wallpaper());assertNull(store.file("../../ivi-launcher.json"));store.discard(name);assertFalse(store.file(name).exists());store.close();
  }
  @Test public void savedDraftSurvivesRecreationWithoutPrematureCommit(){
