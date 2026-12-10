@@ -21,18 +21,23 @@ final class VehiclePanel {
  private void render(){if(body==null)return;bindings.clear();body.removeAllViews();body.setBackgroundColor(0xff091827);tabs();VehicleRepository.Snapshot s=repository.snapshot();rendered=s;if(!s.ready){line(s.error.isEmpty()?"Cargando datos…":"Datos del vehículo no disponibles; se conservaron los archivos existentes.");return;}if(page==0)trip(s);else if(page==1)fuel(s);else if(page==2)maintenance(s);else if(page==3)profile(s);else if(page==4)instruments(s);else if(page==6){heading("Estadísticas","Distancia y velocidad durante movimiento registrado");action("Distancia por período","vehicle:stats-distance",this::dailyHistory);action("Tiempo y velocidades por período","vehicle:stats-motion",this::motionHistory);action("Gastos de combustible por período","vehicle:stats-fuel",this::fuelFilter);}else backup();}
  static String number(double n,String unit){return Double.isFinite(n)?String.format(Locale.getDefault(),"%.1f %s",n,unit):"No disponible";}
  private void trip(VehicleRepository.Snapshot s){
- action(repository.automaticDistance()?"Desactivar distancia diaria automática":"Activar distancia diaria automática","vehicle:auto-distance",()->{boolean enable=!repository.automaticDistance();if(enable)enableGps.run();repository.automaticDistance(enable);render();});
+ action(repository.automaticDistance()?"Desactivar distancia diaria automática":"Activar distancia diaria · GPS también fuera del HOME","vehicle:auto-distance",()->{boolean enable=!repository.automaticDistance();repository.automaticDistance(enable);if(enable)enableGps.run();render();});
  heading("Mis viajes",s.trip.recording?"Viaje en registro · lectura GPS compartida":"Computadora de viaje · distancias y referencias manuales");
- action(s.trip.recording?"Finalizar y guardar viaje":"Iniciar nuevo viaje","vehicle:trip-toggle",()->{if(s.trip.recording)repository.finishTrip(this::result);else{enableGps.run();repository.startTrip(true,this::result);}});
+ action(s.trip.recording?"Finalizar y guardar viaje":"Iniciar viaje · GPS también fuera del HOME","vehicle:trip-toggle",()->{if(s.trip.recording)repository.finishTrip(this::result);else{repository.startTrip(true,this::result);enableGps.run();}});
  liveRow();live("Viaje actual",v->number(v.trip.tripM/1000,"km"));live("Distancia de hoy",v->number(v.todayM/1000,"km"));live("Odómetro estimado",v->number(v.trip.vehicleKm(),"km"));
  liveRow();live("GPS acumulado",v->number(v.trip.totalM/1000,"km"));live("Parcial",v->number(v.trip.partialM/1000,"km"));live("Tiempo de viaje",v->minutes(v.trip.elapsedMs));
- liveRow();live("En movimiento",v->minutes(v.trip.movingMs));live("Velocidad media",v->number(v.trip.averageKmh(),"km/h"));live("Máxima registrada",v->number(v.trip.validFixes>0?v.trip.maxKmh:Double.NaN,"km/h"));
+ liveRow();live("En movimiento",v->minutes(v.trip.movingMs));live("Promedio en movimiento",v->number(v.trip.averageKmh(),"km/h"));live("Máxima registrada",v->number((v.trip.movingMs>0||v.trip.stoppedMs>0||v.trip.maxKmh>0)?v.trip.maxKmh:Double.NaN,"km/h"));
+ liveRow();live("Detenido con GPS",v->minutes(v.trip.stoppedMs));live("Tiempo sin clasificar",v->minutes(v.trip.unobservedMs()));
+ live("Recepción GPS",v->!v.error.isEmpty()?v.error:Double.isFinite(v.speed)?"Velocidad recibida":v.validUntil>SystemClock.elapsedRealtime()?"Posición sin velocidad":"Sin señal válida");
+ liveRow();live("GPS en segundo plano",v->TripTrackingService.running()?"Activo":TripTrackingService.recordingAuthorized(activity)?"Sin servicio activo":"Desactivado");
+ if((s.trip.recording||repository.automaticDistance())&&!TripTrackingService.recordingAuthorized(activity))
+  action("Autorizar GPS fuera del HOME","vehicle:background-opt-in",()->{enableGps.run();render();});
  action("Historial y estadísticas por período","vehicle:daily-history",this::dailyHistory);
  action("Historial de viajes ("+s.trips+")","vehicle:trip-history",()->history("trips"));
  action("Odómetro · corregir referencia del tablero…","vehicle:odometer",this::correctOdometer);
  action("Reiniciar solo el parcial","vehicle:partial",()->confirm("¿Reiniciar el parcial? El acumulado se conserva.",()->repository.resetPartial(this::result)));
  action("Historial de correcciones","vehicle:corrections",()->history("corrections"));
- line("El odómetro es una estimación a partir de su referencia y la distancia GPS, no una lectura del tablero. Fuera de Drive Home solo se registra si ya autorizó el seguimiento en segundo plano.");
+ line("El odómetro estimado usa su referencia del tablero y la distancia GPS. Iniciar un viaje o activar la distancia diaria autoriza su registro fuera del HOME. Requiere permiso de ubicación.");
  }
  private static String minutes(long ms){return String.format(Locale.ROOT,"%d:%02d",ms/60000,(ms/1000)%60);}
  private void fuel(VehicleRepository.Snapshot s){
@@ -53,7 +58,7 @@ final class VehiclePanel {
  if(s.maintenance.isEmpty())line("Sin servicios. Agregue sus intervalos según su vehículo; Drive Home no asigna intervalos oficiales.");
  }
  private void profile(VehicleRepository.Snapshot s){heading(s.profile.optString("brand","Great Wall")+" "+s.profile.optString("model","Voleex C30"),"Perfil del vehículo · referencias manuales");metrics("Capacidad del tanque",number(s.profile.optDouble("tank",40d),"L"),"Rendimiento manual",number(s.profile.optDouble("efficiency",Double.NaN),"km/L"));metrics("Combustible",s.profile.optString("fuelType","").isEmpty()?"No definido":s.profile.optString("fuelType"),"Moneda",s.profile.optString("currency","PYG"),"Año",s.profile.optString("year","").isEmpty()?"No definido":s.profile.optString("year"));liveRow();live("Odómetro estimado",v->number(v.trip.vehicleKm(),"km"));action("Editar perfil y referencia de combustible","vehicle:profile",this::profileEditor);action("Corregir kilometraje del tablero…","vehicle:profile-km",this::correctOdometer);line("Los campos opcionales vacíos no se sustituyen por datos ficticios. La referencia de combustible es una estimación manual.");}
- private void instruments(VehicleRepository.Snapshot s){heading("Instrumentos GPS","Solo datos recibidos · sin sensores adicionales");liveRow();live("Velocidad GPS",v->number(v.speed,"km/h"));live("Rumbo en movimiento",v->number(v.bearing,"°"));live("Altitud GPS",v->number(v.altitude,"m"));liveRow();live("Velocidad media",v->number(v.trip.averageKmh(),"km/h"));live("Máxima registrada",v->number(v.trip.validFixes>0?v.trip.maxKmh:Double.NaN,"km/h"));live("Autonomía estimada",v->number(v.range(),"km"));line("El rumbo se oculta en parado o sin señal reciente. Los valores no disponibles no representan cero. No se leen sensores del automóvil.");}
+ private void instruments(VehicleRepository.Snapshot s){heading("Instrumentos GPS","Solo datos recibidos · sin sensores adicionales");liveRow();live("Velocidad GPS",v->number(v.speed,"km/h"));live("Rumbo en movimiento",v->number(v.bearing,"°"));live("Altitud GPS",v->number(v.altitude,"m"));liveRow();live("Promedio en movimiento",v->number(v.trip.averageKmh(),"km/h"));live("Máxima registrada",v->number((v.trip.movingMs>0||v.trip.stoppedMs>0||v.trip.maxKmh>0)?v.trip.maxKmh:Double.NaN,"km/h"));live("Autonomía estimada",v->number(v.range(),"km"));line("El rumbo se oculta en parado o sin señal reciente. Los valores no disponibles no representan cero. No se leen sensores del automóvil.");}
  private void backup(){line("Respaldo local de vehículo, viajes, combustible, servicios y correcciones. No contiene coordenadas ni claves. La importación reemplaza estos datos solo después de validarlos.");action("Exportar datos del vehículo…","vehicle:export",()->document(true));action("Importar respaldo del vehículo…","vehicle:import",()->confirm("¿Seleccionar un respaldo que reemplazará los datos del vehículo?",()->document(false)));action("Exportar carátulas, accesos, favoritos y grupos…","vehicle:export-config",()->configDocument(true));action("Importar personalización…","vehicle:import-config",()->confirm("¿Reemplazar la personalización con el respaldo?",()->configDocument(false)));line("Las imágenes personales del fondo se trasladan aparte. Si falta una imagen, se rechaza la importación de configuración sin reemplazarla.");}
  private void document(boolean export){Intent intent=new Intent(export?Intent.ACTION_CREATE_DOCUMENT:Intent.ACTION_OPEN_DOCUMENT).setType("application/json").addCategory(Intent.CATEGORY_OPENABLE);if(export)intent.putExtra(Intent.EXTRA_TITLE,"DriveHome-vehiculo.json");try{activity.startActivityForResult(intent,export?3701:3702);}catch(RuntimeException e){result("Selector de documentos no disponible");}}
  boolean activityResult(int request,int result,Intent data){if(request<3701||request>3704)return false;if(result!=Activity.RESULT_OK||data==null||data.getData()==null)return true;Uri uri=data.getData();if(request==3701)repository.exportData(text->writeDocument(uri,text));else if(request==3703){try{writeDocument(uri,PersonalizationBackup.exportData(activity));}catch(JSONException e){toast("No se pudo exportar configuración");}}else files.execute(()->{try(InputStream in=activity.getContentResolver().openInputStream(uri)){if(in==null)throw new IOException();ByteArrayOutputStream out=new ByteArrayOutputStream();byte[] buffer=new byte[8192];int read;while((read=in.read(buffer))!=-1){if(out.size()+read>8*1024*1024)throw new IOException();out.write(buffer,0,read);}String text=out.toString("UTF-8");if(request==3702)repository.importData(text,this::result);else{PersonalizationBackup.restore(activity,text);activity.runOnUiThread(()->{if(!closed&&activity instanceof NativeDriveActivity)((NativeDriveActivity)activity).applyTheme(new ConfigStore(activity).theme());});toast("Configuración restaurada");}}catch(Exception e){toast("Respaldo no válido; datos conservados");}});return true;}
@@ -79,6 +84,7 @@ final class VehiclePanel {
   double km=repository.snapshot().trip.vehicleKm();
   if(!Double.isFinite(km)){toast("Registre primero el kilometraje de referencia en Mi vehículo");return;}
   LinearLayout fields=form();
+  VehicleDateField day=new VehicleDateField(activity,fields,"Fecha","vehicle:fuel-date",System.currentTimeMillis(),false);
   EditText total=field(fields,"Monto (Gs.)","",true);
   EditText litres=field(fields,"Litros","",true);
   LinearLayout presets=new LinearLayout(activity);fields.addView(presets);
@@ -87,18 +93,65 @@ final class VehiclePanel {
   edit("Carga rápida",fields,()->{
    double amount=decimal(total),quantity=decimal(litres);
    if(amount<=0||quantity<=0)throw new IllegalArgumentException();
-   FuelMath.Entry entry=new FuelMath.Entry(System.currentTimeMillis(),repository.snapshot().trip.vehicleKm(),quantity,amount/quantity,amount,full.isChecked());
+   FuelMath.Entry entry=FuelMath.purchase(day.value(),repository.snapshot().trip.vehicleKm(),quantity,amount,full.isChecked());
    entry.currency="PYG";
    entry.type=repository.snapshot().profile.optString("fuelType","");
    entry.validate();
    repository.saveFuel(entry,saveResult());
   },null);
  }
- private void fuelEditor(FuelMath.Entry existing){LinearLayout fields=form();EditText time=field(fields,"Fecha y hora (AAAA-MM-DD HH:mm)",dateTime(existing==null?System.currentTimeMillis():existing.time),false);EditText km=field(fields,"Kilometraje del tablero",existing==null?optional(repository.snapshot().trip.vehicleKm()):raw(existing.km),true);EditText litres=field(fields,"Litros",existing==null?"":raw(existing.litres),true);EditText price=field(fields,"Precio por litro",existing==null?"":raw(existing.price),true);EditText total=field(fields,"Importe total",existing==null?"":raw(existing.total),true);CheckBox full=new CheckBox(activity);full.setText("Tanque lleno");full.setChecked(existing!=null&&existing.full);fields.addView(full);EditText station=field(fields,"Estación (opcional)",existing==null?"":existing.station,false);EditText type=field(fields,"Combustible",existing==null?repository.snapshot().profile.optString("fuelType",""):existing.type,false);EditText notes=field(fields,"Observaciones",existing==null?"":existing.notes,false);edit(existing==null?"Nueva carga":"Editar carga",fields,()->{FuelMath.Entry e=new FuelMath.Entry(parseDateTime(time.getText().toString()),decimal(km),decimal(litres),decimal(price),decimal(total),full.isChecked());e.id=existing==null?0:existing.id;e.currency=existing==null?repository.snapshot().profile.optString("currency","PYG"):existing.currency;e.station=station.getText().toString();e.type=type.getText().toString();e.notes=notes.getText().toString();e.validate();repository.saveFuel(e,saveResult());},existing==null?null:()->repository.deleteFuel(existing.id,saveResult()));}
- private void serviceEditor(Maintenance existing){LinearLayout fields=form();Maintenance old=existing==null?new Maintenance():existing;EditText name=field(fields,"Servicio o documento",old.name,false);EditText performed=field(fields,"Fecha realizada (AAAA-MM-DD; opcional)",old.performedAt>0?date(old.performedAt):"",false);EditText km=field(fields,"Kilometraje",existing==null?optional(repository.snapshot().trip.vehicleKm()):raw(old.km),true);EditText cost=field(fields,"Costo",raw(old.cost),true);EditText dueDate=field(fields,"Vence el (AAAA-MM-DD; opcional)",old.dueAt>0?date(old.dueAt):"",false);EditText dueKm=field(fields,"Vence a kilometraje (opcional)",optional(old.dueKm),true);EditText workshop=field(fields,"Taller",old.workshop,false);EditText notes=field(fields,"Observaciones",old.notes,false);edit(existing==null?"Nuevo servicio / recordatorio":"Editar servicio",fields,()->{Maintenance m=new Maintenance();m.id=old.id;m.name=name.getText().toString();m.performedAt=parseOptionalDate(performed);m.km=decimal(km);m.cost=decimal(cost);m.dueAt=parseOptionalDate(dueDate);m.dueKm=optionalDecimal(dueKm);m.workshop=workshop.getText().toString();m.notes=notes.getText().toString();m.validate();repository.saveMaintenance(m,saveResult());},existing==null?null:()->repository.deleteMaintenance(old.id,saveResult()));}
+ private void fuelEditor(FuelMath.Entry existing){
+  LinearLayout fields=form();
+  VehicleRepository.Snapshot snapshot=repository.snapshot();
+  String currency=existing==null?"PYG":existing.currency;
+  EditText total=field(fields,"Monto ("+currency+")",existing==null?"":raw(existing.total),true);
+  EditText litres=field(fields,"Litros",existing==null?"":raw(existing.litres),true);
+  VehicleDateField day=new VehicleDateField(activity,fields,"Fecha","vehicle:fuel-date",existing==null?System.currentTimeMillis():existing.time,false);
+  CheckBox full=new CheckBox(activity);full.setText("Tanque lleno");full.setChecked(existing!=null&&existing.full);fields.addView(full);
+
+  LinearLayout details=new LinearLayout(activity);details.setOrientation(LinearLayout.VERTICAL);
+  double reference=existing==null?snapshot.trip.vehicleKm():existing.km;
+  Button more=NativeUi.action(activity,"Kilometraje y detalles de la carga","vehicle:fuel-details");
+  fields.addView(more);fields.addView(details);
+  details.setVisibility(existing==null&&Double.isFinite(reference)?View.GONE:View.VISIBLE);
+  more.setOnClickListener(v->details.setVisibility(details.getVisibility()==View.VISIBLE?View.GONE:View.VISIBLE));
+  EditText km=field(details,"Kilometraje del tablero",existing==null?"":raw(existing.km),true);
+  if(existing==null&&Double.isFinite(reference))km.setHint("Automático · "+number(reference,"km"));
+  EditText station=field(details,"Estación (opcional)",existing==null?"":existing.station,false);
+  EditText type=field(details,"Combustible",existing==null?snapshot.profile.optString("fuelType",""):existing.type,false);
+  EditText notes=field(details,"Observaciones",existing==null?"":existing.notes,false);
+  edit(existing==null?"Nueva carga":"Editar carga",fields,()->{
+   double reading=optionalDecimal(km);
+   if(!Double.isFinite(reading)&&existing==null)reading=repository.snapshot().trip.vehicleKm();
+   if(!Double.isFinite(reading)){details.setVisibility(View.VISIBLE);km.setError("Ingrese el kilometraje del tablero");return;}
+   FuelMath.Entry entry=FuelMath.purchase(day.value(),reading,decimal(litres),decimal(total),full.isChecked());
+   entry.id=existing==null?0:existing.id;entry.currency=currency;
+   entry.station=station.getText().toString();entry.type=type.getText().toString();entry.notes=notes.getText().toString();
+   entry.validate();repository.saveFuel(entry,saveResult());
+  },existing==null?null:()->repository.deleteFuel(existing.id,saveResult()));
+ }
+
+ private void serviceEditor(Maintenance existing){
+  LinearLayout fields=form();
+  Maintenance old=existing==null?new Maintenance():existing;
+  EditText name=field(fields,"Servicio o documento",old.name,false);
+  VehicleDateField performed=new VehicleDateField(activity,fields,"Fecha realizada","vehicle:service-date",existing==null?System.currentTimeMillis():old.performedAt,true);
+  EditText km=field(fields,"Kilometraje",existing==null?optional(repository.snapshot().trip.vehicleKm()):raw(old.km),true);
+  EditText cost=field(fields,"Costo",raw(old.cost),true);
+  VehicleDateField dueDate=new VehicleDateField(activity,fields,"Vence el","vehicle:service-due-date",old.dueAt,true);
+  EditText dueKm=field(fields,"Vence a kilometraje (opcional)",optional(old.dueKm),true);
+  EditText workshop=field(fields,"Taller",old.workshop,false);
+  EditText notes=field(fields,"Observaciones",old.notes,false);
+  edit(existing==null?"Nuevo servicio / recordatorio":"Editar servicio",fields,()->{
+   Maintenance m=new Maintenance();m.id=old.id;m.name=name.getText().toString();
+   m.performedAt=performed.value();m.km=decimal(km);m.cost=decimal(cost);m.dueAt=dueDate.value();
+   m.dueKm=optionalDecimal(dueKm);m.workshop=workshop.getText().toString();m.notes=notes.getText().toString();
+   m.validate();repository.saveMaintenance(m,saveResult());
+  },existing==null?null:()->repository.deleteMaintenance(old.id,saveResult()));
+ }
  private void correctOdometer(){LinearLayout fields=form();EditText km=field(fields,"Kilometraje real mostrado en el tablero","",true);edit("Corregir referencia del vehículo",fields,()->repository.correctKm(decimal(km),saveResult()),null);}
  private void profileEditor(){VehicleRepository.Snapshot s=repository.snapshot();JSONObject prior=s.profile;LinearLayout f=form();EditText brand=field(f,"Marca",prior.optString("brand","Great Wall"),false),model=field(f,"Modelo",prior.optString("model","Voleex C30"),false),year=field(f,"Año (opcional)",prior.optString("year",""),false),tank=field(f,"Capacidad de tanque (L; opcional)",optional(prior.optDouble("tank",40d)),true),eff=field(f,"Rendimiento manual (km/L; opcional)",optional(prior.optDouble("efficiency",Double.NaN)),true),fuel=field(f,"Combustible",prior.optString("fuelType",""),false),currency=field(f,"Moneda (PYG, USD…)",prior.optString("currency","PYG"),false),remaining=field(f,"Combustible restante estimado AHORA (L; opcional)","",true);edit("Perfil y referencia manual",f,()->{try{JSONObject p=new JSONObject(prior.toString());p.put("brand",brand.getText().toString());p.put("model",model.getText().toString());p.put("year",year.getText().toString());p.put("fuelType",fuel.getText().toString());String code=currency.getText().toString().trim().toUpperCase(Locale.ROOT);if(!code.matches("[A-Z]{3}"))throw new IllegalArgumentException();p.put("currency",code);putOptional(p,"tank",optionalDecimal(tank));putOptional(p,"efficiency",optionalDecimal(eff));double reference=optionalDecimal(remaining);if(Double.isFinite(reference)){p.put("fuelReference",reference);p.put("fuelGpsM",s.trip.totalM);}repository.updateProfile(p,saveResult());}catch(JSONException e){throw new IllegalArgumentException(e);}},null);}
- private void fuelFilter(){LinearLayout f=form();EditText filter=field(f,"AAAA o AAAA-MM","",false);edit("Resumen por fecha",f,()->{String prefix=filter.getText().toString().trim();if(!prefix.matches("\\d{4}(-\\d{2})?"))throw new IllegalArgumentException();double total=0,litres=0;Set<String> currencies=new HashSet<>();for(FuelMath.Entry e:repository.snapshot().fuel)if(date(e.time).startsWith(prefix)){total+=e.total;litres+=e.litres;currencies.add(e.currency);}final double money=currencies.size()>1?Double.NaN:total,amount=litres;final String currency=currencies.size()==1?currencies.iterator().next():currencies.isEmpty()?repository.snapshot().profile.optString("currency","PYG"):"Monedas múltiples";editor.dismiss();editor=new AlertDialog.Builder(activity).setTitle(prefix).setMessage(number(amount,"L comprados")+"\n"+number(money,currency)).setPositiveButton("Cerrar",null).show();},null);}
+ private void fuelFilter(){LinearLayout f=form();EditText filter=field(f,"AAAA o AAAA-MM","",false);edit("Resumen por fecha",f,()->{String prefix=filter.getText().toString().trim();if(!prefix.matches("\\d{4}(-\\d{2})?"))throw new IllegalArgumentException();double total=0,litres=0;Set<String> currencies=new HashSet<>();for(FuelMath.Entry e:repository.snapshot().fuel)if(VehicleRepository.day(e.time).startsWith(prefix)){total+=e.total;litres+=e.litres;currencies.add(e.currency);}final double money=currencies.size()>1?Double.NaN:total,amount=litres;final String currency=currencies.size()==1?currencies.iterator().next():currencies.isEmpty()?repository.snapshot().profile.optString("currency","PYG"):"Monedas múltiples";editor.dismiss();editor=new AlertDialog.Builder(activity).setTitle(prefix).setMessage(number(amount,"L comprados")+"\n"+number(money,currency)).setPositiveButton("Cerrar",null).show();},null);}
  private void showDetails(String title,LinearLayout content){if(closed||dialog==null)return;ScrollView view=new ScrollView(activity);view.addView(content);editor=new AlertDialog.Builder(activity).setTitle(title).setView(view).setPositiveButton("Cerrar",null).show();}
  private void motionHistory(){
   String[] labels={"Día","Semana (lunes)","Mes"};
@@ -134,9 +187,8 @@ final class VehiclePanel {
  private static double decimal(EditText e){double value=Double.parseDouble(e.getText().toString().trim().replace(',','.'));if(!Double.isFinite(value)||value<0)throw new IllegalArgumentException();return value;}
  private static double optionalDecimal(EditText e){return e.getText().toString().trim().isEmpty()?Double.NaN:decimal(e);}
  private static void putOptional(JSONObject p,String key,double value)throws JSONException{if(Double.isFinite(value))p.put(key,value);else p.remove(key);}
- private static java.text.SimpleDateFormat format(String pattern){java.text.SimpleDateFormat f=new java.text.SimpleDateFormat(pattern,Locale.ROOT);f.setLenient(false);return f;}
- private static String date(long time){return format("yyyy-MM-dd").format(new Date(time));}
- private static String dateTime(long time){return format("yyyy-MM-dd HH:mm").format(new Date(time));}
- private static long parseDateTime(String text){try{java.text.ParsePosition p=new java.text.ParsePosition(0);Date d=format("yyyy-MM-dd HH:mm").parse(text,p);if(d==null||p.getIndex()!=text.length())throw new IllegalArgumentException();return d.getTime();}catch(RuntimeException e){throw new IllegalArgumentException(e);}}
- private static long parseOptionalDate(EditText e){String s=e.getText().toString().trim();return s.isEmpty()?0:parseDateTime(s+" 00:00");}
+ private static String date(long time){
+  return java.time.format.DateTimeFormatter.ofLocalizedDate(java.time.format.FormatStyle.MEDIUM)
+      .withLocale(Locale.getDefault()).format(VehicleDateField.day(time,java.time.ZoneId.systemDefault()));
+ }
 }

@@ -1,3 +1,10 @@
+## Drive Home Extended code30 · 09/12/2026
+
+- Los viajes iniciados y la distancia diaria autorizada mantienen la única suscripción GPS mediante el servicio en primer plano y la notificación silenciosa Odómetro.
+- Los segmentos válidos actualizan una sola vez los kilómetros. El viaje distingue marcha, detención observada y tiempo sin clasificar. El avance se guarda periódicamente aunque el GPS deje de entregar posiciones.
+- La fecha de combustible y mantenimiento usa un selector nativo. El precio por litro se calcula con el monto y los litros. La referencia del odómetro puede completar el kilometraje de nuevas cargas.
+- Validación en la autoradio pendiente. Se conserva la advertencia de migración desde instalaciones históricas incompatibles.
+
 ## Drive Home Extended code29 · 09/12/2026
 
 - IMedia se intenta enlazar al abrir Drive Home con la configuración predeterminada. La desactivación explícita se conserva en la preferencia existente.

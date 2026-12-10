@@ -24,7 +24,25 @@ final class GpsSpeed implements GpsWorker.Sink {
     private final GpsWorker worker;
     private final Handler handler = new Handler(Looper.getMainLooper());
     private boolean requested, resumed, listening, watchingProviders, providerEnabled, starting, closed;
-    private final Runnable watchdog=this::timeout;
+        private final Runnable watchdog=this::timeout;
+    // Adapted from upstream GpsTracker.checkStale. Drop the distance anchor at
+    // signal loss even when no UI is drawing or polling the dashboard.
+    private final Runnable staleCheck=this::checkStale;
+        private final Runnable recoverSignal=this::recoverSignal;
+    private boolean recoveredSinceFix;
+    private void checkStale(){
+        if(last==null||!listening)return;
+        last=null;
+        if(!notifiedStale&&segmentLost!=null)segmentLost.run();
+        publish();
+        if(!recoveredSinceFix)handler.postDelayed(recoverSignal,30000);
+    }
+    private void recoverSignal(){
+        if(!resumed||!requested||!listening||!providerEnabled||last!=null)return;
+        recoveredSinceFix=true;
+        stop();
+        start();
+    }
     private long retryDelay=30000;
     private final Runnable retry=()->{if(!closed&&requested&&resumed&&!starting&&!listening&&hasPermission())start();};
     private void scheduleRetry(){if(closed||!requested||!resumed||!hasPermission())return;handler.removeCallbacks(retry);handler.postDelayed(retry,retryDelay);retryDelay=Math.min(300000,retryDelay*2);}
@@ -98,6 +116,8 @@ final class GpsSpeed implements GpsWorker.Sink {
     private void stop() {
         if(segmentLost!=null)segmentLost.run();
         handler.removeCallbacks(tick);
+        handler.removeCallbacks(staleCheck);
+        handler.removeCallbacks(recoverSignal);
         handler.removeCallbacks(retry);
         handler.removeCallbacks(watchdog);starting=false;listening=false;providerEnabled=false;last=null;worker.stop();
         failure = "GPS detenido"; publish();
@@ -120,8 +140,8 @@ final class GpsSpeed implements GpsWorker.Sink {
             state.put("status", status); output.update(state.toString());
         } catch (Exception ignored) { }
     }
-    @Override public void onLocationChanged(Location location) { boolean eligible=!closed&&requested&&resumed&&listening&&providerEnabled&&hasPermission();recordSample(location,eligible);if(!eligible)return;notifiedStale=false;last = new Location(location);if(sample!=null)sample.accept(new Location(location));publish(); }
-    @Override public void onProviderDisabled(String provider) { if(!LocationManager.GPS_PROVIDER.equals(provider))return;if(segmentLost!=null)segmentLost.run();providerEnabled=false;last = null; failure = "GPS desactivado"; publish(); }
+    @Override public void onLocationChanged(Location location) { boolean eligible=!closed&&requested&&resumed&&listening&&providerEnabled&&hasPermission();recordSample(location,eligible);if(!eligible)return;notifiedStale=false;recoveredSinceFix=false;handler.removeCallbacks(recoverSignal);last = new Location(location);if(sample!=null)sample.accept(new Location(location));handler.removeCallbacks(staleCheck);handler.postDelayed(staleCheck,5200);publish(); }
+    @Override public void onProviderDisabled(String provider) { if(!LocationManager.GPS_PROVIDER.equals(provider))return;if(segmentLost!=null)segmentLost.run();providerEnabled=false;handler.removeCallbacks(recoverSignal);handler.removeCallbacks(staleCheck);last = null; failure = "GPS desactivado"; publish(); }
     @Override public void onProviderEnabled(String provider) { if(!LocationManager.GPS_PROVIDER.equals(provider))return;providerEnabled=true;last = null; failure = "Sin señal GPS"; publish(); }
     @Override public void onStatusChanged(String provider, int status, Bundle extras) { }
 }

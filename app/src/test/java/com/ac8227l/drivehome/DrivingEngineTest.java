@@ -3,8 +3,8 @@ import com.ac8227l.drivehome.driving.*;import org.junit.*;import java.util.*;imp
 public class DrivingEngineTest {
  private TripComputer engine;@Before public void setup(){engine=new TripComputer(new TripComputer.State());engine.start(0);}
  private TripComputer.Fix fix(double lon,double speed,long time){return new TripComputer.Fix(0,lon,speed,3,100,90,time,1700000000000L+time,false);}
- @Test public void validMovementUsesCoordinatesAndMonotonicTime(){engine.accept(fix(0,10,1000),1000);double delta=engine.accept(fix(.00009,10,2000),2000);assertEquals(10,delta,.1);assertEquals(1000,engine.snapshot(2000).movingMs);assertEquals(18,engine.snapshot(2000).averageKmh(),.2);assertEquals(36,engine.snapshot(2000).maxKmh,.01);}
- @Test public void parkedJitterNeverAccumulates(){for(int i=1;i<=20;i++)engine.accept(fix(i*.00001,0,i*1000),i*1000);assertEquals(0,engine.snapshot(20000).totalM,0);assertTrue(Double.isNaN(engine.bearing(20000)));}
+ @Test public void validMovementUsesCoordinatesAndMonotonicTime(){engine.accept(fix(0,10,1000),1000);double delta=engine.accept(fix(.00009,10,2000),2000);assertEquals(10,delta,.1);assertEquals(1000,engine.snapshot(2000).movingMs);assertEquals(36,engine.snapshot(2000).averageKmh(),.2);assertEquals(36,engine.snapshot(2000).maxKmh,.01);}
+ @Test public void parkedJitterNeverAccumulates(){for(int i=1;i<=20;i++)engine.accept(fix(i*.00001,0,i*1000),i*1000);assertEquals(0,engine.snapshot(20000).totalM,0);assertEquals(0,engine.snapshot(20000).movingMs);assertEquals(19000,engine.snapshot(20000).stoppedMs);assertTrue(Double.isNaN(engine.bearing(20000)));}
  @Test public void duplicateCannotAccumulate(){engine.accept(fix(0,10,1000),1000);engine.accept(fix(.00009,10,2000),2000);double value=engine.snapshot(2000).totalM;engine.accept(fix(.00009,10,2000),2000);assertEquals(value,engine.snapshot(2000).totalM,0);}
  @Test public void signalGapDoesNotJoinSegments(){engine.accept(fix(0,10,1000),1000);assertEquals(0,engine.accept(fix(.001,10,20000),20000),0);assertEquals(0,engine.snapshot(20000).movingMs);}
  @Test public void implausibleJumpRejected(){engine.accept(fix(0,10,1000),1000);assertEquals(0,engine.accept(fix(1,10,2000),2000),0);}
@@ -32,6 +32,12 @@ public class DrivingEngineTest {
  @Test public void regressingPartialOdometerInvalidatesThatInterval(){FuelMath.Result r=FuelMath.calculate(Arrays.asList(fuel(1,100,40,true),fuel(2,300,10,false),fuel(3,250,10,false),fuel(4,500,20,true)));assertTrue(Double.isNaN(r.kmPerL));}
  @Test public void badAccuracyCannotExtendMotionTime(){engine.accept(fix(0,10,1000),1000);engine.accept(new TripComputer.Fix(0,.0001,10,100,0,0,2000,1,false),2000);assertEquals(0,engine.snapshot(2000).movingMs);assertTrue(Double.isNaN(engine.speedKmh(2000)));}
 
+ @Test public void absentDopplerRequiresDisplacementGreaterThanAccuracyAndNeverBridgesAGap(){
+  for(int i=1;i<=4;i++)assertEquals(0,engine.accept(fix(i*.00003,Double.NaN,i*1000),i*1000),0);
+  assertTrue(engine.accept(fix(.00020,Double.NaN,5000),5000)>15);
+  assertEquals(0,engine.accept(fix(.00200,Double.NaN,12000),12000),0);
+  assertEquals(4000,engine.snapshot(12000).movingMs);
+ }
  @Test public void automaticDistanceSharesValidatedSegmentsWithoutStartingManualTrip(){
   TripComputer machine=new TripComputer(new TripComputer.State());
   machine.accept(fix(0,10,1000),1000,true);
