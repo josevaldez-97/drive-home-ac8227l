@@ -68,9 +68,29 @@ final class MediaPanel {
  private void requestImedia(boolean on,int epoch){if(!activeDialog(epoch))return;if(!on){jancar.setEnabled(false);coordinator.select(MediaCoordinator.Kind.AUTO);changed();return;}
   AlertDialog confirmation=NativeUi.dialog(activity).setTitle("Activar IMedia experimental").setMessage("Drive Home se conectará al servicio multimedia público de Jancar con su paquete, firma y permisos actuales. Consultará la fuente y enviará órdenes solo al pulsar controles. No modifica Jancar, firmware, ACC ni cámara. Puede desactivarse aquí.").setNegativeButton("Cancelar",(d,w)->changed()).setPositiveButton("Activar",(d,w)->{if(activeDialog(epoch)){coordinator.select(MediaCoordinator.Kind.AUTO);if(!jancar.setEnabled(true))Toast.makeText(activity,"No se pudo guardar la opción",Toast.LENGTH_LONG).show();changed();}}).create();confirmation.setOnCancelListener(d->changed());ownSelector(confirmation);
  }
- void resume(){if(closed)return;resumed=true;sync();if(media.running())media.refresh();jancar.refresh();}
+ void resume(){if(closed)return;resumed=true;sync();if(media.running())media.refresh();}
  void pause(){if(centerDialog!=null){centerDialog.dismiss();centerDialog=null;}resumed=false;accessOptions.close();sync();if(selector!=null)selector.dismiss();render();}
- void close(){closed=true;resumed=false;if(centerDialog!=null){centerDialog.dismiss();centerDialog=null;}accessOptions.close();homeVisible=false;homeMediaActive=false;homeChanged=null;if(dialog!=null){AlertDialog old=dialog;MediaPanelView content=panelView;int epoch=dialogEpoch;old.dismiss();releaseDialog(old,content,epoch);}coordinator.stop();}
+ void dismissDialogs(){
+  if(centerDialog!=null){centerDialog.dismiss();centerDialog=null;}
+  accessOptions.close();
+  if(selector!=null){selector.dismiss();selector=null;}
+  if(dialog!=null){
+   AlertDialog old=dialog;
+   MediaPanelView content=panelView;
+   int epoch=dialogEpoch;
+   old.dismiss();
+   releaseDialog(old,content,epoch);
+  }
+ }
+ void close(){
+  closed=true;
+  resumed=false;
+  homeVisible=false;
+  homeMediaActive=false;
+  homeChanged=null;
+  dismissDialogs();
+  coordinator.stop();
+ }
  private void choose(){if(!resumed||dialog==null)return;List<MediaController> candidates=media.candidates();String[] names=new String[candidates.size()+2];names[0]="Automática (IMedia / sesión Android inequívoca)";names[1]="IMedia Jancar";for(int i=0;i<candidates.size();i++)names[i+2]=candidates.get(i).getPackageName()+" · sesión "+(i+1);
   final AlertDialog owner=dialog;AlertDialog picker=NativeUi.dialog(activity).setTitle("Fuente multimedia").setItems(names,(d,n)->{if(resumed&&dialog==owner){if(n<2){media.select(null);coordinator.select(n==0?MediaCoordinator.Kind.AUTO:MediaCoordinator.Kind.JANCAR_MEDIA);}else{media.select(candidates.get(n-2).getSessionToken());coordinator.select(MediaCoordinator.Kind.ANDROID);}changed();}}).create();ownSelector(picker);
  }

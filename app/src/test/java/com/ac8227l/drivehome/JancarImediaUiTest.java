@@ -43,8 +43,24 @@ public class JancarImediaUiTest {
    android.media.session.MediaController youtube=new android.media.session.MediaSession(app,"fixture-youtube").getController();shadowOf(youtube).setPackageName("com.google.android.youtube");shadowOf(youtube).setPlaybackState(new android.media.session.PlaybackState.Builder().setState(2,0,0).setActions(4).build());shadowOf((android.media.session.MediaSessionManager)app.getSystemService(Context.MEDIA_SESSION_SERVICE)).addController(youtube);panel.media.refresh();
    assertTrue(panel.selectSource("com.google.android.youtube"));assertTrue(panel.send(4,panel.state()));assertEquals(4,shadowOf(youtube.getTransportControls()).getLastPerformedAction());assertEquals(0,java.util.Collections.frequency(endpoint.calls,15));
    assertFalse(panel.selectSource("com.jancar.music"));assertTrue(panel.diagnostic().contains("Coordinador multimedia: AUTO"));assertEquals(7,panel.state().oemType); // Music opens first; only its real source callback may change this to0.
+   for(int cycle=0;cycle<2;cycle++){
+    ctl.pause().stop();
+    drain(consent);
+    assertEquals(cycle+1,host.unbinds);
+    activity.onNewIntent(new Intent(Intent.ACTION_MAIN).addCategory(Intent.CATEGORY_HOME));
+    ctl.start().resume().visible();
+    assertEquals(cycle+2,host.binds);
+    JancarImediaIntegrationTest.Endpoint next=new JancarImediaIntegrationTest.Endpoint();
+    host.connection.onServiceConnected(component,next);
+    drain(consent);
+    assertEquals(1,java.util.Collections.frequency(next.calls,5));
+    assertTrue(next.calls.contains(7));
+    next.event(1,0,"USB resumed",null);
+    drain(consent);
+    assertEquals("USB resumed",panel.state().title);
+   }
   }finally{ctl.pause().stop().destroy();consent.awaitIdle();GpsWorker.awaitIdle();shadowOf(Looper.getMainLooper()).idle();appContext=null;OemSessionAccessService.connected=false;}
-  assertEquals(1,host.binds);assertEquals(1,host.unbinds);assertTrue(OemSessionAccessService.observers.isEmpty());
+  assertEquals(3,host.binds);assertEquals(3,host.unbinds);assertTrue(OemSessionAccessService.observers.isEmpty());
  }
  @Test public void internalNavigationAndThemeSwitchingKeepASingleConnectionUntilPause()throws Exception{
   Application app=RuntimeEnvironment.getApplication();JancarImediaIntegrationTest.Host host=new JancarImediaIntegrationTest.Host(app);appContext=host;

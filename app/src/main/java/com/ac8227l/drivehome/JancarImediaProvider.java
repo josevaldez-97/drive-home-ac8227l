@@ -16,6 +16,7 @@ final class JancarImediaProvider implements MediaProvider {
  private final Context context;private final Runnable changed;private final SharedPreferences prefs;
  private final Handler main=new Handler(Looper.getMainLooper());
  private volatile boolean running,optIn;private volatile Object route;private volatile int type=-1,generation;
+ private static final long[] RETRY_DELAYS_MS={1000,2000,5000,10000,30000};
  private boolean bound,online,pending;private int retry;private ServiceConnection connection;private JancarBinderTransport transport;
  private final JancarMediaReception reception=new JancarMediaReception();
  private MediaState state=MediaState.empty("IMedia desactivado por el usuario");
@@ -31,13 +32,13 @@ final class JancarImediaProvider implements MediaProvider {
   if(!pending)schedulePoll();
  }
  private final Runnable timeout=()->fail("TIMEOUT: IMedia no respondió; resultado desconocido, sin reenvío automático",true);
- private final Runnable preferenceChanged=()->{if(running){boolean enabled=enabled();if(optIn!=enabled){optIn=enabled;release();if(optIn)connect();else publishEmpty("IMedia desactivado por el usuario");}}};
+ private final Runnable preferenceChanged=()->{if(running){boolean enabled=enabled();if(optIn!=enabled){optIn=enabled;retry=0;release();if(optIn)connect();else publishEmpty("IMedia desactivado por el usuario");}}};
  private final SharedPreferences.OnSharedPreferenceChangeListener preferences=(p,key)->{if(PREFERENCE.equals(key)){main.removeCallbacks(preferenceChanged);main.post(preferenceChanged);}};
 
  JancarImediaProvider(Context context,Runnable changed){this.context=context.getApplicationContext();this.changed=changed;prefs=this.context.getSharedPreferences("oem_integration_v32",0);optIn=enabled();}
  boolean enabled(){return prefs.getBoolean(PREFERENCE,true);}
  boolean setEnabled(boolean enabled){if(!prefs.edit().putBoolean(PREFERENCE,enabled).commit())return false;preferenceChanged.run();return true;}
- public void start(){if(running)return;running=true;optIn=enabled();prefs.registerOnSharedPreferenceChangeListener(preferences);if(optIn)connect();else publishEmpty("IMedia desactivado por el usuario");}
+ public void start(){if(running)return;running=true;retry=0;optIn=enabled();prefs.registerOnSharedPreferenceChangeListener(preferences);if(optIn)connect();else publishEmpty("IMedia desactivado por el usuario");}
  public void stop(){running=false;prefs.unregisterOnSharedPreferenceChangeListener(preferences);main.removeCallbacksAndMessages(null);release();publishEmpty("IMedia detenido mientras Drive Home no está visible");}
  private void publishEmpty(String reason){status=reason;state=MediaState.empty(reason);changed.run();}
  private boolean valid(int epoch){return running&&optIn&&epoch==generation;}
@@ -77,10 +78,10 @@ final class JancarImediaProvider implements MediaProvider {
   JancarBinderTransport old=transport;transport=null;if(old!=null)old.close();ServiceConnection oldConnection=connection;connection=null;
   if(bound){bound=false;try{context.unbindService(oldConnection);}catch(RuntimeException ignored){}}
  }
- private void fail(String reason,boolean retryAllowed){release();publishEmpty(reason);if(retryAllowed&&running&&optIn){long[] delays={1000,2000,5000,10000,30000};main.postDelayed(reconnect,delays[Math.min(retry++,delays.length-1)]);}}
+ private void fail(String reason,boolean retryAllowed){release();publishEmpty(reason);if(retryAllowed&&running&&optIn&&retry<RETRY_DELAYS_MS.length)main.postDelayed(reconnect,RETRY_DELAYS_MS[retry++]);}
  private void schedulePoll(){main.removeCallbacks(poll);if(running&&optIn&&online)main.postDelayed(poll,sourceCheckRequested?200:5000);}
  void refresh(){
-  if(!running||!optIn)return;if(connection==null){connect();return;}if(!online||pending)return;
+  if(!running||!optIn)return;if(connection==null){retry=0;connect();return;}if(!online||pending)return;
   sourceCheckRequested=false;pending=true;main.removeCallbacks(poll);main.postDelayed(timeout,4000);if(transport==null||!transport.query())fail("QUERY_NOT_QUEUED",true);
  }
  private static boolean controllable(int active){return active==JancarContract.TYPE_MUSIC||active==JancarContract.TYPE_RADIO||active==JancarContract.TYPE_A2DP||active==JancarContract.TYPE_THIRD_PARTY;}
