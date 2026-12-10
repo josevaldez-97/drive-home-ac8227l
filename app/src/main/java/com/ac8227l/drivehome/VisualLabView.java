@@ -16,7 +16,7 @@ final class VisualLabView extends FrameLayout {
  private final List<TextView> clocks=new ArrayList<>();private AlertDialog editor,auxiliary;
  VisualLabView(Activity activity,Host host){super(activity);this.activity=activity;this.host=host;state=VisualLabState.load(activity,0);setTag("visual-lab");setOnLongClickListener(v->{edit();return true;});}
  @Override protected void onSizeChanged(int w,int h,int ow,int oh){super.onSizeChanged(w,h,ow,oh);if(w>0&&h>0){scale=Math.min(w/1024f,h/600f);render();}}
- void preset(int index){state=VisualLabState.load(activity,index);render();}
+ void preset(int index){state=VisualLabState.load(activity,index);if(getWidth()>0&&getHeight()>0)render();}
  VisualLabState state(){return state;}
  private void place(View v,int x,int y,int w,int h){LayoutParams lp=new LayoutParams(Math.round(w*scale),Math.round(h*scale));lp.leftMargin=Math.round(x*scale);lp.topMargin=Math.round(y*scale);addView(v,lp);}
  private TextView text(String value,int size){TextView v=new TextView(activity);v.setText(value);v.setTextColor(Color.WHITE);v.setTextSize(android.util.TypedValue.COMPLEX_UNIT_PX,size*scale);v.setGravity(Gravity.CENTER_VERTICAL);v.setIncludeFontPadding(false);v.setMaxLines(1);v.setEllipsize(android.text.TextUtils.TruncateAt.END);return v;}
