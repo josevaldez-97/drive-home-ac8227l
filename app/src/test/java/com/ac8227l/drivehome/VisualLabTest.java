@@ -62,8 +62,12 @@ public class VisualLabTest {
   activity.home();
   View root=((ViewGroup)activity.findViewById(android.R.id.content)).getChildAt(0);
   layout(root);
-  assertEquals(.4f,activity.getWindow().getAttributes().screenBrightness,.001f);
+  assertEquals(.22f,activity.getWindow().getAttributes().screenBrightness,.001f);
   assertEquals(.78f,root.getAlpha(),.001f);
+  config.gNight(false);
+  activity.home();
+  layout(root);
+  assertEquals(.4f,activity.getWindow().getAttributes().screenBrightness,.001f);
   assertTrue(VisualLabState.homePreset(activity,-1));
   activity.home();
   layout(root);
