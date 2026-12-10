@@ -67,6 +67,8 @@ public class Code30VehicleDateTest {
    android.app.DatePickerDialog date=(android.app.DatePickerDialog)ShadowAlertDialog.getLatestAlertDialog();
    date.getDatePicker().updateDate(2026,11,12);
    date.getButton(AlertDialog.BUTTON_POSITIVE).performClick();
+   shadowOf(Looper.getMainLooper()).idle();
+   assertFalse(date.isShowing());
    maintenance.getButton(AlertDialog.BUTTON_POSITIVE).performClick();
    drain(repository);
    assertFalse(maintenance.isShowing());
