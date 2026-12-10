@@ -1,10 +1,15 @@
-## Laboratorio visual · 10/12/2026
+## Visual Lab 2 · 10/12/2026
 
-Cinco composiciones nativas sobre code29 en experimental/drivehome-visual-lab,
-aisladas de code30 y de las preferencias A–N. Editor, respaldo y componentes
-compartidos implementados. Suite293 pruebas aprobadas; lint0 errores/112 avisos.
-Capturas Android API27 a1024×600 locales, sin instalar APK ni modificar motores.
-Rendimiento en dispositivo y validación física pendientes. Ver docs/visual-lab/.
+Rama `experimental/drivehome-visual-lab`, basada en `32768e0` y code29. Las cinco
+composiciones pueden elegirse como HOME desde Ajustes; C30 Digital, C30 Premium y
+Media Center aparecen primero y las carátulas históricas se pueden recuperar.
+Se retiró la barra técnica, se reservó una zona central para el fondo y se reutilizan
+los motores existentes. Dock, favoritos del dock, control, fondo y encuadre se guardan por
+composición; el respaldo visual valida imágenes importadas antes de restaurar.
+Las capturas son simulaciones Robolectric API27; no hubo prueba física ni APK candidata.
+La suite completa registró 302 pruebas aprobadas, sin fallos ni omitidas; lint
+informó 0 errores y 113 advertencias. El emulador no se ejecutó en este incremento.
+Code30 continúa pendiente de recuperación e integración separada.
 
 ## Drive Home Extended code29 · 09/12/2026
 

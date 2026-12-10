@@ -1,21 +1,20 @@
-## Laboratorio visual independiente · 10/12/2026
+## Visual Lab 2 · continuidad
 
-Fuente visual verificada: d6fcd8a (sin cambios en los motores protegidos).
-Rama experimental/drivehome-visual-lab, base code29 exacta 3ea45c4. Cinco
-composiciones nativas, editor con borrador y tamaños seguros, respaldo independiente
-y reutilización directa Canvas/XML de Kesh/DashFlow. Acceso en Ajustes funcionales.
-Motores protegidos, esquema, versión, firma y A–N conservados. No instalar APK.
-Suite completa293/36 sin fallos; lint0 errores/112 advertencias; cinco pruebas
-enfocadas repetidas tras el último ajuste de etiqueta GPS. Capturas1024×600 y
-galería locales en build/local-captures/visual-lab. No es evidencia física.
+Se integraron las composiciones con el HOME optativo, manteniendo la vuelta a las
+carátulas históricas; la configuración visual usa preferencias independientes.
+El dock reutiliza el selector nativo de actividades y conserva favoritos por
+composición. El centro de control, fondos y encuadre se respaldan por composición.
+El editor usa posiciones de cuadrícula y tamaños 70/85/100, no arrastre libre.
+Multimedia muestra únicamente datos y acciones publicados por el motor compartido.
+Verificación local: 302 pruebas aprobadas y lint 0 errores/113 advertencias. Las
+capturas API27 son simuladas y no sustituyen pruebas en emulador o en autoradio.
 
-Leer docs/visual-lab/README.md, VERIFICACION.md e INTEGRACION_CODE30.md. Siguiente:
-recuperar code30 y adaptar solo los anclajes de presentación documentados; evaluar
-las cinco composiciones con apps reales en emulador y medir memoria. No reconstruir
-code30 ni fusionar ramas para resolver conflictos. Los accesos/favoritos/centro de
-control reutilizan la carátula histórica activa: la independencia por composición
-requiere una migración posterior explícita. Los cambios locales anteriores siguen
-intactos en drivehome-integral.
+Pendiente: validación en emulador y en autoradio, perfil de memoria/rendimiento,
+tema claro completo y traslado privado de imágenes personalizadas junto al respaldo.
+El widget de cuadrícula de aplicaciones y los favoritos del cajón aún utilizan la
+configuración histórica/global; el dock sí es independiente. No se recuperó ni reconstruyó code30 y no se inició
+code31. Antes de integrarlos, comparar sus propietarios y preferencias reales;
+no fusionar motores por rutina. No se ha preparado una APK candidata.
 
 ## Drive Home Extended code29 · 09/12/2026
 
