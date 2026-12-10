@@ -19,3 +19,11 @@ La captura ADB conservó los buffers de Android. José aplazó la secuencia manu
 ## Área útil y fase visual
 
 La ventana reportó mStable=(0,66)-(1024,600), equivalente a 1024×534 con barra superior visible. Es un área útil dependiente de la interfaz del sistema. Drive Home permite ocultar esa barra. Queda pendiente medir los insets y los límites efectivos en ambos modos. La futura adaptación debe usar el área disponible para widgets, instrumentos, fondos y dock, y conservar las proporciones de los velocímetros.
+
+## Secuencia automatizada sobre code32
+
+Se confirmó 8227L_demo, hardware ac8227l y Drive Home 4.0.0-extended.7 (32). Logcat se capturó en vivo sin borrar buffers. Se completaron diez ciclos abriendo Música original por componente y regresando mediante KEYCODE_HOME, seguidos de Música → FM → Música → HOME. Las 25 muestras, incluida la inicial, conservaron el PID 24762 y las transiciones mostraron las actividades esperadas. No se reprodujo el cierre.
+
+PSS inicial 44509 KiB y final 45094 KiB. Durante la secuencia se observaron muestras en primer y segundo plano, sin un ensayo controlado de acumulación. El servicio de medios OEM y tres sesiones Android se observaron durante la captura. El volcado mostró una vinculación de Drive Home con el servicio al inicio y dejó de mostrarla después de la primera apertura de Música, incluso en el HOME final. Esto describe las muestras del servicio, sin confirmar la recepción de callbacks, el estado interno de IMedia ni la causa de un cierre. La secuencia usó apertura explícita por ADB y no ejercitó los botones internos del launcher ni verificó audio.
+
+La evidencia original se conserva localmente. Sin reproducción del cierre, se mantiene el código de code32 como referencia.
