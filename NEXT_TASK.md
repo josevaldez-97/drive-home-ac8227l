@@ -1,3 +1,18 @@
+## Drive Home Extended code29 · 09/12/2026
+
+Fuente de la APK: 27c81f838c2db6e46b0b3f12ac6f8fb0ce9c450b. Rama experimental/drivehome-visual-personalization.
+Versión 4.0.0-extended.4 (29), com.ac8227l.drivehome, API 27.
+Compilación correcta. 288 pruebas aprobadas en 35 suites tras repetir JancarImediaUiTest con la aserción de desconexión corregida. Lint 0 errores y 105 advertencias.
+Certificado histórico verificado. 71 recursos restaurados localmente, 52 verificados byte por byte dentro del APK.
+SHA256 del APK: e90053c51c1a9c30a4013ad40978fd4c6fce6b9ab251b55dec83b476ef44c030.
+
+IMedia se activa por defecto, respeta la desactivación guardada y conserva los comandos 15–19.
+Los indicios de cambio adelantan la consulta de fuente. El estado recibido guía los controles.
+La frecuencia FM se muestra en MHz cuando el título coincide con el formato de RadioService/IVIRadio.
+El APK y las vistas A–N de Robolectric API 27 quedan en el Escritorio en DriveHome_Code29_Prueba_Fisica. Se incluye code28 recompilado desde 564efba como recuperación.
+
+Pendiente: probar cambios FM, USB, A2DP y sesión Android en la autoradio, comparar la frecuencia y los contadores con sus apps originales y comprobar recuperación de la conexión. La migración desde instalaciones históricas incompatibles sigue pendiente, con la advertencia de instalación limpia y respaldo previo.
+
 ## Extended · 09/12/2026
 
 Code26 añade un centro de control ordenable por carátula, efectos táctiles nativos en H–N, distancia diaria opcional con las muestras del GPS compartido y tres montos rápidos de combustible. El tanque usa 40 L como capacidad configurable inicial.
