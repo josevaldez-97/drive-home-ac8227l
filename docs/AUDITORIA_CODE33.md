@@ -11,3 +11,11 @@ Muestra única de memoria: PSS total 39770 KiB (38,8 MiB), Java 3900 KiB, nativa
 Con el vehículo estacionado, iniciar una captura privada de logcat desde los buffers main, system, crash y events, con timestamps y sin borrar buffers. Tomar el PID y PSS en HOME al inicio. José abre Música y regresa con Inicio dos veces, registrando el segundo exacto de cada transición y qué muestra la pantalla. Capturar PID, actividad superior, PSS y servicios después de cada regreso. Conservar la primera traza completa asociada, incluidos los eventos de ActivityManager. Si el PID se conserva, examinar recreación de actividad y callbacks antes de atribuir el síntoma a la muerte del proceso. Publicar únicamente el extracto saneado.
 
 Sin causa verificada, este checkpoint contiene documentación. No hay cambios de código, pruebas nuevas ni APK code33.
+
+## Captura en vivo
+
+La captura ADB conservó los buffers de Android. José aplazó la secuencia manual. Las muestras en reposo mostraron MainActivity en primer plano. No hubo evidencia para atribuir el cierre a una transición de Música ni para justificar una corrección.
+
+## Área útil y fase visual
+
+La ventana reportó mStable=(0,66)-(1024,600), equivalente a 1024×534 con barra superior visible. Es un área útil dependiente de la interfaz del sistema. Drive Home permite ocultar esa barra. Queda pendiente medir los insets y los límites efectivos en ambos modos. La futura adaptación debe usar el área disponible para widgets, instrumentos, fondos y dock, y conservar las proporciones de los velocímetros.
