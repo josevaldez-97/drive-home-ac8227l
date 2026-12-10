@@ -60,8 +60,11 @@ public class JancarImediaIntegrationTest {
   assertEquals(3,provider.mediaState().playback);
  }
  @Test @GraphicsMode(GraphicsMode.Mode.NATIVE) public void extendedArtworkMetadataAndPlaybackReachProviderAndSurvivePolling()throws Exception{
-  // Load Robolectric's native library on the test thread before timing Binder work.
-  android.graphics.Bitmap.createBitmap(1,1,android.graphics.Bitmap.Config.RGB_565).recycle();
+  // Initialize Robolectric's native bitmap and scaling paths before waiting on IPC.
+  android.graphics.Bitmap sample=android.graphics.Bitmap.createBitmap(800,600,android.graphics.Bitmap.Config.RGB_565);
+  sample.copyPixelsFromBuffer(java.nio.ByteBuffer.allocate(800*600*2));
+  android.graphics.Bitmap.createScaledBitmap(sample,512,384,true).recycle();
+  sample.recycle();
   connect();Parcel data=Parcel.obtain(),reply=Parcel.obtain();try{data.writeInterfaceToken(JancarContract.CALLBACK);data.writeInt(0);data.writeString("USB recibido");data.writeString("Artista recibido");data.writeInt(800);data.writeInt(600);data.writeByteArray(new byte[800*600*2]);data.writeInt(1);data.writeInt(4);data.writeInt(0);assertTrue("callback bytes="+data.dataSize()+" / limit="+JancarContract.MAX_PARCEL+" / "+provider.diagnostic(),endpoint.callback.transact(1,data,reply,0));}finally{data.recycle();reply.recycle();}drain();assertEquals(provider.diagnostic(),"USB recibido",provider.mediaState().title);endpoint.playback=3;endpoint.event(2,0,null,null);drain();assertEquals(4000,provider.mediaState().position);assertEquals(240000,provider.mediaState().duration);assertEquals("USB recibido",provider.mediaState().title);assertEquals("Artista recibido",provider.mediaState().artist);assertEquals(512,provider.mediaState().artwork.getWidth());assertEquals(3,provider.mediaState().playback);Object route=provider.mediaState().route;provider.refresh();drain();assertSame(route,provider.mediaState().route);assertEquals("USB recibido",provider.mediaState().title);assertTrue(provider.diagnostic(),provider.diagnostic().contains("Título publicado: true"));assertFalse(provider.diagnostic().contains("USB recibido"));endpoint.type=7;provider.refresh();drain();assertNull(provider.mediaState().title);assertNull(provider.mediaState().artwork);
  }
  @Test public void onewayPlaybackWithUnknownCountersKeepsTheNewSourceAndControls()throws Exception{
