@@ -40,7 +40,7 @@ public class JancarImediaIntegrationTest {
    if(code==15)playback=3;if(code==16)playback=2;reply.writeNoException();if(code==7)reply.writeInt(type);
    return true;
   }
-  void event(int code,int active,String title,String artist)throws Exception{Parcel data=Parcel.obtain(),reply=Parcel.obtain();try{data.writeInterfaceToken(JancarContract.CALLBACK);data.writeInt(active);if(code==1){data.writeString(title);data.writeString(artist);data.writeInt(0);data.writeInt(0);data.writeByteArray(null);data.writeInt(1);data.writeInt(3);data.writeInt(0);}else{data.writeInt(playback);data.writeInt(4);data.writeInt(240);}assertTrue(callback.transact(code,data,reply,0));reply.readException();}finally{data.recycle();reply.recycle();}}
+  void event(int code,int active,String title,String artist)throws Exception{Parcel data=Parcel.obtain(),reply=Parcel.obtain();try{data.writeInterfaceToken(JancarContract.CALLBACK);data.writeInt(active);if(code==1){data.writeString(title);data.writeString(artist);data.writeInt(0);data.writeInt(0);data.writeByteArray(null);data.writeInt(1);data.writeInt(3);data.writeInt(0);}else{data.writeInt(playback);data.writeInt(5489);data.writeInt(812385);}assertTrue(callback.transact(code,data,reply,0));reply.readException();}finally{data.recycle();reply.recycle();}}
  }
  @Before public void setup(){app=RuntimeEnvironment.getApplication();host=new Host(app);provider=new JancarImediaProvider(host,()->{});endpoint=new Endpoint();info=new ServiceInfo();info.packageName=component.getPackageName();info.name=component.getClassName();info.enabled=true;info.exported=true;info.applicationInfo=new ApplicationInfo();info.applicationInfo.enabled=true;info.applicationInfo.packageName=info.packageName;ResolveInfo resolve=new ResolveInfo();resolve.serviceInfo=info;shadowOf(app.getPackageManager()).addResolveInfoForIntent(new Intent(JancarImediaProvider.ACTION).setPackage(JancarImediaProvider.PACKAGE),resolve);}
  @After public void cleanup(){if(endpoint.release!=null)endpoint.release.countDown();provider.stop();drain();OemSessionAccessService.connected=false;}
@@ -65,7 +65,7 @@ public class JancarImediaIntegrationTest {
   sample.copyPixelsFromBuffer(java.nio.ByteBuffer.allocate(800*600*2));
   android.graphics.Bitmap.createScaledBitmap(sample,512,384,true).recycle();
   sample.recycle();
-  connect();Parcel data=Parcel.obtain(),reply=Parcel.obtain();try{data.writeInterfaceToken(JancarContract.CALLBACK);data.writeInt(0);data.writeString("USB recibido");data.writeString("Artista recibido");data.writeInt(800);data.writeInt(600);data.writeByteArray(new byte[800*600*2]);data.writeInt(1);data.writeInt(4);data.writeInt(0);assertTrue("callback bytes="+data.dataSize()+" / limit="+JancarContract.MAX_PARCEL+" / "+provider.diagnostic(),endpoint.callback.transact(1,data,reply,0));}finally{data.recycle();reply.recycle();}drain();assertEquals(provider.diagnostic(),"USB recibido",provider.mediaState().title);endpoint.playback=3;endpoint.event(2,0,null,null);drain();assertEquals(4000,provider.mediaState().position);assertEquals(240000,provider.mediaState().duration);assertEquals("USB recibido",provider.mediaState().title);assertEquals("Artista recibido",provider.mediaState().artist);assertEquals(512,provider.mediaState().artwork.getWidth());assertEquals(3,provider.mediaState().playback);Object route=provider.mediaState().route;provider.refresh();drain();assertSame(route,provider.mediaState().route);assertEquals("USB recibido",provider.mediaState().title);assertTrue(provider.diagnostic(),provider.diagnostic().contains("Título publicado: true"));assertFalse(provider.diagnostic().contains("USB recibido"));endpoint.type=7;provider.refresh();drain();assertNull(provider.mediaState().title);assertNull(provider.mediaState().artwork);
+  connect();Parcel data=Parcel.obtain(),reply=Parcel.obtain();try{data.writeInterfaceToken(JancarContract.CALLBACK);data.writeInt(0);data.writeString("USB recibido");data.writeString("Artista recibido");data.writeInt(800);data.writeInt(600);data.writeByteArray(new byte[800*600*2]);data.writeInt(1);data.writeInt(4);data.writeInt(0);assertTrue("callback bytes="+data.dataSize()+" / limit="+JancarContract.MAX_PARCEL+" / "+provider.diagnostic(),endpoint.callback.transact(1,data,reply,0));}finally{data.recycle();reply.recycle();}drain();assertEquals(provider.diagnostic(),"USB recibido",provider.mediaState().title);endpoint.playback=3;endpoint.event(2,0,null,null);drain();assertEquals(5489,provider.mediaState().position);assertEquals(812385,provider.mediaState().duration);assertEquals("USB recibido",provider.mediaState().title);assertEquals("Artista recibido",provider.mediaState().artist);assertEquals(512,provider.mediaState().artwork.getWidth());assertEquals(3,provider.mediaState().playback);Object route=provider.mediaState().route;provider.refresh();drain();assertSame(route,provider.mediaState().route);assertEquals("USB recibido",provider.mediaState().title);assertTrue(provider.diagnostic(),provider.diagnostic().contains("Título publicado: true"));assertFalse(provider.diagnostic().contains("USB recibido"));endpoint.type=7;provider.refresh();drain();assertNull(provider.mediaState().title);assertNull(provider.mediaState().artwork);
  }
  @Test public void onewayPlaybackWithUnknownCountersKeepsTheNewSourceAndControls()throws Exception{
   connect();
@@ -116,6 +116,28 @@ public class JancarImediaIntegrationTest {
   assertEquals(0,MediaActions.centerAction(PlaybackState.STATE_NONE));
   assertEquals(2,MediaActions.centerAction(PlaybackState.STATE_PLAYING));
   assertEquals(4,MediaActions.centerAction(PlaybackState.STATE_PAUSED));
+ }
+ @Test public void staleMusicDoesNotReplaceConfirmedFmAndMusicRecoversAfterBluetooth()throws Exception{
+  connect();
+  endpoint.event(1,0,"USB anterior",null);
+  drain();
+  endpoint.type=1;
+  endpoint.event(1,1,"FM 101.70",null);
+  drain();
+  endpoint.event(1,0,"USB tardío",null);
+  drain();
+  assertEquals(1,provider.mediaState().oemType);
+  assertEquals("FM 101.70 MHz",provider.mediaState().title);
+  endpoint.type=7;
+  endpoint.event(2,7,null,null);
+  drain();
+  assertEquals(7,provider.mediaState().oemType);
+  assertNull(provider.mediaState().title);
+  endpoint.type=0;
+  endpoint.event(1,0,"USB nuevo",null);
+  drain();
+  assertEquals("USB nuevo",provider.mediaState().title);
+  assertFalse(endpoint.calls.contains(17));
  }
  @Test public void defaultOnBindsAndExplicitOffSurvivesRecreation(){assertTrue(provider.enabled());provider.start();assertEquals(1,host.binds);assertTrue(provider.setEnabled(false));assertFalse(provider.mediaState().hasSource());assertEquals(1,host.unbinds);JancarImediaProvider recreated=new JancarImediaProvider(host,()->{});assertFalse(recreated.enabled());recreated.start();assertEquals(1,host.binds);recreated.stop();}
  @Test public void handshakeQueriesActiveSourceBeforeAnyCommand(){provider.setEnabled(true);provider.start();assertFalse(provider.commandState(4,provider.mediaState()));host.connection.onServiceConnected(component,endpoint);drain();assertEquals(Arrays.asList(5,7,22),endpoint.calls);assertEquals("Jancar IMedia",provider.mediaState().provider);assertNull(provider.mediaState().token);assertFalse(endpoint.mainCall);}

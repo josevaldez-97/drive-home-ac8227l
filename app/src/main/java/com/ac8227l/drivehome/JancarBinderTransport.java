@@ -12,14 +12,15 @@ final class JancarBinderTransport {
  private final AtomicInteger pendingCallbacks=new AtomicInteger();
  private volatile String operation="DESCRIPTOR";
  private final Handler main=new Handler(Looper.getMainLooper());private volatile boolean closed,online;private volatile int generation;private boolean linked,registered;
+ private int confirmedType=JancarContract.TYPE_NONE;
  private final IBinder.DeathRecipient death=()->fail("BINDER_DIED: servicio IMedia perdido");
  private final Binder callback=new Binder(){
   @Override protected boolean onTransact(int code,Parcel data,Parcel reply,int flags){
    if(code==INTERFACE_TRANSACTION){if(reply!=null)reply.writeString(JancarContract.CALLBACK);return true;}
    if(closed||code<1||code>4||data.dataSize()>JancarContract.MAX_PARCEL)return false;
-   if(pendingCallbacks.incrementAndGet()>4){pendingCallbacks.decrementAndGet();if(reply!=null)reply.writeNoException();return true;}
+   if(pendingCallbacks.incrementAndGet()>(code>=3?6:4)){pendingCallbacks.decrementAndGet();if(reply!=null)reply.writeNoException();return true;}
    final int ticket=generation;Parcel copy=Parcel.obtain();copy.appendFrom(data,0,data.dataSize());copy.setDataPosition(0);
-   try{worker.execute(()->{try{if(closed||!online||ticket!=generation)return;JancarContract.Event event=JancarContract.parse(code,copy);main.post(()->{if(!closed&&online&&ticket==generation)listener.event(event);else if(event.cover!=null)event.cover.recycle();});}catch(RuntimeException malformed){/* Ignore an isolated frame; periodic refresh can recover. */}finally{copy.recycle();pendingCallbacks.decrementAndGet();}});}catch(RejectedExecutionException e){copy.recycle();pendingCallbacks.decrementAndGet();fail("IPC_QUEUE_FULL");return false;}
+   try{worker.execute(()->{try{if(closed||!online||ticket!=generation)return;JancarContract.Event event=JancarContract.parse(code,copy);if(queryInitialType&&code<=2&&event.type!=confirmedType&&!confirmSource(event)){if(event.cover!=null)event.cover.recycle();return;}main.post(()->{if(!closed&&online&&ticket==generation)listener.event(event);else if(event.cover!=null)event.cover.recycle();});}catch(RuntimeException malformed){/* Ignore an isolated frame; periodic refresh can recover. */}finally{copy.recycle();pendingCallbacks.decrementAndGet();}});}catch(RejectedExecutionException e){copy.recycle();pendingCallbacks.decrementAndGet();fail("IPC_QUEUE_FULL");return false;}
    if(reply!=null)reply.writeNoException();return true;
   }
  };
@@ -46,9 +47,17 @@ final class JancarBinderTransport {
   });return true;}catch(RejectedExecutionException e){fail("IPC_QUEUE_FULL");return false;}
  }
  boolean query(){if(closed||!online)return false;final int ticket=generation;try{worker.execute(()->{try{if(closed||!online)return;postActive(call(7));call(22);main.post(()->{if(!closed&&online&&ticket==generation)listener.queryComplete();});}catch(RemoteException|RuntimeException e){fail("QUERY: "+e.getClass().getSimpleName());}});return true;}catch(RejectedExecutionException e){fail("IPC_QUEUE_FULL");return false;}}
+ private boolean confirmSource(JancarContract.Event event){
+  int previous=confirmedType;
+  try{
+   int current=call(7);
+   if(current!=previous){postActive(current);if(current!=event.type)call(22);}
+   return event.type==current;
+  }catch(RemoteException|RuntimeException e){fail("QUERY: "+e.getClass().getSimpleName());return false;}
+ }
  private void postActive(int type){final int ticket=generation;main.post(()->{if(!closed&&online&&ticket==generation)listener.activeType(type);});}
  private void fail(String reason){online=false;final int ticket=generation;main.post(()->{if(!closed&&ticket==generation){listener.failure(reason);listener.status(false);}});}
- private int call(int code)throws RemoteException{operation="TX"+code;Parcel data=Parcel.obtain(),reply=Parcel.obtain();try{JancarContract.writeRequest(data,code,callback);if(!endpoint.transact(code,data,reply,0))throw new RemoteException("Unsupported verified transaction");if(reply.dataSize()>1024||reply.dataAvail()<4)throw new IllegalArgumentException("Invalid reply");reply.readException();int value=code==7?JancarContract.integer(reply):0;if(reply.dataAvail()!=0)throw new IllegalArgumentException("Trailing reply");return value;}finally{data.recycle();reply.recycle();}}
+ private int call(int code)throws RemoteException{operation="TX"+code;Parcel data=Parcel.obtain(),reply=Parcel.obtain();try{JancarContract.writeRequest(data,code,callback);if(!endpoint.transact(code,data,reply,0))throw new RemoteException("Unsupported verified transaction");if(reply.dataSize()>1024||reply.dataAvail()<4)throw new IllegalArgumentException("Invalid reply");reply.readException();int value=code==7?JancarContract.integer(reply):0;if(reply.dataAvail()!=0)throw new IllegalArgumentException("Trailing reply");if(code==7)confirmedType=value;return value;}finally{data.recycle();reply.recycle();}}
  private void cleanup(){if(registered){registered=false;try{call(6);}catch(RemoteException|RuntimeException ignored){}}if(linked){linked=false;try{endpoint.unlinkToDeath(death,0);}catch(RuntimeException ignored){}}}
  private void postStatus(boolean value){final int ticket=generation;main.post(()->{if(!closed&&ticket==generation)listener.status(value);});}
  void close(){if(closed)return;closed=true;online=false;generation++;listener=INACTIVE;try{worker.execute(this::cleanup);}catch(RejectedExecutionException ignored){}if(ownsWorker)worker.shutdown();}

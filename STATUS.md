@@ -1,3 +1,13 @@
+## Drive Home Extended code32 · 10/12/2026
+
+Rama `experimental/drivehome-code32`, base `cee408e`. Versión 4.0.0-extended.7 (32), paquete `com.ac8227l.drivehome`, minSdk y targetSdk 27.
+
+- IMedia confirma el tipo activo mediante la consulta 7 antes de aceptar datos de una fuente distinta. La música USB usa los milisegundos OEM directamente.
+- Visual Lab crea y mide sus widgets en el primer layout, sin depender de un toque.
+- La galería compartida incorpora fondos históricos, miniaturas, favoritos, detección de importaciones idénticas y elección nocturna. Encuadre avanzado en las composiciones de Visual Lab.
+- Las miniaturas históricas de carátulas se obtienen de capturas API27 locales y se empaquetan como recursos privados excluidos del repositorio.
+- La confirmación de transiciones IMedia, GPS de viaje y mantenimiento queda para la prueba física.
+
 ## Drive Home Extended code31 · 10/12/2026
 
 Fuente de la APK c71525de3ff4728e82d8676a1226eff34949e408. Integración 8895294 sobre code30 y Visual Lab 2.

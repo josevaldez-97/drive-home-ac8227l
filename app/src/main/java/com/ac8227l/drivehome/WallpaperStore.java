@@ -16,6 +16,28 @@ final class WallpaperStore {
  WallpaperStore(Context c){context=c.getApplicationContext();}
  File file(String name){if(name==null||!name.equals(ConfigStore.validWallpaper(name))||!name.startsWith("wall_"))return null;return new File(new File(context.getFilesDir(),"wallpapers"),name);}
  java.util.List<String> saved(){File directory=new File(context.getFilesDir(),"wallpapers");String[] names=directory.list((dir,name)->name.startsWith("wall_")&&name.equals(ConfigStore.validWallpaper(name))&&new File(dir,name).isFile());java.util.List<String> result=new java.util.ArrayList<>();if(names!=null){java.util.Arrays.sort(names);java.util.Collections.addAll(result,names);}return result;}
+ static boolean historical(String id){return id!=null&&id.matches("[a-f]_landscape");}
+ static String resourceName(String id){return historical(id)?id:"night".equals(id)?"f_landscape":"c30_panorama";}
+ private final android.util.LruCache<String,Bitmap> thumbnails=new android.util.LruCache<String,Bitmap>(1024*1024){
+  @Override protected int sizeOf(String id,Bitmap value){return value.getByteCount();}
+ };
+ Bitmap thumbnail(String id){
+  Bitmap result=thumbnails.get(id);
+  if(result==null){result=decodeThumbnail(id);if(result!=null)thumbnails.put(id,result);}
+  return result;
+ }
+ private Bitmap decodeThumbnail(String id){
+  if("plain".equals(id))return null;
+  BitmapFactory.Options options=new BitmapFactory.Options();
+  options.inSampleSize=4;
+  options.inScaled=false;
+  if(id.startsWith("wall_")){
+   File saved=file(id);
+   return saved==null?null:BitmapFactory.decodeFile(saved.getAbsolutePath(),options);
+  }
+  int res=context.getResources().getIdentifier(resourceName(id),"drawable",context.getPackageName());
+  return res==0?null:BitmapFactory.decodeResource(context.getResources(),res,options);
+ }
  void importUri(Uri uri,Result result){worker.execute(()->{String name=null;java.io.File temp=null;try{
   temp=File.createTempFile("wallpaper-import-",".tmp",context.getCacheDir());
   try(InputStream in=context.getContentResolver().openInputStream(uri);OutputStream out=new FileOutputStream(temp)){if(in==null)throw new IOException();byte[] buf=new byte[8192];int n,total=0;while((n=in.read(buf))!=-1){total+=n;if(total>20*1024*1024||Thread.currentThread().isInterrupted())throw new IOException();out.write(buf,0,n);}}
@@ -35,9 +57,24 @@ final class WallpaperStore {
    if(!m.isIdentity())oriented=Bitmap.createBitmap(source,0,0,source.getWidth(),source.getHeight(),m,true);
    target=Bitmap.createBitmap(1024,600,Bitmap.Config.ARGB_8888);Canvas canvas=new Canvas(target);float s=Math.max(1024f/oriented.getWidth(),600f/oriented.getHeight());float w=oriented.getWidth()*s,h=oriented.getHeight()*s;canvas.drawBitmap(oriented,null,new RectF((1024-w)/2,(600-h)/2,(1024+w)/2,(600+h)/2),new Paint(Paint.FILTER_BITMAP_FLAG));
    File dir=new File(context.getFilesDir(),"wallpapers");if(!dir.isDirectory()&&!dir.mkdirs())throw new IOException("Sin espacio");String name="wall_"+UUID.randomUUID().toString().replace("-","")+".jpg";output=new File(dir,name);
-   try(OutputStream out=new FileOutputStream(output)){if(!target.compress(Bitmap.CompressFormat.JPEG,90,out))throw new IOException();}success=true;return name;
+   try(OutputStream out=new FileOutputStream(output)){if(!target.compress(Bitmap.CompressFormat.JPEG,90,out))throw new IOException();}markDuplicate(output);success=true;return name;
   }finally{if(target!=null)target.recycle();if(oriented!=source)oriented.recycle();source.recycle();if(!success&&output!=null)output.delete();}
  }
- void discard(String name){if(name==null)return;File f=file(name);if(f!=null)f.delete();}
+ private void markDuplicate(File output){
+  for(String id:saved()){
+   File previous=file(id);
+   if(previous.equals(output)||previous.length()!=output.length())continue;
+   try(BufferedInputStream expected=new BufferedInputStream(new FileInputStream(previous));
+       BufferedInputStream actual=new BufferedInputStream(new FileInputStream(output))){
+    int value;
+    do{value=expected.read();}while(value==actual.read()&&value!=-1);
+    if(value==-1){
+     context.getSharedPreferences("wallpaper_gallery",0).edit().putString("duplicate:"+output.getName(),id).apply();
+     return;
+    }
+   }catch(IOException ignored){/* The import remains available even if an older file cannot be compared. */}
+  }
+ }
+ void discard(String name){if(name==null)return;thumbnails.remove(name);File f=file(name);if(f!=null)f.delete();}
  void close(){closed=true;worker.shutdownNow();}
 }

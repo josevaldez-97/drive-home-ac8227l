@@ -1,3 +1,9 @@
+## 4.0.0-extended.7 (32)
+
+- Corrige la escala de tiempo de Música Jancar y confirma la fuente OEM al cambiar de aplicación.
+- Corrige el layout inicial de las composiciones de Visual Lab.
+- Unifica el componente de galería de fondos y añade miniaturas históricas, favoritos, fondo nocturno y ajustes de encuadre Visual Lab.
+
 ## Drive Home Extended code31 · integración de código · 10/12/2026
 
 - Se incorpora Visual Lab 2 (acce583) a la base funcional code30 (2347363) con ambos padres Git.

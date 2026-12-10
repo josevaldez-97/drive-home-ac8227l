@@ -57,7 +57,7 @@ final class JancarImediaProvider implements MediaProvider {
      status="Validando descriptor, registro y consulta inicial IMedia";pending=true;main.removeCallbacks(timeout);main.postDelayed(timeout,4000);
      transport=new JancarBinderTransport(endpoint,new JancarBinderTransport.Listener(){
       public void status(boolean connected){if(!valid(epoch))return;online=connected;if(!connected)fail("IMEDIA_DISCONNECTED",true);}
-      public void failure(String reason){if(valid(epoch))fail(reason,(reason.startsWith("BINDER_DIED")||reason.endsWith("DeadObjectException")||reason.endsWith("RemoteException")));}
+      public void failure(String reason){if(valid(epoch))fail(reason,(reason.startsWith("BINDER_DIED")||reason.contains("DeadObjectException")||reason.contains("RemoteException")||reason.equals("IPC_QUEUE_FULL")));}
       public void activeType(int active){if(valid(epoch))source(active);}
       public void queryComplete(){if(valid(epoch)){pending=false;retry=0;main.removeCallbacks(timeout);schedulePoll();changed.run();}}
       public void event(JancarContract.Event event){if(valid(epoch)&&online)accept(event);}
@@ -81,7 +81,7 @@ final class JancarImediaProvider implements MediaProvider {
  private void schedulePoll(){main.removeCallbacks(poll);if(running&&optIn&&online)main.postDelayed(poll,sourceCheckRequested?200:5000);}
  void refresh(){
   if(!running||!optIn)return;if(connection==null){connect();return;}if(!online||pending)return;
-  sourceCheckRequested=false;pending=true;main.removeCallbacks(poll);main.postDelayed(timeout,4000);if(transport==null||!transport.query())fail("QUERY_NOT_QUEUED",false);
+  sourceCheckRequested=false;pending=true;main.removeCallbacks(poll);main.postDelayed(timeout,4000);if(transport==null||!transport.query())fail("QUERY_NOT_QUEUED",true);
  }
  private static boolean controllable(int active){return active==JancarContract.TYPE_MUSIC||active==JancarContract.TYPE_RADIO||active==JancarContract.TYPE_A2DP||active==JancarContract.TYPE_THIRD_PARTY;}
  private void source(int active){

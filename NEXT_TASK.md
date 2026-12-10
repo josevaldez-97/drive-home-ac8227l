@@ -1,3 +1,11 @@
+## Prueba física code32
+
+- Probar Música → FM → Música y FM → Bluetooth Audio → Música. Registrar tipo activo, título, estado y tiempo publicado en el diagnóstico.
+- Probar el primer HOME visual tras un inicio en frío, cambiar composición y regresar desde otras aplicaciones.
+- Probar fondos diurno y nocturno, importación desde USB e interno, favoritos y consumo de memoria en la autoradio.
+- Confirmar GPS durante recorrido, odómetro, interrupciones y mantenimiento.
+- Continuar la unificación de carátulas históricas y nuevas y el ajuste avanzado de fondos históricos. Separar el vehículo C30 cuando se localice un recurso independiente que corresponda al panorama.
+
 ## Drive Home Extended code31 · 10/12/2026
 
 Fuente de la APK c71525de3ff4728e82d8676a1226eff34949e408. Integración 8895294 sobre code30 y Visual Lab 2.

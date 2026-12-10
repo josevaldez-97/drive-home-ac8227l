@@ -104,9 +104,11 @@ public class NativeDriveActivity extends Activity {
   if(keyboard!=null&&root.getWindowToken()!=null)keyboard.hideSoftInputFromWindow(root.getWindowToken(),0);
   if(drawer!=null){drawer.dispose();drawer=null;drawerAdapter=null;}navigationEpoch++;root.cancelPendingInputEvents();screen=to;transitionUntil=SystemClock.uptimeMillis()+350;root.removeAllViews();clocks.clear();dates.clear();gpsNumbers.clear();gpsLabels.clear();adminGps=null;pageHost=null;
   root.setBackground(new GradientDrawable(GradientDrawable.Orientation.TL_BR,new int[]{0xff09223b,0xff02070f,0xff081a2c}));
-  Bitmap backdrop=wallpaperBitmap(config.wallpaper());
+  String backgroundId=to==0&&VisualLabState.homePreset(this)<0?nightWallpaper(config.wallpaper(),-1,theme):config.wallpaper();
+  Bitmap backdrop=wallpaperBitmap(backgroundId);
+  if("plain".equals(backgroundId))root.setBackgroundColor(0xff102b45);
   if(backdrop!=null){ImageView bg=new ImageView(this);bg.setImageBitmap(backdrop);bg.setScaleType(config.layoutSettings(theme).optBoolean("wallpaperFit",false)?ImageView.ScaleType.FIT_CENTER:ImageView.ScaleType.CENTER_CROP);
-   int[] shifts={-105,-20,-30,-12,-20,-15,0};boolean panorama="theme".equals(config.wallpaper())&&!config.layoutSettings(theme).optBoolean("wallpaperFit",false);
+   int[] shifts={-105,-20,-30,-12,-20,-15,0};boolean panorama="theme".equals(backgroundId)&&!config.layoutSettings(theme).optBoolean("wallpaperFit",false);
    place(root,bg,0,panorama?shifts[Math.min(theme,6)]*600f/534f:0,1024,panorama?576f*600f/534f:600);
    View tint=new View(this);tint.setBackgroundColor(config.layoutSettings(theme).has("wallpaperShade")?((Math.max(0,Math.min(85,config.layoutSettings(theme).optInt("wallpaperShade",15)))*255/100)<<24)|0x030f1e:theme==6?0x99030f1e:theme==5?0xb8030a14:theme==12?0x99020812:0x1e030f1e);place(root,tint,0,0,1024,600);
   }
@@ -208,7 +210,7 @@ public class NativeDriveActivity extends Activity {
   final int visualPreset=labView!=null?labView.state().preset:VisualLabState.homePreset(this);
   String[] ids={"night","volume","mute","brightness","media","radio","music","bluetooth","navigation","vehicle","fuel","settings","apps","storage","clock"};
   String[] labels={config.gNight()?"Modo día":"Modo nocturno","Volumen","Silenciar / restaurar","Brillo de ventana","Multimedia","Radio FM","Música","Bluetooth","Navegación","Mi vehículo","Carga rápida","Ajustes","Aplicaciones","Almacenamiento extraíble","Reloj nocturno"};
-  Runnable[] commands={()->{config.gNight(!config.gNight());applyGLight();},this::openGVolume,()->musicVolume.toggleMute(),this::openGBrightness,mediaPanel::open,()->openTarget("radio"),()->openTarget("music"),()->openTarget("bluetooth"),()->openTarget("navigation"),()->vehiclePanel.open(0),vehiclePanel::openQuickFuel,this::admin,this::showApps,this::openGStorage,this::openGClock};
+  Runnable[] commands={()->{config.gNight(!config.gNight());if(screen==0)home();else applyGLight();},this::openGVolume,()->musicVolume.toggleMute(),this::openGBrightness,mediaPanel::open,()->openTarget("radio"),()->openTarget("music"),()->openTarget("bluetooth"),()->openTarget("navigation"),()->vehiclePanel.open(0),vehiclePanel::openQuickFuel,this::admin,this::showApps,this::openGStorage,this::openGClock};
   java.util.List<String> order=new java.util.ArrayList<>();
   VisualLabState visual=visualPreset>=0?VisualLabState.load(this,visualPreset):null;org.json.JSONArray stored=visual==null?config.layoutSettings(layout).optJSONArray("controlCenter"):visual.controls==null?null:new org.json.JSONArray(visual.controls);
   if(stored==null) order.addAll(java.util.Arrays.asList("night","volume","brightness","storage","clock","vehicle","media"));
@@ -376,8 +378,13 @@ public class NativeDriveActivity extends Activity {
    float width=own?232:315,step=own?243:327;for(int i=0;i<ids.length;i++)wallpaperTile(ids[i],names[i],28+i*step,158,width,180);
    button("Elegir imagen propia…","wall-import",28,355,315,58,this::pickWallpaper);
    button("Vista previa del fondo","wall-preview",355,355,315,58,this::previewWallpaper);
-   if(!wallpapers.saved().isEmpty())button("Fondos importados","wall-saved",682,355,315,58,this::chooseSavedWallpaper);
-   text(wallpaperBusy?"Preparando imagen…":"Toque una imagen para seleccionarla. Se aplica al guardar.",18,28,430,960,45);
+   button("Galería de fondos","wall-saved",682,355,315,58,this::chooseSavedWallpaper);
+   button("Encuadre", "wall-adjust",430,425,235,54,()->{
+    int preset=VisualLabState.homePreset(this);
+    activeDialog=preset>=0?WallpaperAppearance.openVisual(this,preset):WallpaperAppearance.open(this,config,draft.theme,()->{});
+   });
+   button("Fondo nocturno", "wall-night",682,425,315,54,this::chooseNightWallpaper);
+   text(wallpaperBusy?"Preparando imagen…":"Elegí el fondo de día en la galería.",18,28,430,390,45);
   }else{
    button("Editar accesos de "+ConfigStore.NAMES[draft.theme],"layout-app-editor",28,148,630,54,()->{final int selected=draft.theme;activeDialog=new HomeEditor(this,config,apps,selected,inventory,()->{if(screen==2)drawSettings();}).show();});
    String[] keys={"radio","music","bluetooth","navigation"},names={"Radio FM","Música","Bluetooth","Navegación"};
@@ -394,16 +401,44 @@ public class NativeDriveActivity extends Activity {
   button("Restaurar fondo de Drive Home","wall-reset",286,522,358,54,()->{draft.wallpaper="theme";settingsTab=1;drawSettings();});
   button("Guardar","save",856,522,140,54,this::saveSettings);
  }
- private void wallpaperTile(String id,String name,float x,float y,float w,float h){FrameLayout tile=new FrameLayout(this);tile.setTag("wall:"+id);tile.setContentDescription(name+(id.equals(draft.wallpaper)?" · seleccionado":""));tile.setBackground(panel(id.equals(draft.wallpaper)?0xff126080:0xff172b3d,id.equals(draft.wallpaper)?0xff6be1ff:0xff385269,12));ImageView image=new ImageView(this);Bitmap bitmap=wallpaperBitmap(id);if(bitmap==null)image.setBackgroundColor(0xff102b45);else image.setImageBitmap(bitmap);image.setScaleType(ImageView.ScaleType.CENTER_CROP);FrameLayout.LayoutParams imageParams=new FrameLayout.LayoutParams(-1,Math.round(133*sy()));imageParams.setMargins(5,5,5,0);tile.addView(image,imageParams);TextView caption=label((id.equals(draft.wallpaper)?"✓ ":"")+name,17,Color.WHITE);caption.setGravity(Gravity.CENTER);FrameLayout.LayoutParams captionParams=new FrameLayout.LayoutParams(-1,Math.round(38*sy()),Gravity.BOTTOM);tile.addView(caption,captionParams);bindClick(tile,"wall:"+id,()->{draft.wallpaper=id;drawSettings();});place(root,tile,x,y,w,h);}
+ private void wallpaperTile(String id,String name,float x,float y,float w,float h){FrameLayout tile=new FrameLayout(this);tile.setTag("wall:"+id);tile.setContentDescription(name+(id.equals(draft.wallpaper)?" · seleccionado":""));tile.setBackground(panel(id.equals(draft.wallpaper)?0xff126080:0xff172b3d,id.equals(draft.wallpaper)?0xff6be1ff:0xff385269,12));ImageView image=new ImageView(this);Bitmap bitmap=wallpapers.thumbnail(id);if(bitmap==null)image.setBackgroundColor(0xff102b45);else image.setImageBitmap(bitmap);image.setScaleType(ImageView.ScaleType.CENTER_CROP);FrameLayout.LayoutParams imageParams=new FrameLayout.LayoutParams(-1,Math.round(133*sy()));imageParams.setMargins(5,5,5,0);tile.addView(image,imageParams);TextView caption=label((id.equals(draft.wallpaper)?"✓ ":"")+name,17,Color.WHITE);caption.setGravity(Gravity.CENTER);FrameLayout.LayoutParams captionParams=new FrameLayout.LayoutParams(-1,Math.round(38*sy()),Gravity.BOTTOM);tile.addView(caption,captionParams);bindClick(tile,"wall:"+id,()->{draft.wallpaper=id;drawSettings();});place(root,tile,x,y,w,h);}
  private void chooseLayoutWallpaper(int index){
-  String own=config.draft().wallpaper;String[] ids=own.startsWith("wall_")?new String[]{"theme","night","plain",own}:new String[]{"theme","night","plain"};String[] names={"Panorama C30","Paisaje nocturno","Azul sobrio","Imagen propia guardada"};String current=config.layoutSettings(index).optString("wallpaper",config.draft().wallpaper);
-  LinearLayout row=new LinearLayout(this);row.setPadding(12,12,12,12);AlertDialog dialog=new AlertDialog.Builder(this).setTitle("Fondo · "+ConfigStore.NAMES[index]).setView(row).setNegativeButton("Cancelar",null).create();
-  for(int i=0;i<ids.length;i++){final String id=ids[i];LinearLayout cell=new LinearLayout(this);cell.setOrientation(LinearLayout.VERTICAL);cell.setPadding(6,6,6,6);cell.setBackgroundColor(id.equals(current)?0xff155474:0xff102839);cell.setTag("layout-wall:"+id);cell.setContentDescription(names[i]+(id.equals(current)?" · seleccionado":""));ImageView image=new ImageView(this);Bitmap bitmap=wallpaperBitmap(id);if(bitmap==null)image.setBackgroundColor(0xff102b45);else image.setImageBitmap(bitmap);image.setScaleType(ImageView.ScaleType.CENTER_CROP);cell.addView(image,new LinearLayout.LayoutParams(-1,120));TextView label=new TextView(this);label.setText((id.equals(current)?"✓ ":"")+names[i]);label.setTextColor(Color.WHITE);label.setGravity(Gravity.CENTER);cell.addView(label,new LinearLayout.LayoutParams(-1,50));cell.setOnClickListener(v->{try{JSONObject layout=config.layoutSettings(index);layout.put("wallpaper",id);config.layoutSettings(index,layout);dialog.dismiss();}catch(Exception e){Toast.makeText(this,"No se pudo guardar el fondo",Toast.LENGTH_LONG).show();}});row.addView(cell,new LinearLayout.LayoutParams(0,-2,1));}
-  if(!wallpapers.saved().isEmpty()){Button imported=new Button(this);imported.setText("Importados…");imported.setOnClickListener(v->{dialog.dismiss();chooseSavedWallpaper(index);});row.addView(imported,new LinearLayout.LayoutParams(0,170,1));}activeDialog=dialog;dialog.show();
+  activeDialog=WallpaperAppearance.gallery(this,wallpapers.saved(),false,wallpapers::thumbnail,id->{
+   try{JSONObject settings=config.layoutSettings(index);settings.put("wallpaper",id);config.layoutSettings(index,settings);}
+   catch(org.json.JSONException e){Toast.makeText(this,"No se pudo guardar el fondo",Toast.LENGTH_LONG).show();}
+  });
  }
- private void chooseSavedWallpaper(){chooseSavedWallpaper(null);}
- private void chooseSavedWallpaper(Integer layoutIndex){
-  List<String> names=wallpapers.saved();String current=layoutIndex==null?draft.wallpaper:config.layoutSettings(layoutIndex).optString("wallpaper",config.draft().wallpaper);GridView grid=new GridView(this);grid.setNumColumns(3);grid.setHorizontalSpacing(8);grid.setVerticalSpacing(8);grid.setAdapter(new BaseAdapter(){public int getCount(){return names.size();}public Object getItem(int position){return names.get(position);}public long getItemId(int position){return position;}public View getView(int position,View recycled,ViewGroup parent){ImageView image=recycled instanceof ImageView?(ImageView)recycled:new ImageView(NativeDriveActivity.this);BitmapFactory.Options options=new BitmapFactory.Options();options.inSampleSize=4;image.setImageBitmap(BitmapFactory.decodeFile(wallpapers.file(names.get(position)).getAbsolutePath(),options));image.setScaleType(ImageView.ScaleType.CENTER_CROP);image.setLayoutParams(new android.widget.AbsListView.LayoutParams(-1,140));image.setContentDescription("Fondo importado "+(position+1)+(names.get(position).equals(current)?" · seleccionado":""));return image;}});AlertDialog dialog=new AlertDialog.Builder(this).setTitle("Fondos importados").setView(grid).setNegativeButton("Cancelar",null).create();grid.setOnItemClickListener((parent,view,position,id)->{String selected=names.get(position);try{if(layoutIndex==null)draft.wallpaper=selected;else{JSONObject layout=config.layoutSettings(layoutIndex);layout.put("wallpaper",selected);config.layoutSettings(layoutIndex,layout);}dialog.dismiss();if(layoutIndex==null)drawSettings();}catch(Exception e){Toast.makeText(this,"No se pudo guardar el fondo",Toast.LENGTH_LONG).show();}});activeDialog=dialog;dialog.show();
+ private String nightWallpaperKey(int preset,int layout){return preset>=0?"visual-night-"+preset:"layout-night-"+layout;}
+ String nightWallpaper(String day,int preset,int layout){
+  if(!config.gNight())return day;
+  return getSharedPreferences("wallpaper_gallery",0).getString(nightWallpaperKey(preset,layout),day);
+ }
+ private void chooseNightWallpaper(){
+  String key=nightWallpaperKey(VisualLabState.homePreset(this),draft.theme);
+  activeDialog=WallpaperAppearance.gallery(this,wallpapers.saved(),true,this::visualWallpaperThumbnail,id->{
+   android.content.SharedPreferences.Editor editor=getSharedPreferences("wallpaper_gallery",0).edit();
+   if(id.isEmpty())editor.remove(key);else editor.putString(key,id);
+   if(id.equals(pendingWallpaper))pendingWallpaper=null;
+   editor.apply();
+  });
+ }
+ private void chooseSavedWallpaper(){
+  ConfigStore.Draft selected=draft;
+  int preset=VisualLabState.homePreset(this);
+  activeDialog=WallpaperAppearance.gallery(this,wallpapers.saved(),preset>=0,this::visualWallpaperThumbnail,id->{
+   if(draft!=selected||draft==null)return;
+   if(preset>=0){
+    VisualLabState appearance=VisualLabState.load(this,preset);
+    appearance.wallpaper=id;
+    appearance.backdrop="current";
+    if(appearance.save(this)){
+     if(id.equals(pendingWallpaper))pendingWallpaper=null;
+    }else Toast.makeText(this,"No se pudo guardar el fondo",Toast.LENGTH_SHORT).show();
+    return;
+   }
+   draft.wallpaper=id;
+   drawSettings();
+  });
  }
  private String associationName(String key,String target){
   if(target==null||target.isEmpty())return "Aplicación original";
@@ -449,11 +484,12 @@ public class NativeDriveActivity extends Activity {
  }
  private static String simpleName(String key){for(int i=0;i<KEYS.length;i++)if(KEYS[i].equals(key))return LABELS[i];return key;}
  private Bitmap wallpaperBitmap(String selected){
-  if("plain".equals(selected))return null;if("theme".equals(selected))return bitmap("c30_panorama");if("night".equals(selected))return bitmap("f_landscape");
+  if("plain".equals(selected))return null;if(!selected.startsWith("wall_"))return bitmap(WallpaperStore.resourceName(selected));
   Bitmap b=art.get(selected);if(b==null){java.io.File f=wallpapers.file(selected);if(f!=null&&f.isFile()){b=BitmapFactory.decodeFile(f.getAbsolutePath());if(b!=null)art.put(selected,b);}}return b==null?bitmap("c30_panorama"):b;
  }
  Bitmap visualWallpaper(String id){if("current".equals(id))id=config.wallpaper();if(id.startsWith("wall_")&&(wallpapers.file(id)==null||!wallpapers.file(id).isFile()))return null;return wallpaperBitmap(id);}
  List<String> visualWallpapers(){return wallpapers.saved();}
+ Bitmap visualWallpaperThumbnail(String id){return wallpapers.thumbnail(id.isEmpty()?config.wallpaper():id);}
 
  void showApps(){
   begin(1);appPage=0;filtered=new ArrayList<>(inventory);header();

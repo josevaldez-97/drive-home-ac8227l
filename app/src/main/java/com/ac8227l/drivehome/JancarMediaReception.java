@@ -23,8 +23,9 @@ final class JancarMediaReception {
   return title;
  }
  // The upstream MediaState documents IMedia playback counters in seconds.
- long durationMs(int type){return type!=JancarContract.TYPE_RADIO&&duration>0?duration*1000L:-1;}
- long positionMs(int type){return durationMs(type)>0&&position>=0&&position<=duration?position*1000L:-1;}
+ // OEM App_Music forwards PlayerCore progress and duration without unit conversion.
+ long durationMs(int type){return type==JancarContract.TYPE_MUSIC&&duration>0?duration:-1;}
+ long positionMs(int type){return durationMs(type)>0&&position>=0&&position<=duration?position:-1;}
  int playback(){return JancarContract.playback(rawPlayback);}
  String diagnostic(){long now=SystemClock.elapsedRealtime();return "Recepción IMedia: información="+infoEvents+" · estado="+stateEvents+
   "\nÚltima información (ms): "+(infoAt<0?-1:now-infoAt)+" · último estado (ms): "+(stateAt<0?-1:now-stateAt)+
