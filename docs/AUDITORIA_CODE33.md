@@ -1,0 +1,13 @@
+﻿# Auditoría física de code32 para code33
+
+La unidad 8227L_demo ejecutaba com.ac8227l.drivehome 4.0.0-extended.7, código 32, SDK mínimo y objetivo 27. APK instalado SHA-256 1c69ca0b71d66502bfb5490380b55665426777f21fe82f744c843f7ab37f3e65. Certificado histórico SHA-256 cbbb8d675628c975d3f775a897e4548761b6864b326f28f046e971c07c80d080.
+
+El buffer crash y Dropbox data_app_crash no devolvieron una excepción atribuible a Drive Home. El buffer de eventos registró seis cierres del paquete con motivos stop y remove task. No se pudo asociar ninguno con el segundo retorno desde Música. Hubo excepciones de Google Play Services sin vínculo demostrado con el incidente. Sin traza atribuible no se puede clasificar el síntoma como excepción Java, fallo nativo, ANR o falta de memoria.
+
+Muestra única de memoria: PSS total 39770 KiB (38,8 MiB), Java 3900 KiB, nativa 13928 KiB en el resumen, swap PSS 53 KiB. Pantalla 1024×600, densidad 160, zona estable observada (0,66) a (1024,600), 1024×534. Android mostró solicitudes de ubicación de Drive Home. Quedan por verificar el fix y la medición en movimiento. No se midieron cambios de PSS entre ciclos ni se reprodujeron los defectos gráficos.
+
+## Captura dirigida
+
+Con el vehículo estacionado, iniciar una captura privada de logcat desde los buffers main, system, crash y events, con timestamps y sin borrar buffers. Tomar el PID y PSS en HOME al inicio. José abre Música y regresa con Inicio dos veces, registrando el segundo exacto de cada transición y qué muestra la pantalla. Capturar PID, actividad superior, PSS y servicios después de cada regreso. Conservar la primera traza completa asociada, incluidos los eventos de ActivityManager. Si el PID se conserva, examinar recreación de actividad y callbacks antes de atribuir el síntoma a la muerte del proceso. Publicar únicamente el extracto saneado.
+
+Sin causa verificada, este checkpoint contiene documentación. No hay cambios de código, pruebas nuevas ni APK code33.

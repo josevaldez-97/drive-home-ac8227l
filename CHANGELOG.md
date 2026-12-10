@@ -151,3 +151,6 @@ Las versiones 1.x/2.x no tienen commits Git locales encontrados; no se crean tag
 Miniaturas de diseños y fondos, conservación de imágenes importadas, acceso al editor
 por carátula, iconos de apps sin artes antiguas, cajón más limpio y escala GPS vectorial.
 La validación física y las tareas pendientes se describen en `NEXT_TASK.md`.
+
+## Code33 · 10/12/2026
+Auditoría sobre code32 (6b63e09). Causa del cierre al volver de Música todavía indeterminada. Ver docs/AUDITORIA_CODE33.md para la próxima captura manual. Sin cambios funcionales ni APK nueva.

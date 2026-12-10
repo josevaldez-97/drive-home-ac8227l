@@ -181,3 +181,6 @@ Validacion code25: 281 pruebas aprobadas, lint 0 errores/101 advertencias. Firma
 Validacion Extended code26. Fuente 679b78b232d10aeddaf169964ad16cd3bbbbbc66. 282 pruebas, lint 0 errores/101 advertencias. Firma historica/API27 verificadas, 52 recursos originales dentro del APK. SHA256 4fcf0bbed4961bc037436b6f1b2e9f7d54a90f22e957c90970d2f120b57fbbc2.
 
 Extended code27 (644965e40b7b4acd44430cbdb2daa449ee532349). 282 pruebas, lint sin errores y 101 advertencias. Firma historica, API27 y 52 recursos originales comprobados. SHA256 85ebb93e3d41e7f6055372a533ddc37a2817eef98af684bdbe72563c33b407bf.
+
+## Code33 · 10/12/2026
+Auditoría sobre code32 (6b63e09). Causa del cierre al volver de Música todavía indeterminada. Ver docs/AUDITORIA_CODE33.md para la próxima captura manual. Sin cambios funcionales ni APK nueva.

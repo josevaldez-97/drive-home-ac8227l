@@ -159,3 +159,6 @@ accesos; profundizar la reutilización funcional de DashFlow y el rediseño indi
 de A–N; validar con apps y sensores reales en la autoradio. La reconciliación v3.6
 histórica no se ha resuelto en este incremento: no afirmar compatibilidad de datos
 de actualización desde esa base. La carpeta code27 se conserva como recuperación.
+
+## Code33 · 10/12/2026
+Auditoría sobre code32 (6b63e09). Causa del cierre al volver de Música todavía indeterminada. Ver docs/AUDITORIA_CODE33.md para la próxima captura manual. Sin cambios funcionales ni APK nueva.
