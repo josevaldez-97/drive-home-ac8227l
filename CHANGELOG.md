@@ -1,3 +1,11 @@
+## Laboratorio visual independiente · 10/12/2026
+
+- Cinco composiciones nativas con editor seguro, preferencias y respaldo propios.
+- Presentación multimedia/GPS sobre los propietarios existentes; sin motores nuevos.
+- Reutilización Canvas/VectorDrawable de Kesh y ripple XML de DashFlow con MIT.
+- Capturas locales1024×600, pruebas de interacción, suite293 y lint sin errores.
+- Code29/30, A–N, datos, versión y firma preservados. Sin APK ni instalación.
+
 ## Drive Home Extended code29 · 09/12/2026
 
 - IMedia se intenta enlazar al abrir Drive Home con la configuración predeterminada. La desactivación explícita se conserva en la preferencia existente.

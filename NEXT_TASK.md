@@ -1,3 +1,22 @@
+## Laboratorio visual independiente · 10/12/2026
+
+Fuente visual verificada: d6fcd8a (sin cambios en los motores protegidos).
+Rama experimental/drivehome-visual-lab, base code29 exacta 3ea45c4. Cinco
+composiciones nativas, editor con borrador y tamaños seguros, respaldo independiente
+y reutilización directa Canvas/XML de Kesh/DashFlow. Acceso en Ajustes funcionales.
+Motores protegidos, esquema, versión, firma y A–N conservados. No instalar APK.
+Suite completa293/36 sin fallos; lint0 errores/112 advertencias; cinco pruebas
+enfocadas repetidas tras el último ajuste de etiqueta GPS. Capturas1024×600 y
+galería locales en build/local-captures/visual-lab. No es evidencia física.
+
+Leer docs/visual-lab/README.md, VERIFICACION.md e INTEGRACION_CODE30.md. Siguiente:
+recuperar code30 y adaptar solo los anclajes de presentación documentados; evaluar
+las cinco composiciones con apps reales en emulador y medir memoria. No reconstruir
+code30 ni fusionar ramas para resolver conflictos. Los accesos/favoritos/centro de
+control reutilizan la carátula histórica activa: la independencia por composición
+requiere una migración posterior explícita. Los cambios locales anteriores siguen
+intactos en drivehome-integral.
+
 ## Drive Home Extended code29 · 09/12/2026
 
 Fuente de la APK: 27c81f838c2db6e46b0b3f12ac6f8fb0ce9c450b. Rama experimental/drivehome-visual-personalization.

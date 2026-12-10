@@ -1,3 +1,11 @@
+## Laboratorio visual · 10/12/2026
+
+Cinco composiciones nativas sobre code29 en experimental/drivehome-visual-lab,
+aisladas de code30 y de las preferencias A–N. Editor, respaldo y componentes
+compartidos implementados. Suite293 pruebas aprobadas; lint0 errores/112 avisos.
+Capturas Android API27 a1024×600 locales, sin instalar APK ni modificar motores.
+Rendimiento en dispositivo y validación física pendientes. Ver docs/visual-lab/.
+
 ## Drive Home Extended code29 · 09/12/2026
 
 Fuente de la APK: 27c81f838c2db6e46b0b3f12ac6f8fb0ce9c450b. Rama experimental/drivehome-visual-personalization.
