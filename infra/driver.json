@@ -1,0 +1,22 @@
+{
+  "schemaVersion": 1,
+  "contract": "AGENTS.md",
+  "skillsDirectory": ".agents/skills",
+  "skills": ["driver-continuity", "driver-development", "driver-testing", "driver-github"],
+  "optional": {
+    "serena": {
+      "state": "evaluated-not-installed",
+      "source": "https://github.com/oraios/serena",
+      "reviewedRevision": "09b14b9bdb688bb911d7084b729283fe38de913c",
+      "license": "GPL-3.0-or-later; external developer tool only",
+      "language": "java",
+      "readOnly": true,
+      "downloadOnLaunch": false,
+      "tools": ["get_symbols_overview", "find_symbol", "find_referencing_symbols"]
+    },
+    "github": {"state": "reuse-existing-connector-and-git", "install": false},
+    "context7": {"state": "on-demand", "install": false},
+    "adb-mcp": {"state": "on-demand; reuse-existing-adb", "install": false},
+    "jadx-mcp": {"state": "on-demand; reuse-existing-jadx", "install": false}
+  }
+}

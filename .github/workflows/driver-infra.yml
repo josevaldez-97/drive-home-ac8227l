@@ -1,0 +1,19 @@
+name: Drive Home infrastructure
+on:
+  push:
+    branches: ['docs/drivehome-continuity-20261210']
+    paths: ['.agents/skills/**', 'infra/**', 'scripts/driver*', '.github/workflows/driver-infra.yml', 'AGENTS.md']
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  infrastructure:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: node scripts/driver.mjs check
+      - run: node --test scripts/driver.test.mjs

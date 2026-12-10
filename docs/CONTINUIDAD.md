@@ -102,3 +102,7 @@ anteriores se consultan en la revisión publicada e inmutable de Code29:
 La verificación visual y los anclajes preparados se consultan en
 [Visual Lab 32768e0](https://github.com/josevaldez-97/drive-home-ac8227l/tree/32768e00aa1df0546e0e3c4e093bb5ac702081b1/docs/visual-lab).
 Esta documentación no incorpora esos cambios de código ni reconstruye Code30.
+
+Las Skills y los perfiles reutilizables se mantienen en
+[INFRAESTRUCTURA.md](INFRAESTRUCTURA.md); no duplicar instalaciones/configuración
+al preparar la segunda PC.

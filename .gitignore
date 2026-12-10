@@ -100,3 +100,8 @@ adbkey*
 *.bundle
 PRIVADO*/
 /app/src/main/assets/private-layout-previews/
+
+# Infraestructura: rutas/configuración/cachés de cada computadora
+/.driver/
+/.codex/config.toml
+/.serena/

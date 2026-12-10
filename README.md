@@ -32,3 +32,5 @@ El Wrapper Gradle existe; no equivale a tener herramientas y cachés preparadas.
 Conservar [EXCLUSIONES.json](EXCLUSIONES.json), [licencias](docs/LICENCIAS_Y_RECURSOS.md)
 y [atribuciones](THIRD_PARTY_NOTICES.md). No subir recursos, claves, APK OEM o bundles
 privados. El estado instalado y Land/AppLand deben comprobarse para cada operación.
+
+Infraestructura común: [Skills, herramientas y activación](docs/INFRAESTRUCTURA.md).

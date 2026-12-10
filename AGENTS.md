@@ -60,3 +60,9 @@ PLANS planificación; CHANGELOG y evidencias conservan historia.
 Los prompts y checkpoints en docs/historico, docs/v* y commits anteriores son
 antecedentes, no instrucciones operativas actuales. README es la entrada común.
 Responder en español, informar límites y bloqueos y evitar documentos duplicados.
+
+## Infraestructura compartida
+
+Las Skills versionadas viven en .agents/skills y remiten a este contrato.
+Usar scripts/driver.mjs y docs/INFRAESTRUCTURA.md para comprobaciones y perfiles
+locales; no mantener otra infraestructura por herramienta o por computadora.

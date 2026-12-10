@@ -7,6 +7,7 @@
 | Code30 | Desarrollado en la segunda PC; recuperación original pendiente. No reconstruir |
 | Visual Lab | Terminado y publicado: `32768e00aa1df0546e0e3c4e093bb5ac702081b1`, rama `experimental/drivehome-visual-lab` |
 | Code31 | Integración funcional y visual futura; no iniciada en esta fase |
+| Infraestructura compartida | Cuatro Skills en .agents/skills, helper Node y CI de infraestructura; perfiles MCP opcionales sin instalación automática. Ver [guía](docs/INFRAESTRUCTURA.md) |
 | Limpieza de PC principal | Cerrada: 705 archivos eliminados, 2,35 GiB netos recuperados. No repetir |
 
 ## Evidencia y límites
