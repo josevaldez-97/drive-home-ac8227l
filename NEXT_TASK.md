@@ -1,3 +1,15 @@
+## Drive Home Extended code31 · 10/12/2026
+
+Fuente de la APK c71525de3ff4728e82d8676a1226eff34949e408. Integración 8895294 sobre code30 y Visual Lab 2.
+Versión 4.0.0-extended.6 (31), paquete com.ac8227l.drivehome, minSdk y targetSdk 27.
+56 pruebas focalizadas y 311 de la suite completa en 38 suites, sin fallos ni omitidas.
+Lint con 0 errores y 115 advertencias. Firma histórica y 52 recursos originales verificados byte por byte.
+SHA256 del APK e760d49f95323386203f7b4ea580f461883fb477b4f4f4aae3c375f7734c21b4.
+
+Se corrigen los puntos de integración de NativeDriveActivity para conservar la observación multimedia en el HOME visual, liberar la vista previa en carátulas clásicas y permitir acciones de apps con la vista previa activa. El HOME visual aplica el brillo y el modo nocturno compartidos y construye la vista al disponer de sus dimensiones. Se comprueba la continuidad de una única suscripción GPS con viaje activo en HOME histórico y visual bajo Robolectric API 27.
+
+La entrega local está en el Escritorio en DriveHome_Code31_Prueba_Fisica. Code30 queda como respaldo. Pendiente la prueba física en la AC8227L de cambio FM/USB/A2DP, registro GPS con otra app delante, guardado con selector de fecha y selección y restauración de composiciones. Pendientes el emulador, la medición de rendimiento y la migración histórica incompatible. La vista previa conserva su composición inicial. Se eligen otras composiciones desde Ajustes.
+
 ## Code31 · siguiente tarea: validar la integración
 
 Base funcional `2347363553c414227ed9c8d667150a12625455c8` + Visual Lab 2 `acce583154ae1f86533dc56ed76a8e305cf8eb7d`, rama `experimental/drivehome-code31-integration`. Los checkpoints de origen están preservados. La integración de código incorpora las cinco composiciones seleccionables, GPS continuo autorizado, fecha civil y multimedia compartida. Los informes anteriores, incluido docs/visual-lab/INTEGRACION_CODE30.md, son antecedentes de ramas separadas.

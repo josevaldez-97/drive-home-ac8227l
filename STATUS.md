@@ -1,3 +1,15 @@
+## Drive Home Extended code31 · 10/12/2026
+
+Fuente de la APK c71525de3ff4728e82d8676a1226eff34949e408. Integración 8895294 sobre code30 y Visual Lab 2.
+Versión 4.0.0-extended.6 (31), paquete com.ac8227l.drivehome, minSdk y targetSdk 27.
+56 pruebas focalizadas y 311 de la suite completa en 38 suites, sin fallos ni omitidas.
+Lint con 0 errores y 115 advertencias. Firma histórica y 52 recursos originales verificados byte por byte.
+SHA256 del APK e760d49f95323386203f7b4ea580f461883fb477b4f4f4aae3c375f7734c21b4.
+
+Se corrigen los puntos de integración de NativeDriveActivity para conservar la observación multimedia en el HOME visual, liberar la vista previa en carátulas clásicas y permitir acciones de apps con la vista previa activa. El HOME visual aplica el brillo y el modo nocturno compartidos y construye la vista al disponer de sus dimensiones. Se comprueba la continuidad de una única suscripción GPS con viaje activo en HOME histórico y visual bajo Robolectric API 27.
+
+La entrega local está en el Escritorio en DriveHome_Code31_Prueba_Fisica. Code30 queda como respaldo. Pendiente la prueba física en la AC8227L de cambio FM/USB/A2DP, registro GPS con otra app delante, guardado con selector de fecha y selección y restauración de composiciones. Pendientes el emulador, la medición de rendimiento y la migración histórica incompatible. La vista previa conserva su composición inicial. Se eligen otras composiciones desde Ajustes.
+
 ## Drive Home Extended code31 · integración de código · 10/12/2026
 
 Rama `experimental/drivehome-code31-integration`. Base funcional code30 `2347363553c414227ed9c8d667150a12625455c8`; capa visual Visual Lab 2 `acce583154ae1f86533dc56ed76a8e305cf8eb7d`. Se conservan ambos historiales y ramas originales. Versión de desarrollo 4.0.0-extended.6 (31), paquete y API27 conservados. Se integraron los anclajes de seguimiento de viajes y presentación de HOME en NativeDriveActivity; los motores funcionales quedan como en code30 y los componentes visuales como en Visual Lab 2. Los registros siguientes documentan sus resultados históricos por separado (294 y 302 pruebas); NO constituyen una suite de code31. Todavía no hay compilación, APK, pruebas integradas, lint ni validación física de code31. Code30 y sus APK siguen disponibles como respaldo. Las mejoras visuales solicitadas después de acce583 no forman parte de esta integración. No modificar main ni instalar automáticamente.
