@@ -28,7 +28,7 @@ import java.util.*;
 
 /** Real Android controls, separated artwork and live state. No WebView/remote content. */
 public class NativeDriveActivity extends Activity {
- private ClassicWidgets classicWidgets;private DrivingRuntime drivingRuntime;private final Runnable vehicleChanged=()->{if(this.modularHome!=null)this.modularHome.update();if(this.classicWidgets!=null)this.classicWidgets.update(this.vehicles.snapshot());};private final GpsSpeed.Output gpsChanged=json->{try{JSONObject state=new JSONObject(json);gpsStatus=state.optString("status","Sin señal GPS");speed=state.has("kmh")?String.valueOf(state.getInt("kmh")):"—";updateGps();}catch(Exception ignored){}};
+ private ClassicWidgets classicWidgets;private DrivingRuntime drivingRuntime;private final Runnable vehicleChanged=()->{if(this.labPresenter!=null)this.labPresenter.update();if(this.modularHome!=null)this.modularHome.update();if(this.classicWidgets!=null)this.classicWidgets.update(this.vehicles.snapshot());};private final GpsSpeed.Output gpsChanged=json->{try{JSONObject state=new JSONObject(json);gpsStatus=state.optString("status","Sin señal GPS");speed=state.has("kmh")?String.valueOf(state.getInt("kmh")):"—";updateGps();}catch(Exception ignored){}};
  protected ConfigStore config;protected OemIntegration oem;private GpsSpeed gps;
  private com.ac8227l.drivehome.driving.VehicleRepository vehicles;private VehiclePanel vehiclePanel;private ModularHome modularHome;private int galleryFilter;private AlertDialog activeDialog;private OemDiagnostics diagnostics;private MediaPanel mediaPanel;
  private void dismissTransientDialog(){if(activeDialog!=null){activeDialog.dismiss();activeDialog=null;}}
@@ -46,7 +46,7 @@ public class NativeDriveActivity extends Activity {
  private int navigationEpoch=0,touchEpoch=0;private boolean blockedGesture;private String lastResult="Sin aperturas";
  private static final String[] KEYS={"radio","music","bluetooth","navigation","youtube","apps"};
  private static final String[] LABELS={"Radio FM","Música","Bluetooth","Navegación","YouTube","Aplicaciones"};
- private final Runnable tick=new Runnable(){public void run(){updateClock();if(resumed)ui.postDelayed(this,60000-System.currentTimeMillis()%60000);}};
+ private final Runnable tick=new Runnable(){public void run(){updateClock();if(labView!=null)labView.tick();if(resumed)ui.postDelayed(this,60000-System.currentTimeMillis()%60000);}};
  private final Runnable renderLater=()->{if(ready)render();};
  @Override public void onCreate(Bundle b){
   setTheme(R.style.DriveHomeTheme);super.onCreate(b);createdAt=SystemClock.elapsedRealtime();config=new ConfigStore(this);wallpapers=new WallpaperStore(this);theme=config.theme();oem=new OemIntegration(this);diagnostics=new OemDiagnostics(this,oem);apps=new AppRepository(this);
@@ -63,7 +63,7 @@ public class NativeDriveActivity extends Activity {
  @Override protected void onStop(){if(packagesWatching){unregisterReceiver(packageChanges);packagesWatching=false;}super.onStop();}
  @Override protected void onNewIntent(Intent intent){super.onNewIntent(intent);setIntent(intent);if(HomeController.isHomeIntent(intent))homeEntry=true;if(HomeController.isEntry(intent)){diagnostics.close();mediaPanel.close();dismissTransientDialog();if(screen==2)cancelSettings();else home();}}
  @Override protected void onResume(){super.onResume();resumed=true;drivingRuntime.visible(true);gps.request(config.gpsEnabled());if(TripTrackingService.enabled(this)&&!TripTrackingService.enable(this,true))Toast.makeText(this,"No se pudo reanudar GPS en segundo plano; revise ubicación y permisos",Toast.LENGTH_LONG).show();if(theme>=6)connections.start();applyGLight();oem.onHostResumed();diagnostics.onResume();mediaPanel.resume();ui.removeCallbacks(tick);ui.post(tick);if(screen==1)refreshApps();if(root!=null){root.requestLayout();root.postInvalidate();}}
- @Override protected void onPause(){vehiclePanel.pause();drivingRuntime.visible(false);connections.stop();if(volumeDialog!=null)volumeDialog.dismiss();dismissTransientDialog();oem.onHostPaused();diagnostics.onPause();mediaPanel.pause();resumed=false;ui.removeCallbacks(tick);super.onPause();}
+ @Override protected void onPause(){if(labDialog!=null)labDialog.dismiss();vehiclePanel.pause();drivingRuntime.visible(false);connections.stop();if(volumeDialog!=null)volumeDialog.dismiss();dismissTransientDialog();oem.onHostPaused();diagnostics.onPause();mediaPanel.pause();resumed=false;ui.removeCallbacks(tick);super.onPause();}
  @Override protected void onDestroy(){vehiclePanel.close();vehicles.unobserve(vehicleChanged);drivingRuntime.unobserve(gpsChanged);connections.stop();diagnostics.close();mediaPanel.close();dismissTransientDialog();if(drawer!=null)drawer.dispose();ui.removeCallbacksAndMessages(null);root.removeCallbacks(renderLater);drivingRuntime.release();apps.close();wallpapers.close();art.clear();super.onDestroy();}
  @Override public void onRequestPermissionsResult(int c,String[] p,int[] r){super.onRequestPermissionsResult(c,p,r);if(c==41)gps.permissionResult(r.length>0&&r[0]==android.content.pm.PackageManager.PERMISSION_GRANTED);}
  @Override public boolean onKeyUp(int key,KeyEvent event){boolean result=super.onKeyUp(key,event);if((key==KeyEvent.KEYCODE_VOLUME_UP||key==KeyEvent.KEYCODE_VOLUME_DOWN||key==KeyEvent.KEYCODE_VOLUME_MUTE)&&volumeRefresh!=null){ui.removeCallbacks(volumeRefresh);ui.postDelayed(volumeRefresh,120);}return result;}
@@ -97,6 +97,7 @@ public class NativeDriveActivity extends Activity {
  private ImageView image(String name,float x,float y,float w,float h,boolean cover){ImageView v=new ImageView(this);v.setImageBitmap(bitmap(name));v.setScaleType(cover?ImageView.ScaleType.CENTER_CROP:ImageView.ScaleType.FIT_CENTER);return place(root,v,x,y,w,h);}
  private String letter(){return String.valueOf((char)('a'+theme));}
  private void begin(int to){
+  if(labDialog!=null)labDialog.dismiss();
   modularHome=null;classicWidgets=null;connections.stop();gConnections=null;mediaPanel.setHomeVisible(false,null);gShortcuts=null;gArtwork=null;gTitle=null;
   android.view.inputmethod.InputMethodManager keyboard=(android.view.inputmethod.InputMethodManager)getSystemService(Context.INPUT_METHOD_SERVICE);
   if(keyboard!=null&&root.getWindowToken()!=null)keyboard.hideSoftInputFromWindow(root.getWindowToken(),0);
@@ -308,10 +309,18 @@ public class NativeDriveActivity extends Activity {
  void admin(){
   draft=config.draft();settingsTab=0;drawSettings();
  }
+ private VisualLabPresenter labPresenter;private VisualLabView labView;private AlertDialog labDialog;
+ void openVisualLab(){
+  if(labDialog!=null)return;
+  labPresenter=new VisualLabPresenter(this,mediaPanel,vehicles,this::homeApps,()->{labDialog.dismiss();showApps();},this::openUniversalTools,()->{labDialog.dismiss();settingsTab=1;drawSettings();},this::chooseGSource,()->resumed&&labDialog!=null&&labDialog.isShowing());
+  labView=new VisualLabView(this,labPresenter);FrameLayout canvas=new FrameLayout(this);Bitmap background=wallpaperBitmap(config.wallpaper());if(background!=null){ImageView image=new ImageView(this);image.setImageBitmap(background);image.setScaleType(ImageView.ScaleType.CENTER_CROP);canvas.addView(image,new FrameLayout.LayoutParams(-1,-1));}canvas.addView(labView,new FrameLayout.LayoutParams(-1,-1));
+  labDialog=new AlertDialog.Builder(this).setView(canvas).create();labDialog.setOnDismissListener(d->{labView.close();labView=null;labPresenter=null;labDialog=null;mediaPanel.setHomeVisible(false,null);});labDialog.show();labDialog.getWindow().setLayout(root.getWidth(),root.getHeight());labDialog.getWindow().setBackgroundDrawableResource(android.R.color.transparent);mediaPanel.setHomeVisible(true,()->{if(labPresenter!=null)labPresenter.mediaChanged();});
+ }
  private void functionalSettings(){
   NativeSettingsMenu.Action[] vehicle=new NativeSettingsMenu.Action[6];String[] labels={"Viaje y odómetro","Combustible","Mantenimiento","Perfil del vehículo","Instrumentos","Respaldo e importación"};for(int i=0;i<6;i++){final int section=i;vehicle[i]=new NativeSettingsMenu.Action("vehicle-"+i,labels[i],()->vehiclePanel.open(section));}
   activeDialog=NativeSettingsMenu.show(this,
    new NativeSettingsMenu.Group("vehicle","Mi vehículo",vehicle),
+   new NativeSettingsMenu.Group("visual-lab","Laboratorio visual",new NativeSettingsMenu.Action("visual-lab","Explorar cinco composiciones",this::openVisualLab)),
    new NativeSettingsMenu.Group("control","Centro de control",new NativeSettingsMenu.Action("control-center","Abrir y personalizar",this::openUniversalTools)),
    new NativeSettingsMenu.Group("media","Multimedia",new NativeSettingsMenu.Action("media","Fuentes, controles y acceso a sesiones",()->mediaPanel.open())),
    new NativeSettingsMenu.Group("gps","GPS y navegación",new NativeSettingsMenu.Action("tracking",TripTrackingService.enabled(this)?"Desactivar GPS en segundo plano":"Activar GPS en segundo plano",this::toggleBackgroundTracking),new NativeSettingsMenu.Action("gps-diagnostic","Consultar recepción GPS",()->diagnostics.open())),
