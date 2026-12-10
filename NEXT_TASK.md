@@ -1,3 +1,11 @@
+## Code31 · siguiente tarea: validar la integración
+
+Base funcional `2347363553c414227ed9c8d667150a12625455c8` + Visual Lab 2 `acce583154ae1f86533dc56ed76a8e305cf8eb7d`, rama `experimental/drivehome-code31-integration`. Los checkpoints de origen están preservados. La integración de código incorpora las cinco composiciones seleccionables, GPS continuo autorizado, fecha civil y multimedia compartida. Los informes anteriores, incluido docs/visual-lab/INTEGRACION_CODE30.md, son antecedentes de ramas separadas.
+
+Codex: comprobar estado local antes de cambiar de rama; usar un worktree independiente si hay cambios ajenos. No reconstruir code30 ni reimplementar Visual Lab. Verificar el ciclo de vida del HOME nuevo con viaje activo, permisos, cambios FM/USB/A2DP, retorno desde otras apps, ajuste y restauración de composiciones, persistencia de datos y una única suscripción GPS. Ejecutar pruebas focalizadas Code30TrackingTest, Code30VehicleDateTest, VisualLabTest y NativeSettingsMenuTest, después la suite completa y lint. Revisar compatibilidad con API27. Compilar una APK experimental code31 únicamente después de confirmar recursos originales y firma histórica; no sustituir la clave ni incorporar recursos privados a GitHub. Generar SHA256, guía de instalación/recuperación y capturas de las pantallas modificadas. Mantener la advertencia de migración histórica y no instalar automáticamente. Publicar resultados reales en esta rama, no fusionar main.
+
+Pendientes visuales de acce583: tema claro completo, favoritos del cajón/cuadrícula independientes, personalización de widgets y modelos de instrumentos más amplia, selectores visuales, composición vacía y mejoras de centro de control; evaluar tras validar el conjunto, no duplicar trabajos locales aún no publicados. Pruebas en emulador, rendimiento y autoradio pendientes. No se ha generado la APK code31.
+
 ## Drive Home Extended code30 · 09/12/2026
 
 Fuente de la APK b5f176fa2eea6284964f50433a1c3808c50daa46 en experimental/drivehome-visual-personalization.
@@ -8,6 +16,24 @@ Firma histórica y 52 recursos originales verificados dentro del APK. SHA256 192
 El viaje manual y la distancia diaria explícitamente autorizados comparten GPS y SQLite con el HOME y continúan bajo la notificación silenciosa Odómetro. Los segmentos aceptados se suman una sola vez incluso con ambos modos activos. Los formularios usan fecha civil por selector y calculan el precio por litro desde el importe y la cantidad.
 
 Entrega local en el Escritorio, DriveHome_Code30_Prueba_Fisica. Code29 permanece en su carpeta original. Falta comprobar en la AC8227L un recorrido comparable al reportado por el propietario, con YouTube u otra app delante, interrupción y recuperación GPS, y guardado de carga y mantenimiento con la zona horaria de la unidad. Los resultados multimedia físicos de code29 siguen pendientes.
+
+## Visual Lab 2 · continuidad
+
+Se integraron las composiciones con el HOME optativo, manteniendo la vuelta a las
+carátulas históricas; la configuración visual usa preferencias independientes.
+El dock reutiliza el selector nativo de actividades y conserva favoritos por
+composición. El centro de control, fondos y encuadre se respaldan por composición.
+El editor usa posiciones de cuadrícula y tamaños 70/85/100, no arrastre libre.
+Multimedia muestra únicamente datos y acciones publicados por el motor compartido.
+Verificación local: 302 pruebas aprobadas y lint 0 errores/113 advertencias. Las
+capturas API27 son simuladas y no sustituyen pruebas en emulador o en autoradio.
+
+Pendiente: validación en emulador y en autoradio, perfil de memoria/rendimiento,
+tema claro completo y traslado privado de imágenes personalizadas junto al respaldo.
+El widget de cuadrícula de aplicaciones y los favoritos del cajón aún utilizan la
+configuración histórica/global; el dock sí es independiente. No se recuperó ni reconstruyó code30 y no se inició
+code31. Antes de integrarlos, comparar sus propietarios y preferencias reales;
+no fusionar motores por rutina. No se ha preparado una APK candidata.
 
 ## Drive Home Extended code29 · 09/12/2026
 

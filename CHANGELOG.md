@@ -1,9 +1,23 @@
+## Drive Home Extended code31 · integración de código · 10/12/2026
+
+- Se incorpora Visual Lab 2 (acce583) a la base funcional code30 (2347363) con ambos padres Git.
+- Se conservan los cambios de seguimiento GPS y fecha; se combinan los puntos de ciclo de vida y navegación de NativeDriveActivity, ajustes visuales y atribuciones externas.
+- Versión de desarrollo 31; compilación, pruebas integradas y validación física pendientes. Las ramas originales se conservan.
+
 ## Drive Home Extended code30 · 09/12/2026
 
 - Los viajes iniciados y la distancia diaria autorizada mantienen la única suscripción GPS mediante el servicio en primer plano y la notificación silenciosa Odómetro.
 - Los segmentos válidos actualizan una sola vez los kilómetros. El viaje distingue marcha, detención observada y tiempo sin clasificar. El avance se guarda periódicamente aunque el GPS deje de entregar posiciones.
 - La fecha de combustible y mantenimiento usa un selector nativo. El precio por litro se calcula con el monto y los litros. La referencia del odómetro puede completar el kilometraje de nuevas cargas.
 - Validación en la autoradio pendiente. Se conserva la advertencia de migración desde instalaciones históricas incompatibles.
+
+## Laboratorio visual independiente · 10/12/2026
+
+- Cinco composiciones nativas con editor seguro, preferencias y respaldo propios.
+- Presentación multimedia/GPS sobre los propietarios existentes; sin motores nuevos.
+- Reutilización Canvas/VectorDrawable de Kesh y ripple XML de DashFlow con MIT.
+- Capturas locales1024×600, pruebas de interacción, suite293 y lint sin errores.
+- Code29/30, A–N, datos, versión y firma preservados. Sin APK ni instalación.
 
 ## Drive Home Extended code29 · 09/12/2026
 

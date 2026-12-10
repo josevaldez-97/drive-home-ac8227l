@@ -1,3 +1,7 @@
+## Drive Home Extended code31 · integración de código · 10/12/2026
+
+Rama `experimental/drivehome-code31-integration`. Base funcional code30 `2347363553c414227ed9c8d667150a12625455c8`; capa visual Visual Lab 2 `acce583154ae1f86533dc56ed76a8e305cf8eb7d`. Se conservan ambos historiales y ramas originales. Versión de desarrollo 4.0.0-extended.6 (31), paquete y API27 conservados. Se integraron los anclajes de seguimiento de viajes y presentación de HOME en NativeDriveActivity; los motores funcionales quedan como en code30 y los componentes visuales como en Visual Lab 2. Los registros siguientes documentan sus resultados históricos por separado (294 y 302 pruebas); NO constituyen una suite de code31. Todavía no hay compilación, APK, pruebas integradas, lint ni validación física de code31. Code30 y sus APK siguen disponibles como respaldo. Las mejoras visuales solicitadas después de acce583 no forman parte de esta integración. No modificar main ni instalar automáticamente.
+
 ## Drive Home Extended code30 · 09/12/2026
 
 Fuente de la APK b5f176fa2eea6284964f50433a1c3808c50daa46 en experimental/drivehome-visual-personalization.
@@ -8,6 +12,19 @@ Firma histórica y 52 recursos originales verificados dentro del APK. SHA256 192
 El viaje manual y la distancia diaria explícitamente autorizados comparten GPS y SQLite con el HOME y continúan bajo la notificación silenciosa Odómetro. Los segmentos aceptados se suman una sola vez incluso con ambos modos activos. Los formularios usan fecha civil por selector y calculan el precio por litro desde el importe y la cantidad.
 
 Entrega local en el Escritorio, DriveHome_Code30_Prueba_Fisica. Code29 permanece en su carpeta original. Falta comprobar en la AC8227L un recorrido comparable al reportado por el propietario, con YouTube u otra app delante, interrupción y recuperación GPS, y guardado de carga y mantenimiento con la zona horaria de la unidad. Los resultados multimedia físicos de code29 siguen pendientes.
+
+## Visual Lab 2 · 10/12/2026
+
+Rama `experimental/drivehome-visual-lab`, basada en `32768e0` y code29. Las cinco
+composiciones pueden elegirse como HOME desde Ajustes; C30 Digital, C30 Premium y
+Media Center aparecen primero y las carátulas históricas se pueden recuperar.
+Se retiró la barra técnica, se reservó una zona central para el fondo y se reutilizan
+los motores existentes. Dock, favoritos del dock, control, fondo y encuadre se guardan por
+composición; el respaldo visual valida imágenes importadas antes de restaurar.
+Las capturas son simulaciones Robolectric API27; no hubo prueba física ni APK candidata.
+La suite completa registró 302 pruebas aprobadas, sin fallos ni omitidas; lint
+informó 0 errores y 113 advertencias. El emulador no se ejecutó en este incremento.
+Code30 continúa pendiente de recuperación e integración separada.
 
 ## Drive Home Extended code29 · 09/12/2026
 

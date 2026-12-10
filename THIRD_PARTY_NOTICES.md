@@ -1,5 +1,26 @@
 # Código externo y licencias
 
+## Laboratorio visual · 10/12/2026
+
+`LabAreaFrame.java` adapta directamente `Home.AreaFrame` de
+[Kesh Car Launcher](https://github.com/Kesh-2k/kesh-car-launcher/blob/main/app/src/main/java/io/github/kesh2k/keshcar/Home.java),
+blob `632f74826880af8b1f8e7c1b019f25e575aa2d4c`. Conserva el dibujo Canvas de
+cuatro áreas exteriores y el contorno redondeado; sustituye la selección de mapas
+por una miniatura de las zonas seguras y widgets del editor. No importa mapas,
+GPS, descargas ni servicios. `lab_kesh_car.xml` copia `car_generic.xml`, blob
+`2b1ea2975101d12a01f36465af06bb2cbbbfd3fc`, como ilustración genérica decorativa
+del laboratorio; no representa el C30 ni sustituye sus fondos originales.
+Copyright (c) 2026 Kesh-2k, MIT; texto íntegro en
+`app/src/main/assets/licenses/Kesh-MIT.txt`. VectorDrawable con gradientes nativos,
+compatible con API27, sin biblioteca añadida.
+
+`lab_control_pill.xml` adapta `bg_toggle_pill.xml` de DashFlow, revisión local
+`34a235cb5ccbbc9657c9fdd0e0a0263090867cd8`: conserva el ripple y cambia radio,
+opacidad y borde para integrarse con el fondo. Licencia MIT en
+`app/src/main/assets/licenses/DashFlow-MIT.txt`. No hay desenfoque ni sombreado
+dinámico. `HomeAppStrip` y `HomeAppGrid` se reutilizan desde Drive Home; la tira
+conserva el XML adaptado de Dash Car Launcher documentado más abajo.
+
 ## Laucher_8227L_JCAC10003
 
 Repositorio https://github.com/web-gdl/Laucher_8227L_JCAC10003, revisión e88da5330fdcb9c831ff6e53c35cba0e9c953698, The Unlicense. Se adapta la recepción de MediaInfoCallback de JancarBridge.java (campos, respuesta Binder opcional y eventos de tipo y zona) en JancarContract.java y JancarBinderTransport.java, y los tipos, estados y unidades de MediaState.java en JancarContract.java y JancarMediaReception.java. Se adapta también el filtro isSystemSource de SessionProbe.java para el caso de una fuente de terceros, manteniendo el acceso a sesiones que autoriza Android. Se mantienen los límites de memoria, el trabajador IPC compartido, la validación de permisos y fuente de Drive Home y las vistas Android existentes. Licencia incluida en app/src/main/assets/licenses/Jancar-Unlicense.txt. El cambio de iconos usa los componentes de Drive Home y el mismo criterio de estado publicado que MediaWidget.render.
