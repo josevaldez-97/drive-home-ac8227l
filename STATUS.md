@@ -2,6 +2,9 @@
 
 Rama `experimental/drivehome-code32`, base `cee408e`. Versión 4.0.0-extended.7 (32), paquete `com.ac8227l.drivehome`, minSdk y targetSdk 27.
 
+Compilación de la revisión de código 6d1b6c3. Pasaron 64 pruebas del conjunto focalizado y 314 de la suite completa, sin fallos ni omitidas. Lint con 0 errores y 116 advertencias.
+APK con firma histórica, 52 recursos originales verificados y 14 miniaturas privadas. SHA256 1c69ca0b71d66502bfb5490380b55665426777f21fe82f744c843f7ab37f3e65.
+
 - IMedia confirma el tipo activo mediante la consulta 7 antes de aceptar datos de una fuente distinta. La música USB usa los milisegundos OEM directamente.
 - Visual Lab crea y mide sus widgets en el primer layout, sin depender de un toque.
 - La galería compartida incorpora fondos históricos, miniaturas, favoritos, detección de importaciones idénticas y elección nocturna. Encuadre avanzado y fotos frontal y trasera del Voleex C30 como capa opcional en las composiciones de Visual Lab. Las nuevas importaciones conservan su proporción.
