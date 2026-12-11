@@ -1,3 +1,9 @@
+## 11/12/2026 · Code34 · apariencia de tarjetas y continuidad
+
+- Color, borde y esquinas por tarjeta, con herencia y respaldo.
+- 68 pruebas focalizadas aprobadas; suite completa y lint del código definitivo pendientes.
+- Prompt maestro y pasos de traslado privado documentados.
+
 ## 11/12/2026 · Code34 · imagen propia del vehículo
 
 - Selección de imágenes importadas para la capa del vehículo, con protección frente a importaciones pendientes y validación al restaurar.

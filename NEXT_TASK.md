@@ -1,3 +1,9 @@
+## Próxima sesión · compositor universal code34
+
+Leer AGENTS.md, STATUS.md y docs/CODE34_PROMPT_MAESTRO.md; comprobar rama, HEAD y cambios locales antes de editar. Continuar el prompt maestro desde las secciones 2–7: ampliar la cuadrícula 2×2 y su límite de cuatro widgets, catálogo universal, galería única con miniaturas y opciones de edición, apariencia individual restante, fondos, capas y perfiles día/noche, manteniendo la corrección multimedia y los motores code33 protegidos. Verificar en emulador API27 la imagen propia del vehículo, la tipografía y la personalización de tarjetas, además de las combinaciones de cuadrícula y los cinco diseños activos. No presentar la implementación actual como compositor universal completo.
+
+Recuperar recursos privados y firma como indica STATUS.md sin sobrescribir ni publicar nada. Al cerrar el código definitivo repetir suite completa y lint, comprobar emulador, firma, paquete y recursos, y solo entonces preparar la entrega única solicitada. Mantener main y code33 intactos; no instalar en la autoradio.
+
 ## Code34 · continuar personalización visual
 
 Validar en emulador la elección de imagen importada para el vehículo y sus controles de encuadre. Completar fuentes y estilos individuales de los widgets restantes, colores secundarios, bordes, redondeo, márgenes, galería unificada de composiciones y perfiles día/noche. El compositor sigue siendo una cuadrícula 2×2 y conserva un máximo de cuatro widgets; ampliar según el plan. Repetir suite completa y lint tras el código definitivo y preparar la entrega única solo al cumplir los criterios.
