@@ -39,3 +39,9 @@ Code33 cierra solo diálogos al recibir HOME. La destrucción de Activity conser
 ## Compilación local
 
 Code33 4.0.0-extended.8 compiló para API 27 con el certificado histórico. SHA-256 del candidato: 43c9278bf58f595f650e8fe7041c8265b168e80d0c1d349b0816fca030c0ea3f. La suite no está validada: se observó un timeout en extendedArtworkMetadataAndPlaybackReachProviderAndSurvivePolling. El candidato queda para desarrollo hasta cerrar la validación. No se instaló.
+
+## Validación del candidato firmado
+
+La suite API 27 original terminó con 313 de 314 pruebas aprobadas y un timeout en la prueba de carátula. La primera repetición individual quedó bloqueada por output.bin abierto. Tras cerrar la suite previa, la repetición de esa única prueba aprobó 1 de 1 sin recompilar la APK. El timeout no se reprodujo de forma individual, resultado compatible con sensibilidad al tiempo o a la carga del entorno.
+
+La suite original aprobó la regresión de dos retornos a HOME, con un registro de callback y una consulta inicial de fuente por nuevo enlace. Por inspección, start reinicia el contador de reintentos en un nuevo ciclo, con hasta cinco reintentos automáticos consecutivos. Queda pendiente comprobar en la autoradio la recuperación tras agotarlos. Lint registró 0 errores y 116 advertencias. El SHA-256 del candidato y el certificado histórico coinciden con los registrados. Code32 permanece como respaldo local.
