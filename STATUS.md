@@ -1,3 +1,7 @@
+## Code34 · fase 1 · 11/12/2026
+
+Mapa de dependencias y guía de separación en docs/CODE34_SEPARACION_VISUAL.md. Se agregaron salvaguardas de alcance ejecutables sin Gradle. Se recuperaron localmente 71 recursos del inventario con SHA-256 y 14 miniaturas privadas sin sobrescribir; certificado de la clave local coincide con el histórico. Recursos y clave permanecen fuera de Git. No se compilaron APK ni pruebas Android y no se ejecutó el emulador en esta fase.
+
 ## Continuidad visual code34 · 11/12/2026
 
 Rama experimental/drivehome-visual-code34 creada desde code33 09d40aa039552a503298bce22920ea6898295783, considerada base funcional protegida. El usuario informa que en viaje funcionaron Música, Bluetooth Audio y Radio FM sin nuevas pérdidas de conexión reportadas; el velocímetro GPS, el registro del recorrido y el inicio automático del viaje funcionaron sin intervención manual. YouTube sigue pendiente de prueba. Estas observaciones proceden del usuario y no implican que se hayan probado todos los escenarios ni resuelven por sí solas la causa del cierre documentado previamente.

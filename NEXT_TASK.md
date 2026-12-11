@@ -1,3 +1,7 @@
+## Code34 · comenzar reorganización visual
+
+Consultar docs/CODE34_SEPARACION_VISUAL.md. Primera tarea: geometría de velocímetros y pruebas de proporción, manteniendo GPS intacto. Antes de cada cambio ejecutar node --test scripts/code34-boundaries.test.cjs y las pruebas Android pertinentes cuando se autorice compilación; esta salvaguarda no sustituye comprobaciones funcionales. Conservar code33 y la configuración multimedia.
+
 ## Próximo incremento visual · code34 · 11/12/2026
 
 Partir de la rama experimental/drivehome-visual-code34, basada en code33 09d40aa. Mantener code33 protegido y no alterar multimedia, IMedia, Binder, GPS, combustible, servicios ni el selector de fuente. Antes de cada cambio, identificar propietario y conservar datos y preferencias existentes.
