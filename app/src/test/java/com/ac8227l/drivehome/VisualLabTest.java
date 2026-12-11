@@ -169,4 +169,26 @@ public class VisualLabTest {
   for(int i=0;i<restored.widgets.size();i++)assertTrue(restored.gridCell(i)<4);
  }
 
+ @Test public void customTransportKeepsThreeControlsAndWidgetColorsSurviveBackup()throws Exception{
+  VisualLabState state=VisualLabState.load(activity,2);
+  state.themeFont=3;
+  state.widgetColors.put("media",0xffeeddcc);
+  state.widgetSecondary.put("clock",0xffabcdee);
+  state.mediaGlyphSize=32;
+  state.mediaReverse=true;
+  state.mediaControlColor=0xff33eeaa;
+  assertTrue(state.save(activity));
+  String backup=VisualLabBackup.exportData(activity);
+  assertTrue(VisualLabBackup.restore(activity,backup));
+  lab.preset(2);
+  layout(lab);
+  TextView previous=lab.findViewWithTag("lab-media:0");
+  TextView next=lab.findViewWithTag("lab-media:2");
+  assertEquals(View.VISIBLE,previous.getVisibility());
+  assertEquals(next,((ViewGroup)next.getParent()).getChildAt(0));
+  assertEquals(0xff33eeaa,previous.getCompoundDrawableTintList().getDefaultColor());
+  assertEquals(0xffabcdee,((TextView)lab.findViewWithTag("lab-clock-date")).getCurrentTextColor());
+  assertNotNull(lab.findViewWithTag("lab-media:1"));
+ }
+
 }
