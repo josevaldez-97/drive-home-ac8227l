@@ -1,3 +1,9 @@
+## Code34 · compositor universal en desarrollo · 11/12/2026
+
+- Cuadrícula compartida de hasta seis widgets con ampliación horizontal y vertical y conservación de los diseños guardados.
+- Galería con miniaturas de la composición, previsualización, edición y favoritos.
+- Modelos visuales de multimedia, métricas de consumo y tiempo, márgenes, visibilidad de etiquetas, acento nocturno y fondo sólido o degradado.
+
 ## 11/12/2026 · Code34 · apariencia de tarjetas y continuidad
 
 - Color, borde y esquinas por tarjeta, con herencia y respaldo.

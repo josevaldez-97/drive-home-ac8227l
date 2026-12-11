@@ -128,4 +128,41 @@ public class VisualLabTest {
  @Test public void importedVehicleLayerIsIndependentAndMissingFileRejectsBackup()throws Exception{String id="wall_11111111111111111111111111111111.jpg";File dir=new File(activity.getFilesDir(),"wallpapers");assertTrue(dir.isDirectory()||dir.mkdirs());Bitmap bitmap=Bitmap.createBitmap(40,30,Bitmap.Config.ARGB_8888);bitmap.eraseColor(0xff335577);try(FileOutputStream out=new FileOutputStream(new File(dir,id))){assertTrue(bitmap.compress(Bitmap.CompressFormat.JPEG,90,out));}bitmap.recycle();VisualLabState state=new VisualLabState(2);state.wallpaper="plain";state.vehicleImage=id;state.vehiclePhoto=0;state.vehicleAlpha=60;assertTrue(state.save(activity));lab.preset(2);layout(lab);ImageView car=lab.findViewWithTag("lab-vehicle-photo");assertNotNull(car);assertNotNull(car.getDrawable());assertEquals(.60f,car.getAlpha(),.001f);String backup=VisualLabBackup.exportData(activity);String missing=backup.replace(id,"wall_22222222222222222222222222222222.jpg");assertFalse(VisualLabBackup.restore(activity,missing));assertEquals(id,VisualLabState.load(activity,2).vehicleImage);assertTrue(VisualLabBackup.restore(activity,backup));assertEquals("plain",VisualLabState.load(activity,2).wallpaper);assertEquals(id,VisualLabState.load(activity,2).vehicleImage);}
  @Test public void importedVehicleImageCanBeChosenFromSettings()throws Exception{String id="wall_33333333333333333333333333333333.jpg";File dir=new File(activity.getFilesDir(),"wallpapers");assertTrue(dir.isDirectory()||dir.mkdirs());Bitmap bitmap=Bitmap.createBitmap(32,24,Bitmap.Config.ARGB_8888);bitmap.eraseColor(0xff779933);try(FileOutputStream out=new FileOutputStream(new File(dir,id))){assertTrue(bitmap.compress(Bitmap.CompressFormat.JPEG,90,out));}bitmap.recycle();Field pending=NativeDriveActivity.class.getDeclaredField("pendingWallpaper");pending.setAccessible(true);pending.set(activity,id);assertFalse(activity.visualVehicleImages().contains(id));pending.set(activity,null);assertTrue(activity.visualVehicleImages().contains(id));AlertDialog settings=WallpaperAppearance.openVisual(activity,2);Button choose=null;for(View view:all(settings.getWindow().getDecorView()))if(view instanceof Button&&"Elegir imagen importada".contentEquals(((Button)view).getText()))choose=(Button)view;assertNotNull(choose);assertTrue(choose.performClick());AlertDialog gallery=ShadowAlertDialog.getLatestAlertDialog();int last=gallery.getListView().getCount()-1;assertTrue(last>=0);gallery.getListView().performItemClick(null,last,last);assertTrue(settings.getButton(-1).performClick());assertFalse(settings.isShowing());assertEquals(id,VisualLabState.load(activity,2).vehicleImage);}
  @Test public void widgetCardStylePersistsAppliesAndRestores()throws Exception{VisualLabState state=new VisualLabState(2);state.opacity=120;state.widgetSurfaces.put("media",0xff123456);state.widgetBorders.put("media",0xffabcdef);state.widgetCorners.put("media",8);assertTrue(state.save(activity));lab.preset(2);layout(lab);View frame=lab.findViewWithTag("lab-slot:3");assertNotNull(frame);android.graphics.drawable.GradientDrawable background=(android.graphics.drawable.GradientDrawable)frame.getBackground();assertEquals(0x78123456,background.getColor().getDefaultColor());assertEquals(8f,background.getCornerRadius(),.01f);String backup=VisualLabBackup.exportData(activity);state.widgetSurfaces.clear();state.widgetBorders.clear();state.widgetCorners.clear();assertTrue(state.save(activity));assertTrue(VisualLabBackup.restore(activity,backup));VisualLabState restored=VisualLabState.load(activity,2);assertEquals(Integer.valueOf(0xff123456),restored.widgetSurfaces.get("media"));assertEquals(Integer.valueOf(0xffabcdef),restored.widgetBorders.get("media"));assertEquals(Integer.valueOf(8),restored.widgetCorners.get("media"));JSONObject invalid=restored.json();invalid.put("widgetCorners",new JSONObject().put("media",99));try{restored.read(invalid);fail();}catch(JSONException expected){}assertEquals(Integer.valueOf(8),restored.widgetCorners.get("media"));}
+ @Test public void expandedGridPersistsSixWidgetsAndPreventsCollidingSpans()throws Exception{
+  VisualLabState state=new VisualLabState(5);
+  assertTrue(state.setColumns(3));
+  for(String id:new String[]{"media","clock","speed","today","fuel","maintenance"})assertTrue(state.add(id));
+  assertFalse(state.setColumns(2));
+  assertFalse(state.toggleWide(0));
+  assertFalse(state.toggleTall(0));
+  assertTrue(state.moveGrid(0,5));
+  assertEquals(5,state.gridCell(0));
+  VisualLabState restored=new VisualLabState(5);
+  restored.read(state.json());
+  assertEquals(6,restored.widgets.size());
+  assertEquals(5,restored.gridCell(0));
+  assertArrayEquals(new int[]{692,260,308,190},restored.slot(0));
+  restored.mediaStyle=3;
+  restored.nightAccent=0xffaabbcc;
+  restored.widgetMargins.put("clock",12);
+  restored.widgetLabels.put("clock",0);
+  assertTrue(restored.save(activity));
+  lab.preset(5);
+  layout(lab);
+  geometry();
+  assertEquals(3,lab.state().mediaStyle);
+  assertEquals(0xffaabbcc,lab.state().widgetAccent("clock",true));
+  assertEquals(View.GONE,lab.findViewWithTag("lab-clock-date").getVisibility());
+  for(int i=0;i<3;i++){
+   View control=lab.findViewWithTag("lab-media:"+i);
+   assertNotNull(control);
+   assertEquals(View.VISIBLE,control.getVisibility());
+   assertTrue(control.getHeight()>0);
+  }
+  restored.remove(0);
+  restored.remove(4);
+  assertTrue(restored.setColumns(2));
+  for(int i=0;i<restored.widgets.size();i++)assertTrue(restored.gridCell(i)<4);
+ }
+
 }

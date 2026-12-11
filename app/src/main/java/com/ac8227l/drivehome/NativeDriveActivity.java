@@ -7,6 +7,7 @@ import android.content.Intent;
 import android.content.IntentFilter;
 import android.content.BroadcastReceiver;
 import android.graphics.Color;
+import android.graphics.Canvas;
 import android.graphics.Typeface;
 import android.graphics.Bitmap;
 import android.graphics.BitmapFactory;
@@ -335,7 +336,71 @@ public class NativeDriveActivity extends Activity {
   final int epoch=navigationEpoch;labPresenter=new VisualLabPresenter(this,mediaPanel,vehicles,this::labApps,this::showApps,this::openUniversalTools,()->{admin();settingsTab=1;drawSettings();},this::chooseGSource,()->resumed&&screen==0&&navigationEpoch==epoch&&labView!=null);
   labView=new VisualLabView(this,labPresenter);labView.preset(VisualLabState.homePreset(this));place(root,labView,0,0,1024,600);mediaPanel.setHomeVisible(true,()->{if(labPresenter!=null)labPresenter.mediaChanged();});labPresenter.update();updateClock();applyGLight();
  }
- private void chooseVisualHome(){String[] options={"Sport Dashboard","C30 Premium","Media Center","Natural Minimalista","Composición libre","Volver a carátula histórica"};int[] presets={2,3,4,0,5,-1};activeDialog=new AlertDialog.Builder(this).setTitle("Composición de inicio").setItems(options,(d,n)->{if(VisualLabState.homePreset(this,presets[n])){draft=null;home();}else Toast.makeText(this,"No se pudo guardar",Toast.LENGTH_LONG).show();}).setNegativeButton("Cancelar",null).show();}
+ private void chooseVisualHome(){
+  int[] presets={2,3,4,0,5,-1};
+  String[] options={"Sport Dashboard","C30 Premium","Media Center","Natural Minimalista","Composición libre","Volver a carátula histórica"};
+  android.content.SharedPreferences preferences=getSharedPreferences("visual_lab_v1",0);
+  Bitmap[] thumbnails=new Bitmap[presets.length];
+  ArrayAdapter<String> rows=new ArrayAdapter<String>(this,android.R.layout.simple_list_item_1,options){
+   @Override public View getView(int position,View recycled,ViewGroup parent){
+    int preset=presets[position];
+    if(preset<0)return super.getView(position,null,parent);
+    LinearLayout row=new LinearLayout(NativeDriveActivity.this);
+    row.setGravity(Gravity.CENTER_VERTICAL);
+    ImageView image=new ImageView(NativeDriveActivity.this);
+    if(thumbnails[position]==null)thumbnails[position]=compositionThumbnail(preset);
+    image.setImageBitmap(thumbnails[position]);
+    row.addView(image,new LinearLayout.LayoutParams(Math.round(128*unit()),Math.round(75*unit())));
+    TextView title=new TextView(NativeDriveActivity.this);
+    title.setText(options[position]);
+    title.setPadding(12,0,6,0);
+    row.addView(title,new LinearLayout.LayoutParams(0,-2,1));
+    galleryButton(row,"Ver",()->previewComposition(preset,false));
+    galleryButton(row,"Editar",()->previewComposition(preset,true));
+    String key="favorite_composition_"+preset;
+    galleryButton(row,preferences.getBoolean(key,false)?"★":"☆",()->{
+     preferences.edit().putBoolean(key,!preferences.getBoolean(key,false)).apply();
+     notifyDataSetChanged();
+    });
+    return row;
+   }
+  };
+  activeDialog=new AlertDialog.Builder(this).setTitle("Carátulas y composiciones").setAdapter(rows,(d,n)->{
+   if(VisualLabState.homePreset(this,presets[n])){draft=null;home();}
+   else Toast.makeText(this,"No se pudo guardar",Toast.LENGTH_LONG).show();
+  }).setNegativeButton("Cancelar",null).show();
+ }
+ private void galleryButton(LinearLayout row,String label,Runnable action){
+  Button button=new Button(this);
+  button.setText(label);
+  button.setFocusable(false);
+  button.setOnClickListener(view->action.run());
+  row.addView(button);
+ }
+ private void previewComposition(int preset,boolean edit){
+  if(activeDialog!=null)activeDialog.dismiss();
+  openVisualLab();
+  if(labView!=null){labView.preset(preset);if(edit)labView.edit();}
+ }
+ private Bitmap compositionThumbnail(int preset){
+  Runnable idle=()->{};
+  VisualLabPresenter presenter=new VisualLabPresenter(this,mediaPanel,vehicles,this::labApps,idle,idle,idle,idle,()->false);
+  VisualLabView preview=new VisualLabView(this,presenter);
+  preview.preset(preset);
+  int width=View.MeasureSpec.makeMeasureSpec(1024,View.MeasureSpec.EXACTLY);
+  int height=View.MeasureSpec.makeMeasureSpec(600,View.MeasureSpec.EXACTLY);
+  preview.measure(width,height);
+  preview.layout(0,0,1024,600);
+  Bitmap thumbnail=Bitmap.createBitmap(256,150,Bitmap.Config.ARGB_8888);
+  Canvas canvas=new Canvas(thumbnail);
+  canvas.scale(.25f,.25f);
+  canvas.drawColor(0xff102b45);
+  Bitmap wallpaper=wallpaperBitmap(config.wallpaper());
+  if(wallpaper!=null)canvas.drawBitmap(wallpaper,null,new android.graphics.Rect(0,0,1024,600),null);
+  preview.draw(canvas);
+  preview.close();
+  return thumbnail;
+ }
  private void editVisualHome(){int preset=VisualLabState.homePreset(this);if(preset<0){openVisualLab();if(labView!=null)labView.edit();}else{draft=null;home();if(labView!=null)labView.edit();}}
  private void editVisualDock(){int preset=VisualLabState.homePreset(this);if(preset<0){Toast.makeText(this,"Seleccione primero una composición de inicio",Toast.LENGTH_SHORT).show();return;}editLabApps(preset);}
  void openVisualVehicle(){vehiclePanel.open(0);}
@@ -350,7 +415,7 @@ public class NativeDriveActivity extends Activity {
  private void functionalSettings(){
   NativeSettingsMenu.Action[] vehicle=new NativeSettingsMenu.Action[5];String[] labels={"Viaje y odómetro","Combustible","Mantenimiento","Perfil del vehículo","Instrumentos"};for(int i=0;i<5;i++){final int section=i;vehicle[i]=new NativeSettingsMenu.Action("vehicle-"+i,labels[i],()->vehiclePanel.open(section));}
   activeDialog=NativeSettingsMenu.show(this,
-   new NativeSettingsMenu.Group("appearance","Apariencia",new NativeSettingsMenu.Action("composition","Elegir composición de inicio",this::chooseVisualHome),new NativeSettingsMenu.Action("preview","Explorar composiciones",this::openVisualLab),new NativeSettingsMenu.Action("wallpaper","Fondos y apariencia",()->{settingsTab=1;drawSettings();})),
+   new NativeSettingsMenu.Group("appearance","Apariencia",new NativeSettingsMenu.Action("composition","Carátulas y composiciones",this::chooseVisualHome),new NativeSettingsMenu.Action("wallpaper","Fondos y apariencia",()->{settingsTab=1;drawSettings();})),
    new NativeSettingsMenu.Group("personalization","Personalización",new NativeSettingsMenu.Action("visual-editor","Editar widgets y estilo",this::editVisualHome)),
    new NativeSettingsMenu.Group("applications","Aplicaciones y favoritos",new NativeSettingsMenu.Action("visual-dock","Editar dock de esta composición",this::editVisualDock)),
    new NativeSettingsMenu.Group("control","Centro de control",new NativeSettingsMenu.Action("control-center","Abrir y personalizar",this::openUniversalTools)),
@@ -411,6 +476,7 @@ public class NativeDriveActivity extends Activity {
   });
  }
  private String nightWallpaperKey(int preset,int layout){return preset>=0?"visual-night-"+preset:"layout-night-"+layout;}
+ boolean visualNight(){return config.gNight();}
  String nightWallpaper(String day,int preset,int layout){
   if(!config.gNight())return day;
   return getSharedPreferences("wallpaper_gallery",0).getString(nightWallpaperKey(preset,layout),day);

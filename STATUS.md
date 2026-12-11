@@ -1,3 +1,9 @@
+## Code34 · ampliación del compositor · 11/12/2026
+
+Continuación de `955ea1b`. La cuadrícula 3×2 admite seis widgets y combinaciones de zonas sin solapamiento. Se conservan las posiciones de 2×2, las distribuciones originales y los respaldos previos. La galería de inicio muestra miniaturas generadas por Visual Lab, con vista previa, edición y favoritos. El catálogo visual añade presentaciones multimedia y métricas de consumo y tiempo, reutilizando MediaPanel y VehicleRepository. El editor añade margen interior, etiqueta opcional en reloj e instrumentos, acento nocturno y fondo sólido o degradado.
+
+El control de alcance contra code33 pasó. Recuperados los 71 recursos por SHA-256, las 14 miniaturas privadas y la firma histórica. No se detectó un emulador API27 disponible en este equipo. La validación en autoradio y la entrega definitiva siguen pendientes.
+
 ## Code34 · cierre de sesión · 11/12/2026
 
 Rama experimental/drivehome-visual-code34; base funcional protegida code33 09d40aa. El prompt vigente está en docs/CODE34_PROMPT_MAESTRO.md. Este checkpoint incluye la personalización individual de tarjeta (color, borde opcional y esquinas), con valores heredados y respaldo. Ya se implementaron controles multimedia visibles al mover o reducir, cinco composiciones activas con anteriores conservadas, composición libre y duplicación deshacible, cuadrícula 2×2 con permutas y combinación segura, instrumentos compartidos, tipografía y tamaño por widget compatibles, y capa opcional del vehículo con imagen importada, posición, escala y opacidad.

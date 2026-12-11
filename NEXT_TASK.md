@@ -1,3 +1,9 @@
+## Code34 · siguiente incremento del compositor · 11/12/2026
+
+Retomar la rama `experimental/drivehome-visual-code34` con la cuadrícula 3×2 y la galería de composiciones ya integradas. Completar el catálogo de aplicaciones individuales y grupos, los estilos de texto y controles restantes, los perfiles día y noche, y la organización final de Ajustes. Conservar el editor histórico como acceso a los diseños archivados.
+
+Validar en el emulador API27 del equipo donde está disponible. Comprobar las cinco composiciones, intercambio y combinación de celdas, controles multimedia, imagen importada del vehículo, tipografía, perfiles y persistencia. Preparar la galería HTML con capturas reales y cerrar con suite completa, lint y una sola entrega firmada cuando se cumplan los criterios. Mantener intactos code33, main y la autoradio.
+
 ## Próxima sesión · compositor universal code34
 
 Leer AGENTS.md, STATUS.md y docs/CODE34_PROMPT_MAESTRO.md; comprobar rama, HEAD y cambios locales antes de editar. Continuar el prompt maestro desde las secciones 2–7: ampliar la cuadrícula 2×2 y su límite de cuatro widgets, catálogo universal, galería única con miniaturas y opciones de edición, apariencia individual restante, fondos, capas y perfiles día/noche, manteniendo la corrección multimedia y los motores code33 protegidos. Verificar en emulador API27 la imagen propia del vehículo, la tipografía y la personalización de tarjetas, además de las combinaciones de cuadrícula y los cinco diseños activos. No presentar la implementación actual como compositor universal completo.
