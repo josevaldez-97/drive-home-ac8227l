@@ -1,3 +1,11 @@
+## Code34 · compositor visual en progreso · 11/12/2026
+
+Corregida la presentación de LabMediaView: mantiene los tres controles visibles en tamaños disponibles y reserva zonas táctiles antes de mostrar información secundaria. Las acciones conservan MediaPanel y sus proveedores; una sesión Android simulada verificó anterior, pausa y siguiente. La geometría fue ensayada al mover el widget entre posiciones y tamaños en las áreas simuladas 1024×534 y 1024×600.
+
+La selección activa ofrece Sport Dashboard, C30 Premium, Media Center, Natural Minimalista y Composición libre. Las preferencias previas, incluida CarPlay archivada, no se borraron. La composición libre empieza vacía; se incorporaron al catálogo visual instrumentos ya existentes, duplicación con historial local deshacible y color y opacidad por widget compatibles con herencia. La copia visual de seis composiciones puede importar respaldos antiguos de cinco, conservando la libre existente; las versiones anteriores no necesariamente pueden importar respaldos nuevos de seis.
+
+Suite completa: 327 pruebas aprobadas en 40 suites, lint 0 errores/120 advertencias. El primer intento tuvo un fallo por una prueba de menú que esperaba cinco opciones; se actualizó para verificar las opciones concretas, y la suite completa se repitió con éxito. Capturas en emulador son evidencia visual, no validan multimedia OEM ni GPS físico. Sin entrega APK final.
+
 ## Code34 · catálogo de cuatro velocímetros · 11/12/2026
 
 Selector activo: Jancar inspirado (id 1), Sport Digital (4), Classic Premium (7) y Digital Minimalista (3). Los IDs 0–7 y el código anterior se conservan; un ID antiguo no se migra ni se reemplaza automáticamente. El respaldo versionado de los ocho diseños es el commit 6395750. El usuario puede cambiar el estilo por composición Visual Lab o por carátula histórica mediante sus ajustes; se aplica a los contenedores de velocidad existentes, widgets clásicos, instrumentos modulares y el carrusel cuando muestra velocidad. No se añade un velocímetro a carátulas que no tengan uno visible.

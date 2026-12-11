@@ -1,3 +1,10 @@
+## 11/12/2026 · Code34 · compositor en progreso
+
+- Controles multimedia visibles al reducir o mover el widget; comandos y proveedores existentes preservados.
+- Composición libre, cinco opciones activas con estado histórico conservado, instrumentos compartidos adicionales y duplicación deshacible.
+- Color de acento individual para reloj e instrumentos y opacidad de tarjeta por widget, con herencia y respaldo.
+- Verificación local: 327 pruebas aprobadas; lint 0 errores y 120 advertencias. La implementación universal y la entrega final siguen pendientes.
+
 ## 4.0.0-extended.7 (32)
 
 - Corrige la escala de tiempo de Música Jancar y confirma la fuente OEM al cambiar de aplicación.

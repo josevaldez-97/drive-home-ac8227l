@@ -1,3 +1,9 @@
+## Code34 · compositor: siguiente incremento
+
+Continuar desde este checkpoint sin tocar motores protegidos. Falta una cuadrícula universal con zonas combinables y movimiento/dimensión libre, unificar realmente el editor y la galería con miniaturas, y completar tipos de widget, estilos individuales (tipografía, colores secundarios, bordes, redondeo y márgenes), fondos, capas de vehículo y perfiles día/noche. El selector actual y la composición libre reutilizan VisualLabView, pero no constituyen aún el compositor completo solicitado. El color individual afecta reloj e instrumentos; multimedia conserva sus colores funcionales. Opacidad individual corresponde al fondo de la tarjeta.
+
+Verificar en emulador las cinco composiciones y personalización después de cada incremento, con datos de prueba, y preservar la compatibilidad de importación de copias. Repetir suite y lint tras el código definitivo; solo entonces evaluar la entrega única code34, su versión, firma, recursos y recuperación. Mantener code33 y main intactos; no instalar en la autoradio.
+
 ## Code34 · próxima etapa visual
 
 Antes de organización visual, verificar físicamente o en emulador los cuatro estilos seleccionados en sus contenedores, con datos GPS válidos y sin datos, escalas, día/noche y lectura bajo distintas transparencias; probar B/I/L/N y los widgets clásicos configurados. La recreación identificada como Jancar inspirado no equivale a una referencia original confirmada. Mantener la elección por carátula y las preferencias existentes; no modificar motores GPS ni multimedia. Después continuar con la organización visual autorizada.
