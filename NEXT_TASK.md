@@ -1,3 +1,7 @@
+## Code34 · próxima etapa visual
+
+Antes de organización visual, verificar físicamente o en emulador los cuatro estilos seleccionados en sus contenedores, con datos GPS válidos y sin datos, escalas, día/noche y lectura bajo distintas transparencias; probar B/I/L/N y los widgets clásicos configurados. La recreación identificada como Jancar inspirado no equivale a una referencia original confirmada. Mantener la elección por carátula y las preferencias existentes; no modificar motores GPS ni multimedia. Después continuar con la organización visual autorizada.
+
 ## Code34 · continuidad tras velocímetros
 
 Validar visualmente en el emulador los ocho estilos, especialmente velocidades simuladas y ambos espacios útiles; comprobar el selector y tamaño en cada composición. Extender la elección del instrumento a carátulas históricas solo mediante adaptación visual acotada y sin alterar GPS, multimedia ni preferencias existentes. Comprobar en la radio únicamente en una fase física autorizada. No se han validado todavía reproducción ni YouTube con esta compilación.

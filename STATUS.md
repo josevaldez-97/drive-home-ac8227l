@@ -1,3 +1,11 @@
+## Code34 · catálogo de cuatro velocímetros · 11/12/2026
+
+Selector activo: Jancar inspirado (id 1), Sport Digital (4), Classic Premium (7) y Digital Minimalista (3). Los IDs 0–7 y el código anterior se conservan; un ID antiguo no se migra ni se reemplaza automáticamente. El respaldo versionado de los ocho diseños es el commit 6395750. El usuario puede cambiar el estilo por composición Visual Lab o por carátula histórica mediante sus ajustes; se aplica a los contenedores de velocidad existentes, widgets clásicos, instrumentos modulares y el carrusel cuando muestra velocidad. No se añade un velocímetro a carátulas que no tengan uno visible.
+
+Se reutilizan GpsDialView y AutomotiveDialView; se añadieron arco progresivo y aguja calculados únicamente desde la velocidad recibida y sin aguja ni progreso cuando no hay datos. El escalado visual se limita a 180 km/h; la lectura numérica conserva el valor recibido. La apariencia original de Jancar no pudo verificarse: aapt no mostró recursos con nombres inequívocos en los APK locales. Se revisó SpeedGaugeView de web-gdl, copia local e88da53 con licencia Unlicense, como referencia geométrica, y el proyecto Rochafelip con licencia MIT y Compose; no se importaron recursos propietarios ni código Compose. Los estilos existentes conservan colores y ajustes de opacidad de sus superficies.
+
+Validación: compilación assembleDebug y 39 pruebas focalizadas Android/Robolectric API27 aprobadas; dos comprobaciones de límites code33 aprobadas. La galería local usa datos simulados. No se ha validado visualmente cada carátula ni el modo día/noche en la radio; no se instaló en ella. La prueba física previa de code33 no valida este incremento.
+
 ## Code34 · geometría de velocímetros · 11/12/2026
 
 LabSpeedView separa lectura, unidad y ausencia de datos; el arco y los aros se ajustan al espacio disponible. Se conservan digital, semicircular, circular y minimalista, y se agregan Sport Digital, Sport Racing, Semi Digital y Classic Premium, dibujados con Canvas original. Los ocho usan el estado GPS existente. Color, opacidad y escala usan los ajustes visuales ya existentes. La nueva selección se guarda por composición Visual Lab; la integración en las carátulas históricas queda pendiente.
