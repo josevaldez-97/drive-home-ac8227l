@@ -22,6 +22,9 @@ final class VisualLabPresenter implements VisualLabView.Host {
  public View shortcuts(int preset){return shortcuts.apply(preset);}public void apps(){apps.run();}public void vehicle(){if(active.getAsBoolean())((NativeDriveActivity)activity).openVisualVehicle();}public void controls(){controls.run();}public void backgrounds(){backgrounds.run();}public void settings(){if(active.getAsBoolean())((NativeDriveActivity)activity).openVisualSettings();}
  public android.graphics.Bitmap vehiclePhoto(int style){return ((NativeDriveActivity)activity).visualVehiclePhoto(style);}
  public android.graphics.Bitmap wallpaper(String id){return ((NativeDriveActivity)activity).visualWallpaper(id);}public List<String> wallpapers(){return ((NativeDriveActivity)activity).visualWallpapers();}
- void update(){VehicleRepository.Snapshot s=vehicles.snapshot();for(Map.Entry<InstrumentCard,String> entry:instruments.entrySet())entry.getKey().value(s.ready?DrivingWidgetRegistry.value(entry.getValue(),s):"—");for(LabSpeedView speed:speeds)speed.value(s.ready?DrivingWidgetRegistry.value("speed",s):"—");}
+ void update(){VehicleRepository.Snapshot s=vehicles.snapshot();for(Map.Entry<InstrumentCard,String> entry:instruments.entrySet())entry.getKey().value("gps-status".equals(entry.getValue())?((NativeDriveActivity)activity).visualGpsStatus():s.ready?DrivingWidgetRegistry.value(entry.getValue(),s):"—");for(LabSpeedView speed:speeds)speed.value(s.ready?DrivingWidgetRegistry.value("speed",s):"—");}
+ void gpsChanged(String status){
+  for(Map.Entry<InstrumentCard,String> item:instruments.entrySet())if("gps-status".equals(item.getValue()))item.getKey().value(status);
+ }
  void mediaChanged(){for(LabMediaView tile:tiles)tile.update();}
 }

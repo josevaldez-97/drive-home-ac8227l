@@ -97,23 +97,30 @@ final class WallpaperAppearance {
     return row;
    }
   };
-  AlertDialog dialog=new AlertDialog.Builder(activity).setTitle("Fondos").setNeutralButton("Favoritos",null).setAdapter(rows,(d,n)->choose.accept(ids.get(n))).setNegativeButton("Cancelar",null).create();
+  AlertDialog dialog=new AlertDialog.Builder(activity).setTitle("Fondos").setPositiveButton("Categorías",null).setNeutralButton("Favoritos",null).setAdapter(rows,(d,n)->choose.accept(ids.get(n))).setNegativeButton("Cancelar",null).create();
   dialog.show();
   java.util.List<String> allIds=new java.util.ArrayList<>(ids);
   java.util.List<String> allNames=new java.util.ArrayList<>(names);
   Button favorites=dialog.getButton(AlertDialog.BUTTON_NEUTRAL);
-  favorites.setOnClickListener(view->{
-   boolean onlyFavorites="Favoritos".contentEquals(favorites.getText());
+  String[] categories={"Todos","Históricos","Sólidos","Importados","Favoritos"};
+  int[] current={0};
+  java.util.function.IntConsumer filter=category->{
+   current[0]=category;
    ids.clear();names.clear();
    for(int i=0;i<allIds.size();i++){
     String id=allIds.get(i);
-    if(!onlyFavorites||prefs.getBoolean(id,false)){ids.add(id);names.add(allNames.get(i));}
+    boolean include=category==0||category==1&&("theme".equals(id)||"night".equals(id)||WallpaperStore.historical(id))
+       ||category==2&&"plain".equals(id)||category==3&&id.startsWith("wall_")||category==4&&prefs.getBoolean(id,false);
+    if(include){ids.add(id);names.add(allNames.get(i));}
    }
-   dialog.setTitle(onlyFavorites?"Fondos favoritos":"Fondos");
-   favorites.setText(onlyFavorites?"Todos":"Favoritos");
+   dialog.setTitle(category==0?"Fondos":"Fondos · "+categories[category]);
+   favorites.setText(category==4?"Todos":"Favoritos");
    rows.notifyDataSetChanged();
-   if(onlyFavorites&&ids.isEmpty())Toast.makeText(activity,"Mantené pulsado un fondo para marcarlo como favorito",Toast.LENGTH_SHORT).show();
-  });
+  };
+  favorites.setOnClickListener(view->filter.accept(current[0]==4?0:4));
+  dialog.getButton(AlertDialog.BUTTON_POSITIVE).setOnClickListener(view->new AlertDialog.Builder(activity)
+    .setTitle("Categorías de fondos").setSingleChoiceItems(categories,current[0],(picker,category)->{filter.accept(category);picker.dismiss();})
+    .setNegativeButton("Cancelar",null).show());
   dialog.getListView().setOnItemLongClickListener((parent,view,position,id)->{
    String key=ids.get(position);
    prefs.edit().putBoolean(key,!prefs.getBoolean(key,false)).apply();

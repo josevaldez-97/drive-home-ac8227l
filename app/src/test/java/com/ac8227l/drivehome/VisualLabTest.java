@@ -232,4 +232,32 @@ public class VisualLabTest {
   assertFalse(VisualLabBackup.restore(activity,missing));
  }
 
+ @Test public void galleryRestorationAndFavoriteBackupPreservePersonalizedDesign()throws Exception{
+  VisualLabState personalized=VisualLabState.load(activity,2);
+  personalized.widgetDigits.put("clock",2);
+  assertTrue(personalized.save(activity));
+  android.content.SharedPreferences preferences=activity.getSharedPreferences("visual_lab_v1",0);
+  preferences.edit().putBoolean("favorite_composition_2",true).commit();
+  String backup=VisualLabBackup.exportData(activity);
+  assertTrue(personalized.restoreOriginal(activity));
+  assertTrue(VisualLabState.load(activity,2).widgetDigits.isEmpty());
+  assertTrue(personalized.undoCopy(activity));
+  assertEquals(Integer.valueOf(2),VisualLabState.load(activity,2).widgetDigits.get("clock"));
+  preferences.edit().putBoolean("favorite_composition_2",false).commit();
+  assertTrue(VisualLabBackup.restore(activity,backup));
+  assertTrue(preferences.getBoolean("favorite_composition_2",false));
+ }
+
+ @Test public void wallpaperGalleryFilterKeepsTheSelectedImportedId()throws Exception{
+  String imported="wall_0123456789abcdef0123456789abcdef.jpg";
+  java.util.concurrent.atomic.AtomicReference<String> chosen=new java.util.concurrent.atomic.AtomicReference<>();
+  AlertDialog gallery=WallpaperAppearance.gallery(activity,Collections.singletonList(imported),true,id->null,chosen::set);
+  gallery.getButton(AlertDialog.BUTTON_POSITIVE).performClick();
+  AlertDialog categories=ShadowAlertDialog.getLatestAlertDialog();
+  categories.getListView().performItemClick(null,3,3);
+  assertEquals(1,gallery.getListView().getAdapter().getCount());
+  gallery.getListView().performItemClick(null,0,0);
+  assertEquals(imported,chosen.get());
+ }
+
 }

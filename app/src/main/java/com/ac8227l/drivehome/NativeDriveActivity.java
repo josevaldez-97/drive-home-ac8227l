@@ -355,7 +355,7 @@ public class NativeDriveActivity extends Activity {
  }
  private void openGStorage(){StringBuilder message=new StringBuilder();try{android.os.storage.StorageManager manager=(android.os.storage.StorageManager)getSystemService(STORAGE_SERVICE);for(android.os.storage.StorageVolume volume:manager.getStorageVolumes())if(volume.isRemovable())message.append(volume.getDescription(this)).append(" · ").append(android.os.Environment.MEDIA_MOUNTED.equals(volume.getState())?"Disponible":android.os.Environment.MEDIA_MOUNTED_READ_ONLY.equals(volume.getState())?"Solo lectura":"No disponible").append('\n');}catch(RuntimeException e){message.append("Estado no disponible");}if(message.length()==0)message.append("Sin almacenamiento extraíble detectado");activeDialog=new AlertDialog.Builder(this).setTitle("Almacenamiento extraíble").setMessage(message.toString()).setPositiveButton("Cerrar",null).show();}
  private void openGClock(){TextClock clock=new TextClock(this);clock.setFormat24Hour("HH:mm");clock.setFormat12Hour("hh:mm a");clock.setTextSize(72);clock.setTextColor(0xffa8bdce);clock.setGravity(Gravity.CENTER);clock.setBackgroundColor(0xff02070f);activeDialog=new AlertDialog.Builder(this).setView(clock).setPositiveButton("Cerrar",null).show();WindowLight.apply(activeDialog.getWindow(),15,true);}
- private void updateGps(){updateGConnections();if(modularHome!=null)modularHome.update();for(LabSpeedView gauge:configuredGpsViews)gauge.value(speed);for(TextView t:gpsNumbers)t.setText(speed);for(TextView t:gpsLabels)t.setText(gpsStatus);if(adminGps!=null)adminGps.setText(gpsStatus+" · "+speed+" km/h");}
+ String visualGpsStatus(){return ConnectionStatus.gps(gpsStatus,gpsEnabled,speed);} private void updateGps(){if(labPresenter!=null)labPresenter.gpsChanged(visualGpsStatus());updateGConnections();if(modularHome!=null)modularHome.update();for(LabSpeedView gauge:configuredGpsViews)gauge.value(speed);for(TextView t:gpsNumbers)t.setText(speed);for(TextView t:gpsLabels)t.setText(gpsStatus);if(adminGps!=null)adminGps.setText(gpsStatus+" · "+speed+" km/h");}
  protected void openTarget(String key){try{oem.open(key,config.target(key));lastResult="Abierto: "+key;}catch(Exception e){lastResult="No disponible: "+key;Toast.makeText(this,lastResult,Toast.LENGTH_SHORT).show();}}
  private void openPackage(String pkg){try{oem.openPackage(pkg);lastResult="App abierta";}catch(Exception e){lastResult="App no disponible";Toast.makeText(this,lastResult,Toast.LENGTH_SHORT).show();}}
  void applyTheme(int index){config.theme(index);theme=index;home();}
@@ -368,37 +368,45 @@ public class NativeDriveActivity extends Activity {
   final int epoch=navigationEpoch;labPresenter=new VisualLabPresenter(this,mediaPanel,vehicles,this::labApps,this::showApps,this::openUniversalTools,()->{admin();settingsTab=1;drawSettings();},this::chooseGSource,()->resumed&&screen==0&&navigationEpoch==epoch&&labView!=null);
   labView=new VisualLabView(this,labPresenter);labView.preset(VisualLabState.homePreset(this));place(root,labView,0,0,1024,600);mediaPanel.setHomeVisible(true,()->{if(labPresenter!=null)labPresenter.mediaChanged();});labPresenter.update();updateClock();applyGLight();
  }
- private void chooseVisualHome(){
+ private void chooseVisualHome(){showCompositionGallery(false);}
+ private void showCompositionGallery(boolean favoritesOnly){
   int[] presets={2,3,4,0,5,-1};
   String[] options={"Sport Dashboard","C30 Premium","Media Center","Natural Minimalista","Composición libre","Volver a carátula histórica"};
   android.content.SharedPreferences preferences=getSharedPreferences("visual_lab_v1",0);
   Bitmap[] thumbnails=new Bitmap[presets.length];
-  ArrayAdapter<String> rows=new ArrayAdapter<String>(this,android.R.layout.simple_list_item_1,options){
+  List<Integer> visible=new ArrayList<>();
+  List<String> names=new ArrayList<>();
+  for(int i=0;i<presets.length;i++){
+   if(favoritesOnly&&(presets[i]<0||!preferences.getBoolean("favorite_composition_"+presets[i],false)))continue;
+   visible.add(i);
+   names.add(options[i]);
+  }
+  ArrayAdapter<String> rows=new ArrayAdapter<String>(this,android.R.layout.simple_list_item_1,names){
    @Override public View getView(int position,View recycled,ViewGroup parent){
-    int preset=presets[position];
+    int index=visible.get(position);int preset=presets[index];
     if(preset<0)return super.getView(position,null,parent);
     LinearLayout row=new LinearLayout(NativeDriveActivity.this);
     row.setGravity(Gravity.CENTER_VERTICAL);
     ImageView image=new ImageView(NativeDriveActivity.this);
-    if(thumbnails[position]==null)thumbnails[position]=compositionThumbnail(preset);
-    image.setImageBitmap(thumbnails[position]);
+    if(thumbnails[index]==null)thumbnails[index]=compositionThumbnail(preset);
+    image.setImageBitmap(thumbnails[index]);
     row.addView(image,new LinearLayout.LayoutParams(Math.round(128*unit()),Math.round(75*unit())));
     TextView title=new TextView(NativeDriveActivity.this);
-    title.setText(options[position]);
+    title.setText(options[index]);
     title.setPadding(12,0,6,0);
     row.addView(title,new LinearLayout.LayoutParams(0,-2,1));
     galleryButton(row,"Ver",()->previewComposition(preset,false));
-    galleryButton(row,"Editar",()->previewComposition(preset,true));
+    galleryButton(row,"Opciones",()->compositionOptions(preset));
     String key="favorite_composition_"+preset;
     galleryButton(row,preferences.getBoolean(key,false)?"★":"☆",()->{
      preferences.edit().putBoolean(key,!preferences.getBoolean(key,false)).apply();
-     notifyDataSetChanged();
+     if(favoritesOnly){activeDialog.dismiss();showCompositionGallery(true);}else notifyDataSetChanged();
     });
     return row;
    }
   };
-  activeDialog=new AlertDialog.Builder(this).setTitle("Carátulas y composiciones").setAdapter(rows,(d,n)->{
-   if(VisualLabState.homePreset(this,presets[n])){draft=null;home();}
+  activeDialog=new AlertDialog.Builder(this).setTitle(favoritesOnly?"Carátulas favoritas":"Carátulas y composiciones").setNeutralButton(favoritesOnly?"Todas":"Favoritas",(d,n)->showCompositionGallery(!favoritesOnly)).setAdapter(rows,(d,n)->{
+   if(VisualLabState.homePreset(this,presets[visible.get(n)])){draft=null;home();}
    else Toast.makeText(this,"No se pudo guardar",Toast.LENGTH_LONG).show();
   }).setNegativeButton("Cancelar",null).show();
  }
@@ -408,6 +416,26 @@ public class NativeDriveActivity extends Activity {
   button.setFocusable(false);
   button.setOnClickListener(view->action.run());
   row.addView(button);
+ }
+ private void compositionOptions(int preset){
+  if(activeDialog!=null)activeDialog.dismiss();
+  activeDialog=new AlertDialog.Builder(this).setTitle(VisualLabState.NAMES[preset]).setItems(
+   new String[]{"Editar día","Editar noche","Duplicar","Restaurar diseño original","Deshacer copia o restauración"},(dialog,action)->{
+    if(action<=2){
+     previewComposition(preset,action==0);
+     if(labView!=null&&action==1)labView.editNight();
+     if(labView!=null&&action==2)labView.duplicateCurrent();
+     return;
+    }
+    VisualLabState selected=VisualLabState.load(this,preset);
+    if(action==4){if(!selected.undoCopy(this))Toast.makeText(this,"No hay una operación para deshacer",Toast.LENGTH_SHORT).show();chooseVisualHome();return;}
+    activeDialog=new AlertDialog.Builder(this).setTitle("Restaurar diseño original")
+     .setMessage("La composición actual quedará disponible en Deshacer.")
+     .setPositiveButton("Restaurar",(confirm,which)->{
+      if(!selected.restoreOriginal(this))Toast.makeText(this,"No se pudo restaurar",Toast.LENGTH_SHORT).show();
+      chooseVisualHome();
+     }).setNegativeButton("Cancelar",null).show();
+   }).setNegativeButton("Cancelar",null).show();
  }
  private void previewComposition(int preset,boolean edit){
   if(activeDialog!=null)activeDialog.dismiss();
