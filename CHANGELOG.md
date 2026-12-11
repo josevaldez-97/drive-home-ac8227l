@@ -1,3 +1,9 @@
+## 4.0.0-extended.9 (34) · candidata experimental · 11/12/2026
+
+- Cierre de la revisión visual code34 con versión 34, firma histórica, paquete original y API27.
+- Suite completa de 344 pruebas y lint con 0 errores y 129 advertencias.
+- Candidata actualizada desde code33 en la autoradio AC8227L. Comprobados el arranque, HOME y Ajustes.
+
 ## Code34 · perfiles y galería del compositor · 11/12/2026
 
 - Tipografía, grosor, números y colores por widget, tema general y controles multimedia personalizables.

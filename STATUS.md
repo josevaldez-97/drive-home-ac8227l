@@ -1,3 +1,13 @@
+## Code34 · candidata experimental instalada · 11/12/2026
+
+APK 4.0.0-extended.9 (34), compilada desde 95b4f78. Paquete com.ac8227l.drivehome, minSdk y targetSdk 27. Verificados el certificado histórico, 52 recursos originales byte por byte y 14 miniaturas privadas. SHA256 20f654836277125f8bebc11d37780b47ff7dc51c0372019b59161f564e737740.
+
+Suite completa de 344 pruebas en 40 suites, con 0 fallos y 0 omitidas. Lint 0 errores y 129 advertencias. Pasaron las salvaguardas de los motores code33 y se verificó la conservación de las llamadas de reanudación multimedia de NativeDriveActivity.
+
+Actualización ADB desde code33 en 8227L_demo estacionada, con firma compatible y respaldo privado legible de preferencias, bases de datos y archivos. Android confirmó versión code34, arranque y foco. Se comprobaron HOME y Ajustes y no se registraron excepciones fatales inmediatas de Drive Home. Los 52 recursos empaquetados, las miniaturas y el respaldo privado permanecen locales.
+
+Pendientes: prueba manual de multimedia, GPS, viajes, combustible, combinaciones visuales y emulador API27 de la PC principal. Entrega local en el Escritorio, carpeta DriveHome_Code34_Prueba_Fisica.
+
 ## Code34 · apariencia, perfiles y galería · 11/12/2026
 
 Continuación desde `8e8eb0c`. El compositor reutiliza VisualLabView y VisualLabPresenter para tipografía, grosor, alineación, tamaño, formato de números y colores por widget, con fuente, texto y tarjeta generales. Los controles multimedia conservan su enlace existente y permiten personalizar orden, iconos, color y superficie.
