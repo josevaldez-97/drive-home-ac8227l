@@ -36,14 +36,14 @@ final class VisualLabView extends FrameLayout {
   String backgroundId=state.wallpaper;
   if(activity instanceof NativeDriveActivity){NativeDriveActivity owner=(NativeDriveActivity)activity;backgroundId=owner.nightWallpaper(backgroundId,state.preset,owner.selectedTheme());}
   if(!backgroundId.isEmpty()||state.wallpaperZoom>100||state.wallpaperFit||state.wallpaperShade!=33||state.wallpaperAlpha!=100){ImageView background=new ImageView(activity);background.setImportantForAccessibility(IMPORTANT_FOR_ACCESSIBILITY_NO);background.setScaleType(state.wallpaperFit?ImageView.ScaleType.FIT_CENTER:ImageView.ScaleType.CENTER_CROP);background.setAlpha(state.wallpaperAlpha/100f);android.graphics.Bitmap bitmap=host.wallpaper(backgroundId.isEmpty()?"current":backgroundId);if(bitmap==null)background.setBackgroundColor(0xff102b45);else background.setImageBitmap(bitmap);float zoom=state.wallpaperZoom/100f;background.setScaleX(zoom);background.setScaleY(zoom);background.setTranslationX((zoom-1)*512*scale*state.wallpaperX/100f);background.setTranslationY((zoom-1)*300*scale*state.wallpaperY/100f);place(background,0,0,1024,600);View shade=new View(activity);shade.setBackgroundColor(((state.wallpaperShade*255/100)<<24)|0x040c14);place(shade,0,0,1024,600);}
-  if(state.vehiclePhoto!=0){
-   android.graphics.Bitmap photo=host.vehiclePhoto(state.vehiclePhoto);
+  if(state.vehiclePhoto!=0||!state.vehicleImage.isEmpty()){
+   android.graphics.Bitmap photo=state.vehicleImage.isEmpty()?host.vehiclePhoto(state.vehiclePhoto):host.wallpaper(state.vehicleImage);
    if(photo!=null){
     ImageView car=new ImageView(activity);
     car.setTag("lab-vehicle-photo");
     car.setScaleType(ImageView.ScaleType.FIT_CENTER);
     car.setImageBitmap(photo);
-    car.setContentDescription("Voleex C30");
+    car.setContentDescription(state.vehicleImage.isEmpty()?"Voleex C30":"Imagen del vehículo");
     car.setAlpha(state.vehicleAlpha/100f);int vw=Math.round(426*state.vehicleScale/100f),vh=Math.round(230*state.vehicleScale/100f);int x0=(1024-vw)/2,y0=Math.max(40,Math.min(480-vh,293-vh/2));int vx=state.vehicleX<0?x0+(x0-24)*state.vehicleX/100:x0+(1000-vw-x0)*state.vehicleX/100;int vy=state.vehicleY<0?y0+(y0-40)*state.vehicleY/100:y0+(480-vh-y0)*state.vehicleY/100;
     place(car,vx,vy,vw,vh);
    }

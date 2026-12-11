@@ -1,3 +1,9 @@
+## Code34 · imagen propia del vehículo · 11/12/2026
+
+La capa visual del vehículo permite elegir una imagen ya importada en Fondos, además de las fotos C30 frontal y trasera. Se reutilizan la galería y sus miniaturas; las importaciones pendientes que podrían cancelarse se excluyen de esa selección. La imagen elegida mantiene escala, posición y opacidad independientes del fondo.
+
+La copia visual guarda la referencia, no los píxeles: hay que conservar y trasladar por separado los archivos importados. La restauración verifica que la imagen exista antes de modificar preferencias. Compilación y 67 pruebas focalizadas aprobadas, incluidas selección simulada, exclusión de importaciones pendientes y rechazo atómico de un archivo faltante. Sin validación en emulador ni autoradio para este incremento; no hay APK final. La suite completa de 327 pruebas y el lint 0/120 corresponden al checkpoint 35131db.
+
 ## Code34 · tamaño de texto por widget · 11/12/2026
 
 El editor permite configurar el tamaño del texto entre 75 y 125 % para reloj e instrumentos, o heredar el tamaño original. El ajuste se guarda por widget y composición y se incluye en los respaldos. Para que las opciones sigan accesibles, el editor distribuye las acciones de texto y de tarjeta en filas separadas. La hora y la fecha comparten el espacio disponible cuando se modifica el tamaño.

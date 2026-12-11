@@ -1,3 +1,7 @@
+## Code34 · continuar personalización visual
+
+Validar en emulador la elección de imagen importada para el vehículo y sus controles de encuadre. Completar fuentes y estilos individuales de los widgets restantes, colores secundarios, bordes, redondeo, márgenes, galería unificada de composiciones y perfiles día/noche. El compositor sigue siendo una cuadrícula 2×2 y conserva un máximo de cuatro widgets; ampliar según el plan. Repetir suite completa y lint tras el código definitivo y preparar la entrega única solo al cumplir los criterios.
+
 ## Code34 · validación y tareas visuales pendientes
 
 Validar en emulador las opciones de tamaño, fuente y alineación, el editor y la capa del vehículo. Completar la selección de imagen propia para la capa, tipografías y estilos de los widgets restantes, colores secundarios, bordes, márgenes, galería unificada con miniaturas, catálogo y perfiles día/noche. La cuadrícula actual es 2×2 y no sustituye aún todas las capacidades del compositor solicitado. Repetir suite completa y lint después del código final; preparar la entrega única solo al cumplir los criterios.

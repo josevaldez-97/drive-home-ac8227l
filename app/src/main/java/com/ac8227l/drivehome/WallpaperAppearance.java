@@ -19,25 +19,20 @@ final class WallpaperAppearance {
   backgroundAdjustment(activity,content,settings);
   Spinner vehicle=new Spinner(activity);
   ArrayAdapter<String> photos=new ArrayAdapter<>(activity,android.R.layout.simple_spinner_dropdown_item,
-      new String[]{"Sin foto del vehículo","C30 frontal","C30 trasero"});
+      new String[]{"Sin foto del vehículo","C30 frontal","C30 trasero","Imagen importada"});
   vehicle.setAdapter(photos);
-  vehicle.setSelection(settings.vehiclePhoto);
+  final String[] selectedVehicleImage={settings.vehicleImage};
+  vehicle.setSelection(settings.vehicleImage.isEmpty()?settings.vehiclePhoto:3);
   vehicle.setContentDescription("Foto del vehículo");
   content.addView(vehicle);
+  Button chooseVehicleImage=new Button(activity);chooseVehicleImage.setText("Elegir imagen importada");chooseVehicleImage.setOnClickListener(v->{if(!(activity instanceof NativeDriveActivity))return;NativeDriveActivity owner=(NativeDriveActivity)activity;java.util.List<String> imported=owner.visualVehicleImages();if(imported.isEmpty()){Toast.makeText(activity,"Primero importa una imagen en Fondos",Toast.LENGTH_LONG).show();return;}gallery(activity,imported,false,owner::visualWallpaperThumbnail,id->{if(!imported.contains(id)){Toast.makeText(activity,"Selecciona una imagen importada",Toast.LENGTH_SHORT).show();return;}selectedVehicleImage[0]=id;vehicle.setSelection(3);});});content.addView(chooseVehicleImage);
   SeekBar vehicleSize=slider(activity,content,"Tamaño del vehículo (%)",100,settings.vehicleScale-50);
   SeekBar vehicleX=slider(activity,content,"Posición horizontal del vehículo",200,settings.vehicleX+100);
   SeekBar vehicleY=slider(activity,content,"Posición vertical del vehículo",200,settings.vehicleY+100);
   SeekBar vehicleAlpha=slider(activity,content,"Opacidad del vehículo",100,settings.vehicleAlpha);
   SeekBar shade=slider(activity,content,"Oscurecimiento",85,settings.wallpaperShade);
   SeekBar alpha=slider(activity,content,"Opacidad de la imagen",100,settings.wallpaperAlpha);
-  return new AlertDialog.Builder(activity).setTitle("Encuadre y fondo").setView(scroll).setPositiveButton("Guardar",(d,n)->{
-   settings.wallpaperFit=fit.isChecked();
-   settings.vehiclePhoto=vehicle.getSelectedItemPosition();
-   settings.vehicleScale=50+vehicleSize.getProgress();settings.vehicleX=vehicleX.getProgress()-100;settings.vehicleY=vehicleY.getProgress()-100;settings.vehicleAlpha=vehicleAlpha.getProgress();
-   settings.wallpaperShade=shade.getProgress();
-   settings.wallpaperAlpha=alpha.getProgress();
-   if(!settings.save(activity))Toast.makeText(activity,"No se pudo guardar el encuadre",Toast.LENGTH_SHORT).show();
-  }).setNegativeButton("Cancelar",null).show();
+  AlertDialog dialog=new AlertDialog.Builder(activity).setTitle("Encuadre y fondo").setView(scroll).setPositiveButton("Guardar",null).setNegativeButton("Cancelar",null).create();dialog.show();dialog.getButton(-1).setOnClickListener(v->{int selection=vehicle.getSelectedItemPosition();if(selection==3&&(selectedVehicleImage[0].isEmpty()||!(activity instanceof NativeDriveActivity)||!((NativeDriveActivity)activity).visualVehicleImages().contains(selectedVehicleImage[0]))){Toast.makeText(activity,"Elige una imagen importada disponible",Toast.LENGTH_LONG).show();return;}settings.wallpaperFit=fit.isChecked();settings.vehiclePhoto=selection==3?0:selection;settings.vehicleImage=selection==3?selectedVehicleImage[0]:"";settings.vehicleScale=50+vehicleSize.getProgress();settings.vehicleX=vehicleX.getProgress()-100;settings.vehicleY=vehicleY.getProgress()-100;settings.vehicleAlpha=vehicleAlpha.getProgress();settings.wallpaperShade=shade.getProgress();settings.wallpaperAlpha=alpha.getProgress();if(settings.save(activity))dialog.dismiss();else Toast.makeText(activity,"No se pudo guardar el encuadre",Toast.LENGTH_SHORT).show();});return dialog;
  }
  private static SeekBar slider(Activity activity,LinearLayout content,String name,int maximum,int current){
   TextView label=new TextView(activity);

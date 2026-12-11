@@ -492,6 +492,7 @@ public class NativeDriveActivity extends Activity {
  Bitmap visualWallpaper(String id){if("current".equals(id))id=config.wallpaper();if(id.startsWith("wall_")&&(wallpapers.file(id)==null||!wallpapers.file(id).isFile()))return null;return wallpaperBitmap(id);}
  Bitmap visualVehiclePhoto(int style){return bitmap(style==1?"d_car":"f_car");}
  List<String> visualWallpapers(){return wallpapers.saved();}
+ List<String> visualVehicleImages(){List<String> saved=new ArrayList<>(wallpapers.saved());if(pendingWallpaper!=null)saved.remove(pendingWallpaper);return saved;}
  Bitmap visualWallpaperThumbnail(String id){return wallpapers.thumbnail(id.isEmpty()?config.wallpaper():id);}
 
  void showApps(){

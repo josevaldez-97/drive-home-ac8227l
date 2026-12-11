@@ -1,3 +1,8 @@
+## 11/12/2026 · Code34 · imagen propia del vehículo
+
+- Selección de imágenes importadas para la capa del vehículo, con protección frente a importaciones pendientes y validación al restaurar.
+- Compilación y 67 pruebas focalizadas aprobadas; prueba visual del incremento pendiente.
+
 ## 11/12/2026 · Code34 · tamaño de texto
 
 - Tamaño de texto individual heredable para reloj e instrumentos; hora y fecha se ajustan al espacio disponible.
