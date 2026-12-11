@@ -1,3 +1,7 @@
+## Code34 · validación y tareas visuales pendientes
+
+Validar en emulador las opciones de tamaño, fuente y alineación, el editor y la capa del vehículo. Completar la selección de imagen propia para la capa, tipografías y estilos de los widgets restantes, colores secundarios, bordes, márgenes, galería unificada con miniaturas, catálogo y perfiles día/noche. La cuadrícula actual es 2×2 y no sustituye aún todas las capacidades del compositor solicitado. Repetir suite completa y lint después del código final; preparar la entrega única solo al cumplir los criterios.
+
 ## Code34 · continuar personalización
 
 Validar en emulador las fuentes y alineaciones, la capa del vehículo y los tamaños y combinaciones de cuadrícula. Completar tamaño y otros atributos tipográficos, colores secundarios, estilos de tarjeta, selección de imagen propia para la capa de vehículo, galería unificada de miniaturas y perfiles día/noche. Conservación de preferencias y protección de motores obligatorias. Repetir suite completa y lint al cerrar el código definitivo y preparar una sola entrega cuando se cumplan todos los criterios.

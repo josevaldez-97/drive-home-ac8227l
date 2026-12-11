@@ -1,3 +1,9 @@
+## Code34 · tamaño de texto por widget · 11/12/2026
+
+El editor permite configurar el tamaño del texto entre 75 y 125 % para reloj e instrumentos, o heredar el tamaño original. El ajuste se guarda por widget y composición y se incluye en los respaldos. Para que las opciones sigan accesibles, el editor distribuye las acciones de texto y de tarjeta en filas separadas. La hora y la fecha comparten el espacio disponible cuando se modifica el tamaño.
+
+Compilación y 65 pruebas focalizadas aprobadas, incluidas geometría con tamaños extremos y recuperación del ajuste. La primera versión recortaba la fecha; se corrigió y se repitió la prueba. La suite completa de 327 pruebas y lint 0 errores/120 advertencias corresponden al checkpoint 35131db; repetirlos en el código definitivo. Este incremento no se ha validado en el emulador ni en la autoradio. No se preparó una APK final.
+
 ## Code34 · tipografía por widget · 11/12/2026
 
 El editor permite seleccionar tipografía clara, condensada, monoespaciada o negrita, y alineación izquierda, centrada o derecha, para reloj e instrumentos; ambos ajustes pueden heredar el estilo anterior, se guardan por composición y se incluyen en respaldos. Los widgets multimedia y aplicaciones conservan su presentación funcional. El ajuste independiente del tamaño de fuente sigue pendiente.

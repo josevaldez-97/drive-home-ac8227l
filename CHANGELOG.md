@@ -1,3 +1,8 @@
+## 11/12/2026 · Code34 · tamaño de texto
+
+- Tamaño de texto individual heredable para reloj e instrumentos; hora y fecha se ajustan al espacio disponible.
+- Compilación y 65 pruebas focalizadas aprobadas. Validación visual y suite completa del incremento pendientes.
+
 ## 11/12/2026 · Code34 · fuentes y alineación
 
 - Tipografía y alineación individuales para reloj e instrumentos, con herencia y respaldo.
