@@ -1,3 +1,8 @@
+## 11/12/2026 · Code34 · fuentes y alineación
+
+- Tipografía y alineación individuales para reloj e instrumentos, con herencia y respaldo.
+- Compilación y 64 pruebas focalizadas aprobadas; validación visual y comprobaciones completas del incremento pendientes.
+
 ## 11/12/2026 · Code34 · capa opcional del vehículo
 
 - Escala, posición y opacidad de la foto frontal o trasera, con límites y preferencias compatibles.

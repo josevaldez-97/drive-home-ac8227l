@@ -1,3 +1,9 @@
+## Code34 · tipografía por widget · 11/12/2026
+
+El editor permite seleccionar tipografía clara, condensada, monoespaciada o negrita, y alineación izquierda, centrada o derecha, para reloj e instrumentos; ambos ajustes pueden heredar el estilo anterior, se guardan por composición y se incluyen en respaldos. Los widgets multimedia y aplicaciones conservan su presentación funcional. El ajuste independiente del tamaño de fuente sigue pendiente.
+
+Compilación y 64 pruebas focalizadas aprobadas, con aplicación y restauración de fuente y alineación. Las 327 pruebas completas y lint 0 errores/120 advertencias son del checkpoint 35131db. No se ha validado este incremento en emulador ni en la autoradio y no hay entrega APK final.
+
 ## Code34 · capa visual del vehículo · 11/12/2026
 
 La foto opcional frontal o trasera puede ajustar escala, posición horizontal y vertical dentro de los límites, y opacidad mediante la configuración visual. El fondo y los motores no cambian. Las preferencias antiguas recuperan posición, tamaño y opacidad originales; los nuevos valores se incluyen en la copia visual. La selección de imágenes propias como capa de vehículo sigue pendiente.

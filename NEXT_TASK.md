@@ -1,3 +1,7 @@
+## Code34 · continuar personalización
+
+Validar en emulador las fuentes y alineaciones, la capa del vehículo y los tamaños y combinaciones de cuadrícula. Completar tamaño y otros atributos tipográficos, colores secundarios, estilos de tarjeta, selección de imagen propia para la capa de vehículo, galería unificada de miniaturas y perfiles día/noche. Conservación de preferencias y protección de motores obligatorias. Repetir suite completa y lint al cerrar el código definitivo y preparar una sola entrega cuando se cumplan todos los criterios.
+
 ## Code34 · continuar compositor y capa del vehículo
 
 Comprobar en emulador las nuevas opciones de posición, escala y opacidad de la foto, incluida orientación frontal/trasera y retorno de ajustes. Añadir selección segura de imagen propia para la capa, más personalización individual, galería de miniaturas y perfiles día/noche; ampliar el catálogo y los tamaños de la cuadrícula. Conservar los respaldos antiguos y el formato de datos funcionales. Tras finalizar, repetir suite completa, lint y validación visual antes de preparar la entrega única.
