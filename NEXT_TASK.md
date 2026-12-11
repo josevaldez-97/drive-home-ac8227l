@@ -1,3 +1,11 @@
+## Próximo incremento visual · code34 · 11/12/2026
+
+Partir de la rama experimental/drivehome-visual-code34, basada en code33 09d40aa. Mantener code33 protegido y no alterar multimedia, IMedia, Binder, GPS, combustible, servicios ni el selector de fuente. Antes de cada cambio, identificar propietario y conservar datos y preferencias existentes.
+
+Separación lógica gradual: los motores existentes (por ejemplo MediaCoordinator, GpsWorker, DrivingRuntime y TripTrackingService) mantienen la lógica y el ciclo de vida; MediaState y VisualLabPresenter son puntos existentes que deben evaluarse como estado/puente, sin convertirlos en motores adicionales; VisualLabView y sus componentes se ocupan de la presentación. Este mapa es una guía inicial, no una afirmación de separación completa. Evitar suscripciones duplicadas y no trasladar datos ficticios a producción.
+
+Prioridades posteriores: corregir geometría de velocímetros; unificar carátulas y fondos sin perder preferencias; organizar Ajustes; mejorar iconos; adaptar distribuciones por columnas; mejorar personalización de widgets. Hacer cambios visuales acotados, sin reconstruir componentes existentes. Las pruebas físicas indicadas en STATUS proceden del usuario; YouTube permanece pendiente. Compilar y validar solo cuando se autorice la siguiente fase.
+
 ## Prueba física code32
 
 - Probar Música → FM → Música y FM → Bluetooth Audio → Música. Registrar tipo activo, título, estado y tiempo publicado en el diagnóstico.
