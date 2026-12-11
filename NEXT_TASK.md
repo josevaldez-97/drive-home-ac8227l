@@ -1,6 +1,6 @@
 ## Code34 · siguiente incremento del compositor · 11/12/2026
 
-Retomar la rama `experimental/drivehome-visual-code34` con la cuadrícula 3×2 y la galería de composiciones ya integradas. Completar el catálogo de aplicaciones individuales y grupos, los estilos de texto y controles restantes, los perfiles día y noche, y la organización final de Ajustes. Conservar el editor histórico como acceso a los diseños archivados.
+Retomar la rama `experimental/drivehome-visual-code34` con la cuadrícula 3×2 y la galería de composiciones ya integradas. Continuar los estilos de texto y controles restantes y completar los perfiles día y noche. La aplicación individual, favoritos, grupos y las cinco categorías de Ajustes ya están implementadas. Conservar el editor histórico como acceso a los diseños archivados.
 
 Validar en el emulador API27 del equipo donde está disponible. Comprobar las cinco composiciones, intercambio y combinación de celdas, controles multimedia, imagen importada del vehículo, tipografía, perfiles y persistencia. Preparar la galería HTML con capturas reales y cerrar con suite completa, lint y una sola entrega firmada cuando se cumplan los criterios. Mantener intactos code33, main y la autoradio.
 

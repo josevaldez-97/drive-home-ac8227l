@@ -143,6 +143,8 @@ public class VisualLabTest {
   assertEquals(5,restored.gridCell(0));
   assertArrayEquals(new int[]{692,260,308,190},restored.slot(0));
   restored.mediaStyle=3;
+  restored.appShortcut="demo.one/.Main";
+  restored.appGroup=new ArrayList<>(Arrays.asList("demo.two/.Main","demo.three/.Main"));
   restored.nightAccent=0xffaabbcc;
   restored.widgetMargins.put("clock",12);
   restored.widgetLabels.put("clock",0);
@@ -151,6 +153,8 @@ public class VisualLabTest {
   layout(lab);
   geometry();
   assertEquals(3,lab.state().mediaStyle);
+  assertEquals("demo.one/.Main",lab.state().appShortcut);
+  assertEquals(Arrays.asList("demo.two/.Main","demo.three/.Main"),lab.state().appGroup);
   assertEquals(0xffaabbcc,lab.state().widgetAccent("clock",true));
   assertEquals(View.GONE,lab.findViewWithTag("lab-clock-date").getVisibility());
   for(int i=0;i<3;i++){

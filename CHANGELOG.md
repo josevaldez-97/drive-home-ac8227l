@@ -2,6 +2,7 @@
 
 - Cuadrícula compartida de hasta seis widgets con ampliación horizontal y vertical y conservación de los diseños guardados.
 - Galería con miniaturas de la composición, previsualización, edición y favoritos.
+- Widgets de aplicación individual, favoritos y grupos. Ajustes reorganizado en cinco categorías.
 - Modelos visuales de multimedia, métricas de consumo y tiempo, márgenes, visibilidad de etiquetas, acento nocturno y fondo sólido o degradado.
 
 ## 11/12/2026 · Code34 · apariencia de tarjetas y continuidad

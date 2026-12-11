@@ -11,7 +11,7 @@ import java.util.*;
 
 /** Five compositions of shared native presenters; contains no service or data producer. */
 final class VisualLabView extends FrameLayout {
- interface Host { default android.graphics.Bitmap vehiclePhoto(int style){return null;} void begin(); View media(boolean compact); default View media(boolean compact,int style){return media(compact);} View instrument(String id,int speedStyle,int accent); View shortcuts(int preset); View appGrid(); void apps(); void vehicle(); void controls(); void backgrounds(); void settings(); android.graphics.Bitmap wallpaper(String id); List<String> wallpapers(); }
+ interface Host { default android.graphics.Bitmap vehiclePhoto(int style){return null;} void begin(); View media(boolean compact); default View media(boolean compact,int style){return media(compact);} View instrument(String id,int speedStyle,int accent); View shortcuts(int preset); View appGrid(); default View appTile(int preset,String id,String shortcut,List<String> group){return appGrid();} default AlertDialog editAppTile(boolean group,List<String> ids,java.util.function.Consumer<List<String>> save){return null;} void apps(); void vehicle(); void controls(); void backgrounds(); void settings(); android.graphics.Bitmap wallpaper(String id); List<String> wallpapers(); }
  private final Activity activity;private final Host host;private VisualLabState state;private boolean editing;private float scale=1;
  private final List<TextView> clocks=new ArrayList<>();private AlertDialog editor,auxiliary;
  VisualLabView(Activity activity,Host host){super(activity);this.activity=activity;this.host=host;state=VisualLabState.load(activity,0);setTag("visual-lab");setOnLongClickListener(v->{edit();return true;});}
@@ -50,7 +50,7 @@ final class VisualLabView extends FrameLayout {
   }
   for(int i=0;i<state.widgets.size();i++){String id=state.widgets.get(i);int[] slot=state.slot(i);int w=slot[2]*state.sizes.get(i)/100,h=slot[3]*state.sizes.get(i)/100;if("media".equals(id)){float density=getResources().getDisplayMetrics().density;int minW=(int)Math.ceil(152*density/scale),minH=(int)Math.ceil(56*density/scale);w=Math.min(slot[2],Math.max(w,minW));h=Math.min(slot[3],Math.max(h,minH));}FrameLayout frame=new FrameLayout(activity);frame.setTag("lab-slot:"+i);frame.setContentDescription(VisualLabState.LABELS[Arrays.asList(VisualLabState.WIDGETS).indexOf(id)]);frame.setBackground(surface(id));View content;
    if("clock".equals(id)){LinearLayout clock=new LinearLayout(activity);clock.setOrientation(LinearLayout.VERTICAL);clock.setGravity(Gravity.CENTER_VERTICAL);clock.setPadding(20,0,16,0);TextView time=text("",Math.min(h/2,state.compactClock?40:Math.min(86,w/4)));time.setTextColor(state.widgetAccent(id,night));time.setTypeface(Typeface.create("sans-serif-light",Typeface.NORMAL));time.setTag("lab-clock");clocks.add(time);TextView date=text(new SimpleDateFormat("EEEE, d MMMM",new Locale("es")).format(new Date()),15);date.setTag("lab-clock-date");date.setTextColor(0xffb6c8d2);if(state.widgetTextScales.containsKey(id)){clock.addView(time,new LinearLayout.LayoutParams(-1,0,1));clock.addView(date,new LinearLayout.LayoutParams(-1,Math.round(Math.max(16,Math.min(30,h/3))*scale)));}else{clock.addView(time,new LinearLayout.LayoutParams(-1,-2));clock.addView(date);}content=clock;
-   }else if("media".equals(id)){content=host.media(h<250||w<380,state.mediaStyle);}else if("apps".equals(id)){if(h>=300&&w>=300)content=host.appGrid();else{TextView launch=text("Aplicaciones ›",16);launch.setGravity(Gravity.CENTER);launch.setOnClickListener(v->host.apps());content=launch;}}else content=host.instrument(id,state.speedStyle,state.widgetAccent(id,night));
+   }else if("media".equals(id)){content=host.media(h<250||w<380,state.mediaStyle);}else if("apps".equals(id)){if(h>=300&&w>=300)content=host.appGrid();else{TextView launch=text("Aplicaciones ›",16);launch.setGravity(Gravity.CENTER);launch.setOnClickListener(v->host.apps());content=launch;}}else if("app".equals(id)||"favorites".equals(id)||"group".equals(id)){content=host.appTile(state.preset,id,state.appShortcut,state.appGroup);}else content=host.instrument(id,state.speedStyle,state.widgetAccent(id,night));
    if(!"media".equals(id)&&!"apps".equals(id)){applyWidgetFont(content,state.widgetFonts.get(id));applyWidgetAlignment(content,state.widgetAlignments.get(id));applyWidgetTextScale(content,state.widgetTextScales.get(id));}LayoutParams contentBounds=new LayoutParams(-1,-1);
    if(!"media".equals(id)){
     Integer marginUnits=state.widgetMargins.get(id);
@@ -75,6 +75,12 @@ final class VisualLabView extends FrameLayout {
        .setTitle("Presentación multimedia").setSingleChoiceItems(mediaStyles,draft.mediaStyle,(dialog,style)->{draft.mediaStyle=style;dialog.dismiss();rows[0].run();})
        .setNegativeButton("Cancelar",null).show());
    panel.addView(mediaRow);
+   if(draft.widgets.contains("app")||draft.widgets.contains("group")){
+    LinearLayout appsRow=new LinearLayout(activity);
+    if(draft.widgets.contains("app"))editorButton(appsRow,"Elegir aplicación",()->auxiliary=host.editAppTile(false,Collections.emptyList(),ids->draft.appShortcut=ids.get(0)));
+    if(draft.widgets.contains("group"))editorButton(appsRow,"Editar grupo",()->auxiliary=host.editAppTile(true,draft.appGroup,ids->draft.appGroup=ids));
+    panel.addView(appsRow);
+   }
    LinearLayout colors=new LinearLayout(activity);editorButton(colors,"Menta",()->draft.accent=0xff8bd9d0);editorButton(colors,"Ámbar",()->draft.accent=0xffffcb83);editorButton(colors,"Azul",()->draft.accent=0xff91cfff);editorButton(colors,"Color personalizado",()->compositionColor(draft));editorButton(colors,"Fondo",()->chooseWallpaper(draft,rows[0]));panel.addView(colors);
    LinearLayout profile=new LinearLayout(activity);
    editorButton(profile,"Color nocturno",()->appearanceColor("Color nocturno",draft.nightAccent,true,color->draft.nightAccent=color));

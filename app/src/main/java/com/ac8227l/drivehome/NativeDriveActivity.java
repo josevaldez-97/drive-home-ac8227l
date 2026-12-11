@@ -132,6 +132,38 @@ public class NativeDriveActivity extends Activity {
   return new HomeAppStrip(this,apps,inventory,id->{
    if(labView==owner&&mediaSourceActive(epoch,labDialog)&&SystemClock.uptimeMillis()>=transitionUntil)openHomeApp(id);
   },()->{if(labView==owner&&mediaSourceActive(epoch,labDialog))editLabApps(preset);},unit(),ids,favorites);}
+ View visualAppTile(int preset,String type,String shortcut,List<String> group){
+  VisualLabState layout=VisualLabState.load(this,preset);
+  List<String> favorites=layout.dock==null?HomeApps.favorites(config,theme):layout.favorites==null?Collections.emptyList():layout.favorites;
+  List<String> items="favorites".equals(type)?favorites:"group".equals(type)?group:shortcut.isEmpty()?Collections.emptyList():Collections.singletonList(shortcut);
+  if(items==null||items.isEmpty()){
+   Button empty=new Button(this);
+   empty.setText("favorites".equals(type)?"Favoritos":"Aplicaciones");
+   empty.setOnClickListener(view->showApps());
+   return empty;
+  }
+  final int epoch=navigationEpoch;
+  VisualLabView owner=labView;
+  return new HomeAppStrip(this,apps,inventory,id->{
+   if(labView==owner&&mediaSourceActive(epoch,labDialog)&&SystemClock.uptimeMillis()>=transitionUntil)openHomeApp(id);
+  },()->{if(labView==owner&&mediaSourceActive(epoch,labDialog)&&owner!=null)owner.edit();},unit(),items,favorites);
+ }
+ AlertDialog editVisualAppTile(boolean group,List<String> ids,java.util.function.Consumer<List<String>> save){
+  if(!group){
+   List<AppRepository.Entry> entries=new ArrayList<>(inventory);
+   String[] options=new String[entries.size()];
+   for(int i=0;i<entries.size();i++)options[i]=entries.get(i).label;
+   return new AlertDialog.Builder(this).setTitle("Elegir aplicación").setItems(options,(dialog,index)->save.accept(Collections.singletonList(entries.get(index).id())))
+       .setNegativeButton("Cancelar",null).show();
+  }
+  HomeEditor.Store store=new HomeEditor.Store(){
+   public List<String> read(){return ids==null?new ArrayList<>():new ArrayList<>(ids);}
+   public List<String> favorites(){return new ArrayList<>();}
+   public List<String> defaults(){return new ArrayList<>();}
+   public void save(List<String> selected,List<String> ignored){save.accept(new ArrayList<>(selected));}
+  };
+  return new HomeEditor(this,apps,inventory,()->{},"Grupo de aplicaciones",store).show();
+ }
  private void editLabApps(int preset){HomeEditor.Store store=new HomeEditor.Store(){public List<String> read(){VisualLabState state=VisualLabState.load(NativeDriveActivity.this,preset);return state.dock==null?HomeApps.read(config,theme):new ArrayList<>(state.dock);}public List<String> favorites(){VisualLabState state=VisualLabState.load(NativeDriveActivity.this,preset);return state.dock==null?HomeApps.favorites(config,theme):state.favorites==null?new ArrayList<>():new ArrayList<>(state.favorites);}public List<String> defaults(){return HomeApps.defaults(config,theme);}public void save(List<String> ids,List<String> favorites){VisualLabState state=VisualLabState.load(NativeDriveActivity.this,preset);state.dock=new ArrayList<>(ids);state.favorites=new ArrayList<>(favorites);if(!state.save(NativeDriveActivity.this))Toast.makeText(NativeDriveActivity.this,"No se pudieron guardar los accesos",Toast.LENGTH_LONG).show();}};activeDialog=new HomeEditor(this,apps,inventory,()->{if(labDialog!=null&&labView!=null)labView.preset(preset);else if(screen==0)home();},VisualLabState.NAMES[preset],store).show();}
  View homeAppsGrid(){final int epoch=navigationEpoch;return new HomeAppGrid(this,config,theme,apps,inventory,id->launchHomeApp(id,epoch),this::editHomeApps,()->vehiclePanel.open(0),this::showApps,unit());}
  void videoCenter(){activeDialog=VideoCenter.open(this,config,vehicles,apps,oem,mediaPanel);}
@@ -413,17 +445,30 @@ public class NativeDriveActivity extends Activity {
   final VisualLabView openedView=labView;labDialog=new AlertDialog.Builder(this).setView(canvas).create();final AlertDialog openedDialog=labDialog;labDialog.setOnDismissListener(d->{openedView.close();if(labDialog==openedDialog)labDialog=null;if(labView==openedView){labView=null;labPresenter=null;mediaPanel.setMediaHomeActive(theme>=6||VisualLabState.homePreset(this)>=0);mediaPanel.setHomeVisible(false,null);}});labDialog.show();labDialog.getWindow().setLayout(root.getWidth(),root.getHeight());labDialog.getWindow().setBackgroundDrawableResource(android.R.color.transparent);mediaPanel.setHomeVisible(true,()->{if(labPresenter!=null)labPresenter.mediaChanged();});
  }
  private void functionalSettings(){
-  NativeSettingsMenu.Action[] vehicle=new NativeSettingsMenu.Action[5];String[] labels={"Viaje y odómetro","Combustible","Mantenimiento","Perfil del vehículo","Instrumentos"};for(int i=0;i<5;i++){final int section=i;vehicle[i]=new NativeSettingsMenu.Action("vehicle-"+i,labels[i],()->vehiclePanel.open(section));}
+  NativeSettingsMenu.Action[] vehicle=new NativeSettingsMenu.Action[7];
+  String[] labels={"Viaje y odómetro","Combustible","Mantenimiento","Perfil del vehículo","Instrumentos"};
+  for(int i=0;i<labels.length;i++){
+   final int section=i;
+   vehicle[i]=new NativeSettingsMenu.Action("vehicle-"+i,labels[i],()->vehiclePanel.open(section));
+  }
+  vehicle[5]=new NativeSettingsMenu.Action("tracking",TripTrackingService.recordingAuthorized(this)?"Desactivar GPS en segundo plano":"Activar GPS en segundo plano",this::toggleBackgroundTracking);
+  vehicle[6]=new NativeSettingsMenu.Action("gps-diagnostic","Consultar recepción GPS",()->diagnostics.open());
   activeDialog=NativeSettingsMenu.show(this,
-   new NativeSettingsMenu.Group("appearance","Apariencia",new NativeSettingsMenu.Action("composition","Carátulas y composiciones",this::chooseVisualHome),new NativeSettingsMenu.Action("wallpaper","Fondos y apariencia",()->{settingsTab=1;drawSettings();})),
-   new NativeSettingsMenu.Group("personalization","Personalización",new NativeSettingsMenu.Action("visual-editor","Editar widgets y estilo",this::editVisualHome)),
-   new NativeSettingsMenu.Group("applications","Aplicaciones y favoritos",new NativeSettingsMenu.Action("visual-dock","Editar dock de esta composición",this::editVisualDock)),
-   new NativeSettingsMenu.Group("control","Centro de control",new NativeSettingsMenu.Action("control-center","Abrir y personalizar",this::openUniversalTools)),
-   new NativeSettingsMenu.Group("media","Multimedia",new NativeSettingsMenu.Action("media","Fuentes, controles y acceso a sesiones",()->mediaPanel.open())),
-   new NativeSettingsMenu.Group("vehicle","Mi vehículo",vehicle),
-   new NativeSettingsMenu.Group("gps","GPS y navegación",new NativeSettingsMenu.Action("tracking",TripTrackingService.recordingAuthorized(this)?"Desactivar GPS en segundo plano":"Activar GPS en segundo plano",this::toggleBackgroundTracking),new NativeSettingsMenu.Action("gps-diagnostic","Consultar recepción GPS",()->diagnostics.open())),
-   new NativeSettingsMenu.Group("backup","Respaldo y restauración",new NativeSettingsMenu.Action("visual-backup","Distribuciones y favoritos",this::backupVisualLayouts),new NativeSettingsMenu.Action("vehicle-backup","Datos del vehículo",()->vehiclePanel.open(5))),
-   new NativeSettingsMenu.Group("system","Sistema y diagnóstico",new NativeSettingsMenu.Action("android-settings","Ajustes de Android",()->openTarget("settings")),new NativeSettingsMenu.Action("diagnostic","Abrir diagnóstico de Drive Home",()->diagnostics.open())));
+   new NativeSettingsMenu.Group("appearance","Apariencia y carátulas",
+    new NativeSettingsMenu.Action("composition","Carátulas y composiciones",this::chooseVisualHome),
+    new NativeSettingsMenu.Action("visual-editor","Editar widgets y estilo",this::editVisualHome),
+    new NativeSettingsMenu.Action("wallpaper","Fondos y apariencia",()->{settingsTab=1;drawSettings();})),
+   new NativeSettingsMenu.Group("control","Aplicaciones y accesos",
+    new NativeSettingsMenu.Action("visual-dock","Editar dock de esta composición",this::editVisualDock),
+    new NativeSettingsMenu.Action("control-center","Centro de control",this::openUniversalTools)),
+   new NativeSettingsMenu.Group("media","Multimedia",
+    new NativeSettingsMenu.Action("media","Fuentes, controles y acceso a sesiones",()->mediaPanel.open())),
+   new NativeSettingsMenu.Group("gps","Mi vehículo y GPS",vehicle),
+   new NativeSettingsMenu.Group("system","Sistema y respaldo",
+    new NativeSettingsMenu.Action("visual-backup","Distribuciones y favoritos",this::backupVisualLayouts),
+    new NativeSettingsMenu.Action("vehicle-backup","Datos del vehículo",()->vehiclePanel.open(5)),
+    new NativeSettingsMenu.Action("android-settings","Ajustes de Android",()->openTarget("settings")),
+    new NativeSettingsMenu.Action("diagnostic","Abrir diagnóstico de Drive Home",()->diagnostics.open())));
  }
  private void refreshTripTracking(){
   if(vehicles!=null)TripTrackingService.refresh(this,vehicles.snapshot());

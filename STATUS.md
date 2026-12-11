@@ -2,7 +2,7 @@
 
 Continuación de `955ea1b`. La cuadrícula 3×2 admite seis widgets y combinaciones de zonas sin solapamiento. Se conservan las posiciones de 2×2, las distribuciones originales y los respaldos previos. La galería de inicio muestra miniaturas generadas por Visual Lab, con vista previa, edición y favoritos. El catálogo visual añade presentaciones multimedia y métricas de consumo y tiempo, reutilizando MediaPanel y VehicleRepository. El editor añade margen interior, etiqueta opcional en reloj e instrumentos, acento nocturno y fondo sólido o degradado.
 
-El control de alcance contra code33 pasó. Recuperados los 71 recursos por SHA-256, las 14 miniaturas privadas y la firma histórica. No se detectó un emulador API27 disponible en este equipo. La validación en autoradio y la entrega definitiva siguen pendientes.
+Ajustes reúne las acciones existentes en cinco categorías. El catálogo admite widgets de aplicación individual, favoritos y grupo con datos del selector y editor existentes. Se corrigió el guardado independiente del margen y la visibilidad de etiquetas detectado en VisualLabTest. El control de alcance contra code33 pasó. Recuperados los 71 recursos por SHA-256, las 14 miniaturas privadas y la firma histórica. No se detectó un emulador API27 disponible en este equipo. La validación en autoradio y la entrega definitiva siguen pendientes.
 
 ## Code34 · cierre de sesión · 11/12/2026
 
