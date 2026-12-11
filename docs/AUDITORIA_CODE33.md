@@ -35,3 +35,7 @@ José confirmó que la música continúa sonando cuando Drive Home deja de mostr
 En code32, NativeDriveActivity.onPause detiene el coordinador y libera la vinculación. onStart/onStop gestionan el receptor de cambios de paquetes. El intent HOME recibido por onNewIntent llama MediaPanel.close, que marca el panel como cerrado permanentemente. El siguiente onResume llama MediaPanel.resume, que retorna inmediatamente por ese indicador. Por eso, con la misma Activity, no vuelve a iniciar IMedia ni se ejecuta la consulta de fuente del enlace. El audio OEM tiene un ciclo de vida independiente.
 
 Code33 cierra solo diálogos al recibir HOME. La destrucción de Activity conserva el cierre definitivo. La conexión vuelve a consultar la fuente en el registro inicial y mantiene la protección existente por generaciones. Se acotan a cinco los reintentos automáticos consecutivos, con reinicio al comenzar un ciclo nuevo, al cambiar el consentimiento, en consulta manual o cuando una consulta termina correctamente. Las órdenes y la decodificación OEM quedan fuera del cambio.
+
+## Compilación local
+
+Code33 4.0.0-extended.8 compiló para API 27 con el certificado histórico. SHA-256 del candidato: 43c9278bf58f595f650e8fe7041c8265b168e80d0c1d349b0816fca030c0ea3f. La suite no está validada: se observó un timeout en extendedArtworkMetadataAndPlaybackReachProviderAndSurvivePolling. El candidato queda para desarrollo hasta cerrar la validación. No se instaló.
