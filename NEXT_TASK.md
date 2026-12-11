@@ -1,3 +1,7 @@
+## Code34 · siguiente paso del compositor
+
+Continuar la validación en emulador: ya se activó la cuadrícula y se trasladó multimedia una vez; faltan combinaciones horizontal/vertical, escalas y botones en ambas áreas útiles. Continuar con el catálogo completo, galería de miniaturas, posición y dimensiones más flexibles, tipografía y apariencia individual, vehículo y perfiles día/noche. No presentar la cuadrícula 2×2 como compositor universal completo. Ejecutar suite completa y lint de nuevo tras el código definitivo; preparar la entrega única solo cuando se cumplan los criterios solicitados.
+
 ## Code34 · avanzar compositor tras cuadrícula compartida
 
 Continuar extendiendo la cuadrícula: zonas combinables más allá de una vecina horizontal vacía, posición y dimensiones independientes, y herramientas de edición accesibles sin colisiones. Conservar la opción de posiciones previas y las preferencias históricas. Completar catálogo, galería de miniaturas, apariencia individual (tipografía, más colores, bordes y márgenes), capas de vehículo y perfiles día/noche. Verificar la cuadrícula nueva en el emulador; las capturas locales del checkpoint 35131db no la muestran. Repetir suite completa y lint después de los cambios definitivos antes de cualquier entrega.

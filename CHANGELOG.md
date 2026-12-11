@@ -1,3 +1,8 @@
+## 11/12/2026 · Code34 · posiciones de cuadrícula
+
+- Posición independiente por widget, permuta de celdas y combinación vertical u horizontal sin ocupar celdas vecinas ni diagonales.
+- Compilación y 61 pruebas focalizadas aprobadas; traslado de multimedia observado en emulador API27; combinaciones y suite completa de este incremento pendientes.
+
 ## 11/12/2026 · Code34 · cuadrícula compartida
 
 - Cuadrícula 2×2 opcional y combinación horizontal de zona contigua libre, con respaldo y restauración.

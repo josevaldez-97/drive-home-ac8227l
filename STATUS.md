@@ -1,3 +1,9 @@
+## Code34 · ubicación y combinación de zonas · 11/12/2026
+
+La cuadrícula compartida permite elegir una de cuatro posiciones, intercambiar widgets y combinar zonas horizontales o verticales libres. La detección de ocupación incluye la celda diagonal para evitar superposiciones; los cambios y las combinaciones se conservan en preferencias y respaldo. Las distribuciones anteriores siguen disponibles y son la opción predeterminada.
+
+La compilación y 61 pruebas focalizadas pasaron; las 327 pruebas completas y lint 0 errores/120 advertencias documentadas más abajo son del checkpoint 35131db, antes de los cambios de cuadrícula. En emulador API27 se activó la cuadrícula y se trasladó multimedia a otra posición, con los tres controles visibles y sin sesión real; no se validó en la autoradio ni se comprobaron allí todas las combinaciones. No hay APK final de entrega.
+
 ## Code34 · cuadrícula compartida · 11/12/2026
 
 Opción de cuadrícula compartida 2×2 para las composiciones visuales, sin alterar por defecto las distribuciones anteriores. La vista previa y el HOME calculan las mismas posiciones. Se puede combinar horizontalmente una zona con su vecina vacía; si una nueva pieza la ocupa, el ancho vuelve automáticamente al de una zona. Los ajustes se guardan por composición y se incluyen en el respaldo.
