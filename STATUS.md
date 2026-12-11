@@ -1,3 +1,9 @@
+## Code34 · geometría de velocímetros · 11/12/2026
+
+LabSpeedView separa lectura, unidad y ausencia de datos; el arco y los aros se ajustan al espacio disponible. Se conservan digital, semicircular, circular y minimalista, y se agregan Sport Digital, Sport Racing, Semi Digital y Classic Premium, dibujados con Canvas original. Los ocho usan el estado GPS existente. Color, opacidad y escala usan los ajustes visuales ya existentes. La nueva selección se guarda por composición Visual Lab; la integración en las carátulas históricas queda pendiente.
+
+Validación focalizada: 22 pruebas Android/Robolectric API27 en tres suites, incluidas velocidades simuladas 0, 30, 60, 100, 120 y sin datos, tamaños 70/85/100 y contenedores simulados 1024×534 y 1024×600; compilación assembleDebug correcta. Dos salvaguardas de límites code33 aprobadas. Emulador API27: instalación manual en emulador, arranque y revisión del modelo circular sin datos; no se ensayaron allí todas las velocidades ni modelos. Las capturas de modelos son simulaciones Robolectric. No hubo prueba en la radio; el APK es de desarrollo, no entrega.
+
 ## Code34 · fase 1 · 11/12/2026
 
 Mapa de dependencias y guía de separación en docs/CODE34_SEPARACION_VISUAL.md. Se agregaron salvaguardas de alcance ejecutables sin Gradle. Se recuperaron localmente 71 recursos del inventario con SHA-256 y 14 miniaturas privadas sin sobrescribir; certificado de la clave local coincide con el histórico. Recursos y clave permanecen fuera de Git. No se compilaron APK ni pruebas Android y no se ejecutó el emulador en esta fase.

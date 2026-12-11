@@ -1,3 +1,7 @@
+## Code34 · continuidad tras velocímetros
+
+Validar visualmente en el emulador los ocho estilos, especialmente velocidades simuladas y ambos espacios útiles; comprobar el selector y tamaño en cada composición. Extender la elección del instrumento a carátulas históricas solo mediante adaptación visual acotada y sin alterar GPS, multimedia ni preferencias existentes. Comprobar en la radio únicamente en una fase física autorizada. No se han validado todavía reproducción ni YouTube con esta compilación.
+
 ## Code34 · comenzar reorganización visual
 
 Consultar docs/CODE34_SEPARACION_VISUAL.md. Primera tarea: geometría de velocímetros y pruebas de proporción, manteniendo GPS intacto. Antes de cada cambio ejecutar node --test scripts/code34-boundaries.test.cjs y las pruebas Android pertinentes cuando se autorice compilación; esta salvaguarda no sustituye comprobaciones funcionales. Conservar code33 y la configuración multimedia.

@@ -1,13 +1,26 @@
 package com.ac8227l.drivehome;
 import android.content.Context;
+import android.graphics.Canvas;
+import android.graphics.Paint;
+import android.util.TypedValue;
 import android.view.Gravity;
-import android.widget.*;
+import android.view.View;
+import android.widget.FrameLayout;
+import android.widget.TextView;
 
-/** Shared GPS value presenter; decorative arc never fabricates a speed or limit. */
+/** Pure presentation of the existing GPS value. No location source is created here. */
 final class LabSpeedView extends FrameLayout {
- private final TextView value,title;
- LabSpeedView(Context c,int style,int accent){super(c);if(style==1)addView(new GpsDialView(c),new LayoutParams(-1,-1));else if(style==2)addView(new CircularDial(c,accent),new LayoutParams(-1,-1));title=new TextView(c);title.setText("Velocidad GPS");title.setTextColor(0xffb6c8d2);title.setTextSize(15);title.setGravity(Gravity.CENTER);addView(title,new LayoutParams(-1,40,Gravity.TOP));value=new TextView(c);value.setTextColor(accent);value.setGravity(Gravity.CENTER);value.setMaxLines(1);value.setTag("lab-speed");value.setAutoSizeTextTypeUniformWithConfiguration(18,84,2,android.util.TypedValue.COMPLEX_UNIT_PX);LayoutParams lp=new LayoutParams(-1,-1);lp.setMargins(12,40,12,18);addView(value,lp);}
- @Override protected void onMeasure(int widthSpec,int heightSpec){int height=MeasureSpec.getSize(heightSpec);int top=height<120?24:40,bottom=height<120?4:18;LayoutParams titleParams=(LayoutParams)title.getLayoutParams();if(titleParams.height!=top){titleParams.height=top;title.setLayoutParams(titleParams);}LayoutParams valueParams=(LayoutParams)value.getLayoutParams();if(valueParams.topMargin!=top||valueParams.bottomMargin!=bottom){valueParams.setMargins(12,top,12,bottom);value.setLayoutParams(valueParams);}super.onMeasure(widthSpec,heightSpec);}
- private static final class CircularDial extends android.view.View {private final android.graphics.Paint paint=new android.graphics.Paint(android.graphics.Paint.ANTI_ALIAS_FLAG);private final int accent;CircularDial(Context c,int accent){super(c);this.accent=accent;setImportantForAccessibility(IMPORTANT_FOR_ACCESSIBILITY_NO);}@Override protected void onDraw(android.graphics.Canvas canvas){float radius=Math.max(0,Math.min(getWidth(),getHeight())*.40f);paint.setStyle(android.graphics.Paint.Style.STROKE);paint.setStrokeWidth(Math.max(2,radius*.025f));paint.setColor(accent);canvas.drawCircle(getWidth()/2f,getHeight()/2f,radius,paint);}}
- void value(String text){NativeUi.text(value,"No disponible".equals(text)?"—":text);NativeUi.description(value,"Velocidad GPS: "+text);}
+ private final TextView value,unit,status; private final int style; private int autoMax;
+ LabSpeedView(Context c,int style,int accent){super(c);this.style=style;
+  if(style==1)addView(new GpsDialView(c,accent),new LayoutParams(-1,-1));
+  else if(style==2)addView(new CircularDial(c,accent),new LayoutParams(-1,-1));
+  else if(style>=4&&style<=7)addView(new AutomotiveDialView(c,style,accent),new LayoutParams(-1,-1));
+  status=new TextView(c);status.setTextColor(0xffb6c8d2);status.setGravity(Gravity.CENTER);status.setSingleLine();status.setTag("lab-speed-status");addView(status);
+  value=new TextView(c);value.setTextColor(accent);value.setGravity(Gravity.CENTER);value.setSingleLine();value.setTag("lab-speed");value.setAutoSizeTextTypeUniformWithConfiguration(12,style==3?52:84,2,TypedValue.COMPLEX_UNIT_PX);addView(value);
+  unit=new TextView(c);unit.setText("km/h");unit.setTextColor(0xffb6c8d2);unit.setGravity(Gravity.CENTER);unit.setSingleLine();unit.setTag("lab-speed-unit");addView(unit);
+  value("—");
+ }
+ @Override protected void onMeasure(int ws,int hs){int w=MeasureSpec.getSize(ws),h=MeasureSpec.getSize(hs);int caption=Math.max(14,Math.min(27,h/6));int unitHeight=Math.max(14,Math.min(24,h/6));int side=Math.min(w/12,16);int top=caption;int bottom=Math.max(top,h-unitHeight);float text=Math.max(9,Math.min(15,h/10f));status.setTextSize(TypedValue.COMPLEX_UNIT_PX,text);unit.setTextSize(TypedValue.COMPLEX_UNIT_PX,text);status.setLayoutParams(new LayoutParams(-1,caption,Gravity.TOP));int valueWidth=Math.max(0,w-side*2);if(style==2||style==7){valueWidth=Math.min(valueWidth,Math.max(1,Math.round(h*.50f)));int max=Math.max(9,Math.min(84,Math.round(valueWidth*.48f)));if(autoMax!=max){autoMax=max;value.setAutoSizeTextTypeUniformWithConfiguration(8,max,1,TypedValue.COMPLEX_UNIT_PX);}}LayoutParams v=new LayoutParams(valueWidth,Math.max(0,bottom-top),Gravity.TOP|Gravity.CENTER_HORIZONTAL);v.topMargin=top;value.setLayoutParams(v);LayoutParams u=new LayoutParams(-1,unitHeight,Gravity.BOTTOM);unit.setLayoutParams(u);super.onMeasure(ws,hs);}
+ private static final class CircularDial extends View {private final Paint p=new Paint(Paint.ANTI_ALIAS_FLAG);private final int accent;CircularDial(Context c,int color){super(c);accent=color;setImportantForAccessibility(IMPORTANT_FOR_ACCESSIBILITY_NO);}@Override protected void onDraw(Canvas canvas){float r=Math.max(0,Math.min(getWidth()*.45f,getHeight()*.31f));p.setStyle(Paint.Style.STROKE);p.setStrokeWidth(Math.max(1,r*.025f));p.setColor(accent);canvas.drawCircle(getWidth()/2f,getHeight()/2f,r,p);}}
+ void value(String text){String raw=text==null?"":text.trim();boolean missing=raw.isEmpty()||raw.equals("—")||raw.equals("No disponible");String number=missing?"—":raw.replaceAll("\\s*km/h\\s*$","").trim();NativeUi.text(value,number);NativeUi.text(status,missing?"GPS sin datos":"GPS");NativeUi.description(value,missing?"Velocidad GPS sin datos":"Velocidad GPS: "+number+" km/h");}
 }
