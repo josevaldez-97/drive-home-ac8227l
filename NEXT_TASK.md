@@ -1,3 +1,7 @@
+## Code34 · continuar compositor y capa del vehículo
+
+Comprobar en emulador las nuevas opciones de posición, escala y opacidad de la foto, incluida orientación frontal/trasera y retorno de ajustes. Añadir selección segura de imagen propia para la capa, más personalización individual, galería de miniaturas y perfiles día/noche; ampliar el catálogo y los tamaños de la cuadrícula. Conservar los respaldos antiguos y el formato de datos funcionales. Tras finalizar, repetir suite completa, lint y validación visual antes de preparar la entrega única.
+
 ## Code34 · siguiente paso del compositor
 
 Continuar la validación en emulador: ya se activó la cuadrícula y se trasladó multimedia una vez; faltan combinaciones horizontal/vertical, escalas y botones en ambas áreas útiles. Continuar con el catálogo completo, galería de miniaturas, posición y dimensiones más flexibles, tipografía y apariencia individual, vehículo y perfiles día/noche. No presentar la cuadrícula 2×2 como compositor universal completo. Ejecutar suite completa y lint de nuevo tras el código definitivo; preparar la entrega única solo cuando se cumplan los criterios solicitados.

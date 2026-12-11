@@ -1,3 +1,9 @@
+## Code34 · capa visual del vehículo · 11/12/2026
+
+La foto opcional frontal o trasera puede ajustar escala, posición horizontal y vertical dentro de los límites, y opacidad mediante la configuración visual. El fondo y los motores no cambian. Las preferencias antiguas recuperan posición, tamaño y opacidad originales; los nuevos valores se incluyen en la copia visual. La selección de imágenes propias como capa de vehículo sigue pendiente.
+
+Compilación y 62 pruebas focalizadas aprobadas, con restauración y límites de la capa. La cuadrícula y el traslado de multimedia se observaron en emulador API27 antes de este último cambio; la nueva capa aún no se ha revisado allí ni en la autoradio. Las 327 pruebas completas y el lint registrados más abajo corresponden a 35131db. No se preparó una APK final.
+
 ## Code34 · ubicación y combinación de zonas · 11/12/2026
 
 La cuadrícula compartida permite elegir una de cuatro posiciones, intercambiar widgets y combinar zonas horizontales o verticales libres. La detección de ocupación incluye la celda diagonal para evitar superposiciones; los cambios y las combinaciones se conservan en preferencias y respaldo. Las distribuciones anteriores siguen disponibles y son la opción predeterminada.

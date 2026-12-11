@@ -44,7 +44,8 @@ final class VisualLabView extends FrameLayout {
     car.setScaleType(ImageView.ScaleType.FIT_CENTER);
     car.setImageBitmap(photo);
     car.setContentDescription("Voleex C30");
-    place(car,299,178,426,230);
+    car.setAlpha(state.vehicleAlpha/100f);int vw=Math.round(426*state.vehicleScale/100f),vh=Math.round(230*state.vehicleScale/100f);int x0=(1024-vw)/2,y0=Math.max(40,Math.min(480-vh,293-vh/2));int vx=state.vehicleX<0?x0+(x0-24)*state.vehicleX/100:x0+(1000-vw-x0)*state.vehicleX/100;int vy=state.vehicleY<0?y0+(y0-40)*state.vehicleY/100:y0+(480-vh-y0)*state.vehicleY/100;
+    place(car,vx,vy,vw,vh);
    }
   }
   for(int i=0;i<state.widgets.size();i++){String id=state.widgets.get(i);int[] slot=state.slot(i);int w=slot[2]*state.sizes.get(i)/100,h=slot[3]*state.sizes.get(i)/100;if("media".equals(id)){float density=getResources().getDisplayMetrics().density;int minW=(int)Math.ceil(152*density/scale),minH=(int)Math.ceil(56*density/scale);w=Math.min(slot[2],Math.max(w,minW));h=Math.min(slot[3],Math.max(h,minH));}FrameLayout frame=new FrameLayout(activity);frame.setTag("lab-slot:"+i);frame.setContentDescription(VisualLabState.LABELS[Arrays.asList(VisualLabState.WIDGETS).indexOf(id)]);frame.setBackground(surface(id));View content;

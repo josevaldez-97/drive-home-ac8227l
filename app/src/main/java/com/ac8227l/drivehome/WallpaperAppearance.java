@@ -24,11 +24,16 @@ final class WallpaperAppearance {
   vehicle.setSelection(settings.vehiclePhoto);
   vehicle.setContentDescription("Foto del vehículo");
   content.addView(vehicle);
+  SeekBar vehicleSize=slider(activity,content,"Tamaño del vehículo (%)",100,settings.vehicleScale-50);
+  SeekBar vehicleX=slider(activity,content,"Posición horizontal del vehículo",200,settings.vehicleX+100);
+  SeekBar vehicleY=slider(activity,content,"Posición vertical del vehículo",200,settings.vehicleY+100);
+  SeekBar vehicleAlpha=slider(activity,content,"Opacidad del vehículo",100,settings.vehicleAlpha);
   SeekBar shade=slider(activity,content,"Oscurecimiento",85,settings.wallpaperShade);
   SeekBar alpha=slider(activity,content,"Opacidad de la imagen",100,settings.wallpaperAlpha);
   return new AlertDialog.Builder(activity).setTitle("Encuadre y fondo").setView(scroll).setPositiveButton("Guardar",(d,n)->{
    settings.wallpaperFit=fit.isChecked();
    settings.vehiclePhoto=vehicle.getSelectedItemPosition();
+   settings.vehicleScale=50+vehicleSize.getProgress();settings.vehicleX=vehicleX.getProgress()-100;settings.vehicleY=vehicleY.getProgress()-100;settings.vehicleAlpha=vehicleAlpha.getProgress();
    settings.wallpaperShade=shade.getProgress();
    settings.wallpaperAlpha=alpha.getProgress();
    if(!settings.save(activity))Toast.makeText(activity,"No se pudo guardar el encuadre",Toast.LENGTH_SHORT).show();

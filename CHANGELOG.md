@@ -1,3 +1,8 @@
+## 11/12/2026 · Code34 · capa opcional del vehículo
+
+- Escala, posición y opacidad de la foto frontal o trasera, con límites y preferencias compatibles.
+- Compilación y 62 pruebas focalizadas aprobadas; comprobación visual de la capa y validación completa pendientes.
+
 ## 11/12/2026 · Code34 · posiciones de cuadrícula
 
 - Posición independiente por widget, permuta de celdas y combinación vertical u horizontal sin ocupar celdas vecinas ni diagonales.
