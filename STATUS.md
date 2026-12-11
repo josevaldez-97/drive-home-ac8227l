@@ -1,3 +1,9 @@
+## Code34 · cuadrícula compartida · 11/12/2026
+
+Opción de cuadrícula compartida 2×2 para las composiciones visuales, sin alterar por defecto las distribuciones anteriores. La vista previa y el HOME calculan las mismas posiciones. Se puede combinar horizontalmente una zona con su vecina vacía; si una nueva pieza la ocupa, el ancho vuelve automáticamente al de una zona. Los ajustes se guardan por composición y se incluyen en el respaldo.
+
+Compilación y 59 pruebas focalizadas aprobadas, incluyendo colisiones, tamaños, copia y restauración. Las 327 pruebas completas y lint 0 errores/120 advertencias corresponden al checkpoint anterior 35131db, antes de esta cuadrícula; deben repetirse al cierre. No se hizo nueva prueba física ni se preparó una entrega final.
+
 ## Code34 · compositor visual en progreso · 11/12/2026
 
 Corregida la presentación de LabMediaView: mantiene los tres controles visibles en tamaños disponibles y reserva zonas táctiles antes de mostrar información secundaria. Las acciones conservan MediaPanel y sus proveedores; una sesión Android simulada verificó anterior, pausa y siguiente. La geometría fue ensayada al mover el widget entre posiciones y tamaños en las áreas simuladas 1024×534 y 1024×600.

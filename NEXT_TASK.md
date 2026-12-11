@@ -1,3 +1,7 @@
+## Code34 · avanzar compositor tras cuadrícula compartida
+
+Continuar extendiendo la cuadrícula: zonas combinables más allá de una vecina horizontal vacía, posición y dimensiones independientes, y herramientas de edición accesibles sin colisiones. Conservar la opción de posiciones previas y las preferencias históricas. Completar catálogo, galería de miniaturas, apariencia individual (tipografía, más colores, bordes y márgenes), capas de vehículo y perfiles día/noche. Verificar la cuadrícula nueva en el emulador; las capturas locales del checkpoint 35131db no la muestran. Repetir suite completa y lint después de los cambios definitivos antes de cualquier entrega.
+
 ## Code34 · compositor: siguiente incremento
 
 Continuar desde este checkpoint sin tocar motores protegidos. Falta una cuadrícula universal con zonas combinables y movimiento/dimensión libre, unificar realmente el editor y la galería con miniaturas, y completar tipos de widget, estilos individuales (tipografía, colores secundarios, bordes, redondeo y márgenes), fondos, capas de vehículo y perfiles día/noche. El selector actual y la composición libre reutilizan VisualLabView, pero no constituyen aún el compositor completo solicitado. El color individual afecta reloj e instrumentos; multimedia conserva sus colores funcionales. Opacidad individual corresponde al fondo de la tarjeta.

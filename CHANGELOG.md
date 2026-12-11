@@ -1,3 +1,8 @@
+## 11/12/2026 · Code34 · cuadrícula compartida
+
+- Cuadrícula 2×2 opcional y combinación horizontal de zona contigua libre, con respaldo y restauración.
+- Compilación y 59 pruebas focalizadas aprobadas. Validación completa y física de este incremento pendientes.
+
 ## 11/12/2026 · Code34 · compositor en progreso
 
 - Controles multimedia visibles al reducir o mover el widget; comandos y proveedores existentes preservados.
