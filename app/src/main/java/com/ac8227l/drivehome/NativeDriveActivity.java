@@ -434,6 +434,11 @@ public class NativeDriveActivity extends Activity {
   return thumbnail;
  }
  private void editVisualHome(){int preset=VisualLabState.homePreset(this);if(preset<0){openVisualLab();if(labView!=null)labView.edit();}else{draft=null;home();if(labView!=null)labView.edit();}}
+ private void editNightHome(){
+  int preset=VisualLabState.homePreset(this);
+  openVisualLab();
+  if(labView!=null){if(preset>=0)labView.preset(preset);labView.editNight();}
+ }
  private void editVisualDock(){int preset=VisualLabState.homePreset(this);if(preset<0){Toast.makeText(this,"Seleccione primero una composición de inicio",Toast.LENGTH_SHORT).show();return;}editLabApps(preset);}
  void openVisualVehicle(){vehiclePanel.open(0);}
  private void backupVisualLayouts(){openVisualLab();if(labView!=null)labView.backup();}
@@ -456,7 +461,8 @@ public class NativeDriveActivity extends Activity {
   activeDialog=NativeSettingsMenu.show(this,
    new NativeSettingsMenu.Group("appearance","Apariencia y carátulas",
     new NativeSettingsMenu.Action("composition","Carátulas y composiciones",this::chooseVisualHome),
-    new NativeSettingsMenu.Action("visual-editor","Editar widgets y estilo",this::editVisualHome),
+    new NativeSettingsMenu.Action("visual-editor","Editar widgets y estilo diurno",this::editVisualHome),
+    new NativeSettingsMenu.Action("visual-night","Editar perfil nocturno",this::editNightHome),
     new NativeSettingsMenu.Action("wallpaper","Fondos y apariencia",()->{settingsTab=1;drawSettings();})),
    new NativeSettingsMenu.Group("control","Aplicaciones y accesos",
     new NativeSettingsMenu.Action("visual-dock","Editar dock de esta composición",this::editVisualDock),
@@ -524,11 +530,29 @@ public class NativeDriveActivity extends Activity {
  boolean visualNight(){return config.gNight();}
  String nightWallpaper(String day,int preset,int layout){
   if(!config.gNight())return day;
+  return savedNightWallpaper(day,preset,layout);
+ }
+ String savedNightWallpaper(String day,int preset,int layout){
   return getSharedPreferences("wallpaper_gallery",0).getString(nightWallpaperKey(preset,layout),day);
  }
  private void chooseNightWallpaper(){
-  String key=nightWallpaperKey(VisualLabState.homePreset(this),draft.theme);
+  int preset=VisualLabState.homePreset(this);String key=nightWallpaperKey(preset,draft.theme);
   activeDialog=WallpaperAppearance.gallery(this,wallpapers.saved(),true,this::visualWallpaperThumbnail,id->{
+   if(preset>=0){
+    VisualLabState base=VisualLabState.load(this,preset);
+    VisualLabState appearance=base.appearance(true);
+    if(appearance==base){
+     appearance=new VisualLabState(preset);
+     try{appearance.read(base.json());}catch(org.json.JSONException impossible){throw new IllegalStateException(impossible);}
+     if(base.nightAccent!=0)appearance.accent=base.nightAccent;
+    }
+    appearance.wallpaper=id;
+    appearance.backdrop="current";
+    base.setNightProfile(appearance);
+    if(!base.save(this)){Toast.makeText(this,"No se pudo guardar el fondo",Toast.LENGTH_SHORT).show();return;}
+    if(id.equals(pendingWallpaper))pendingWallpaper=null;
+    return;
+   }
    android.content.SharedPreferences.Editor editor=getSharedPreferences("wallpaper_gallery",0).edit();
    if(id.isEmpty())editor.remove(key);else editor.putString(key,id);
    if(id.equals(pendingWallpaper))pendingWallpaper=null;

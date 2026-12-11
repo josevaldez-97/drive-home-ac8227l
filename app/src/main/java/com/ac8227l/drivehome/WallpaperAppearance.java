@@ -6,7 +6,23 @@ final class WallpaperAppearance {
  static AlertDialog open(Activity activity,ConfigStore config,int theme,Runnable applied){JSONObject settings=config.layoutSettings(theme);LinearLayout content=new LinearLayout(activity);content.setOrientation(LinearLayout.VERTICAL);content.setPadding(20,12,20,12);CheckBox fit=new CheckBox(activity);fit.setText("Mostrar imagen completa (sin recortar)");fit.setChecked(settings.optBoolean("wallpaperFit",false));content.addView(fit);TextView label=new TextView(activity);content.addView(label);SeekBar shade=new SeekBar(activity);shade.setMax(85);shade.setProgress(settings.optInt("wallpaperShade",15));label.setText("Oscurecimiento: "+shade.getProgress()+" %");shade.setOnSeekBarChangeListener(new SeekBar.OnSeekBarChangeListener(){public void onProgressChanged(SeekBar s,int p,boolean user){label.setText("Oscurecimiento: "+p+" %");}public void onStartTrackingTouch(SeekBar s){}public void onStopTrackingTouch(SeekBar s){}});content.addView(shade);return new AlertDialog.Builder(activity).setTitle("Encuadre y fondo · "+ConfigStore.NAMES[theme]).setView(content).setPositiveButton("Aplicar",(d,n)->{try{settings.put("wallpaperFit",fit.isChecked());settings.put("wallpaperShade",shade.getProgress());config.layoutSettings(theme,settings);applied.run();}catch(JSONException ignored){}}).setNegativeButton("Cancelar",null).show();}
   static void backgroundAdjustment(Activity activity,LinearLayout panel,VisualLabState draft){String[] labels={"Escala del fondo","Posición horizontal · amplía primero","Posición vertical · amplía primero"};SeekBar[] bars=new SeekBar[3];for(int i=0;i<3;i++){final int index=i;TextView label=new TextView(activity);label.setText(labels[i]);panel.addView(label);SeekBar bar=new SeekBar(activity);bars[i]=bar;bar.setMax(i==0?50:200);bar.setProgress(i==0?draft.wallpaperZoom-100:i==1?draft.wallpaperX+100:draft.wallpaperY+100);bar.setEnabled(i==0||draft.wallpaperZoom>100);bar.setOnSeekBarChangeListener(new SeekBar.OnSeekBarChangeListener(){public void onProgressChanged(SeekBar b,int p,boolean user){if(index==0){draft.wallpaperZoom=100+p;if(bars[1]!=null)bars[1].setEnabled(p>0);if(bars[2]!=null)bars[2].setEnabled(p>0);}else if(index==1)draft.wallpaperX=p-100;else draft.wallpaperY=p-100;}public void onStartTrackingTouch(SeekBar b){}public void onStopTrackingTouch(SeekBar b){}});panel.addView(bar);}}
  static AlertDialog openVisual(Activity activity,int preset){
-  VisualLabState settings=VisualLabState.load(activity,preset);
+  VisualLabState base=VisualLabState.load(activity,preset);
+  boolean night=activity instanceof NativeDriveActivity&&((NativeDriveActivity)activity).visualNight();
+  VisualLabState settings=base.appearance(night);
+  if(night&&settings==base){
+   settings=new VisualLabState(preset);
+   try{settings.read(base.json());}catch(JSONException impossible){throw new IllegalStateException(impossible);}
+   NativeDriveActivity owner=(NativeDriveActivity)activity;
+   settings.wallpaper=owner.savedNightWallpaper(settings.wallpaper,preset,owner.selectedTheme());
+   if(base.nightAccent!=0)settings.accent=base.nightAccent;
+  }
+  VisualLabState profile=settings;
+  return editVisual(activity,profile,()->{
+   if(night){base.setNightProfile(profile);return base.save(activity);}
+   return profile.save(activity);
+  });
+ }
+ static AlertDialog editVisual(Activity activity,VisualLabState settings,java.util.function.BooleanSupplier applied){
   ScrollView scroll=new ScrollView(activity);
   LinearLayout content=new LinearLayout(activity);
   content.setOrientation(LinearLayout.VERTICAL);
@@ -26,13 +42,17 @@ final class WallpaperAppearance {
   vehicle.setContentDescription("Foto del vehículo");
   content.addView(vehicle);
   Button chooseVehicleImage=new Button(activity);chooseVehicleImage.setText("Elegir imagen importada");chooseVehicleImage.setOnClickListener(v->{if(!(activity instanceof NativeDriveActivity))return;NativeDriveActivity owner=(NativeDriveActivity)activity;java.util.List<String> imported=owner.visualVehicleImages();if(imported.isEmpty()){Toast.makeText(activity,"Primero importa una imagen en Fondos",Toast.LENGTH_LONG).show();return;}gallery(activity,imported,false,owner::visualWallpaperThumbnail,id->{if(!imported.contains(id)){Toast.makeText(activity,"Selecciona una imagen importada",Toast.LENGTH_SHORT).show();return;}selectedVehicleImage[0]=id;vehicle.setSelection(3);});});content.addView(chooseVehicleImage);
+  CheckBox cropVehicle=new CheckBox(activity);
+  cropVehicle.setText("Recortar foto para llenar su espacio");
+  cropVehicle.setChecked(settings.vehicleCrop);
+  content.addView(cropVehicle);
   SeekBar vehicleSize=slider(activity,content,"Tamaño del vehículo (%)",100,settings.vehicleScale-50);
   SeekBar vehicleX=slider(activity,content,"Posición horizontal del vehículo",200,settings.vehicleX+100);
   SeekBar vehicleY=slider(activity,content,"Posición vertical del vehículo",200,settings.vehicleY+100);
   SeekBar vehicleAlpha=slider(activity,content,"Opacidad del vehículo",100,settings.vehicleAlpha);
   SeekBar shade=slider(activity,content,"Oscurecimiento",85,settings.wallpaperShade);
   SeekBar alpha=slider(activity,content,"Opacidad de la imagen",100,settings.wallpaperAlpha);
-  AlertDialog dialog=new AlertDialog.Builder(activity).setTitle("Encuadre y fondo").setView(scroll).setPositiveButton("Guardar",null).setNegativeButton("Cancelar",null).create();dialog.show();dialog.getButton(-1).setOnClickListener(v->{int selection=vehicle.getSelectedItemPosition();if(selection==3&&(selectedVehicleImage[0].isEmpty()||!(activity instanceof NativeDriveActivity)||!((NativeDriveActivity)activity).visualVehicleImages().contains(selectedVehicleImage[0]))){Toast.makeText(activity,"Elige una imagen importada disponible",Toast.LENGTH_LONG).show();return;}settings.wallpaperFit=fit.isChecked();settings.vehiclePhoto=selection==3?0:selection;settings.vehicleImage=selection==3?selectedVehicleImage[0]:"";settings.vehicleScale=50+vehicleSize.getProgress();settings.vehicleX=vehicleX.getProgress()-100;settings.vehicleY=vehicleY.getProgress()-100;settings.vehicleAlpha=vehicleAlpha.getProgress();settings.wallpaperShade=shade.getProgress();settings.wallpaperAlpha=alpha.getProgress();if(settings.save(activity))dialog.dismiss();else Toast.makeText(activity,"No se pudo guardar el encuadre",Toast.LENGTH_SHORT).show();});return dialog;
+  AlertDialog dialog=new AlertDialog.Builder(activity).setTitle("Encuadre y fondo").setView(scroll).setPositiveButton("Guardar",null).setNegativeButton("Cancelar",null).create();dialog.show();dialog.getButton(-1).setOnClickListener(v->{int selection=vehicle.getSelectedItemPosition();if(selection==3&&(selectedVehicleImage[0].isEmpty()||!(activity instanceof NativeDriveActivity)||!((NativeDriveActivity)activity).visualVehicleImages().contains(selectedVehicleImage[0]))){Toast.makeText(activity,"Elige una imagen importada disponible",Toast.LENGTH_LONG).show();return;}settings.wallpaperFit=fit.isChecked();settings.vehicleCrop=cropVehicle.isChecked();settings.vehiclePhoto=selection==3?0:selection;settings.vehicleImage=selection==3?selectedVehicleImage[0]:"";settings.vehicleScale=50+vehicleSize.getProgress();settings.vehicleX=vehicleX.getProgress()-100;settings.vehicleY=vehicleY.getProgress()-100;settings.vehicleAlpha=vehicleAlpha.getProgress();settings.wallpaperShade=shade.getProgress();settings.wallpaperAlpha=alpha.getProgress();if(applied.getAsBoolean())dialog.dismiss();else Toast.makeText(activity,"No se pudo guardar el encuadre",Toast.LENGTH_SHORT).show();});return dialog;
  }
  private static SeekBar slider(Activity activity,LinearLayout content,String name,int maximum,int current){
   TextView label=new TextView(activity);

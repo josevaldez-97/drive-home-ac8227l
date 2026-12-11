@@ -191,4 +191,45 @@ public class VisualLabTest {
   assertNotNull(lab.findViewWithTag("lab-media:1"));
  }
 
+ @Test public void nightProfileRestoresLayersAndAppearanceWithoutChangingDayOrGrid()throws Exception{
+  VisualLabState day=VisualLabState.load(activity,2);
+  day.wallpaper="plain";
+  day.wallpaperColor=0xff112233;
+  day.widgetColors.put("clock",0xff345678);
+  VisualLabState night=new VisualLabState(2);
+  night.read(day.json());
+  night.wallpaperEndColor=0xff220033;
+  night.wallpaperColor=0xff121212;
+  night.widgetColors.clear();
+  night.accent=0xff885577;
+  night.mediaReverse=true;
+  night.vehiclePhoto=1;
+  night.vehicleCrop=true;
+  night.widgets.clear();
+  day.setNightProfile(night);
+  assertTrue(day.save(activity));
+  String backup=VisualLabBackup.exportData(activity);
+  assertTrue(VisualLabBackup.restore(activity,backup));
+  ConfigStore config=new ConfigStore(activity);
+  config.gNight(true);
+  lab.preset(2);
+  layout(lab);
+  assertEquals(day.widgets,lab.state().appearance(true).widgets);
+  assertEquals(0xff885577,((TextView)lab.findViewWithTag("lab-clock")).getCurrentTextColor());
+  ImageView photo=lab.findViewWithTag("lab-vehicle-photo");
+  assertEquals(ImageView.ScaleType.CENTER_CROP,photo.getScaleType());
+  assertArrayEquals(new int[]{0xff121212,0xff220033},((android.graphics.drawable.GradientDrawable)lab.findViewWithTag("lab-wallpaper").getBackground()).getColors());
+  config.gNight(false);
+  lab.preset(2);
+  layout(lab);
+  assertEquals(0xff345678,((TextView)lab.findViewWithTag("lab-clock")).getCurrentTextColor());
+  assertNull(lab.findViewWithTag("lab-vehicle-photo"));
+  night.vehicleImage="wall_0123456789abcdef0123456789abcdef.jpg";
+  day.setNightProfile(night);
+  assertTrue(day.save(activity));
+  String missing=VisualLabBackup.exportData(activity);
+  assertTrue(VisualLabBackup.restore(activity,backup));
+  assertFalse(VisualLabBackup.restore(activity,missing));
+ }
+
 }
