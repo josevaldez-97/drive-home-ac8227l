@@ -1,3 +1,9 @@
+## Code34 · validación en la PC principal · 11/12/2026
+
+Continuar en `experimental/drivehome-visual-code34`. Los incrementos de apariencia, controles multimedia, perfiles día/noche, capas, catálogo y galería quedaron implementados. Usar el emulador API27 existente de la PC principal. Validar las cinco composiciones a 1024×600, los controles multimedia en el tamaño mínimo, el cambio de perfil y la restauración con deshacer. Verificar memoria, imágenes importadas, contraste y legibilidad de los estilos extremos. Las capturas de Robolectric son evidencia local de pruebas.
+
+Al cerrar, ejecutar suite completa y lint sobre la revisión definitiva. Preparar la galería HTML con capturas del emulador y verificar firma histórica, recursos privados y SHA256 antes de la entrega. Conservar código33 y main como base de recuperación.
+
 ## Code34 · siguiente incremento del compositor · 11/12/2026
 
 Retomar la rama `experimental/drivehome-visual-code34` con la cuadrícula 3×2 y la galería de composiciones ya integradas. Continuar los estilos de texto y controles restantes y completar los perfiles día y noche. La aplicación individual, favoritos, grupos y las cinco categorías de Ajustes ya están implementadas. Conservar el editor histórico como acceso a los diseños archivados.

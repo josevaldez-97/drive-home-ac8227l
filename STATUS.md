@@ -1,3 +1,11 @@
+## Code34 · apariencia, perfiles y galería · 11/12/2026
+
+Continuación desde `8e8eb0c`. El compositor reutiliza VisualLabView y VisualLabPresenter para tipografía, grosor, alineación, tamaño, formato de números y colores por widget, con fuente, texto y tarjeta generales. Los controles multimedia conservan su enlace existente y permiten personalizar orden, iconos, color y superficie.
+
+Cada composición tiene un perfil nocturno independiente para fondo, degradado, encuadre, vehículo, widgets y controles. La cuadrícula y las aplicaciones se comparten entre perfiles; se conserva la lectura de las preferencias nocturnas anteriores. La galería permite filtrar favoritos, editar ambos perfiles, duplicar y restaurar con deshacer. Los fondos tienen filtros por categoría. El catálogo incorpora Estado GPS y Accesos rápidos sobre las funciones existentes.
+
+Validación en Robolectric API27 por incrementos: 2 pruebas de tipografía y multimedia, 3 de perfiles y capas, 42 de Visual Lab y Ajustes y 4 de verificación final, todas aprobadas en sus respectivas corridas. La salvaguarda de los motores code33 pasó. Quedan la validación en el emulador de la PC principal, las capturas y el cierre de entrega.
+
 ## Code34 · ampliación del compositor · 11/12/2026
 
 Continuación de `955ea1b`. La cuadrícula 3×2 admite seis widgets y combinaciones de zonas sin solapamiento. Se conservan las posiciones de 2×2, las distribuciones originales y los respaldos previos. La galería de inicio muestra miniaturas generadas por Visual Lab, con vista previa, edición y favoritos. El catálogo visual añade presentaciones multimedia y métricas de consumo y tiempo, reutilizando MediaPanel y VehicleRepository. El editor añade margen interior, etiqueta opcional en reloj e instrumentos, acento nocturno y fondo sólido o degradado.

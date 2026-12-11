@@ -172,6 +172,7 @@ public class VisualLabTest {
  @Test public void customTransportKeepsThreeControlsAndWidgetColorsSurviveBackup()throws Exception{
   VisualLabState state=VisualLabState.load(activity,2);
   state.themeFont=3;
+  state.widgetWeights.put("media",2);
   state.widgetColors.put("media",0xffeeddcc);
   state.widgetSecondary.put("clock",0xffabcdee);
   state.mediaGlyphSize=32;
@@ -187,6 +188,7 @@ public class VisualLabTest {
   assertEquals(View.VISIBLE,previous.getVisibility());
   assertEquals(next,((ViewGroup)next.getParent()).getChildAt(0));
   assertEquals(0xff33eeaa,previous.getCompoundDrawableTintList().getDefaultColor());
+  assertTrue(((TextView)lab.findViewWithTag("lab-secondary")).getTypeface().isBold());
   assertEquals(0xffabcdee,((TextView)lab.findViewWithTag("lab-clock-date")).getCurrentTextColor());
   assertNotNull(lab.findViewWithTag("lab-media:1"));
  }
@@ -258,6 +260,19 @@ public class VisualLabTest {
   assertEquals(1,gallery.getListView().getAdapter().getCount());
   gallery.getListView().performItemClick(null,0,0);
   assertEquals(imported,chosen.get());
+ }
+
+ @Test public void gpsAndQuickAccessUseTheExistingPresentationBridge(){
+  VisualLabState layoutState=new VisualLabState(5);
+  assertTrue(layoutState.setColumns(3));
+  assertTrue(layoutState.add("gps-status"));
+  assertTrue(layoutState.add("quick"));
+  assertTrue(layoutState.save(activity));
+  lab.preset(5);
+  layout(lab);
+  TextView status=lab.findViewWithTag("metric:gps-status");
+  assertEquals(activity.visualGpsStatus(),status.getText().toString());
+  assertTrue(lab.findViewWithTag("lab-quick").hasOnClickListeners());
  }
 
 }

@@ -1,3 +1,10 @@
+## Code34 · perfiles y galería del compositor · 11/12/2026
+
+- Tipografía, grosor, números y colores por widget, tema general y controles multimedia personalizables.
+- Perfiles día/noche con fondos, degradados, encuadre y capa del vehículo independientes.
+- Galería con filtros, favoritos respaldables, edición de perfiles y duplicación y restauración reversibles.
+- Widgets Estado GPS y Accesos rápidos conectados a las funciones existentes.
+
 ## Code34 · compositor universal en desarrollo · 11/12/2026
 
 - Cuadrícula compartida de hasta seis widgets con ampliación horizontal y vertical y conservación de los diseños guardados.
