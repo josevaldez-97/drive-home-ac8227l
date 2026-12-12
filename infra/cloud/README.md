@@ -30,7 +30,15 @@ Revisar cada PR antes de integrar. No incorporar ramas funcionales por esta guí
 
 ## Instalación
 
-Desde la raíz: `bash infra/cloud/install.sh`. Herramientas y cachés quedan fuera del
+En DriveHome-Cloud, guarda el script de instalación y las instrucciones de inicio
+del borrador, y publica el entorno. El repositorio puede conservar `main` como
+checkout inicial. El script de configuración usa `infra/cloud/bootstrap.sh` y
+extrae el instalador y el Wrapper de `f179991` a una carpeta temporal. Conserva
+la rama y el árbol de trabajo. Selecciona con Git la rama o base indicada en
+cada tarea siguiendo `infra/cloud/start.md`.
+
+Si ya tienes la rama de infraestructura, puedes ejecutar `bash infra/cloud/bootstrap.sh`
+desde la raíz. Herramientas y cachés quedan fuera del
 checkout en `/workspace/drivehome-cloud-tools`; se reutiliza JAVA_HOME si es JDK17.
 Después: `source /workspace/drivehome-cloud-tools/env.sh`.
 Se reutiliza el Wrapper 8.4 existente y su SHA256, Android SDK34 y Build Tools34.0.0.
