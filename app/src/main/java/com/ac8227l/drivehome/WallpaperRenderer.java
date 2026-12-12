@@ -1,0 +1,236 @@
+package com.ac8227l.drivehome;
+
+import android.content.Context;
+import android.graphics.Bitmap;
+import android.graphics.BitmapFactory;
+import android.graphics.Canvas;
+import android.graphics.Paint;
+import android.graphics.RectF;
+import android.graphics.drawable.Drawable;
+import android.os.Handler;
+import android.os.Looper;
+import android.util.LruCache;
+import android.view.View;
+import android.widget.ImageView;
+
+import java.io.File;
+import java.util.concurrent.FutureTask;
+import java.util.concurrent.LinkedBlockingQueue;
+import java.util.concurrent.ThreadPoolExecutor;
+import java.util.concurrent.TimeUnit;
+import java.util.function.Consumer;
+
+/** Draws a single surface in measured pixels, independently of the widget grid. */
+final class WallpaperRenderer extends ImageView {
+    static final int CACHE_BYTES = 8 * 1024 * 1024;
+
+    static final class Spec {
+        final String id;
+        final int gradient, base, shade, opacity;
+        final boolean fit;
+        final float zoom, x, y;
+
+        Spec(String id, int gradient, int base, boolean fit, float zoom, float x, float y,
+             int opacity, int shade) {
+            this.id = id;
+            this.gradient = gradient;
+            this.base = base;
+            this.fit = fit;
+            this.zoom = zoom;
+            this.x = x;
+            this.y = y;
+            this.opacity = opacity;
+            this.shade = shade;
+        }
+
+        static Spec thumbnail(String id) {
+            return new Spec("plain".equals(id) ? null : id, GradientWallpapers.resource(id), 0xff102b45,
+                    false, 1, 0, 0, 255, 0);
+        }
+    }
+
+    interface Loader {
+        Runnable load(String id, boolean small, Consumer<Bitmap> result);
+    }
+
+    /** Shared by the surfaces of one Activity. The store still owns file lifetime. */
+    static final class Images implements Loader {
+        private final WallpaperStore store;
+        private final Context context;
+        private final Handler main = new Handler(Looper.getMainLooper());
+        private final ThreadPoolExecutor worker = new ThreadPoolExecutor(
+                1, 1, 0L, TimeUnit.MILLISECONDS, new LinkedBlockingQueue<>());
+        private final LruCache<String, Bitmap> cache = new LruCache<String, Bitmap>(CACHE_BYTES) {
+            @Override protected int sizeOf(String key, Bitmap value) {
+                return value.getAllocationByteCount();
+            }
+        };
+        private volatile boolean closed;
+
+        Images(Context context, WallpaperStore store) {
+            this.context = context.getApplicationContext();
+            this.store = store;
+        }
+
+        @Override public Runnable load(String id, boolean small, Consumer<Bitmap> result) {
+            String key = (small ? "small:" : "full:") + id;
+            Bitmap hit = cache.get(key);
+            if (hit != null) {
+                result.accept(hit);
+                return () -> {};
+            }
+            FutureTask<Void> request = new FutureTask<>(() -> {
+                Bitmap decoded = decode(id, small);
+                if (!Thread.currentThread().isInterrupted()) {
+                    main.post(() -> {
+                        if (closed) return;
+                        if (decoded != null) cache.put(key, decoded);
+                        result.accept(decoded);
+                    });
+                }
+                return null;
+            });
+            if (!closed) worker.execute(request);
+            return () -> {
+                request.cancel(true);
+                worker.remove(request);
+            };
+        }
+
+        private Bitmap decode(String id, boolean small) {
+            File file = id.startsWith("wall_") ? store.file(id) : null;
+            int resource = id.startsWith("wall_") ? 0 : context.getResources()
+                    .getIdentifier(WallpaperStore.resourceName(id), "drawable", context.getPackageName());
+            if (file == null && resource == 0) return null;
+            BitmapFactory.Options options = new BitmapFactory.Options();
+            options.inScaled = false;
+            options.inJustDecodeBounds = true;
+            decode(file, resource, options);
+            if (options.outWidth <= 0 || options.outHeight <= 0) return null;
+            options.inJustDecodeBounds = false;
+            options.inSampleSize = 1;
+            int max = small ? 256 : 1024;
+            while (Math.max(options.outWidth, options.outHeight) / options.inSampleSize > max) {
+                options.inSampleSize *= 2;
+            }
+            return decode(file, resource, options);
+        }
+
+        private Bitmap decode(File file, int resource, BitmapFactory.Options options) {
+            return file != null ? BitmapFactory.decodeFile(file.getPath(), options)
+                    : BitmapFactory.decodeResource(context.getResources(), resource, options);
+        }
+
+        void discard(String id) {
+            cache.remove("small:" + id);
+            cache.remove("full:" + id);
+        }
+
+        void close() {
+            closed = true;
+            worker.shutdownNow();
+            main.removeCallbacksAndMessages(null);
+            cache.evictAll();
+        }
+    }
+
+    private final Loader images;
+    private final Paint paint = new Paint(Paint.FILTER_BITMAP_FLAG);
+    private final RectF bounds = new RectF();
+    private Spec spec;
+    private Bitmap bitmap;
+    private Drawable gradient;
+    private Runnable cancel;
+    private int generation;
+    private final boolean small;
+
+    WallpaperRenderer(Context context, Loader images, Spec spec, boolean small) {
+        super(context);
+        this.images = images;
+        this.small = small;
+        setImportantForAccessibility(View.IMPORTANT_FOR_ACCESSIBILITY_NO);
+        setTag("wallpaper-renderer");
+        bind(spec);
+    }
+
+    Spec specification() { return spec; }
+
+    void bind(Spec next) {
+        stop();
+        spec = next;
+        bitmap = null;
+        gradient = next.gradient == 0 ? null : getContext().getDrawable(next.gradient).mutate();
+        setScaleType(next.fit ? ScaleType.FIT_CENTER : ScaleType.CENTER_CROP);
+        if (isAttachedToWindow()) load(null);
+        invalidate();
+    }
+
+    // Also used by the detached composition snapshot. A caller may redraw once loaded.
+    void load(Runnable loaded) {
+        if (images == null || gradient != null || spec.id == null) return;
+        stop();
+        int expected = generation;
+        cancel = images.load(spec.id, small, decoded -> {
+            if (expected != generation) return;
+            bitmap = decoded;
+            invalidate();
+            if (loaded != null) loaded.run();
+        });
+    }
+
+    void stop() {
+        generation++;
+        if (cancel != null) {
+            cancel.run();
+            cancel = null;
+        }
+    }
+
+    @Override protected void onAttachedToWindow() {
+        super.onAttachedToWindow();
+        load(null);
+    }
+
+    @Override protected void onDetachedFromWindow() {
+        stop();
+        super.onDetachedFromWindow();
+    }
+
+    @Override protected void onDraw(Canvas canvas) {
+        int width = getWidth(), height = getHeight();
+        if (width <= 0 || height <= 0) return;
+        int checkpoint = canvas.save();
+        canvas.clipRect(0, 0, width, height);
+        if (getBackground() == null) canvas.drawColor(spec.base);
+        if (gradient != null || bitmap != null) {
+            int sourceWidth = bitmap == null ? width : bitmap.getWidth();
+            int sourceHeight = bitmap == null ? height : bitmap.getHeight();
+            imageBounds(bounds, width, height, sourceWidth, sourceHeight, spec);
+            if (gradient != null) {
+                gradient.setBounds(Math.round(bounds.left), Math.round(bounds.top),
+                        Math.round(bounds.right), Math.round(bounds.bottom));
+                gradient.setAlpha(spec.opacity);
+                gradient.draw(canvas);
+            } else {
+                paint.setAlpha(spec.opacity);
+                canvas.drawBitmap(bitmap, null, bounds, paint);
+            }
+        }
+        canvas.drawColor(spec.shade);
+        canvas.restoreToCount(checkpoint);
+    }
+
+    static void imageBounds(RectF out, int width, int height, int sourceWidth, int sourceHeight, Spec spec) {
+        float sx = (float) width / sourceWidth, sy = (float) height / sourceHeight;
+        float scale = (spec.fit ? Math.min(sx, sy) : Math.max(sx, sy)) * spec.zoom;
+        float w = sourceWidth * scale, h = sourceHeight * scale;
+        float dx = (spec.zoom - 1) * width * spec.x / 2;
+        float dy = (spec.zoom - 1) * height * spec.y / 2;
+        if (!spec.fit) {
+            dx = Math.max((width - w) / 2, Math.min((w - width) / 2, dx));
+            dy = Math.max((height - h) / 2, Math.min((h - height) / 2, dy));
+        }
+        float left = (width - w) / 2 + dx, top = (height - h) / 2 + dy;
+        out.set(left, top, left + w, top + h);
+    }
+}

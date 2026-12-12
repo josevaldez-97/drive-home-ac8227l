@@ -45,7 +45,7 @@ public class NativeDriveActivity extends Activity {
  String gpsDiagnostic(){return gpsStatus+(gps==null?"":" · "+gps.diagnostic());}
  private final Handler ui=new Handler(Looper.getMainLooper());private long transitionUntil=0,createdAt,firstDrawMs;
  private final HashMap<String,Bitmap> art=new HashMap<>();private LinearLayout dots;private TextView adminGps;
- private int navigationEpoch=0,touchEpoch=0;private boolean blockedGesture;private String lastResult="Sin aperturas";
+ private int navigationEpoch=0,touchEpoch=0;private String lastResult="Sin aperturas";
  private static final String[] KEYS={"radio","music","bluetooth","navigation","youtube","apps"};
  private static final String[] LABELS={"Radio FM","Música","Bluetooth","Navegación","YouTube","Aplicaciones"};
  private final Runnable tick=new Runnable(){public void run(){updateClock();if(labView!=null)labView.tick();if(resumed)ui.postDelayed(this,60000-System.currentTimeMillis()%60000);}};
@@ -85,7 +85,7 @@ public class NativeDriveActivity extends Activity {
  }
  // A queued click may outlive the screen that created its View. Never route it.
  private boolean currentControl(View v,int epoch){
-  if(!resumed||epoch!=navigationEpoch||SystemClock.uptimeMillis()<transitionUntil)return false;
+  if(!HomeController.acceptsControl(resumed,navigationEpoch,epoch))return false;
   for(android.view.ViewParent parent=v.getParent();parent!=null;parent=parent.getParent())if(parent==root)return true;
   return false;
  }
@@ -105,14 +105,11 @@ public class NativeDriveActivity extends Activity {
   android.view.inputmethod.InputMethodManager keyboard=(android.view.inputmethod.InputMethodManager)getSystemService(Context.INPUT_METHOD_SERVICE);
   if(keyboard!=null&&root.getWindowToken()!=null)keyboard.hideSoftInputFromWindow(root.getWindowToken(),0);
   if(drawer!=null){drawer.dispose();drawer=null;drawerAdapter=null;}navigationEpoch++;root.cancelPendingInputEvents();screen=to;transitionUntil=SystemClock.uptimeMillis()+350;root.removeAllViews();clocks.clear();dates.clear();gpsNumbers.clear();gpsLabels.clear();configuredGpsViews.clear();adminGps=null;pageHost=null;
-  root.setBackground(new GradientDrawable(GradientDrawable.Orientation.TL_BR,new int[]{0xff09223b,0xff02070f,0xff081a2c}));
-  String backgroundId=to==0&&VisualLabState.homePreset(this)<0?nightWallpaper(config.wallpaper(),-1,theme):config.wallpaper();
-  Bitmap backdrop=wallpaperBitmap(backgroundId);
-  if("plain".equals(backgroundId))root.setBackgroundColor(0xff102b45);
-  if(backdrop!=null){ImageView bg=new ImageView(this);bg.setImageBitmap(backdrop);bg.setScaleType(config.layoutSettings(theme).optBoolean("wallpaperFit",false)?ImageView.ScaleType.FIT_CENTER:ImageView.ScaleType.CENTER_CROP);
-   int[] shifts={-105,-20,-30,-12,-20,-15,0};boolean panorama="theme".equals(backgroundId)&&!config.layoutSettings(theme).optBoolean("wallpaperFit",false);
-   place(root,bg,0,panorama?shifts[Math.min(theme,6)]*600f/534f:0,1024,panorama?576f*600f/534f:600);
-   View tint=new View(this);tint.setBackgroundColor(config.layoutSettings(theme).has("wallpaperShade")?((Math.max(0,Math.min(85,config.layoutSettings(theme).optInt("wallpaperShade",15)))*255/100)<<24)|0x030f1e:theme==6?0x99030f1e:theme==5?0xb8030a14:theme==12?0x99020812:0x1e030f1e);place(root,tint,0,0,1024,600);
+  root.setBackgroundColor(0xff020811);
+  boolean composition=to==0&&VisualLabState.homePreset(this)>=0;
+  if(!composition){
+   String id=to==0?nightWallpaper(config.wallpaper(),-1,theme):config.wallpaper();
+   root.addView(wallpaperView(legacyWallpaper(id),false),new FrameLayout.LayoutParams(-1,-1));
   }
 
  }
@@ -392,6 +389,7 @@ public class NativeDriveActivity extends Activity {
   String[] options={"Sport Dashboard","C30 Premium","Media Center","Natural Minimalista","Composición libre","Volver a carátula histórica"};
   android.content.SharedPreferences preferences=getSharedPreferences("visual_lab_v1",0);
   Bitmap[] thumbnails=new Bitmap[presets.length];
+  AlertDialog[] gallery=new AlertDialog[1];
   List<Integer> visible=new ArrayList<>();
   List<String> names=new ArrayList<>();
   for(int i=0;i<presets.length;i++){
@@ -406,7 +404,13 @@ public class NativeDriveActivity extends Activity {
     LinearLayout row=new LinearLayout(NativeDriveActivity.this);
     row.setGravity(Gravity.CENTER_VERTICAL);
     ImageView image=new ImageView(NativeDriveActivity.this);
-    if(thumbnails[index]==null)thumbnails[index]=compositionThumbnail(preset);
+    if(thumbnails[index]==null){
+     thumbnails[index]=compositionThumbnail(preset,ready->ui.post(()->{
+      if(gallery[0]==null||!gallery[0].isShowing())return;
+      thumbnails[index]=ready;
+      notifyDataSetChanged();
+     }));
+    }
     image.setImageBitmap(thumbnails[index]);
     row.addView(image,new LinearLayout.LayoutParams(Math.round(128*unit()),Math.round(75*unit())));
     TextView title=new TextView(NativeDriveActivity.this);
@@ -427,6 +431,7 @@ public class NativeDriveActivity extends Activity {
    if(VisualLabState.homePreset(this,presets[visible.get(n)])){draft=null;home();}
    else Toast.makeText(this,"No se pudo guardar",Toast.LENGTH_LONG).show();
   }).setNegativeButton("Cancelar",null).show();
+  gallery[0]=activeDialog;
  }
  private void galleryButton(LinearLayout row,String label,Runnable action){
   Button button=new Button(this);
@@ -460,7 +465,7 @@ public class NativeDriveActivity extends Activity {
   openVisualLab();
   if(labView!=null){labView.preset(preset);if(edit)labView.edit();}
  }
- private Bitmap compositionThumbnail(int preset){
+ private Bitmap compositionThumbnail(int preset,java.util.function.Consumer<Bitmap> updated){
   Runnable idle=()->{};
   VisualLabPresenter presenter=new VisualLabPresenter(this,mediaPanel,vehicles,this::labApps,idle,idle,idle,idle,()->false);
   VisualLabView preview=new VisualLabView(this,presenter);
@@ -469,15 +474,19 @@ public class NativeDriveActivity extends Activity {
   int height=View.MeasureSpec.makeMeasureSpec(600,View.MeasureSpec.EXACTLY);
   preview.measure(width,height);
   preview.layout(0,0,1024,600);
-  Bitmap thumbnail=Bitmap.createBitmap(256,150,Bitmap.Config.ARGB_8888);
-  Canvas canvas=new Canvas(thumbnail);
-  canvas.scale(.25f,.25f);
-  canvas.drawColor(0xff102b45);
-  Bitmap wallpaper=wallpaperBitmap(config.wallpaper());
-  if(wallpaper!=null)canvas.drawBitmap(wallpaper,null,new android.graphics.Rect(0,0,1024,600),null);
-  preview.draw(canvas);
-  preview.close();
+  Bitmap thumbnail=drawCompositionThumbnail(preview);
+  WallpaperRenderer background=preview.findViewWithTag("lab-wallpaper");
+  if(background!=null)background.load(()->updated.accept(drawCompositionThumbnail(preview)));
+  View vehicle=preview.findViewWithTag("lab-vehicle-photo");
+  if(vehicle instanceof WallpaperRenderer)((WallpaperRenderer)vehicle).load(()->updated.accept(drawCompositionThumbnail(preview)));
   return thumbnail;
+ }
+ private Bitmap drawCompositionThumbnail(View preview){
+  Bitmap result=Bitmap.createBitmap(256,150,Bitmap.Config.ARGB_8888);
+  Canvas canvas=new Canvas(result);
+  canvas.scale(.25f,.25f);
+  preview.draw(canvas);
+  return result;
  }
  private void editVisualHome(){int preset=VisualLabState.homePreset(this);if(preset<0){openVisualLab();if(labView!=null)labView.edit();}else{draft=null;home();if(labView!=null)labView.edit();}}
  private void editNightHome(){
@@ -492,7 +501,8 @@ public class NativeDriveActivity extends Activity {
  void openVisualLab(){
   if(labDialog!=null)return;
   labPresenter=new VisualLabPresenter(this,mediaPanel,vehicles,this::labApps,()->{labDialog.dismiss();showApps();},this::openUniversalTools,()->{labDialog.dismiss();settingsTab=1;drawSettings();},this::chooseGSource,()->resumed&&labDialog!=null&&labDialog.isShowing());
-  labView=new VisualLabView(this,labPresenter);FrameLayout canvas=new FrameLayout(this);Bitmap background=wallpaperBitmap(config.wallpaper());if(background!=null){ImageView image=new ImageView(this);image.setImageBitmap(background);image.setScaleType(ImageView.ScaleType.CENTER_CROP);canvas.addView(image,new FrameLayout.LayoutParams(-1,-1));}canvas.addView(labView,new FrameLayout.LayoutParams(-1,-1));
+  labView=new VisualLabView(this,labPresenter);FrameLayout canvas=new FrameLayout(this);
+  canvas.addView(labView,new FrameLayout.LayoutParams(-1,-1));
   final VisualLabView openedView=labView;labDialog=new AlertDialog.Builder(this).setView(canvas).create();final AlertDialog openedDialog=labDialog;labDialog.setOnDismissListener(d->{openedView.close();if(labDialog==openedDialog)labDialog=null;if(labView==openedView){labView=null;labPresenter=null;mediaPanel.setMediaHomeActive(theme>=6||VisualLabState.homePreset(this)>=0);mediaPanel.setHomeVisible(false,null);}});labDialog.show();labDialog.getWindow().setLayout(root.getWidth(),root.getHeight());labDialog.getWindow().setBackgroundDrawableResource(android.R.color.transparent);mediaPanel.setHomeVisible(true,()->{if(labPresenter!=null)labPresenter.mediaChanged();});
  }
  private void functionalSettings(){
@@ -569,9 +579,9 @@ public class NativeDriveActivity extends Activity {
   button("Restaurar fondo de Drive Home","wall-reset",286,522,358,54,()->{draft.wallpaper="theme";settingsTab=1;drawSettings();});
   button("Guardar","save",856,522,140,54,this::saveSettings);
  }
- private void wallpaperTile(String id,String name,float x,float y,float w,float h){FrameLayout tile=new FrameLayout(this);tile.setTag("wall:"+id);tile.setContentDescription(name+(id.equals(draft.wallpaper)?" · seleccionado":""));tile.setBackground(panel(id.equals(draft.wallpaper)?0xff126080:0xff172b3d,id.equals(draft.wallpaper)?0xff6be1ff:0xff385269,12));ImageView image=new ImageView(this);Bitmap bitmap=wallpapers.thumbnail(id);if(bitmap==null)image.setBackgroundColor(0xff102b45);else image.setImageBitmap(bitmap);image.setScaleType(ImageView.ScaleType.CENTER_CROP);FrameLayout.LayoutParams imageParams=new FrameLayout.LayoutParams(-1,Math.round(133*sy()));imageParams.setMargins(5,5,5,0);tile.addView(image,imageParams);TextView caption=label((id.equals(draft.wallpaper)?"✓ ":"")+name,17,Color.WHITE);caption.setGravity(Gravity.CENTER);FrameLayout.LayoutParams captionParams=new FrameLayout.LayoutParams(-1,Math.round(38*sy()),Gravity.BOTTOM);tile.addView(caption,captionParams);bindClick(tile,"wall:"+id,()->{draft.wallpaper=id;drawSettings();});place(root,tile,x,y,w,h);}
+ private void wallpaperTile(String id,String name,float x,float y,float w,float h){FrameLayout tile=new FrameLayout(this);tile.setTag("wall:"+id);tile.setContentDescription(name+(id.equals(draft.wallpaper)?" · seleccionado":""));tile.setBackground(panel(id.equals(draft.wallpaper)?0xff126080:0xff172b3d,id.equals(draft.wallpaper)?0xff6be1ff:0xff385269,12));ImageView image=wallpaperView(WallpaperRenderer.Spec.thumbnail(id),true);FrameLayout.LayoutParams imageParams=new FrameLayout.LayoutParams(-1,Math.round(133*sy()));imageParams.setMargins(5,5,5,0);tile.addView(image,imageParams);TextView caption=label((id.equals(draft.wallpaper)?"✓ ":"")+name,17,Color.WHITE);caption.setGravity(Gravity.CENTER);FrameLayout.LayoutParams captionParams=new FrameLayout.LayoutParams(-1,Math.round(38*sy()),Gravity.BOTTOM);tile.addView(caption,captionParams);bindClick(tile,"wall:"+id,()->{draft.wallpaper=id;drawSettings();});place(root,tile,x,y,w,h);}
  private void chooseLayoutWallpaper(int index){
-  activeDialog=WallpaperAppearance.gallery(this,wallpapers.saved(),false,wallpapers::thumbnail,id->{
+  activeDialog=WallpaperAppearance.gallery(this,wallpapers.saved(),false,this::wallpaperThumbnailId,id->{
    try{JSONObject settings=config.layoutSettings(index);settings.put("wallpaper",id);config.layoutSettings(index,settings);}
    catch(org.json.JSONException e){Toast.makeText(this,"No se pudo guardar el fondo",Toast.LENGTH_LONG).show();}
   });
@@ -587,7 +597,7 @@ public class NativeDriveActivity extends Activity {
  }
  private void chooseNightWallpaper(){
   int preset=VisualLabState.homePreset(this);String key=nightWallpaperKey(preset,draft.theme);
-  activeDialog=WallpaperAppearance.gallery(this,wallpapers.saved(),true,this::visualWallpaperThumbnail,id->{
+  activeDialog=WallpaperAppearance.gallery(this,wallpapers.saved(),true,this::wallpaperThumbnailId,id->{
    if(preset>=0){
     VisualLabState base=VisualLabState.load(this,preset);
     VisualLabState appearance=base.appearance(true);
@@ -612,7 +622,7 @@ public class NativeDriveActivity extends Activity {
  private void chooseSavedWallpaper(){
   ConfigStore.Draft selected=draft;
   int preset=VisualLabState.homePreset(this);
-  activeDialog=WallpaperAppearance.gallery(this,wallpapers.saved(),preset>=0,this::visualWallpaperThumbnail,id->{
+  activeDialog=WallpaperAppearance.gallery(this,wallpapers.saved(),preset>=0,this::wallpaperThumbnailId,id->{
    if(draft!=selected||draft==null)return;
    if(preset>=0){
     VisualLabState appearance=VisualLabState.load(this,preset);
@@ -665,31 +675,55 @@ public class NativeDriveActivity extends Activity {
   });
  }
  private void previewWallpaper(){
-  if(draft==null)return;Bitmap b=wallpaperBitmap(draft.wallpaper);ImageView view=new ImageView(this);view.setImageBitmap(b);view.setScaleType(ImageView.ScaleType.CENTER_CROP);view.setMinimumHeight(Math.round(260*unit()));
-  if(b==null)view.setBackgroundColor(0xff102b45);
+  if(draft==null)return;
+  View view=wallpaperView(legacyWallpaper(draft.wallpaper),false);
+  view.setMinimumHeight(Math.round(260*unit()));
   activeDialog=new AlertDialog.Builder(this).setTitle("Vista previa · fondo horizontal").setView(view).setPositiveButton("Cerrar",null).show();
  }
  private static String simpleName(String key){for(int i=0;i<KEYS.length;i++)if(KEYS[i].equals(key))return LABELS[i];return key;}
- private int lastGradient;
- private Bitmap lastGradientBitmap;
- boolean visualUsesStockWallpaper(){return "theme".equals(config.wallpaper());}
- private Bitmap wallpaperBitmap(String selected){
-  int gradient=GradientWallpapers.resource(selected);
-  if(gradient!=0){
-   if(gradient!=lastGradient){
-    lastGradientBitmap=GradientWallpapers.bitmap(this,gradient,1024,600);
-    lastGradient=gradient;
-   }
-   return lastGradientBitmap;
-  }
-  if("plain".equals(selected))return null;if(!selected.startsWith("wall_"))return bitmap(WallpaperStore.resourceName(selected));
-  Bitmap b=art.get(selected);if(b==null){java.io.File f=wallpapers.file(selected);if(f!=null&&f.isFile()){b=BitmapFactory.decodeFile(f.getAbsolutePath());if(b!=null)art.put(selected,b);}}return b==null?bitmap("c30_panorama"):b;
+ private WallpaperRenderer.Spec legacyWallpaper(String id){
+  JSONObject settings=config.layoutSettings(theme);
+  boolean fit=settings.optBoolean("wallpaperFit",false);
+  int tint=settings.has("wallpaperShade")
+    ? (Math.max(0,Math.min(85,settings.optInt("wallpaperShade",15)))*255/100<<24)|0x030f1e
+    : theme==6?0x99030f1e:theme==5?0xb8030a14:theme==12?0x99020812:0x1e030f1e;
+  int[] shifts={-105,-20,-30,-12,-20,-15,0};
+  boolean panorama="theme".equals(id)&&!fit;
+  float legacyY=panorama?shifts[Math.min(theme,6)]/105f:0;
+  return new WallpaperRenderer.Spec("plain".equals(id)?null:id,GradientWallpapers.resource(id),
+    0xff102b45,fit,panorama?576f/534f:1,0,legacyY,255,"plain".equals(id)?0:tint);
  }
- Bitmap visualWallpaper(String id){if("current".equals(id))id=config.wallpaper();if(id.startsWith("wall_")&&(wallpapers.file(id)==null||!wallpapers.file(id).isFile()))return null;return wallpaperBitmap(id);}
+ WallpaperRenderer visualBackdrop(VisualLabState state,boolean night,boolean explicitNight){
+  String id=state.wallpaper;
+  if(night&&!explicitNight)id=nightWallpaper(id,state.preset,theme);
+  boolean inherited=id.isEmpty();
+  if(inherited)id=config.wallpaper();
+  int gradient=GradientWallpapers.resource(id);
+  if(inherited&&!night&&"current".equals(state.backdrop)&&"theme".equals(id)){
+   gradient=PolishedHomeLayout.fallbackBackground(state.preset);
+  }
+  boolean solid="plain".equals(id)||"night".equals(state.backdrop)&&inherited;
+  java.io.File imported=wallpapers.file(id);
+  boolean available=!id.startsWith("wall_")||imported!=null&&imported.isFile();
+  WallpaperRenderer view=wallpaperView(new WallpaperRenderer.Spec(solid||!available?null:id,solid?0:gradient,
+    state.wallpaperColor,state.wallpaperFit,state.wallpaperZoom/100f,state.wallpaperX/100f,state.wallpaperY/100f,
+    state.wallpaperAlpha*255/100,(state.wallpaperShade*255/100<<24)|0x040c14),false);
+  if(solid||!available){
+   if(state.wallpaperEndColor!=0)view.setBackground(new GradientDrawable(GradientDrawable.Orientation.TL_BR,
+     new int[]{state.wallpaperColor,state.wallpaperEndColor}));
+   else if(inherited&&"night".equals(state.backdrop))view.setBackground(new GradientDrawable(
+     GradientDrawable.Orientation.TL_BR,new int[]{0xff132637,0xff030b14}));
+  }
+  return view;
+ }
+ WallpaperRenderer.Images wallpaperImages(){return wallpapers.images();}
+ WallpaperRenderer wallpaperView(WallpaperRenderer.Spec spec,boolean small){
+  return new WallpaperRenderer(this,wallpapers.images(),spec,small);
+ }
  Bitmap visualVehiclePhoto(int style){return bitmap(style==1?"d_car":"f_car");}
  List<String> visualWallpapers(){return wallpapers.saved();}
  List<String> visualVehicleImages(){List<String> saved=new ArrayList<>(wallpapers.saved());if(pendingWallpaper!=null)saved.remove(pendingWallpaper);return saved;}
- Bitmap visualWallpaperThumbnail(String id){return wallpapers.thumbnail(id.isEmpty()?config.wallpaper():id);}
+ String wallpaperThumbnailId(String id){return id.isEmpty()?config.wallpaper():id;}
 
  void showApps(){
   begin(1);appPage=0;filtered=new ArrayList<>(inventory);header();
@@ -735,10 +769,9 @@ public class NativeDriveActivity extends Activity {
  }
  @Override public boolean dispatchTouchEvent(android.view.MotionEvent e){
   int action=e.getActionMasked();
-  if(action==MotionEvent.ACTION_DOWN){touchEpoch=navigationEpoch;blockedGesture=SystemClock.uptimeMillis()<transitionUntil;}
-  if(blockedGesture||touchEpoch!=navigationEpoch){
+  if(action==MotionEvent.ACTION_DOWN)touchEpoch=navigationEpoch;
+  if(touchEpoch!=navigationEpoch){
    MotionEvent cancel=MotionEvent.obtain(e);cancel.setAction(MotionEvent.ACTION_CANCEL);super.dispatchTouchEvent(cancel);cancel.recycle();
-   if(action==MotionEvent.ACTION_UP||action==MotionEvent.ACTION_CANCEL){blockedGesture=false;}
    return true;
   }
   if(modularHome!=null&&modularHome.touch(e)){MotionEvent cancel=MotionEvent.obtain(e);cancel.setAction(MotionEvent.ACTION_CANCEL);super.dispatchTouchEvent(cancel);cancel.recycle();return true;}return super.dispatchTouchEvent(e);

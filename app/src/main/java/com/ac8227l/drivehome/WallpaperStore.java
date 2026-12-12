@@ -18,27 +18,10 @@ final class WallpaperStore {
  java.util.List<String> saved(){File directory=new File(context.getFilesDir(),"wallpapers");String[] names=directory.list((dir,name)->name.startsWith("wall_")&&name.equals(ConfigStore.validWallpaper(name))&&new File(dir,name).isFile());java.util.List<String> result=new java.util.ArrayList<>();if(names!=null){java.util.Arrays.sort(names);java.util.Collections.addAll(result,names);}return result;}
  static boolean historical(String id){return id!=null&&id.matches("[a-f]_landscape");}
  static String resourceName(String id){return historical(id)?id:"night".equals(id)?"f_landscape":"c30_panorama";}
- private final android.util.LruCache<String,Bitmap> thumbnails=new android.util.LruCache<String,Bitmap>(1024*1024){
-  @Override protected int sizeOf(String id,Bitmap value){return value.getByteCount();}
- };
- Bitmap thumbnail(String id){
-  Bitmap result=thumbnails.get(id);
-  if(result==null){result=decodeThumbnail(id);if(result!=null)thumbnails.put(id,result);}
-  return result;
- }
- private Bitmap decodeThumbnail(String id){
-  int gradient=GradientWallpapers.resource(id);
-  if(gradient!=0)return GradientWallpapers.bitmap(context,gradient,160,94);
-  if("plain".equals(id))return null;
-  BitmapFactory.Options options=new BitmapFactory.Options();
-  options.inSampleSize=4;
-  options.inScaled=false;
-  if(id.startsWith("wall_")){
-   File saved=file(id);
-   return saved==null?null:BitmapFactory.decodeFile(saved.getAbsolutePath(),options);
-  }
-  int res=context.getResources().getIdentifier(resourceName(id),"drawable",context.getPackageName());
-  return res==0?null:BitmapFactory.decodeResource(context.getResources(),res,options);
+ private WallpaperRenderer.Images images;
+ WallpaperRenderer.Images images() {
+  if(images==null)images=new WallpaperRenderer.Images(context,this);
+  return images;
  }
  void importUri(Uri uri,Result result){worker.execute(()->{String name=null;java.io.File temp=null;try{
   temp=File.createTempFile("wallpaper-import-",".tmp",context.getCacheDir());
@@ -80,6 +63,6 @@ final class WallpaperStore {
    }catch(IOException ignored){/* The import remains available even if an older file cannot be compared. */}
   }
  }
- void discard(String name){if(name==null)return;thumbnails.remove(name);File f=file(name);if(f!=null)f.delete();}
- void close(){closed=true;worker.shutdownNow();}
+ void discard(String name){if(name==null)return;if(images!=null)images.discard(name);File f=file(name);if(f!=null)f.delete();}
+ void close(){closed=true;worker.shutdownNow();if(images!=null)images.close();}
 }

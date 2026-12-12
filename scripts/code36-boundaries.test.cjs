@@ -32,24 +32,32 @@ test('La Activity conserva permisos, rutas OEM, persistencia y orden del ciclo d
  const file = main + 'NativeDriveActivity.java';
  const windows = [
   [' private boolean currentControl(', ' private void bindClick('],
-  ['  root.setBackground(new GradientDrawable', '\n }\n private void render()'],
+  ['adminGps=null;pageHost=null;\n', '\n }\n private void render()'],
   ['    ImageView image=new ImageView(NativeDriveActivity.this);', '    TextView title=new TextView(NativeDriveActivity.this);'],
   [' private Bitmap compositionThumbnail(', ' private void editVisualHome('],
   ['  labView=new VisualLabView(this,labPresenter);FrameLayout canvas=', '\n  final VisualLabView openedView'],
   [' private void wallpaperTile(', ' private void chooseLayoutWallpaper('],
   [' private void previewWallpaper()', '  for(int i:PageIndicators.window('],
-  ['  if(action==MotionEvent.ACTION_DOWN){touchEpoch=', '   MotionEvent cancel=MotionEvent.obtain(e);']
+  ['  if(action==MotionEvent.ACTION_DOWN)', '  if(modularHome!=null&&modularHome.touch(e))']
  ];
  // Keep the entire drawer and its launch callbacks protected separately.
  const drawer = source => source.slice(source.indexOf(' void showApps()'), source.indexOf(' @Override public boolean dispatchTouchEvent'));
- const activity = local(file);
- const baseline = pinned(file);
+ const activity = local(file).replace(/this::wallpaperThumbnailId/g, "this::visualWallpaperThumbnail")
+  .replace("  AlertDialog[] gallery=new AlertDialog[1];\n", "")
+  .replace("\n  gallery[0]=activeDialog;", "");
+ const baseline = pinned(file).replace("wallpapers::thumbnail", "this::visualWallpaperThumbnail")
+  .replace("private boolean blockedGesture;", "");
  assert.equal(drawer(activity), drawer(baseline));
  assert.equal(withoutPresentation(activity, windows), withoutPresentation(baseline, windows));
 });
 
 test('El importador conserva formato, validación y persistencia', () => {
  const file = main + 'WallpaperStore.java';
- const windows = [[' private final android.util.LruCache', ' void importUri('], [' void discard(', '\n}']];
- assert.equal(withoutPresentation(local(file), windows), withoutPresentation(pinned(file), windows));
+ const baseline = pinned(file);
+ const implementation = local(file)
+  .replace(' private WallpaperRenderer.Images images;', ' private final android.util.LruCache')
+  .replace('if(images!=null)images.discard(name);', 'thumbnails.remove(name);')
+  .replace('if(images!=null)images.close();', '');
+ const windows = [[' private final android.util.LruCache', ' void importUri(']];
+ assert.equal(withoutPresentation(implementation, windows), withoutPresentation(baseline, windows));
 });

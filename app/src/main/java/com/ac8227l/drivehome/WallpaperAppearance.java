@@ -41,7 +41,7 @@ final class WallpaperAppearance {
   vehicle.setSelection(settings.vehicleImage.isEmpty()?settings.vehiclePhoto:3);
   vehicle.setContentDescription("Foto del vehículo");
   content.addView(vehicle);
-  Button chooseVehicleImage=new Button(activity);chooseVehicleImage.setText("Elegir imagen importada");chooseVehicleImage.setOnClickListener(v->{if(!(activity instanceof NativeDriveActivity))return;NativeDriveActivity owner=(NativeDriveActivity)activity;java.util.List<String> imported=owner.visualVehicleImages();if(imported.isEmpty()){Toast.makeText(activity,"Primero importa una imagen en Fondos",Toast.LENGTH_LONG).show();return;}gallery(activity,imported,false,owner::visualWallpaperThumbnail,id->{if(!imported.contains(id)){Toast.makeText(activity,"Selecciona una imagen importada",Toast.LENGTH_SHORT).show();return;}selectedVehicleImage[0]=id;vehicle.setSelection(3);});});content.addView(chooseVehicleImage);
+  Button chooseVehicleImage=new Button(activity);chooseVehicleImage.setText("Elegir imagen importada");chooseVehicleImage.setOnClickListener(v->{if(!(activity instanceof NativeDriveActivity))return;NativeDriveActivity owner=(NativeDriveActivity)activity;java.util.List<String> imported=owner.visualVehicleImages();if(imported.isEmpty()){Toast.makeText(activity,"Primero importa una imagen en Fondos",Toast.LENGTH_LONG).show();return;}gallery(activity,imported,false,owner::wallpaperThumbnailId,id->{if(!imported.contains(id)){Toast.makeText(activity,"Selecciona una imagen importada",Toast.LENGTH_SHORT).show();return;}selectedVehicleImage[0]=id;vehicle.setSelection(3);});});content.addView(chooseVehicleImage);
   CheckBox cropVehicle=new CheckBox(activity);
   cropVehicle.setText("Recortar foto para llenar su espacio");
   cropVehicle.setChecked(settings.vehicleCrop);
@@ -67,7 +67,7 @@ final class WallpaperAppearance {
   return bar;
  }
  static AlertDialog gallery(Activity activity,java.util.List<String> imported,boolean inherited,
-      java.util.function.Function<String,android.graphics.Bitmap> preview,java.util.function.Consumer<String> choose){
+      java.util.function.Function<String,String> resolve,java.util.function.Consumer<String> choose){
   java.util.List<String> ids=new java.util.ArrayList<>();
   java.util.List<String> names=new java.util.ArrayList<>();
   if(inherited){ids.add("");names.add("Fondo actual");}
@@ -84,8 +84,8 @@ final class WallpaperAppearance {
      row=new LinearLayout(activity);
      row.setGravity(android.view.Gravity.CENTER_VERTICAL);
      row.setPadding(8,6,8,6);
-     ImageView image=new ImageView(activity);
-     image.setScaleType(ImageView.ScaleType.CENTER_CROP);
+     WallpaperRenderer image=new WallpaperRenderer(activity,
+         ((NativeDriveActivity)activity).wallpaperImages(),WallpaperRenderer.Spec.thumbnail("plain"),true);
      row.addView(image,new LinearLayout.LayoutParams(144,84));
      TextView text=new TextView(activity);
      text.setPadding(14,0,14,0);
@@ -94,10 +94,9 @@ final class WallpaperAppearance {
      row.addView(text);
     }
     String id=ids.get(position);
-    ImageView image=(ImageView)row.getChildAt(0);
+    WallpaperRenderer image=(WallpaperRenderer)row.getChildAt(0);
     row.setBackgroundColor(prefs.getBoolean(id,false)?0xff164561:0xff102337);
-    image.setImageBitmap(preview.apply(id));
-    image.setBackgroundColor(0xff102b45);
+    image.bind(WallpaperRenderer.Spec.thumbnail(resolve.apply(id)));
     ((TextView)row.getChildAt(1)).setText((prefs.getBoolean(id,false)?"★ ":"")+names.get(position)+(prefs.contains("duplicate:"+id)?" · Duplicado":""));
     return row;
    }

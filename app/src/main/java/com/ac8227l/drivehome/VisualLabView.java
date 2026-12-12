@@ -10,8 +10,8 @@ import java.util.*;
 
 /** Five compositions of shared native presenters; contains no service or data producer. */
 final class VisualLabView extends FrameLayout {
- interface Host { default android.graphics.Bitmap vehiclePhoto(int style){return null;} void begin(); View media(boolean compact); default View media(boolean compact,int style){return media(compact);} View instrument(String id,int speedStyle,int accent); View shortcuts(int preset); View appGrid(); default View appTile(int preset,String id,String shortcut,List<String> group){return appGrid();} default AlertDialog editAppTile(boolean group,List<String> ids,java.util.function.Consumer<List<String>> save){return null;} void apps(); void vehicle(); void controls(); void backgrounds(); void settings(); android.graphics.Bitmap wallpaper(String id); List<String> wallpapers(); }
- private final Activity activity;private final Host host;private VisualLabState state;private boolean editing;private float scale=1;
+ interface Host { default android.graphics.Bitmap vehiclePhoto(int style){return null;} void begin(); View media(boolean compact); default View media(boolean compact,int style){return media(compact);} View instrument(String id,int speedStyle,int accent); View shortcuts(int preset); View appGrid(); default View appTile(int preset,String id,String shortcut,List<String> group){return appGrid();} default AlertDialog editAppTile(boolean group,List<String> ids,java.util.function.Consumer<List<String>> save){return null;} void apps(); void vehicle(); void controls(); void backgrounds(); void settings(); boolean nightMode(); WallpaperRenderer backdrop(VisualLabState appearance,boolean night,boolean explicitNight); WallpaperRenderer vehicleImage(String id,boolean crop); List<String> wallpapers(); }
+ private final Activity activity;private final Host host;private VisualLabState state;private boolean editing;private float scale=1;private int contentLeft;
  private final List<LabClockView> clocks = new ArrayList<>();
  private AlertDialog editor, auxiliary;
 
@@ -34,38 +34,44 @@ final class VisualLabView extends FrameLayout {
    renderedWidth=width;
    renderedHeight=height;
    scale=Math.min(width/1024f,height/600f);
+   contentLeft=Math.round((width-1024*scale)/2);
    render();
   }
   super.onMeasure(widthSpec,heightSpec);
  }
  void preset(int index){state=VisualLabState.load(activity,index);if(renderedWidth>0&&renderedHeight>0)render();}
  VisualLabState state(){return state;}
- private void place(View v,int x,int y,int w,int h){LayoutParams lp=new LayoutParams(Math.round(w*scale),Math.round(h*scale));lp.leftMargin=Math.round(x*scale);lp.topMargin=Math.round(y*scale);addView(v,lp);}
+ android.graphics.Rect viewport(){return new android.graphics.Rect(0,0,renderedWidth,renderedHeight);}
+ private void place(View v,int x,int y,int w,int h){LayoutParams lp=new LayoutParams(Math.round(w*scale),Math.round(h*scale));lp.leftMargin=Math.round(x*scale)+contentLeft;lp.topMargin=Math.round(y*scale);addView(v,lp);}
  private TextView text(String value,int size){TextView v=new TextView(activity);v.setText(value);v.setTextColor(Color.WHITE);v.setTextSize(android.util.TypedValue.COMPLEX_UNIT_PX,size*scale);v.setGravity(Gravity.CENTER_VERTICAL);v.setIncludeFontPadding(false);v.setMaxLines(1);v.setEllipsize(android.text.TextUtils.TruncateAt.END);return v;}
  private void action(String label,String tag,int x,int y,int w,int height,Runnable run){TextView v=text(label,16);v.setGravity(Gravity.CENTER);v.setTag(tag);v.setContentDescription(label);v.setBackgroundResource(R.drawable.lab_control_pill);v.setOnClickListener(clicked->run.run());place(v,x,y,w,height);}
  private GradientDrawable surface(String id){GradientDrawable d=new GradientDrawable();Integer color=state.widgetSurfaces.get(id),corner=state.widgetCorners.get(id),border=state.widgetBorders.get(id);d.setColor((state.widgetOpacity(id)<<24)|((color==null?(state.themeSurface==0?0x081723:state.themeSurface):color)&0xffffff));d.setCornerRadius((corner==null?26:corner)*scale);if(border==null&&state.themeBorder!=0)border=state.themeBorder;if(border!=null&&border!=0)d.setStroke(Math.max(1,Math.round(2*scale)),border|0xff000000);return d;}
  void render(){
-  boolean night=activity instanceof NativeDriveActivity&&((NativeDriveActivity)activity).visualNight();
+  boolean night=host.nightMode();
   VisualLabState saved=state;
   try{state=saved.appearance(night);renderAppearance(night,saved.hasNightProfile());}
   finally{state=saved;}
  }
- private void renderAppearance(boolean night,boolean explicitNight){host.begin();removeAllViews();clocks.clear();if("night".equals(state.backdrop))setBackground(new GradientDrawable(GradientDrawable.Orientation.TL_BR,new int[]{0xff132637,0xff030b14}));else setBackgroundColor(0x55040c14);
-  String backgroundId=state.wallpaper;
-  if(night&&!explicitNight){NativeDriveActivity owner=(NativeDriveActivity)activity;backgroundId=owner.nightWallpaper(backgroundId,state.preset,owner.selectedTheme());}
-  int chosenGradient=GradientWallpapers.resource(backgroundId);
-  if(backgroundId.isEmpty()&&!night&&"current".equals(state.backdrop)
-      &&activity instanceof NativeDriveActivity&&((NativeDriveActivity)activity).visualUsesStockWallpaper()){
-   setBackgroundResourceOrKeep(PolishedHomeLayout.fallbackBackground(state.preset));
-  }
-  if(!backgroundId.isEmpty()||state.wallpaperZoom>100||state.wallpaperFit||state.wallpaperShade!=33||state.wallpaperAlpha!=100){ImageView background=new ImageView(activity);background.setTag("lab-wallpaper");background.setImportantForAccessibility(IMPORTANT_FOR_ACCESSIBILITY_NO);background.setScaleType(state.wallpaperFit?ImageView.ScaleType.FIT_CENTER:ImageView.ScaleType.CENTER_CROP);background.setAlpha(state.wallpaperAlpha/100f);android.graphics.Bitmap bitmap=chosenGradient==0?host.wallpaper(backgroundId.isEmpty()?"current":backgroundId):null;if(chosenGradient!=0)background.setImageResource(chosenGradient);else if(bitmap!=null)background.setImageBitmap(bitmap);else if(state.wallpaperEndColor==0)background.setBackgroundColor(state.wallpaperColor);else background.setBackground(new GradientDrawable(GradientDrawable.Orientation.TL_BR,new int[]{state.wallpaperColor,state.wallpaperEndColor}));float zoom=state.wallpaperZoom/100f;background.setScaleX(zoom);background.setScaleY(zoom);background.setTranslationX((zoom-1)*512*scale*state.wallpaperX/100f);background.setTranslationY((zoom-1)*300*scale*state.wallpaperY/100f);place(background,0,0,1024,600);View shade=new View(activity);shade.setBackgroundColor(((state.wallpaperShade*255/100)<<24)|0x040c14);place(shade,0,0,1024,600);}
+ private void renderAppearance(boolean night,boolean explicitNight){
+  host.begin();
+  removeAllViews();
+  clocks.clear();
+  WallpaperRenderer backdrop=host.backdrop(state,night,explicitNight);
+  backdrop.setTag("lab-wallpaper");
+  addView(backdrop,new LayoutParams(-1,-1));
   if(state.vehiclePhoto!=0||!state.vehicleImage.isEmpty()){
-   android.graphics.Bitmap photo=state.vehicleImage.isEmpty()?host.vehiclePhoto(state.vehiclePhoto):host.wallpaper(state.vehicleImage);
-   if(photo!=null){
-    ImageView car=new ImageView(activity);
+   android.graphics.Bitmap photo=state.vehicleImage.isEmpty()?host.vehiclePhoto(state.vehiclePhoto):null;
+   if(photo!=null||!state.vehicleImage.isEmpty()){
+    ImageView car;
+    if(state.vehicleImage.isEmpty()){
+     car=new ImageView(activity);
+     car.setScaleType(state.vehicleCrop?ImageView.ScaleType.CENTER_CROP:ImageView.ScaleType.FIT_CENTER);
+     car.setImageBitmap(photo);
+    }else{
+     car=host.vehicleImage(state.vehicleImage,state.vehicleCrop);
+     car.setImportantForAccessibility(IMPORTANT_FOR_ACCESSIBILITY_YES);
+    }
     car.setTag("lab-vehicle-photo");
-    car.setScaleType(state.vehicleCrop?ImageView.ScaleType.CENTER_CROP:ImageView.ScaleType.FIT_CENTER);
-    car.setImageBitmap(photo);
     car.setContentDescription(state.vehicleImage.isEmpty()?"Voleex C30":"Imagen del vehículo");
     car.setAlpha(state.vehicleAlpha/100f);int vw=Math.round(426*state.vehicleScale/100f),vh=Math.round(230*state.vehicleScale/100f);int x0=(1024-vw)/2,y0=Math.max(40,Math.min(480-vh,293-vh/2));int vx=state.vehicleX<0?x0+(x0-24)*state.vehicleX/100:x0+(1000-vw-x0)*state.vehicleX/100;int vy=state.vehicleY<0?y0+(y0-40)*state.vehicleY/100:y0+(480-vh-y0)*state.vehicleY/100;
     if(state.preset==3&&!state.sharedGrid){
@@ -114,10 +120,6 @@ final class VisualLabView extends FrameLayout {
   renderDock();
   tick();
  }
- private void setBackgroundResourceOrKeep(int resource) {
-  if(resource!=0)setBackgroundResource(resource);
- }
-
  private void renderDock() {
   View dock=host.shortcuts(state.preset);
   boolean sidebar=state.preset==4&&!state.sharedGrid&&dock instanceof HomeAppStrip;
@@ -255,7 +257,7 @@ final class VisualLabView extends FrameLayout {
  private void editorButton(LinearLayout row,String label,Runnable action){Button b=new Button(activity);b.setText(label);b.setAllCaps(false);b.setMinWidth(52);b.setOnClickListener(v->action.run());row.addView(b,new LinearLayout.LayoutParams(-2,56));}
  private void chooseWallpaper(VisualLabState draft,Runnable refresh){
   NativeDriveActivity owner=(NativeDriveActivity)activity;
-  auxiliary=WallpaperAppearance.gallery(activity,host.wallpapers(),true,owner::visualWallpaperThumbnail,id->{
+  auxiliary=WallpaperAppearance.gallery(activity,host.wallpapers(),true,owner::wallpaperThumbnailId,id->{
    draft.wallpaper=id;draft.backdrop="current";refresh.run();
   });
  }

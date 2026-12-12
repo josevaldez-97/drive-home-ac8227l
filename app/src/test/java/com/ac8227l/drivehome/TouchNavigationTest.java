@@ -48,6 +48,21 @@ public class TouchNavigationTest {
    }a.calls.clear();
   }ctl.pause().stop().destroy();
  }
+ @Test public void newTouchOpensSettingsImmediatelyAfterCarPlayIsRebound(){
+  ActivityController<Recording> ctl=Robolectric.buildActivity(Recording.class).setup().visible();
+  Recording activity=ctl.get();
+  for(int height:new int[]{600,534}){
+   ViewGroup root=layout(activity,height);
+   activity.applyTheme(0);
+   root.measure(View.MeasureSpec.makeMeasureSpec(1024,View.MeasureSpec.EXACTLY),
+           View.MeasureSpec.makeMeasureSpec(height,View.MeasureSpec.EXACTLY));
+   root.layout(0,0,1024,height);
+   touch(root,root.findViewWithTag("admin"));
+   assertEquals(2,activity.currentScreen());
+   assertTrue(activity.calls.isEmpty());
+  }
+  ctl.pause().stop().destroy();
+ }
  @Test public void previousScreenControlCannotLaunchMusicAfterAdmin(){
   ActivityController<Recording> ctl=Robolectric.buildActivity(Recording.class).setup().visible();Recording a=ctl.get();
   for(int theme=0;theme<6;theme++){
