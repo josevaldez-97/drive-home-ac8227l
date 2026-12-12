@@ -2,7 +2,13 @@
 
 Base de trabajo `0789a7c60a1d6bcb7f0d33871831df405085bdbb`. Base protegida `67855ae0266babb310b4bc7e8774695bd1a2fff6`. Diseño aprobado en los nodos activos 25:574, 25:704, 25:754, 25:804 y 25:848 y en las galerías históricas 35:1695, 35:1985 y 35:2298.
 
-## Conexiones para el checkpoint integrado
+## Estado de la fase 4
+
+Sobre el checkpoint integrado 5e929de, las cuatro distribuciones ya se conectan al HOME y al dibujo de zonas del estudio. La distribución normal toma las zonas nuevas y respeta el orden y los tamaños de cada perfil. La cuadrícula compartida sigue usando sus coordenadas guardadas. Media Center entrega los accesos existentes a la barra vertical. C30 Premium limita la capa opcional del vehículo a su zona central. La galería valida y renderiza los 23 degradados desde recursos Android. La importación conserva el selector de documentos.
+
+El siguiente cuadro registra el diseño de la integración que precedió a la implementación. La modernización de las carátulas históricas se limita a componentes y preferencias que sus contenedores ya admiten.
+
+## Diseño de la conexión
 
 | Componente | Conexión propuesta |
 |---|---|

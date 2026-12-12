@@ -182,6 +182,12 @@ public class NativeDriveActivity extends Activity {
   Runnable[] render=new Runnable[1];render[0]=()->{rows.removeAllViews();for(int i=0;i<selected.size();i++){final int at=i;LinearLayout row=new LinearLayout(this);TextView title=new TextView(this);title.setText(DrivingWidgetRegistry.title(selected.get(i)));title.setTextSize(18);row.addView(title,new LinearLayout.LayoutParams(0,-2,1));Button up=new Button(this);up.setText("â†‘");up.setContentDescription("Subir "+title.getText());up.setOnClickListener(v->{if(at>0){Collections.swap(selected,at,at-1);render[0].run();}});row.addView(up);Button down=new Button(this);down.setText("â†“");down.setContentDescription("Bajar "+title.getText());down.setOnClickListener(v->{if(at+1<selected.size()){Collections.swap(selected,at,at+1);render[0].run();}});row.addView(down);rows.addView(row);}};render[0].run();order.show();
  }
  private void header(){
+  if(screen==0){
+   TextView title=text(ConfigStore.NAMES[theme],18,theme==1||theme==2?24:106,8,660,40);
+   title.setTextColor(config.layoutAccent(theme));
+   title.setTypeface(Typeface.DEFAULT,Typeface.BOLD);
+   title.setSingleLine(true);
+  }
 
   if(screen!=0&&!(screen==1&&(theme==0||theme==3||theme==4)))button("⌂","home",12,7,48,48,this::home);
   if(screen!=0){TextView t=text("",17,860,7,106,35);clocks.add(t);}button("⚙","admin",975,7,48,48,this::admin).setContentDescription("Ajustes de Drive Home");
@@ -652,7 +658,18 @@ public class NativeDriveActivity extends Activity {
   activeDialog=new AlertDialog.Builder(this).setTitle("Vista previa · fondo horizontal").setView(view).setPositiveButton("Cerrar",null).show();
  }
  private static String simpleName(String key){for(int i=0;i<KEYS.length;i++)if(KEYS[i].equals(key))return LABELS[i];return key;}
+ private int lastGradient;
+ private Bitmap lastGradientBitmap;
+ boolean visualUsesStockWallpaper(){return "theme".equals(config.wallpaper());}
  private Bitmap wallpaperBitmap(String selected){
+  int gradient=GradientWallpapers.resource(selected);
+  if(gradient!=0){
+   if(gradient!=lastGradient){
+    lastGradientBitmap=GradientWallpapers.bitmap(this,gradient,1024,600);
+    lastGradient=gradient;
+   }
+   return lastGradientBitmap;
+  }
   if("plain".equals(selected))return null;if(!selected.startsWith("wall_"))return bitmap(WallpaperStore.resourceName(selected));
   Bitmap b=art.get(selected);if(b==null){java.io.File f=wallpapers.file(selected);if(f!=null&&f.isFile()){b=BitmapFactory.decodeFile(f.getAbsolutePath());if(b!=null)art.put(selected,b);}}return b==null?bitmap("c30_panorama"):b;
  }

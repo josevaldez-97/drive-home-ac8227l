@@ -18,7 +18,7 @@ final class ConfigStore {
   }
   String encode(){try{JSONObject v=new JSONObject(original.toString());v.put("theme",THEMES[theme]);v.put("wallpaper_v22",validWallpaper(wallpaper));JSONObject a=new JSONObject();for(Map.Entry<String,String> e:targets.entrySet())a.put(e.getKey(),e.getValue());v.put("targets",a);return v.toString();}catch(Exception e){throw new IllegalStateException(e);}}
  }
- static String validWallpaper(String w){return "theme".equals(w)||"night".equals(w)||"plain".equals(w)||WallpaperStore.historical(w)||w!=null&&w.matches("wall_[a-f0-9]{32}\\.jpg")?w:"theme";}
+ static String validWallpaper(String w){return "theme".equals(w)||"night".equals(w)||"plain".equals(w)||WallpaperStore.historical(w)||GradientWallpapers.resource(w)!=0||w!=null&&w.matches("wall_[a-f0-9]{32}\\.jpg")?w:"theme";}
  private final SharedPreferences prefs;
  ConfigStore(Context c){prefs=c.getSharedPreferences("drivehome",Context.MODE_PRIVATE);}
  private JSONObject read(){try{return new JSONObject(prefs.getString("launcher_config_v1","{}"));}catch(Exception e){return new JSONObject();}}

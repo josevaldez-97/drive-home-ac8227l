@@ -28,10 +28,65 @@ public class VisualLabTest {
  @After public void cleanup(){controller.pause().stop().destroy();GpsWorker.awaitIdle();shadowOf(Looper.getMainLooper()).idle();assertTrue(OemSessionAccessService.observers.isEmpty());}
  private void layout(View view){view.measure(View.MeasureSpec.makeMeasureSpec(1024,View.MeasureSpec.EXACTLY),View.MeasureSpec.makeMeasureSpec(600,View.MeasureSpec.EXACTLY));view.layout(0,0,1024,600);}
  private List<View> all(View view){List<View> result=new ArrayList<>();result.add(view);if(view instanceof ViewGroup)for(int i=0;i<((ViewGroup)view).getChildCount();i++)result.addAll(all(((ViewGroup)view).getChildAt(i)));return result;}
- private void geometry(){List<Rect> slots=new ArrayList<>();for(View v:all(lab)){if(String.valueOf(v.getTag()).startsWith("lab-slot:")){Rect r=new Rect(v.getLeft(),v.getTop(),v.getRight(),v.getBottom());assertTrue(r.toString(),r.left>=0&&r.top>=40&&r.right<=1024&&r.bottom<=480);for(Rect previous:slots)assertFalse("Overlapping slots",Rect.intersects(previous,r));slots.add(r);}if(v.isClickable()&&v.isShown()){assertTrue("Touch target "+v.getTag()+" "+v.getWidth()+"x"+v.getHeight(),v.getWidth()>=48&&v.getHeight()>=48);}if(v instanceof TextView&&v.isShown()){TextView t=(TextView)v;if(t.getText().length()>0&&t.getLayout()!=null)assertTrue("Text clipped: "+t.getText(),t.getLayout().getHeight()<=t.getHeight()-t.getCompoundPaddingTop()-t.getCompoundPaddingBottom());}}}
+ private void geometry(){List<Rect> slots=new ArrayList<>();for(View v:all(lab)){if(String.valueOf(v.getTag()).startsWith("lab-slot:")){Rect r=new Rect(v.getLeft(),v.getTop(),v.getRight(),v.getBottom());assertTrue(r.toString(),r.left>=0&&r.top>=40&&r.right<=1024&&r.bottom<=(!lab.state().sharedGrid&&lab.state().preset==4?576:520));for(Rect previous:slots)assertFalse("Overlapping slots",Rect.intersects(previous,r));slots.add(r);}if(v.isClickable()&&v.isShown()){assertTrue("Touch target "+v.getTag()+" "+v.getWidth()+"x"+v.getHeight(),v.getWidth()>=48&&v.getHeight()>=48);}if(v instanceof TextView&&v.isShown()){TextView t=(TextView)v;if(t.getText().length()>0&&t.getLayout()!=null)assertTrue("Text clipped: "+t.getText(),t.getLayout().getHeight()<=t.getHeight()-t.getCompoundPaddingTop()-t.getCompoundPaddingBottom());}}}
  private void capture(String name)throws Exception {Bitmap b=Bitmap.createBitmap(1024,600,Bitmap.Config.ARGB_8888);Canvas c=new Canvas(b);c.drawColor(0xff0a1b29);View canvas=(View)lab.getParent();layout(canvas);canvas.draw(c);Paint p=new Paint();p.setColor(0xffffdf8a);p.setTextSize(12);c.drawText("LAB · RENDER ANDROID API27 · DATOS LOCALES DE PRUEBA · SIN RADIO",24,593,p);File dir=new File(System.getProperty("drivehome.output"),"visual-lab");assertTrue(dir.isDirectory()||dir.mkdirs());try(FileOutputStream out=new FileOutputStream(new File(dir,name+".png"))){assertTrue(b.compress(Bitmap.CompressFormat.PNG,100,out));}b.recycle();}
  private void captureUi(String name,boolean dialog)throws Exception {View root=((ViewGroup)activity.findViewById(android.R.id.content)).getChildAt(0);layout(root);Bitmap b=Bitmap.createBitmap(1024,600,Bitmap.Config.ARGB_8888);Canvas canvas=new Canvas(b);root.draw(canvas);if(dialog){shadowOf(Looper.getMainLooper()).idle();AlertDialog current=ShadowAlertDialog.getLatestAlertDialog();View decor=current.getWindow().getDecorView();decor.measure(View.MeasureSpec.makeMeasureSpec(920,View.MeasureSpec.EXACTLY),View.MeasureSpec.makeMeasureSpec(520,View.MeasureSpec.EXACTLY));decor.layout(0,0,920,520);for(View part:all(decor))part.setScrollIndicators(0);canvas.drawColor(0x99000000);canvas.save();canvas.translate(52,40);decor.draw(canvas);canvas.restore();}Paint paint=new Paint();paint.setColor(Color.YELLOW);paint.setTextSize(14);canvas.drawText("PRUEBA LOCAL API27 - DATOS SIMULADOS - NO AUTORRADIO",12,592,paint);File dir=new File(System.getProperty("drivehome.output"),"visual-lab");assertTrue(dir.isDirectory()||dir.mkdirs());try(FileOutputStream out=new FileOutputStream(new File(dir,name+".png"))){assertTrue(b.compress(Bitmap.CompressFormat.PNG,100,out));}b.recycle();}
  @Test public void fiveNativeCompositionsHaveReachableControlsAndCaptures()throws Exception {for(int n=0;n<5;n++){lab.preset(n);layout(lab);geometry();assertNotNull(lab.findViewWithTag("lab-apps"));assertNotNull(lab.findViewWithTag("lab-media:1"));assertNotNull(lab.findViewWithTag("lab-settings"));assertNull(lab.findViewWithTag("lab-edit"));assertNull(lab.findViewWithTag("lab-presets"));capture("composition-"+n);}}
+ @Test public void capturesActivityHomeWithIntegratedCompositionsAtBothResolutions() throws Exception {
+  File out=new File(System.getProperty("drivehome.output"),"code35-visual-final");
+  assertTrue(out.isDirectory()||out.mkdirs());
+  for(int preset:new int[]{0,2,3,4,5}) for(int height:new int[]{600,534}){
+   assertTrue(VisualLabState.homePreset(activity,preset));
+   View home=((ViewGroup)activity.findViewById(android.R.id.content)).getChildAt(0);
+   int widthSpec=View.MeasureSpec.makeMeasureSpec(1024,View.MeasureSpec.EXACTLY);
+   int heightSpec=View.MeasureSpec.makeMeasureSpec(height,View.MeasureSpec.EXACTLY);
+   home.measure(widthSpec,heightSpec);home.layout(0,0,1024,height);
+   activity.home();
+   home.measure(widthSpec,heightSpec);home.layout(0,0,1024,height);
+   View visual=home.findViewWithTag("visual-lab");
+   assertNotNull(visual);
+   View first=visual.findViewWithTag("lab-slot:0");
+   if(preset==5)assertNull(first);
+   else{
+    Rect expected=PolishedHomeLayout.widget(preset,0);
+    assertEquals(Math.round(expected.left*height/600f),first.getLeft());
+    assertEquals(Math.round(expected.top*height/600f),first.getTop());
+    assertNotNull(visual.findViewWithTag("lab-media:1"));
+   }
+   assertEquals(preset==4,visual.findViewWithTag("home-app-sidebar")!=null);
+   Bitmap bitmap=Bitmap.createBitmap(1024,height,Bitmap.Config.ARGB_8888);
+   home.draw(new Canvas(bitmap));
+   try(FileOutputStream stream=new FileOutputStream(new File(out,"home-"+preset+"-"+height+".png"))){
+    assertTrue(bitmap.compress(Bitmap.CompressFormat.PNG,100,stream));
+   }
+   bitmap.recycle();
+  }
+ }
+
+ @Test public void gradientsAppearInGalleryAndRoundTripThroughExistingPreferences() throws Exception {
+  assertEquals(23,GradientWallpapers.ENTRIES.length);
+  String id="dh35_esmeralda";
+  WallpaperStore wallpapers=new WallpaperStore(activity);
+  try{
+   for(GradientWallpapers.Entry entry:GradientWallpapers.ENTRIES){
+    assertEquals(entry.id,ConfigStore.validWallpaper(entry.id));
+    assertNotNull(wallpapers.thumbnail(entry.id));
+   }
+   java.util.concurrent.atomic.AtomicReference<String> selected=new java.util.concurrent.atomic.AtomicReference<>();
+   AlertDialog gallery=WallpaperAppearance.gallery(activity,Collections.emptyList(),true,wallpapers::thumbnail,selected::set);
+   ListView rows=gallery.getListView();
+   int index=-1;
+   for(int position=0;position<rows.getCount();position++)if("Esmeralda".equals(rows.getItemAtPosition(position)))index=position;
+   assertTrue(index>=0);
+   rows.performItemClick(null,index,rows.getItemIdAtPosition(index));
+   assertEquals(id,selected.get());
+   VisualLabState state=VisualLabState.load(activity,4);
+   state.wallpaper=selected.get();
+   assertTrue(state.save(activity));
+   assertEquals(id,VisualLabState.load(activity,4).wallpaper);
+  }finally{wallpapers.close();}
+ }
+
  @Test public void editingCancelSaveRestoreAndIndependentPreferences()throws Exception {
   String legacy=PersonalizationBackup.exportData(activity);
   AlertDialog editor=quickStudio(0);clickText(editor,"Quitar");editor.getButton(-2).performClick();

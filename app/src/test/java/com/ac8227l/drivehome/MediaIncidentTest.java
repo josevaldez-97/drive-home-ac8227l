@@ -38,12 +38,12 @@ public class MediaIncidentTest {
  }
  @Test public void androidGrantForExactComponentAllowsQueryWhileListenerConnects(){
   MediaController c=session("com.jancar.music",3,2);observer.setOptIn(true);observer.setControlsEnabled(true);
-  Settings.Secure.putString(app.getContentResolver(),"enabled_notification_listeners","com.ac8227l.drivehome/com.ac8227l.drivehome.OemSessionAccessService");
+  Settings.Secure.putString(app.getContentResolver(),"enabled_notification_listeners",new android.content.ComponentName(app,OemSessionAccessService.class).flattenToString());
   observer.start();assertFalse(OemSessionAccessService.connected);assertTrue(observer.notificationAccessGranted());assertEquals(c.getSessionToken(),observer.mediaState().token);assertTrue(observer.command(2,c.getSessionToken()));
   Settings.Secure.putString(app.getContentResolver(),"enabled_notification_listeners",null);observer.refresh();assertNull(observer.mediaState().token);assertFalse(observer.command(2,c.getSessionToken()));
  }
  @Test public void legacyOrOtherListenerNeverAuthorizesThisComponent(){
-  observer.setOptIn(true);Settings.Secure.putString(app.getContentResolver(),"enabled_notification_listeners","com.ac8227l.drivehome/com.ac8227l.drivehome.MediaNotificationAccess:com.example/com.example.Listener");observer.start();assertFalse(observer.notificationAccessGranted());assertTrue(observer.blockedReason(4,observer.mediaState()).contains("Falta acceso manual"));
+  observer.setOptIn(true);Settings.Secure.putString(app.getContentResolver(),"enabled_notification_listeners",app.getPackageName()+"/com.ac8227l.drivehome.MediaNotificationAccess:com.example/com.example.Listener");observer.start();assertFalse(observer.notificationAccessGranted());assertTrue(observer.blockedReason(4,observer.mediaState()).contains("Falta acceso manual"));
  }
  @Test public void anotherObserverChangingControlsRefreshesThirdPartyDiscovery(){
   MediaController c=session("com.example.player",3,2);observer.setOptIn(true);OemSessionAccessService.connected=true;observer.start();assertNull(observer.mediaState().token);

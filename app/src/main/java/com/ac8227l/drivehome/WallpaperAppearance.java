@@ -74,6 +74,7 @@ final class WallpaperAppearance {
   ids.addAll(java.util.Arrays.asList("theme","night","plain"));
   names.addAll(java.util.Arrays.asList("Panorama C30","Histórico · Paisaje nocturno","Sólido · Azul"));
   for(char letter='a';letter<='e';letter++){ids.add(letter+"_landscape");names.add("Histórico · Paisaje "+Character.toUpperCase(letter));}
+  for(GradientWallpapers.Entry entry:GradientWallpapers.ENTRIES){ids.add(entry.id);names.add(entry.name);}
   for(int i=0;i<imported.size();i++){ids.add(imported.get(i));names.add("Importado · Imagen "+(i+1));}
   android.content.SharedPreferences prefs=activity.getSharedPreferences("wallpaper_gallery",0);
   ArrayAdapter<String> rows=new ArrayAdapter<String>(activity,android.R.layout.simple_list_item_1,names){
@@ -106,7 +107,7 @@ final class WallpaperAppearance {
   java.util.List<String> allIds=new java.util.ArrayList<>(ids);
   java.util.List<String> allNames=new java.util.ArrayList<>(names);
   Button favorites=dialog.getButton(AlertDialog.BUTTON_NEUTRAL);
-  String[] categories={"Todos","Históricos","Sólidos","Importados","Favoritos"};
+  String[] categories={"Todos","Históricos","Sólidos","Importados","Favoritos","Degradados"};
   int[] current={0};
   java.util.function.IntConsumer filter=category->{
    current[0]=category;
@@ -114,7 +115,7 @@ final class WallpaperAppearance {
    for(int i=0;i<allIds.size();i++){
     String id=allIds.get(i);
     boolean include=category==0||category==1&&("theme".equals(id)||"night".equals(id)||WallpaperStore.historical(id))
-       ||category==2&&"plain".equals(id)||category==3&&id.startsWith("wall_")||category==4&&prefs.getBoolean(id,false);
+       ||category==2&&"plain".equals(id)||category==3&&id.startsWith("wall_")||category==4&&prefs.getBoolean(id,false)||category==5&&GradientWallpapers.resource(id)!=0;
     if(include){ids.add(id);names.add(allNames.get(i));}
    }
    dialog.setTitle("Fondos · "+categories[category]+" ("+ids.size()+")");

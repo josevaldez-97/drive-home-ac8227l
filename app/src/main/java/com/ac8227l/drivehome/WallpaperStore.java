@@ -27,6 +27,8 @@ final class WallpaperStore {
   return result;
  }
  private Bitmap decodeThumbnail(String id){
+  int gradient=GradientWallpapers.resource(id);
+  if(gradient!=0)return GradientWallpapers.bitmap(context,gradient,160,94);
   if("plain".equals(id))return null;
   BitmapFactory.Options options=new BitmapFactory.Options();
   options.inSampleSize=4;

@@ -127,7 +127,11 @@ final class VisualLabState {
   return result;
  }
  int[] slot(int index){
-  if(!sharedGrid)return SLOTS[preset][index];
+  if(!sharedGrid){
+   android.graphics.Rect polished=PolishedHomeLayout.widget(preset,index);
+   if(polished!=null)return new int[]{polished.left,polished.top,polished.width(),polished.height()};
+   return SLOTS[preset][index];
+  }
   int cell=gridCell(index);
   int column=cell%gridColumns;
   int row=cell/gridColumns;
