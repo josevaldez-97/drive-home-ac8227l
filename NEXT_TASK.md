@@ -1,3 +1,12 @@
+## Code36 · integración del compositor
+
+Fuente de la Fase 1: `4ba1bd48b011c67fbe97c23c0511312f5ffe932c` en `experimental/code36-foundation`.
+Integrar el compositor de Codex 2 mediante el rectángulo en píxeles y el
+contrato `Host` de [CODE36_FOUNDATION](docs/CODE36_FOUNDATION.md). Probar HOME,
+Ajustes, Apps y las preferencias existentes en 1024×600 y 1024×534. Quedan
+por medir fluidez y memoria en AC8227L y validar USB, Bluetooth, FM y GPS en
+el equipo. Mantener la firma histórica, la versión y la base Code34.
+
 ## Code35 · entrega para Windows
 
 Rama `experimental/code35-release-candidate`. Base Cloud `7c1f2a7`. Los cambios visuales y el incremento a `4.0.0-extended.10` (35) están en commits separados.

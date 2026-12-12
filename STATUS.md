@@ -1,3 +1,16 @@
+## Code36 · Fase 1, fundación y estabilidad
+
+Fuente `4ba1bd48b011c67fbe97c23c0511312f5ffe932c` sobre `fc8eb62`.
+Renderer de fondo compartido, área de widgets proporcional y centrada en
+composiciones modernas, y navegación protegida por la época de pantalla.
+Los cinco controles de integridad de Code34 y Code35 pasaron.
+
+`testCiUnitTest` aprobó 360 pruebas en 42 suites, con 0 fallos, errores u
+omitidas. `lintCi` registró 0 errores y 131 advertencias. Evidencia
+de Robolectric API 27 con recursos sintéticos; quedan pendientes la validación
+física y las métricas de fluidez y memoria en AC8227L. La versión, el paquete,
+la firma, los motores y la persistencia funcional siguen iguales.
+
 ## Code35 · cierre Cloud · 12/12/2026
 
 Candidata `experimental/code35-release-candidate`, desde `7c1f2a7`.

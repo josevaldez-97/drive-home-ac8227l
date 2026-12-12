@@ -1,3 +1,11 @@
+## Code36 · fundación visual
+
+- Fondo único para HOME, vistas previas y miniaturas, con superficie completa,
+  decodificación fuera de la interfaz y caché de 8 MiB.
+- Composiciones modernas centradas sin cambiar su escala proporcional.
+- Ajustes acepta un toque nuevo al reconstruir HOME y sigue descartando gestos
+  de pantallas anteriores. Se añaden salvaguardas sobre el checkpoint Code35.
+
 ## 4.0.0-extended.10 (35) · candidata de cierre Cloud
 
 - Las tres alineaciones del velocímetro se aplican a los rótulos y al número, con contraste entre «GPS sin datos» y un vehículo detenido a 0 km/h.
