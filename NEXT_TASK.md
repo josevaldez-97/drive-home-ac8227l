@@ -1,3 +1,13 @@
+## Code35 · entrega para Windows
+
+Rama `experimental/code35-release-candidate`. Base Cloud `7c1f2a7`. Los cambios visuales y el incremento a `4.0.0-extended.10` (35) están en commits separados.
+
+En la cuenta personal, seleccionar esta rama y restaurar los originales privados según `EXCLUSIONES.json` y `docs/COMPILACION.md`. Usar JDK 17, SDK Android 34, el Gradle Wrapper y el keystore histórico mediante `DRIVEHOME_DEBUG_KEYSTORE`. En Windows, compilar con `.\gradlew.bat :app:assembleDebug`. Verificar paquete `com.ac8227l.drivehome`, versionCode 35 y el certificado con `apksigner`. La variante CI tiene sufijo `.ci`, usa recursos de prueba y carece de la firma histórica. La instalación requiere autorización aparte.
+
+Antes de una futura actualización, conservar la APK de Code34, verificar el certificado y respaldar las preferencias y los datos pertinentes. Android puede rechazar bajar de 35 a 34 mediante una actualización normal. Si hace falta revertir, acordar primero un procedimiento que preserve los datos. La alternativa documentada es recompilar el código de recuperación con versionCode superior, mismo paquete y firma histórica tras verificar compatibilidad de datos. No desinstalar automáticamente ni borrar datos.
+
+La autoradio sigue pendiente de validación física. Quedan disponibles los 23 degradados y la importación local. Los tres fondos originales de Figma son opcionales. Los contenedores A–N mantienen sus capacidades y sus preferencias propias. Sigue pendiente una personalización universal para sus zonas fijas, sin necesidad de incorporarla a Code35.
+
 ## Code35 · fase 4
 
 El commit de fuente dcf96be en experimental/code35-visual-final parte de 5e929de e incorpora el incremento visual b08a8a6. El HOME real usa la geometría de Sport, C30 Premium, Media Center y Natural. El estudio usa los mismos espacios para la vista previa y conserva la cuadrícula compartida y el orden guardado. Composición libre sigue vacía hasta que se personaliza.

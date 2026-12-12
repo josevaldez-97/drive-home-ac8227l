@@ -1,3 +1,9 @@
+## 4.0.0-extended.10 (35) · candidata de cierre Cloud
+
+- Las tres alineaciones del velocímetro se aplican a los rótulos y al número, con contraste entre «GPS sin datos» y un vehículo detenido a 0 km/h.
+- A–G abren el editor de instrumentos desde la configuración de su carátula y aplican su opacidad guardada a la franja de widgets.
+- Se conservan las distribuciones HOME integradas, la composición libre vacía y los 23 degradados. La compilación real con la firma histórica queda para Windows.
+
 ## Code35 · consolidación visual
 
 - Las cuatro distribuciones de Figma se muestran en el HOME. Media Center usa un dock lateral y C30 Premium reserva el espacio de la capa del vehículo.

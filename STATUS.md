@@ -1,3 +1,15 @@
+## Code35 · cierre Cloud · 12/12/2026
+
+Candidata `experimental/code35-release-candidate`, desde `7c1f2a7`.
+Cambios visuales en `289b3c2` y metadatos de versión en `e31f851`.
+Versión `4.0.0-extended.10`, versionCode 35. Se mantienen el paquete de producción, la firma configurada y los motores protegidos.
+
+`assembleCi` y `lintCi` completaron. Lint registró 0 errores y 130 advertencias.
+La única pasada completa de `testCiUnitTest` aprobó 356 de 357 pruebas en 41 clases.
+`TouchNavigationTest.actualTouchesOpenAdminAndEachTileExclusively` falló al abrir Ajustes en A a 1024×600. La repetición aislada de esa misma prueba pasó sin cambiar el código. Ambas salvaguardas de Code34 pasaron.
+
+Las pruebas cubren el renderizado de las tres alineaciones del velocímetro, ausencia de GPS y 0 km/h, el HOME a 1024×600 y 1024×534, las preferencias anteriores, favoritos, pulsación prolongada, navegación y editores. Quedan pendientes la compilación real en Windows con el certificado histórico y la validación física. Ver `NEXT_TASK.md` para el traspaso y la recuperación de Code34.
+
 ## Code35 · fase 4, consolidación visual · 12/12/2026
 
 Fuente `dcf96be` sobre `5e929de`. Las cuatro distribuciones se conectaron al HOME
