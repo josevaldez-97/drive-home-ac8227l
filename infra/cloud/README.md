@@ -36,10 +36,11 @@ Después: `source /workspace/drivehome-cloud-tools/env.sh`.
 Se reutiliza el Wrapper 8.4 existente y su SHA256, Android SDK34 y Build Tools34.0.0.
 No se instala Android Studio, emulador, NDK ni imágenes de sistema. Java puro no
 requiere compilador ARMv7: min/target27 se mantienen; ARMv7 físico no se valida aquí.
-El script descarga JDK17 desde Adoptium y verifica SHA256; SDK usa el inventario
+El script detecta JDK17 en JAVA_HOME, PATH y rutas habituales antes de descargar
+Temurin 17.0.17+10 desde su release oficial GitHub y verificar SHA256; SDK usa el inventario
 oficial y su checksum. Conserva TLS y no contiene credenciales.
 
-Dominios necesarios además de los presets existentes: api.adoptium.net y los hosts
+No se necesita api.adoptium.net. Dominios utilizados: los hosts
 de artefactos GitHub; SDK usa dl.google.com, Maven usa dl.google.com y
 repo.maven.apache.org; Wrapper usa services.gradle.org y sus redirecciones GitHub.
 No ampliar acceso a todos los dominios.
@@ -58,8 +59,21 @@ Comprobaciones parciales: `node --test scripts/driver.test.mjs` y
 `python3 scripts/driver-adb.test.py` (pruebas simuladas, sin ejecutar ADB).
 Las nueve comprobaciones GPS anteriores no se repiten salvo cambios relevantes.
 
-Resultado 12/12/2026: 10 pruebas Node y 3 Python aprobadas. Sintaxis Bash aprobada.
-Instalación intentada y detenida por HTTP403 en api.adoptium.net; JDK17/SDK34,
-Wrapper ejecutado, pruebas Android y lint quedan SIN VALIDAR. Revisar y guardar
-los dominios del borrador, publicar y reintentar instalación. La compilación final,
-recursos originales y firma de producción permanecen en la PC principal.
+Resultado 12/12/2026: JDK17.0.17, Wrapper Gradle8.4, SDK34 y Build Tools34.0.0
+instalados y comprobados. La reinstalación reutiliza JDK/SDK y cachés. El proxy y
+el truststore de Cloud se configuran localmente para Gradle y procesos de pruebas;
+ANDROID_USER_HOME queda en /workspace para evitar rutas de solo lectura.
+assembleCi aprobado. El primer testCiUnitTest ejecutó 288 casos con 260 fallos
+por DNS en el proceso Robolectric; corregida la propagación del proxy en un init
+script local, sin cambios funcionales. Repetición completa: 288 pruebas, 285 aprobadas, 3 fallidas, ninguna omitida.
+Dos fallos de aserción quedan fuera de este cambio de entorno: MediaIncidentTest
+usa un componente sin sufijo .ci (líneas 41–42) y NativeSettingsMenuTest espera
+un listener GPS y observa cero. No se cambian ni desactivan pruebas.
+El tercer fallo, GpsRenderTest, requería crear build/local-captures antes de
+resolver ../EVIDENCIAS; el instalador ya crea esa ruta. Se verifica solo ese caso.
+La compilación final, recursos originales y firma de producción siguen en PC principal.
+
+Verificación final: GpsRenderTest 1/1 aprobado tras crear la ruta. lintCi
+completó sin errores; ver el informe para advertencias. No se repitió assembleCi
+ni las pruebas Node/Python/GPS standalone ya aprobadas. Permanecen las dos
+aserciones mencionadas; la suite completa no se declara aprobada.

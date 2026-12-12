@@ -139,3 +139,12 @@ Configuración reproducible en infra/cloud, basada en la continuidad documental;
 sin cambios funcionales ni integración con main. Wrapper y variante CI existentes
 reutilizados. 10 pruebas Node y 3 Python aprobadas; instalación JDK17 bloqueada
 por HTTP403 de red; Android pendiente. Firma final reservada a PC principal.
+
+### Cloud — resolución de toolchain
+
+JDK17 detectado antes de descargar; fallback Temurin17.0.17+10 oficial con SHA256.
+SDK reutilizable, estado Android escribible y proxy/trust de Cloud propagado a
+Gradle/Robolectric. Wrapper8.4, SDK34 y Build Tools34.0.0 comprobados; assembleCi
+aprobado. Suite completa: 285/288 inicialmente; corregida ruta de salida y
+GpsRenderTest aprobado después. Dos aserciones de repositorio permanecen sin
+cambios. lintCi completado. Sin cambios funcionales ni firma histórica.
