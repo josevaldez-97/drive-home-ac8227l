@@ -7,6 +7,23 @@ final class HomeAppStrip extends HorizontalScrollView {
  HomeAppStrip(Context c,ConfigStore config,int theme,AppRepository repository,List<AppRepository.Entry> catalog,Consumer<String> launch,Runnable edit,float scale){this(c,repository,catalog,launch,edit,scale,HomeApps.read(config,theme),HomeApps.favorites(config,theme));}
  HomeAppStrip(Context c,AppRepository repository,List<AppRepository.Entry> catalog,Consumer<String> launch,Runnable edit,float scale,List<String> ids,List<String> favorites){super(c);this.scale=scale;setFillViewport(true);setTag("home-app-strip");setHorizontalScrollBarEnabled(true);LinearLayout row=new LinearLayout(c);row.setGravity(Gravity.CENTER_VERTICAL);addView(row);for(String id:ids){AppRepository.Entry entry=HomeApps.entry(id,catalog);LinearLayout tile=(LinearLayout)LayoutInflater.from(c).inflate(R.layout.dash_app_item,row,false);tile.setBackgroundResource(android.R.drawable.list_selector_background);tile.setContentDescription(entry.label);tile.setTag("home-app:"+id);ImageView icon=tile.findViewById(R.id.dash_icon);repository.icon(entry,icon);icon.getLayoutParams().width=Math.round(48*scale);icon.getLayoutParams().height=Math.round(48*scale);TextView label=tile.findViewById(R.id.dash_label);label.setText((favorites.contains(id)?"\u2605 ":"")+entry.label);label.setTextColor(Color.WHITE);label.setTextSize(14*scale);label.setMaxLines(1);label.setEllipsize(android.text.TextUtils.TruncateAt.END);label.setGravity(Gravity.CENTER);label.setLayoutParams(new LinearLayout.LayoutParams(-1,Math.round(27*scale)));tile.setOnClickListener(v->launch.accept(id));tile.setOnLongClickListener(v->{edit.run();return true;});LinearLayout.LayoutParams lp=new LinearLayout.LayoutParams(Math.round(150*scale),-1);lp.setMargins(0,0,Math.round(10*scale),0);row.addView(tile,lp);tiles.add(tile);}}
  @Override protected void onMeasure(int width,int height){int available=View.MeasureSpec.getSize(width);int count=Math.max(1,(int)(available/Math.max(1,160*scale)));pitch=Math.max(1,available/count);for(View tile:tiles){LinearLayout.LayoutParams lp=(LinearLayout.LayoutParams)tile.getLayoutParams();lp.width=Math.max(48,pitch-Math.round(10*scale));tile.setLayoutParams(lp);}super.onMeasure(width,height);}
+ /** Transfers the existing tiles and their actions into the Media Center sidebar. */
+ View verticalDock() {
+  LinearLayout row = (LinearLayout) getChildAt(0);
+  removeView(row);
+  row.setOrientation(LinearLayout.VERTICAL);
+  ScrollView sidebar = new ScrollView(getContext());
+  sidebar.setTag("home-app-sidebar");
+  sidebar.addView(row, new ScrollView.LayoutParams(-1, -2));
+  int minimum = Math.round(48 * getResources().getDisplayMetrics().density);
+  int tileHeight = Math.max(minimum, Math.round(78 * scale));
+  for (View tile : tiles) {
+   LinearLayout.LayoutParams bounds = new LinearLayout.LayoutParams(-1, tileHeight);
+   bounds.bottomMargin = Math.round(4 * scale);
+   tile.setLayoutParams(bounds);
+  }
+  return sidebar;
+ }
  // The scrolling container has no click action; child taps remain owned by the framework.
  @android.annotation.SuppressLint("ClickableViewAccessibility")
  @Override public boolean onTouchEvent(android.view.MotionEvent event){boolean handled=super.onTouchEvent(event);if(event.getActionMasked()==android.view.MotionEvent.ACTION_UP&&pitch>0){int target=Math.round(getScrollX()/(float)pitch)*pitch;smoothScrollTo(target,0);}return handled;}
