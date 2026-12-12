@@ -132,3 +132,19 @@ La validación física y las tareas pendientes se describen en `NEXT_TASK.md`.
 - Diez pruebas Node, tres pruebas Python, perfiles opcionales portables y CI separado
   de Android. Sin cambios de aplicación, APK ni operación física.
 - Referencias y mediciones en docs/INFRAESTRUCTURA.md; base 5c68cce.
+
+## Infraestructura Cloud — 2026-12-12
+
+Configuración reproducible en infra/cloud, basada en la continuidad documental;
+sin cambios funcionales ni integración con main. Wrapper y variante CI existentes
+reutilizados. 10 pruebas Node y 3 Python aprobadas; instalación JDK17 bloqueada
+por HTTP403 de red; Android pendiente. Firma final reservada a PC principal.
+
+### Cloud — resolución de toolchain
+
+JDK17 detectado antes de descargar; fallback Temurin17.0.17+10 oficial con SHA256.
+SDK reutilizable, estado Android escribible y proxy/trust de Cloud propagado a
+Gradle/Robolectric. Wrapper8.4, SDK34 y Build Tools34.0.0 comprobados; assembleCi
+aprobado. Suite completa: 285/288 inicialmente; corregida ruta de salida y
+GpsRenderTest aprobado después. Dos aserciones de repositorio permanecen sin
+cambios. lintCi completado. Sin cambios funcionales ni firma histórica.
