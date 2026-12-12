@@ -1,3 +1,22 @@
+## Code35 · continuidad visual de CODEX 2
+
+Base `67855ae`, rama `experimental/code35-home-ui`. Código verificado en `8033929`.
+El tramo siguiente requiere coordinar con CODEX 1 la separación del render del HOME
+y sus editores. En esta rama, `VisualLabView` cambia en el render y el reloj, y
+`VisualLabState` en los valores iniciales. Mantener los ajustes, los callbacks
+de `NativeDriveActivity` y los formatos guardados durante la integración.
+
+Las carátulas A–G y H–N conservan rutas y preferencias distintas. Revisar con el
+equipo un adaptador de presentación que mantenga sus identificadores y preferencias
+antes de ampliar el compositor universal. Validar luego la geometría en ambos
+tamaños y completar las diferencias con Figma, incluida la disposición de Media Center.
+
+Los 30 fondos siguen pendientes de exportación local verificada. Figma generó un
+enlace para Carbono naranja, pero el proxy Cloud devolvió HTTP 403 al descargarlo.
+Conservar los fondos anteriores, las importaciones personales y la foto opcional
+del vehículo. Las presentaciones actuales de reloj se eligen por carátula y la
+selección individual queda para el editor coordinado.
+
 ## Code34 · prueba manual de la candidata · 11/12/2026
 
 La autoradio 8227L_demo tiene instalada la candidata 4.0.0-extended.9 (34) desde 95b4f78. Verificación básica de HOME, Ajustes y logcat completada. Pasaron 344 pruebas y lint registró 0 errores y 129 advertencias.

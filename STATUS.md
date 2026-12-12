@@ -1,3 +1,21 @@
+## Code35 · primer incremento visual en Cloud
+
+`experimental/code35-home-ui` parte de `67855ae`. Implementación `8033929`.
+Las cuatro composiciones predefinidas usan velocidad GPS en su configuración nueva,
+con autonomía opcional. Composición libre sigue vacía y CarPlay archivada conserva
+su configuración inicial. Las vistas muestran hora local, velocidad y estado
+multimedia desde los propietarios existentes. Los estilos numéricos de velocímetro,
+el catálogo de widgets y las preferencias de Code34 siguen siendo compatibles.
+
+`assembleCi` aprobado con recursos sintéticos. En Robolectric API 27 pasaron 82
+pruebas focalizadas de seis clases, sin fallos, errores ni omitidas. Incluyen
+geometría a 1024×600 y 1024×534 y acciones multimedia simuladas. Pasaron las dos
+salvaguardas de separación visual. Emulador, prueba física y producción pendientes.
+
+Se consultaron las referencias aprobadas en Figma. La descarga de fondos está
+bloqueada por HTTP 403 del proxy Cloud. El tramo conserva las 14 carátulas
+históricas y deja pendiente su modernización integral.
+
 ## Code34 · candidata experimental instalada · 11/12/2026
 
 APK 4.0.0-extended.9 (34), compilada desde 95b4f78. Paquete com.ac8227l.drivehome, minSdk y targetSdk 27. Verificados el certificado histórico, 52 recursos originales byte por byte y 14 miniaturas privadas. SHA256 20f654836277125f8bebc11d37780b47ff7dc51c0372019b59161f564e737740.

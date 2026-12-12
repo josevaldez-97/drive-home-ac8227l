@@ -1,3 +1,10 @@
+## Code35 en desarrollo · HOME e instrumentos
+
+- Velocidad GPS entera en las cuatro composiciones predefinidas, con autonomía opcional.
+- Cuatro presentaciones de velocímetro y reloj. Se conservaron los estilos GPS anteriores.
+- Presentaciones multimedia nativas con prioridad táctil y datos del reproductor existente.
+- Validación CI sintética y pruebas focalizadas API 27. Sin incremento de versión.
+
 ## 4.0.0-extended.9 (34) · candidata experimental · 11/12/2026
 
 - Cierre de la revisión visual code34 con versión 34, firma histórica, paquete original y API27.
