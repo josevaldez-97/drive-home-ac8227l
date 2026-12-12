@@ -72,12 +72,25 @@ final class LabSpeedView extends FrameLayout {
   String text = label.getText().toString();
   float width = readoutPaint.measureText(text);
   Paint.FontMetrics metrics = readoutPaint.getFontMetrics();
-  float scale = Math.min(1f, Math.min(label.getWidth() / width,
+  int inset = Math.min(4, label.getWidth() / 8);
+  float scale = Math.min(1f, Math.min((label.getWidth() - 2 * inset) / width,
           label.getHeight() / (metrics.descent - metrics.ascent)));
   readoutPaint.setTextSize(readoutPaint.getTextSize() * scale);
-  readoutPaint.setTextAlign(Paint.Align.CENTER);
+  int gravity = Gravity.getAbsoluteGravity(label.getGravity(), label.getLayoutDirection())
+          & Gravity.HORIZONTAL_GRAVITY_MASK;
+  float x;
+  if (gravity == Gravity.LEFT) {
+   readoutPaint.setTextAlign(Paint.Align.LEFT);
+   x = label.getLeft() + inset;
+  } else if (gravity == Gravity.RIGHT) {
+   readoutPaint.setTextAlign(Paint.Align.RIGHT);
+   x = label.getRight() - inset;
+  } else {
+   readoutPaint.setTextAlign(Paint.Align.CENTER);
+   x = label.getLeft() + label.getWidth() / 2f;
+  }
   metrics = readoutPaint.getFontMetrics();
-  canvas.drawText(text, label.getLeft() + label.getWidth() / 2f,
+  canvas.drawText(text, x,
           label.getTop() + (label.getHeight() - metrics.ascent - metrics.descent) / 2f,
           readoutPaint);
  }
@@ -85,6 +98,10 @@ final class LabSpeedView extends FrameLayout {
  /** The gauge paints all labels in the same pass as its decoration. */
  private static final class Readout extends TextView {
   Readout(Context context) { super(context); }
+  @Override public void setGravity(int gravity) {
+   super.setGravity(gravity);
+   if (getParent() instanceof View) ((View) getParent()).invalidate();
+  }
   @Override protected void onDraw(Canvas canvas) {}
  }
 
