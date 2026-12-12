@@ -11,7 +11,6 @@ final class VisualLabPresenter implements VisualLabView.Host {
  private final Map<InstrumentCard,String> instruments=new LinkedHashMap<>();private final List<LabMediaView> tiles=new ArrayList<>();private final List<LabSpeedView> speeds=new ArrayList<>();
  VisualLabPresenter(NativeDriveActivity a,MediaPanel m,VehicleRepository v,IntFunction<View> shortcuts,Runnable apps,Runnable controls,Runnable backgrounds,Runnable source,BooleanSupplier active){activity=a;media=m;vehicles=v;this.shortcuts=shortcuts;this.apps=apps;this.controls=controls;this.backgrounds=backgrounds;this.source=source;this.active=active;}
  public void begin(){instruments.clear();tiles.clear();speeds.clear();}
- public View media(boolean compact){return media(compact,0);}
  public View media(boolean compact,int style){LabMediaView tile=new LabMediaView(activity,media,source,active,compact,style);tiles.add(tile);return tile;}
  public View instrument(String id,int speedStyle,int accent){if("speed".equals(id)){LabSpeedView speed=new LabSpeedView(activity,speedStyle,accent);speeds.add(speed);speed.setOnClickListener(v->{if(active.getAsBoolean())controls.run();});update();return speed;}InstrumentCard card=new InstrumentCard(activity,id,1,accent);instruments.put(card,id);card.setOnClickListener(v->{if(active.getAsBoolean())controls.run();});update();return card;}
  public View appTile(int preset,String id,String shortcut,List<String> group){return activity.visualAppTile(preset,id,shortcut,group);}
@@ -29,7 +28,29 @@ final class VisualLabPresenter implements VisualLabView.Host {
  }
  public List<String> wallpapers(){return activity.visualWallpapers();}
 
- void update(){VehicleRepository.Snapshot s=vehicles.snapshot();for(Map.Entry<InstrumentCard,String> entry:instruments.entrySet())entry.getKey().value("gps-status".equals(entry.getValue())?activity.visualGpsStatus():s.ready?DrivingWidgetRegistry.value(entry.getValue(),s):"—");for(LabSpeedView speed:speeds)speed.value(s.ready?DrivingWidgetRegistry.value("speed",s):"—");}
+ public String gpsStatus(){return activity.visualGpsStatus();}
+ public String instrumentValue(String id){return instrumentValue(id,vehicles.snapshot());}
+ private String instrumentValue(String id,VehicleRepository.Snapshot snapshot){
+  if("gps-status".equals(id))return gpsStatus();
+  return snapshot.ready?DrivingWidgetRegistry.value(id,snapshot):"—";
+ }
+ public MediaState mediaState(){return media.state();}
+ public boolean sendMedia(long action,MediaState expected){
+  return active.getAsBoolean()&&media.send(action,expected);
+ }
+ public List<String> favoriteIds(int preset){
+  VisualLabState state=VisualLabState.load(activity,preset);
+  if(state.dock==null)return new ArrayList<>(HomeApps.favorites(activity.config,activity.selectedTheme()));
+  return state.favorites==null?Collections.emptyList():new ArrayList<>(state.favorites);
+ }
+ void update(){
+  VehicleRepository.Snapshot snapshot=vehicles.snapshot();
+  for(Map.Entry<InstrumentCard,String> entry:instruments.entrySet()){
+   entry.getKey().value(instrumentValue(entry.getValue(),snapshot));
+  }
+  for(LabSpeedView speed:speeds)speed.value(instrumentValue("speed",snapshot));
+ }
+
  void gpsChanged(String status){
   for(Map.Entry<InstrumentCard,String> item:instruments.entrySet())if("gps-status".equals(item.getValue()))item.getKey().value(status);
  }

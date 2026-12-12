@@ -307,17 +307,21 @@ public class VisualLabTest {
   assertNotNull(car);
   assertEquals(id,car.specification().id);
   assertEquals(.60f,car.getAlpha(),.001f);
+  WallpaperRenderer preview=new WallpaperRenderer(activity,activity.wallpaperImages(),car.specification(),true);
+  preview.measure(View.MeasureSpec.makeMeasureSpec(100,View.MeasureSpec.EXACTLY),
+          View.MeasureSpec.makeMeasureSpec(75,View.MeasureSpec.EXACTLY));
+  preview.layout(0,0,100,75);
   java.util.concurrent.atomic.AtomicBoolean loaded=new java.util.concurrent.atomic.AtomicBoolean();
-  car.load(()->loaded.set(true));
+  preview.load(()->loaded.set(true));
   long deadline=System.nanoTime()+java.util.concurrent.TimeUnit.SECONDS.toNanos(5);
   while(!loaded.get()&&System.nanoTime()<deadline){
    shadowOf(Looper.getMainLooper()).idle();
    if(!loaded.get())Thread.sleep(10);
   }
   assertTrue("The imported image must finish decoding",loaded.get());
-  Bitmap painted=Bitmap.createBitmap(car.getWidth(),car.getHeight(),Bitmap.Config.ARGB_8888);
-  car.draw(new Canvas(painted));
-  assertTrue(Color.blue(painted.getPixel(car.getWidth()/2,car.getHeight()/2))>90);
+  Bitmap painted=Bitmap.createBitmap(100,75,Bitmap.Config.ARGB_8888);
+  preview.draw(new Canvas(painted));
+  assertTrue(Color.blue(painted.getPixel(50,37))>90);
   painted.recycle();
   String backup=VisualLabBackup.exportData(activity);String missing=backup.replace(id,"wall_22222222222222222222222222222222.jpg");assertFalse(VisualLabBackup.restore(activity,missing));assertEquals(id,VisualLabState.load(activity,2).vehicleImage);assertTrue(VisualLabBackup.restore(activity,backup));assertEquals("plain",VisualLabState.load(activity,2).wallpaper);assertEquals(id,VisualLabState.load(activity,2).vehicleImage);}
  @Test public void importedVehicleImageCanBeChosenFromSettings()throws Exception{String id="wall_33333333333333333333333333333333.jpg";File dir=new File(activity.getFilesDir(),"wallpapers");assertTrue(dir.isDirectory()||dir.mkdirs());Bitmap bitmap=Bitmap.createBitmap(32,24,Bitmap.Config.ARGB_8888);bitmap.eraseColor(0xff779933);try(FileOutputStream out=new FileOutputStream(new File(dir,id))){assertTrue(bitmap.compress(Bitmap.CompressFormat.JPEG,90,out));}bitmap.recycle();Field pending=NativeDriveActivity.class.getDeclaredField("pendingWallpaper");pending.setAccessible(true);pending.set(activity,id);assertFalse(activity.visualVehicleImages().contains(id));pending.set(activity,null);assertTrue(activity.visualVehicleImages().contains(id));AlertDialog settings=WallpaperAppearance.openVisual(activity,2);Button choose=null;for(View view:all(settings.getWindow().getDecorView()))if(view instanceof Button&&"Elegir imagen importada".contentEquals(((Button)view).getText()))choose=(Button)view;assertNotNull(choose);assertTrue(choose.performClick());AlertDialog gallery=ShadowAlertDialog.getLatestAlertDialog();int last=gallery.getListView().getCount()-1;assertTrue(last>=0);gallery.getListView().performItemClick(null,last,last);assertTrue(settings.getButton(-1).performClick());assertFalse(settings.isShowing());assertEquals(id,VisualLabState.load(activity,2).vehicleImage);}

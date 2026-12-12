@@ -10,7 +10,32 @@ import java.util.*;
 
 /** Five compositions of shared native presenters; contains no service or data producer. */
 final class VisualLabView extends FrameLayout {
- interface Host { default android.graphics.Bitmap vehiclePhoto(int style){return null;} void begin(); View media(boolean compact); default View media(boolean compact,int style){return media(compact);} View instrument(String id,int speedStyle,int accent); View shortcuts(int preset); View appGrid(); default View appTile(int preset,String id,String shortcut,List<String> group){return appGrid();} default AlertDialog editAppTile(boolean group,List<String> ids,java.util.function.Consumer<List<String>> save){return null;} void apps(); void vehicle(); void controls(); void backgrounds(); void settings(); boolean nightMode(); WallpaperRenderer backdrop(VisualLabState appearance,boolean night,boolean explicitNight); WallpaperRenderer vehicleImage(String id,boolean crop); List<String> wallpapers(); }
+ interface Host {
+  void begin();
+  String gpsStatus();
+  String instrumentValue(String id);
+  MediaState mediaState();
+  boolean sendMedia(long action,MediaState expected);
+  List<String> favoriteIds(int preset);
+  View media(boolean compact,int style);
+  default View media(boolean compact){return media(compact,0);}
+  View instrument(String id,int speedStyle,int accent);
+  View shortcuts(int preset);
+  View appGrid();
+  default View appTile(int preset,String id,String shortcut,List<String> group){return appGrid();}
+  default AlertDialog editAppTile(boolean group,List<String> ids,java.util.function.Consumer<List<String>> save){return null;}
+  void apps();
+  void vehicle();
+  void controls();
+  void backgrounds();
+  void settings();
+  boolean nightMode();
+  WallpaperRenderer backdrop(VisualLabState appearance,boolean night,boolean explicitNight);
+  WallpaperRenderer vehicleImage(String id,boolean crop);
+  android.graphics.Bitmap vehiclePhoto(int style);
+  List<String> wallpapers();
+ }
+
  private final Activity activity;private final Host host;private VisualLabState state;private boolean editing;private float scale=1;private int contentLeft;
  private final List<LabClockView> clocks = new ArrayList<>();
  private AlertDialog editor, auxiliary;
