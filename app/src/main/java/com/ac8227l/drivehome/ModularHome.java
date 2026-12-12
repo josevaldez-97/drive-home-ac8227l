@@ -7,7 +7,14 @@ final class ModularHome {
  private final Activity activity;private final FrameLayout root;private final ConfigStore config;private final MediaPanel media;private final VehicleRepository vehicles;private final Host host;private final BooleanSupplier active;private final int theme;private final float sx,sy,unit;private final Map<InstrumentCard,String> instruments=new LinkedHashMap<>();private final List<UniversalMediaTile> mediaTiles=new ArrayList<>();private final List<LabSpeedView> configuredGpsViews=new ArrayList<>();private final List<View> pageViews=new ArrayList<>();private int page,instrument,widgetSlot;private CompactMediaTile compactMedia;private TextView liveSpeed;private final List<TextView> clocks=new ArrayList<>(),dates=new ArrayList<>();private float touchX,touchY;private boolean dragging;private TextView carouselTitle,carouselValue;private LabSpeedView carouselGauge;
  ModularHome(Activity a,FrameLayout root,ConfigStore config,MediaPanel media,VehicleRepository vehicles,Host host,BooleanSupplier active,int theme){activity=a;this.root=root;this.config=config;this.media=media;this.vehicles=vehicles;this.host=host;this.active=active;this.theme=theme;sx=root.getWidth()/1024f;sy=root.getHeight()/600f;unit=Math.min(sx,sy);build();}
  private <T extends View>T place(T v,float x,float y,float w,float h){FrameLayout.LayoutParams lp=new FrameLayout.LayoutParams(Math.round(w*sx),Math.round(h*sy));lp.leftMargin=Math.round(x*sx);lp.topMargin=Math.round(y*sy);root.addView(v,lp);return v;}
- private GradientDrawable panel(){GradientDrawable bg=new GradientDrawable();int alpha=config.layoutOpacity(theme);bg.setColor((alpha<<24)|0x0b2032);bg.setCornerRadius(20*unit);bg.setStroke(Math.max(1,(int)unit),(config.layoutAccent(theme)&0xffffff)|0x42000000);return bg;}
+ private GradientDrawable panel() {
+  GradientDrawable background = new GradientDrawable();
+  background.setColor((config.layoutOpacity(theme) << 24) | (theme == 12 ? 0x080d18 : 0x101d2a));
+  background.setCornerRadius(16 * unit);
+  background.setStroke(Math.max(1, Math.round(unit)),
+      (config.layoutAccent(theme) & 0xffffff) | 0x35000000);
+  return background;
+ }
  private TextView text(String value,int size,float x,float y,float w,float h){TextView v=new TextView(activity);v.setText(value);v.setTextColor(Color.WHITE);v.setTextSize(android.util.TypedValue.COMPLEX_UNIT_PX,size*unit);v.setGravity(Gravity.CENTER_VERTICAL);v.setMaxLines(2);return place(v,x,y,w,h);}
  private TextView button(String label,String tag,float x,float y,float w,float h,Runnable action){TextView v=text(label,17,x,y,Math.max(48,w),Math.max(48,h));v.setGravity(Gravity.CENTER);v.setTag(tag);v.setContentDescription(label);v.setBackgroundResource(R.drawable.dashflow_control_surface);v.setOnClickListener(clicked->{if(active.getAsBoolean())action.run();});return v;}
  private void card(String id,float x,float y,float w,float h){if(config.layoutSettings(theme).has("widgets")){List<String> order=new ArrayList<>(config.layoutWidgets(theme));if(theme==11)order.remove("speed");if(widgetSlot>=order.size())return;id=order.get(widgetSlot++);}final String widgetId=id;if("speed".equals(id)&&config.layoutSettings(theme).has("gpsStyle")){LabSpeedView gauge=new LabSpeedView(activity,config.layoutSettings(theme).optInt("gpsStyle",1),config.layoutAccent(theme));gauge.setBackground(panel());gauge.setTag("widget:speed");gauge.setOnClickListener(v->{if(active.getAsBoolean())host.vehicle(DrivingWidgetRegistry.section(widgetId));});place(gauge,x,y,w,h);configuredGpsViews.add(gauge);return;}InstrumentCard box=new InstrumentCard(activity,id,unit,config.layoutAccent(theme));box.setBackground(panel());box.setOnClickListener(v->{if(active.getAsBoolean())host.vehicle(DrivingWidgetRegistry.section(widgetId));});box.setTag("widget:"+id);place(box,x,y,w,h);instruments.put(box,id);}
@@ -16,6 +23,12 @@ final class ModularHome {
  private void media(float x,float y,float w,float h){UniversalMediaTile tile=new UniversalMediaTile(activity,media,host::source,active,unit);tile.setBackground(panel());place(tile,x,y,w,h);mediaTiles.add(tile);}
  private void apps(float y){place(((NativeDriveActivity)activity).homeApps(),24,y,640,78);button("Mi vehículo","modular-vehicle",680,y,154,78,()->host.vehicle(0));button("Aplicaciones","modular-apps",844,y,156,78,host::apps);}
  private void build(){button("Herramientas","modular-tools",24,8,148,44,host::tools);button("Volumen","modular-volume",790,8,130,44,host::volume);button("⚙","admin",952,8,48,44,host::settings);
+  int titleX = theme == 13 ? 480 : 190;
+  TextView title = text(ConfigStore.NAMES[theme], 19, titleX, 8, 770 - titleX, 48);
+  title.setTypeface(Typeface.DEFAULT, Typeface.BOLD);
+  title.setTextColor(config.layoutAccent(theme));
+  title.setSingleLine(true);
+
   if(theme==7){boolean widgets=config.layoutSettings(theme).has("widgets")&&!config.layoutWidgets(theme).isEmpty();place(((NativeDriveActivity)activity).homeAppsGrid(),20,76,510,widgets?330:420);if(widgets){card("today",20,440,242,136);card("fuel",278,440,242,136);}media(542,76,462,500);}
 
   else if(theme==8&&config.layoutSettings(theme).has("widgets")&&config.layoutWidgets(theme).isEmpty()){clock(24,110,340,250,86);media(388,70,612,416);apps(510);}
