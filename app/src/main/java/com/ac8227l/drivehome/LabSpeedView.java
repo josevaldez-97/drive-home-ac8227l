@@ -11,19 +11,21 @@ import android.widget.TextView;
 
 /** Pure presentation of the existing GPS value. No location source is created here. */
 final class LabSpeedView extends FrameLayout {
+ private final Paint readoutPaint = new Paint(Paint.ANTI_ALIAS_FLAG);
  private final TextView value,unit,status; private final int style; private int autoMax;private float fontFactor=1f;private AutomotiveDialView automotive;
  LabSpeedView(Context c,int style,int accent){super(c);this.style=style;
   if(style==2)addView(new CircularDial(c,accent),new LayoutParams(-1,-1));
   else if(style==1||style>=3&&style<=7){automotive=new AutomotiveDialView(c,style,accent);addView(automotive,new LayoutParams(-1,-1));}
-  status=new TextView(c);status.setTextColor(0xffb6c8d2);status.setGravity(Gravity.CENTER);status.setSingleLine();status.setIncludeFontPadding(false);status.setTag("lab-speed-status");addView(status);
-  value=new TextView(c);value.setTextColor(0xfff4f8fc);value.setTypeface(Typeface.create(style==4?"sans-serif-condensed":"sans-serif-medium",Typeface.NORMAL));value.setGravity(Gravity.CENTER);value.setSingleLine();value.setIncludeFontPadding(false);value.setTag("lab-speed");value.setAutoSizeTextTypeUniformWithConfiguration(12,style==3?72:84,2,TypedValue.COMPLEX_UNIT_PX);addView(value);
-  unit=new TextView(c);unit.setText("km/h");unit.setTextColor(0xffb6c8d2);unit.setGravity(Gravity.CENTER);unit.setSingleLine();unit.setIncludeFontPadding(false);unit.setTag("lab-speed-unit");addView(unit);
+  status=new Readout(c);status.setTextColor(0xffb6c8d2);status.setGravity(Gravity.CENTER);status.setSingleLine();status.setIncludeFontPadding(false);status.setTag("lab-speed-status");addView(status);
+  value=new Readout(c);value.setTextColor(0xfff4f8fc);value.setTypeface(Typeface.create(style==4?"sans-serif-condensed":"sans-serif-medium",Typeface.NORMAL));value.setGravity(Gravity.CENTER);value.setSingleLine();value.setIncludeFontPadding(false);value.setTag("lab-speed");value.setAutoSizeTextTypeUniformWithConfiguration(12,style==3?72:84,2,TypedValue.COMPLEX_UNIT_PX);addView(value);
+  unit=new Readout(c);unit.setText("km/h");unit.setTextColor(0xffb6c8d2);unit.setGravity(Gravity.CENTER);unit.setSingleLine();unit.setIncludeFontPadding(false);unit.setTag("lab-speed-unit");addView(unit);
   value("—");
  }
  @Override protected void onMeasure(int widthSpec, int heightSpec) {
-  super.onMeasure(widthSpec, heightSpec);
-  int width = getMeasuredWidth();
-  int height = getMeasuredHeight();
+  int width = MeasureSpec.getSize(widthSpec);
+  int height = MeasureSpec.getSize(heightSpec);
+  setMeasuredDimension(width, height);
+  if (getChildCount() > 3) getChildAt(0).measure(exact(width), exact(height));
   int caption = Math.min(height / 4, Math.max(14, Math.min(27, height / 6)));
   int footer = Math.min(height / 4, Math.max(14, Math.min(24, height / 6)));
   float captionSize = Math.min(caption * .72f, 15 * fontFactor);
@@ -44,15 +46,46 @@ final class LabSpeedView extends FrameLayout {
  }
 
  @Override protected void onLayout(boolean changed, int left, int top, int right, int bottom) {
-  super.onLayout(changed, left, top, right, bottom);
   int width = right - left;
   int height = bottom - top;
+  if (getChildCount() > 3) getChildAt(0).layout(0, 0, width, height);
   int valueLeft = (width - value.getMeasuredWidth()) / 2;
   int valueTop = status.getMeasuredHeight();
   status.layout(0, 0, width, valueTop);
   value.layout(valueLeft, valueTop, valueLeft + value.getMeasuredWidth(),
           valueTop + value.getMeasuredHeight());
   unit.layout(0, height - unit.getMeasuredHeight(), width, height);
+ }
+
+ @Override protected void dispatchDraw(Canvas canvas) {
+  super.dispatchDraw(canvas);
+  drawReadout(canvas, status);
+  drawReadout(canvas, value);
+  drawReadout(canvas, unit);
+ }
+
+ private void drawReadout(Canvas canvas, TextView label) {
+  if (label.getVisibility() != VISIBLE || label.length() == 0
+          || label.getWidth() <= 0 || label.getHeight() <= 0) return;
+  readoutPaint.set(label.getPaint());
+  readoutPaint.setColor(label.getCurrentTextColor());
+  String text = label.getText().toString();
+  float width = readoutPaint.measureText(text);
+  Paint.FontMetrics metrics = readoutPaint.getFontMetrics();
+  float scale = Math.min(1f, Math.min(label.getWidth() / width,
+          label.getHeight() / (metrics.descent - metrics.ascent)));
+  readoutPaint.setTextSize(readoutPaint.getTextSize() * scale);
+  readoutPaint.setTextAlign(Paint.Align.CENTER);
+  metrics = readoutPaint.getFontMetrics();
+  canvas.drawText(text, label.getLeft() + label.getWidth() / 2f,
+          label.getTop() + (label.getHeight() - metrics.ascent - metrics.descent) / 2f,
+          readoutPaint);
+ }
+
+ /** The gauge paints all labels in the same pass as its decoration. */
+ private static final class Readout extends TextView {
+  Readout(Context context) { super(context); }
+  @Override protected void onDraw(Canvas canvas) {}
  }
 
  private static int exact(int size) {
@@ -75,6 +108,7 @@ final class LabSpeedView extends FrameLayout {
   if (backdrop != null) backdrop.setVisibility(available ? VISIBLE : INVISIBLE);
   unit.setVisibility(available ? VISIBLE : INVISIBLE);
   if (automotive != null) automotive.speed(reading);
+  if (!number.contentEquals(value.getText())) invalidate();
   NativeUi.text(value, number);
   NativeUi.text(status, available ? "GPS" : "GPS sin datos");
   NativeUi.description(value, available ? "Velocidad GPS: " + number + " km/h" : "Velocidad GPS sin datos");
