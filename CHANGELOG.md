@@ -1,3 +1,10 @@
+## Code35 · consolidación visual
+
+- Las cuatro distribuciones de Figma se muestran en el HOME. Media Center usa un dock lateral y C30 Premium reserva el espacio de la capa del vehículo.
+- El velocímetro distingue «GPS sin datos» de 0 km/h. Los encabezados y superficies de las históricas se ajustaron conservando sus rutas y opciones.
+- La galería existente incluye los 23 degradados de Figma con miniaturas. Conserva la importación por el selector de documentos y los formatos guardados.
+- La versión y la firma configurada siguen siendo las de Code34.
+
 ## Code35 · integración experimental
 
 - El menú rápido y el estudio de siete secciones conviven con los relojes,

@@ -1,3 +1,11 @@
+## Code35 · fase 4
+
+El commit de fuente dcf96be en experimental/code35-visual-final parte de 5e929de e incorpora el incremento visual b08a8a6. El HOME real usa la geometría de Sport, C30 Premium, Media Center y Natural. El estudio usa los mismos espacios para la vista previa y conserva la cuadrícula compartida y el orden guardado. Composición libre sigue vacía hasta que se personaliza.
+
+La galería admite los 23 degradados locales y conserva el selector de documentos para USB y almacenamiento interno. Los tres originales raster de Figma quedan pendientes. Para las históricas se conservan las zonas y los editores compatibles con cada carátula, junto con sus preferencias y acciones. La unificación de sus contenedores queda fuera de este incremento.
+
+Queda pendiente comparar en un dispositivo la legibilidad y las acciones durante el uso real y decidir cuándo incorporar las imágenes. No se requiere migrar preferencias para esta entrega.
+
 ## Code35 · siguiente incremento visual
 
 La integración usa la base `67855ae` e incorpora, en este orden, Home `0789a7c`

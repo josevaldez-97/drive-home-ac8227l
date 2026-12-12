@@ -1,3 +1,16 @@
+## Code35 · fase 4, consolidación visual · 12/12/2026
+
+Fuente `dcf96be` sobre `5e929de`. Las cuatro distribuciones se conectaron al HOME
+y al estudio. Composición libre conserva su inicio vacío. La galería valida
+23 degradados y conserva la importación desde el selector de Android. Las
+históricas conservan sus acciones, editores y capacidades por contenedor.
+
+`assembleCi`, `testCiUnitTest` y `lintCi` completados. Pasaron 355 pruebas de
+41 clases sin fallos ni omitidas. Lint registró 0 errores y 128 advertencias.
+Pasaron ambas salvaguardas de Code34. Las diez capturas provienen de la actividad
+Android en Robolectric API 27 a 1024×600 y 1024×534. Quedan pendientes la prueba
+física y las tres imágenes originales de Figma.
+
 ## Code35 · fase 3, integración y estabilidad · 12/12/2026
 
 Base protegida `67855ae0266babb310b4bc7e8774695bd1a2fff6`.
