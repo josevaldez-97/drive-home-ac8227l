@@ -1,0 +1,283 @@
+package com.ac8227l.drivehome;
+
+import android.annotation.SuppressLint;
+import android.app.AlertDialog;
+import android.content.Context;
+import android.graphics.Rect;
+import android.view.Gravity;
+import android.view.View;
+import android.widget.Button;
+import android.widget.FrameLayout;
+import android.widget.LinearLayout;
+import android.widget.Toast;
+
+import java.util.ArrayDeque;
+import java.util.ArrayList;
+import java.util.Deque;
+import java.util.List;
+
+/** Session-only editor. Only Guardar replaces the in-memory HOME snapshot. */
+@SuppressLint("ViewConstructor") // The programmatic host supplies the initial composition.
+final class LayoutEditor extends FrameLayout implements DashboardRenderer.EditController {
+    private static final int MAX_UNDO = 24;
+    private final DashboardRenderer renderer;
+    private final LinearLayout toolbar;
+    private final Deque<DashboardLayout> undo = new ArrayDeque<>();
+    private DashboardLayout committed, draft;
+    private boolean homeNight, night;
+    private String selected;
+    private WidgetPlacement candidate;
+    private GridOccupancy occupancy;
+    private boolean validCandidate;
+    private Button options, undoButton;
+    private AlertDialog panel;
+
+    LayoutEditor(Context context, DashboardRenderer.Host host, DashboardLayout initial) {
+        super(context);
+        committed = initial;
+        renderer = new DashboardRenderer(context, host);
+        addView(renderer, new LayoutParams(-1, -1));
+        toolbar = new LinearLayout(context);
+        toolbar.setGravity(Gravity.CENTER_VERTICAL | Gravity.END);
+        addView(toolbar);
+        renderHome();
+    }
+
+    DashboardLayout home() { return committed; }
+    DashboardLayout draft() { return draft; }
+    DashboardRenderer renderer() { return renderer; }
+
+    void showNight(boolean night) {
+        if (draft == null) {
+            homeNight = night;
+            renderer.show(committed, night);
+        }
+    }
+
+    void beginEditing() {
+        if (draft != null) return;
+        draft = committed;
+        night = homeNight;
+        undo.clear();
+        selected = null;
+        renderer.editWith(this);
+        editToolbar();
+    }
+
+    void cancel() { closeEditor(); }
+
+    void save() {
+        if (draft == null) return;
+        committed = draft;
+        closeEditor();
+    }
+
+    private void closeEditor() {
+        if (draft == null) return;
+        if (panel != null) panel.dismiss();
+        renderer.editWith(null);
+        renderer.selection(null);
+        draft = null;
+        undo.clear();
+        renderHome();
+    }
+
+    private void renderHome() {
+        renderer.show(committed, homeNight);
+        toolbar.removeAllViews();
+        if (committed.widgets.isEmpty()) {
+            button("Añadir widget", () -> { beginEditing(); chooseWidget(); });
+        } else {
+            button("Editar", this::beginEditing);
+        }
+        options = undoButton = null;
+    }
+
+    private void editToolbar() {
+        toolbar.removeAllViews();
+        button("Añadir", this::chooseWidget);
+        options = button("Widget", this::widgetActions);
+        undoButton = button("Deshacer", this::undo);
+        button(night ? "Noche" : "Día", () -> {
+            night = !night;
+            renderer.show(draft, night);
+            editToolbar();
+        });
+        button("Cancelar", this::cancel);
+        button("Guardar", this::save);
+        refreshToolbar();
+    }
+
+    @Override protected void onMeasure(int width, int height) {
+        super.onMeasure(width, height);
+        Rect header = renderer.headerBounds();
+        toolbar.measure(MeasureSpec.makeMeasureSpec(header.width(), MeasureSpec.EXACTLY),
+                MeasureSpec.makeMeasureSpec(header.height(), MeasureSpec.EXACTLY));
+    }
+
+    @Override protected void onLayout(boolean changed, int l, int t, int r, int b) {
+        super.onLayout(changed, l, t, r, b);
+        Rect header = renderer.headerBounds();
+        toolbar.layout(header.left, header.top, header.right, header.bottom);
+    }
+
+    @Override public void select(String id) {
+        selected = id;
+        occupancy = new GridOccupancy(draft, id);
+        renderer.selection(id);
+        refreshToolbar();
+    }
+
+    @Override public void propose(WidgetPlacement next) {
+        DashboardGrid grid = renderer.grid();
+        if (candidate != null && candidate.column == next.column && candidate.row == next.row
+                && candidate.width == next.width && candidate.height == next.height) return;
+        candidate = next;
+        validCandidate = grid != null && occupancy.fits(next) && grid.fitsTouchTargets(next);
+        renderer.preview(next, validCandidate);
+    }
+
+    @Override public void finishGesture() {
+        if (candidate != null && validCandidate) {
+            WidgetPlacement old = draft.widget(candidate.id);
+            if (old.column != candidate.column || old.row != candidate.row
+                    || old.width != candidate.width || old.height != candidate.height) {
+                apply(draft.with(candidate));
+            }
+        }
+        cancelGesture();
+    }
+
+    @Override public void cancelGesture() {
+        candidate = null;
+        validCandidate = false;
+        renderer.preview(null, false);
+    }
+
+    boolean nudge(int dx, int dy) {
+        WidgetPlacement item = draft.widget(selected);
+        if (item == null) return false;
+        WidgetPlacement next = item.position(item.column + dx, item.row + dy, item.width, item.height);
+        if (!GridOccupancy.accepts(draft, next) || !renderer.grid().fitsTouchTargets(next)) return false;
+        apply(draft.with(next));
+        return true;
+    }
+
+    boolean add(WidgetRegistry type) {
+        if (draft.widget(type.id) != null || renderer.grid() == null) return false;
+        DashboardGrid grid = renderer.grid();
+        GridOccupancy used = new GridOccupancy(draft, null);
+        for (int row = 0; row < DashboardGrid.ROWS; row++) {
+            for (int col = 0; col < DashboardGrid.COLUMNS; col++) {
+                for (int height = type.minRows; height <= DashboardGrid.ROWS - row; height++) {
+                    for (int width = type.minColumns; width <= DashboardGrid.COLUMNS - col; width++) {
+                        WidgetPlacement placement = new WidgetPlacement(type.id, type, col, row, width, height);
+                        if (!used.fits(placement) || !grid.fitsTouchTargets(placement)) continue;
+                        apply(draft.with(placement));
+                        select(placement.id);
+                        return true;
+                    }
+                }
+            }
+        }
+        return false;
+    }
+
+    void removeSelected() {
+        if (draft.widget(selected) == null) return;
+        apply(draft.without(selected));
+    }
+
+    void setAppearance(WidgetAppearance appearance) {
+        WidgetPlacement item = draft.widget(selected);
+        if (item != null) apply(draft.with(item.appearance(night, appearance)));
+    }
+
+    void undo() {
+        if (undo.isEmpty()) return;
+        draft = undo.pop();
+        updateDraft();
+    }
+
+    private void apply(DashboardLayout next) {
+        if (undo.size() == MAX_UNDO) undo.removeLast();
+        undo.push(draft);
+        draft = next;
+        updateDraft();
+    }
+
+    private void updateDraft() {
+        renderer.show(draft, night);
+        select(draft.widget(selected) == null ? null : selected);
+    }
+
+    private void refreshToolbar() {
+        if (undoButton != null) undoButton.setEnabled(!undo.isEmpty());
+        if (options != null) options.setEnabled(!draft.widgets.isEmpty());
+    }
+
+    private void chooseWidget() {
+        List<WidgetRegistry> candidates = new ArrayList<>();
+        for (WidgetRegistry item : WidgetRegistry.CATALOG) {
+            if (draft.widget(item.id) == null) candidates.add(item);
+        }
+        if (candidates.isEmpty()) {
+            hint("Todos los widgets ya están añadidos");
+            return;
+        }
+        String[] labels = new String[candidates.size()];
+        for (int i = 0; i < labels.length; i++) labels[i] = candidates.get(i).title;
+        panel = new AlertDialog.Builder(getContext()).setTitle("Añadir widget")
+                .setItems(labels, (d, i) -> {
+                    if (!add(candidates.get(i))) hint("No hay un espacio del tamaño necesario");
+                }).setNegativeButton("Cerrar", null).show();
+    }
+
+    private void widgetActions() {
+        WidgetPlacement item = draft.widget(selected);
+        if (item == null) {
+            String[] names = new String[draft.widgets.size()];
+            for (int i = 0; i < names.length; i++) names[i] = draft.widgets.get(i).type.title;
+            panel = new AlertDialog.Builder(getContext()).setTitle("Seleccionar widget")
+                    .setItems(names, (d, i) -> { select(draft.widgets.get(i).id); widgetActions(); })
+                    .setNegativeButton("Cerrar", null).show();
+            return;
+        }
+        panel = new AlertDialog.Builder(getContext()).setTitle(item.type.title)
+                .setItems(new String[]{"Apariencia", "Mover por celdas", "Quitar"}, (d, i) -> {
+                    if (i == 0) panel = WidgetStylePanel.open(getContext(), item.type,
+                            item.appearance(night), this::setAppearance);
+                    else if (i == 1) stepMenu();
+                    else removeSelected();
+                }).setNegativeButton("Cerrar", null).show();
+    }
+
+    private void stepMenu() {
+        int[] dx = {-1, 1, 0, 0}, dy = {0, 0, -1, 1};
+        panel = new AlertDialog.Builder(getContext()).setTitle("Mover una celda")
+                .setItems(new String[]{"Izquierda", "Derecha", "Arriba", "Abajo"}, (d, i) -> {
+                    if (!nudge(dx[i], dy[i])) hint("Posición ocupada o fuera del área");
+                }).setNegativeButton("Cerrar", null).show();
+    }
+
+    private Button button(String label, Runnable action) {
+        Button button = new Button(getContext());
+        button.setText(label);
+        button.setAllCaps(false);
+        button.setMinHeight(dp(48));
+        button.setMinimumHeight(dp(48));
+        button.setMinWidth(dp(48));
+        button.setMinimumWidth(dp(48));
+        button.setOnClickListener(v -> action.run());
+        toolbar.addView(button, new LinearLayout.LayoutParams(-2, dp(48)));
+        return button;
+    }
+
+    private void hint(String message) {
+        Toast.makeText(getContext(), message, Toast.LENGTH_SHORT).show();
+    }
+
+    private int dp(int value) {
+        return Math.round(value * getResources().getDisplayMetrics().density);
+    }
+}

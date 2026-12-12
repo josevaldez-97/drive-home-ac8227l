@@ -1,3 +1,8 @@
+## Code36 · piloto de cuadrícula, fase 1
+
+- Se añade un compositor experimental 12×6 con cabecera y dock independientes, Sport Dashboard y composición libre vacía.
+- HOME y edición comparten renderizador. El editor ofrece selección, arrastre, tirador, movimiento por celdas, deshacer y apariencia por perfil. Guarda solamente dentro de la sesión del piloto.
+
 ## 4.0.0-extended.10 (35) · candidata de cierre Cloud
 
 - Las tres alineaciones del velocímetro se aplican a los rótulos y al número, con contraste entre «GPS sin datos» y un vehículo detenido a 0 km/h.

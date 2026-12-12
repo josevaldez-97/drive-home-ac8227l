@@ -1,3 +1,9 @@
+## Code36 · traspaso del piloto al equipo de integración
+
+El commit del piloto en `experimental/code36-grid-pilot` parte de `fc8eb62a5bad0ade0ce6374c65b866c8aa955857`. Consultar [el contrato de integración](docs/CODE36_GRID_PILOT.md) para montar el host, conectar las vistas y callbacks existentes y reutilizar la instancia de fondos de CODEX 1. Acordar un formato de guardado antes de realizar cambios en las preferencias. La fase entregada conserva los diseños y las preferencias Code35.
+
+Pasaron `assembleCi`, seis pruebas dirigidas del piloto en API 27, `lintCi` (0 errores y 130 advertencias) y dos salvaguardas de Code34. En la siguiente fase autorizada, validar el adaptador real antes de ampliar a otras carátulas. En AC8227L faltan comprobar las acciones reales y medir el arrastre frente al objetivo p95 ≤ 32 ms.
+
 ## Code35 · entrega para Windows
 
 Rama `experimental/code35-release-candidate`. Base Cloud `7c1f2a7`. Los cambios visuales y el incremento a `4.0.0-extended.10` (35) están en commits separados.

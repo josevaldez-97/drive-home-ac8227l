@@ -1,3 +1,9 @@
+## Code36 · piloto de cuadrícula, fase 1
+
+Rama `experimental/code36-grid-pilot`, base exacta `fc8eb62a5bad0ade0ce6374c65b866c8aa955857`. Sport Dashboard y composición libre usan el mismo renderizador experimental 12×6 en HOME y edición. El host de pruebas conserva los datos de edición en memoria y permite probar los gestos sin lanzar aplicaciones OEM.
+
+Pasaron `assembleCi`, las seis pruebas focalizadas de `DashboardPilotTest` en Robolectric API 27 y ambas salvaguardas de Code34. `lintCi` registró 0 errores y 130 advertencias. Las dos capturas documentan HOME a 1024×600 y edición a 1024×534. Quedan pendientes el adaptador real, la persistencia coordinada y la validación física del rendimiento. Ver [contrato del piloto](docs/CODE36_GRID_PILOT.md).
+
 ## Code35 · cierre Cloud · 12/12/2026
 
 Candidata `experimental/code35-release-candidate`, desde `7c1f2a7`.
