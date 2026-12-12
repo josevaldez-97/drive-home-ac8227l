@@ -62,7 +62,8 @@ final class WallpaperAppearance {
   bar.setMax(maximum);
   bar.setProgress(current);
   bar.setContentDescription(name);
-  content.addView(bar);
+  int offset=maximum==200?-100:name.startsWith("Tamaño")?50:0;
+  content.addView(CustomizationStudio.slider(bar,offset,maximum==200?"":" %"));
   return bar;
  }
  static AlertDialog gallery(Activity activity,java.util.List<String> imported,boolean inherited,
@@ -81,23 +82,26 @@ final class WallpaperAppearance {
     if(row==null){
      row=new LinearLayout(activity);
      row.setGravity(android.view.Gravity.CENTER_VERTICAL);
+     row.setPadding(8,6,8,6);
      ImageView image=new ImageView(activity);
      image.setScaleType(ImageView.ScaleType.CENTER_CROP);
      row.addView(image,new LinearLayout.LayoutParams(144,84));
      TextView text=new TextView(activity);
      text.setPadding(14,0,14,0);
-     text.setTextSize(18);
+     text.setTextSize(17);
+     text.setTextColor(0xffeaf6ff);
      row.addView(text);
     }
     String id=ids.get(position);
     ImageView image=(ImageView)row.getChildAt(0);
+    row.setBackgroundColor(prefs.getBoolean(id,false)?0xff164561:0xff102337);
     image.setImageBitmap(preview.apply(id));
     image.setBackgroundColor(0xff102b45);
     ((TextView)row.getChildAt(1)).setText((prefs.getBoolean(id,false)?"★ ":"")+names.get(position)+(prefs.contains("duplicate:"+id)?" · Duplicado":""));
     return row;
    }
   };
-  AlertDialog dialog=new AlertDialog.Builder(activity).setTitle("Fondos").setPositiveButton("Categorías",null).setNeutralButton("Favoritos",null).setAdapter(rows,(d,n)->choose.accept(ids.get(n))).setNegativeButton("Cancelar",null).create();
+  AlertDialog dialog=NativeUi.dialog(activity).setTitle("Fondos · "+ids.size()+" opciones").setPositiveButton("Categorías",null).setNeutralButton("Favoritos",null).setAdapter(rows,(d,n)->choose.accept(ids.get(n))).setNegativeButton("Cancelar",null).create();
   dialog.show();
   java.util.List<String> allIds=new java.util.ArrayList<>(ids);
   java.util.List<String> allNames=new java.util.ArrayList<>(names);
@@ -113,7 +117,7 @@ final class WallpaperAppearance {
        ||category==2&&"plain".equals(id)||category==3&&id.startsWith("wall_")||category==4&&prefs.getBoolean(id,false);
     if(include){ids.add(id);names.add(allNames.get(i));}
    }
-   dialog.setTitle(category==0?"Fondos":"Fondos · "+categories[category]);
+   dialog.setTitle("Fondos · "+categories[category]+" ("+ids.size()+")");
    favorites.setText(category==4?"Todos":"Favoritos");
    rows.notifyDataSetChanged();
   };
@@ -124,7 +128,7 @@ final class WallpaperAppearance {
   dialog.getListView().setOnItemLongClickListener((parent,view,position,id)->{
    String key=ids.get(position);
    prefs.edit().putBoolean(key,!prefs.getBoolean(key,false)).apply();
-   rows.notifyDataSetChanged();
+   filter.accept(current[0]);
    return true;
   });
   return dialog;

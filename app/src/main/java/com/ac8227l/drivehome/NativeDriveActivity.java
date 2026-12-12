@@ -478,18 +478,22 @@ public class NativeDriveActivity extends Activity {
   final VisualLabView openedView=labView;labDialog=new AlertDialog.Builder(this).setView(canvas).create();final AlertDialog openedDialog=labDialog;labDialog.setOnDismissListener(d->{openedView.close();if(labDialog==openedDialog)labDialog=null;if(labView==openedView){labView=null;labPresenter=null;mediaPanel.setMediaHomeActive(theme>=6||VisualLabState.homePreset(this)>=0);mediaPanel.setHomeVisible(false,null);}});labDialog.show();labDialog.getWindow().setLayout(root.getWidth(),root.getHeight());labDialog.getWindow().setBackgroundDrawableResource(android.R.color.transparent);mediaPanel.setHomeVisible(true,()->{if(labPresenter!=null)labPresenter.mediaChanged();});
  }
  private void functionalSettings(){
-  NativeSettingsMenu.Action[] vehicle=new NativeSettingsMenu.Action[7];
-  String[] labels={"Viaje y odómetro","Combustible","Mantenimiento","Perfil del vehículo","Instrumentos"};
+  NativeSettingsMenu.Action[] vehicle=new NativeSettingsMenu.Action[10];
+  String[] labels={"Viajes","Combustible","Mantenimiento","Resumen y perfil","Instrumentos GPS"};
   for(int i=0;i<labels.length;i++){
    final int section=i;
    vehicle[i]=new NativeSettingsMenu.Action("vehicle-"+i,labels[i],()->vehiclePanel.open(section));
   }
   vehicle[5]=new NativeSettingsMenu.Action("tracking",TripTrackingService.recordingAuthorized(this)?"Desactivar GPS en segundo plano":"Activar GPS en segundo plano",this::toggleBackgroundTracking);
   vehicle[6]=new NativeSettingsMenu.Action("gps-diagnostic","Consultar recepción GPS",()->diagnostics.open());
+  vehicle[7]=new NativeSettingsMenu.Action("odometer","Odómetro",()->vehiclePanel.open(7));
+  vehicle[8]=new NativeSettingsMenu.Action("statistics","Estadísticas",()->vehiclePanel.open(6));
+  vehicle[9]=new NativeSettingsMenu.Action("estimates","Estimaciones",()->vehiclePanel.open(8));
   activeDialog=NativeSettingsMenu.show(this,
    new NativeSettingsMenu.Group("appearance","Apariencia y carátulas",
-    new NativeSettingsMenu.Action("composition","Carátulas y composiciones",this::chooseVisualHome),
-    new NativeSettingsMenu.Action("visual-editor","Editar widgets y estilo diurno",this::editVisualHome),
+    new NativeSettingsMenu.Action("composition","Composiciones · 5",this::chooseVisualHome),
+    new NativeSettingsMenu.Action("classic-layouts","Carátulas históricas · "+ConfigStore.THEMES.length,()->{settingsTab=0;galleryFilter=0;drawSettings();}),
+    new NativeSettingsMenu.Action("visual-editor","Estudio de personalización · Día",this::editVisualHome),
     new NativeSettingsMenu.Action("visual-night","Editar perfil nocturno",this::editNightHome),
     new NativeSettingsMenu.Action("wallpaper","Fondos y apariencia",()->{settingsTab=1;drawSettings();})),
    new NativeSettingsMenu.Group("control","Aplicaciones y accesos",
@@ -497,7 +501,7 @@ public class NativeDriveActivity extends Activity {
     new NativeSettingsMenu.Action("control-center","Centro de control",this::openUniversalTools)),
    new NativeSettingsMenu.Group("media","Multimedia",
     new NativeSettingsMenu.Action("media","Fuentes, controles y acceso a sesiones",()->mediaPanel.open())),
-   new NativeSettingsMenu.Group("gps","Mi vehículo y GPS",vehicle),
+   new NativeSettingsMenu.Group("gps","Mi vehículo y GPS",vehicle[3],vehicle[0],vehicle[1],vehicle[7],vehicle[8],vehicle[9],vehicle[2],vehicle[4],vehicle[5],vehicle[6]),
    new NativeSettingsMenu.Group("system","Sistema y respaldo",
     new NativeSettingsMenu.Action("visual-backup","Distribuciones y favoritos",this::backupVisualLayouts),
     new NativeSettingsMenu.Action("vehicle-backup","Datos del vehículo",()->vehiclePanel.open(5)),

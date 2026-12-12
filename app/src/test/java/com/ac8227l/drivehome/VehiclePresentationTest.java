@@ -32,6 +32,18 @@ public class VehiclePresentationTest {
  private List<View> all(View root){List<View> list=new ArrayList<>();list.add(root);if(root instanceof ViewGroup)for(int i=0;i<((ViewGroup)root).getChildCount();i++)list.addAll(all(((ViewGroup)root).getChildAt(i)));return list;}
  private void fixture()throws Exception{repo.correctKm(125000,null);JSONObject p=new JSONObject().put("brand","Great Wall").put("model","Voleex C30").put("currency","PYG").put("tank",45).put("efficiency",12);repo.updateProfile(p,null);long now=System.currentTimeMillis();repo.saveFuel(new FuelMath.Entry(now-86400000L*5,124000,30,7000,210000,true),null);repo.saveFuel(new FuelMath.Entry(now-86400000L*2,124360,30,7100,213000,true),null);repo.saveFuel(new FuelMath.Entry(now,124720,30,7000,210000,true),null);Maintenance m=new Maintenance();m.name="Aceite y filtro · fixture";m.dueKm=124999;repo.saveMaintenance(m,null);p.put("fuelReference",20).put("fuelGpsM",0);repo.updateProfile(p,null);drain();}
  private void capture(String name,AlertDialog dialog)throws Exception{layout(dialog);Bitmap image=Bitmap.createBitmap(1024,600,Bitmap.Config.ARGB_8888);Canvas c=new Canvas(image);c.drawColor(0xff07111d);c.save();c.translate(22,20);dialog.getWindow().getDecorView().draw(c);c.restore();Paint p=new Paint();p.setColor(Color.YELLOW);p.setTextSize(15);c.drawText("PRUEBA LOCAL API27 · DATOS DE FIXTURE · NO AUTORRADIO",12,590,p);File dir=new File(System.getProperty("drivehome.output"),"VEHICLE_GPS");assertTrue(dir.isDirectory()||dir.mkdirs());try(FileOutputStream out=new FileOutputStream(new File(dir,name+".png"))){assertTrue(image.compress(Bitmap.CompressFormat.PNG,100,out));}image.recycle();}
+ @Test public void primaryTabsKeepTheOriginalRoutesAndSeparateEstimates()throws Exception{
+  fixture();
+  open(3);
+  for(int section:new int[]{3,0,1,7,6,8,2}){
+   String tag="vehicle:tab:"+section;
+   click(tag);
+   layout(parent);
+   assertTrue(decor().findViewWithTag(tag).isSelected());
+   if(section==7)assertNotNull(decor().findViewWithTag("vehicle:corrections"));
+   if(section==8)assertNotNull(decor().findViewWithTag("vehicle:value:Autonomía estimada"));
+  }
+ }
  @Test public void gpsSamplesReuseViewsPreserveScrollAndUpdateValues()throws Exception{
   fixture();repo.resume();repo.startTrip(true,null);drain();open(0);ScrollView scroll=decor().findViewWithTag("vehicle:scroll");View button=decor().findViewWithTag("vehicle:odometer");TextView value=decor().findViewWithTag("vehicle:value:Odómetro estimado");scroll.scrollTo(0,180);int before=scroll.getScrollY();int[] focusChanges={0};button.setOnFocusChangeListener((v,on)->focusChanges[0]++);button.requestFocus();int focused=focusChanges[0];
   long now=SystemClock.elapsedRealtime();for(int i=0;i<30;i++){repo.accept(new TripComputer.Fix(0,0,0,5,100,0,now,System.currentTimeMillis(),false));drain();}
