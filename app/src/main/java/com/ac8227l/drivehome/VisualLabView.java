@@ -6,14 +6,13 @@ import android.graphics.Typeface;
 import android.graphics.drawable.GradientDrawable;
 import android.view.*;
 import android.widget.*;
-import java.text.SimpleDateFormat;
 import java.util.*;
 
 /** Five compositions of shared native presenters; contains no service or data producer. */
 final class VisualLabView extends FrameLayout {
  interface Host { default android.graphics.Bitmap vehiclePhoto(int style){return null;} void begin(); View media(boolean compact); default View media(boolean compact,int style){return media(compact);} View instrument(String id,int speedStyle,int accent); View shortcuts(int preset); View appGrid(); default View appTile(int preset,String id,String shortcut,List<String> group){return appGrid();} default AlertDialog editAppTile(boolean group,List<String> ids,java.util.function.Consumer<List<String>> save){return null;} void apps(); void vehicle(); void controls(); void backgrounds(); void settings(); android.graphics.Bitmap wallpaper(String id); List<String> wallpapers(); }
  private final Activity activity;private final Host host;private VisualLabState state;private boolean editing;private float scale=1;
- private final List<TextView> clocks=new ArrayList<>();private AlertDialog editor,auxiliary;
+ private final List<LabClockView> clocks=new ArrayList<>();private AlertDialog editor,auxiliary;
  VisualLabView(Activity activity,Host host){super(activity);this.activity=activity;this.host=host;state=VisualLabState.load(activity,0);setTag("visual-lab");setOnLongClickListener(v->{edit();return true;});}
  private int renderedWidth,renderedHeight;
  @Override protected void onMeasure(int widthSpec,int heightSpec){
@@ -54,9 +53,23 @@ final class VisualLabView extends FrameLayout {
     place(car,vx,vy,vw,vh);
    }
   }
+  if (state.preset == 5 && state.widgets.isEmpty()) {
+   TextView hint = text("Mantén pulsado para personalizar", 20);
+   hint.setGravity(Gravity.CENTER);
+   hint.setTextColor(0xffb6c8d2);
+   place(hint, 212, 250, 600, 52);
+  }
   for(int i=0;i<state.widgets.size();i++){String id=state.widgets.get(i);int[] slot=state.slot(i);int w=slot[2]*state.sizes.get(i)/100,h=slot[3]*state.sizes.get(i)/100;if("media".equals(id)){float density=getResources().getDisplayMetrics().density;int minW=(int)Math.ceil(152*density/scale),minH=(int)Math.ceil(56*density/scale);w=Math.min(slot[2],Math.max(w,minW));h=Math.min(slot[3],Math.max(h,minH));}FrameLayout frame=new FrameLayout(activity);frame.setTag("lab-slot:"+i);frame.setContentDescription(VisualLabState.LABELS[Arrays.asList(VisualLabState.WIDGETS).indexOf(id)]);frame.setBackground(surface(id));View content;
-   if("clock".equals(id)){LinearLayout clock=new LinearLayout(activity);clock.setOrientation(LinearLayout.VERTICAL);clock.setGravity(Gravity.CENTER_VERTICAL);clock.setPadding(20,0,16,0);TextView time=text("",Math.min(h/2,state.compactClock?40:Math.min(86,w/4)));time.setTextColor(state.widgetAccent(id,night));time.setTypeface(Typeface.create("sans-serif-light",Typeface.NORMAL));time.setTag("lab-clock");clocks.add(time);TextView date=text(new SimpleDateFormat("EEEE, d MMMM",new Locale("es")).format(new Date()),15);date.setTag("lab-clock-date");date.setTextColor(0xffb6c8d2);if(state.widgetTextScales.containsKey(id)){clock.addView(time,new LinearLayout.LayoutParams(-1,0,1));clock.addView(date,new LinearLayout.LayoutParams(-1,Math.round(Math.max(16,Math.min(30,h/3))*scale)));}else{clock.addView(time,new LinearLayout.LayoutParams(-1,-2));clock.addView(date);}content=clock;
-   }else if("media".equals(id)){content=host.media(h<250||w<380,state.mediaStyle);}else if("apps".equals(id)){if(h>=300&&w>=300)content=host.appGrid();else{TextView launch=text("Aplicaciones ›",16);launch.setGravity(Gravity.CENTER);launch.setOnClickListener(v->host.apps());content=launch;}}else if("app".equals(id)||"favorites".equals(id)||"group".equals(id)){content=host.appTile(state.preset,id,state.appShortcut,state.appGroup);}else if("quick".equals(id)){TextView quick=text("Accesos rápidos ›",16);quick.setTag("lab-quick");quick.setGravity(Gravity.CENTER);quick.setOnClickListener(view->host.controls());content=quick;}else content=host.instrument(id,state.speedStyle,state.widgetAccent(id,night));
+   if ("clock".equals(id)) {
+    LabClockView clock = new LabClockView(activity, state.preset, state.widgetAccent(id, night),
+            scale, w, h, state.compactClock, state.widgetTextScales.containsKey(id));
+    clocks.add(clock);
+    content = clock;
+   } else if ("media".equals(id)) {
+    int style = state.mediaStyle;
+    if (style == 0) style = LabMediaView.automaticStyle(state.preset);
+    content = host.media(h < 250 || w < 380, style);
+   }else if("apps".equals(id)){if(h>=300&&w>=300)content=host.appGrid();else{TextView launch=text("Aplicaciones ›",16);launch.setGravity(Gravity.CENTER);launch.setOnClickListener(v->host.apps());content=launch;}}else if("app".equals(id)||"favorites".equals(id)||"group".equals(id)){content=host.appTile(state.preset,id,state.appShortcut,state.appGroup);}else if("quick".equals(id)){TextView quick=text("Accesos rápidos ›",16);quick.setTag("lab-quick");quick.setGravity(Gravity.CENTER);quick.setOnClickListener(view->host.controls());content=quick;}else content=host.instrument(id,state.speedStyle,state.widgetAccent(id,night));
    applyAppearance(content,id);
    if(content instanceof LabMediaView)((LabMediaView)content).appearance(state.mediaGlyphSize,state.mediaControlColor,state.mediaControlStyle,state.mediaReverse);LayoutParams contentBounds=new LayoutParams(-1,-1);
    if(!"media".equals(id)){
@@ -73,7 +86,10 @@ final class VisualLabView extends FrameLayout {
   }
   View dock=host.shortcuts(state.preset);applyAppearance(dock,"dock");place(dock,24,500,state.showVehicle?640:760,76);if(state.showVehicle){action("Apps","lab-apps",676,512,96,host::apps);action("Vehículo","lab-vehicle",784,512,108,host::vehicle);}else action("Apps","lab-apps",796,512,96,host::apps);action("⚙","lab-settings",904,512,96,host::settings);tick();
  }
- void tick(){String now=new SimpleDateFormat("HH:mm",Locale.getDefault()).format(new Date());for(TextView v:clocks)v.setText(now);}
+ void tick() {
+  Date now = new Date();
+  for (LabClockView clock : clocks) clock.update(now);
+ }
  void edit(){edit(false);}
  void editNight(){edit(true);}
  private void edit(boolean nightProfile){if(editing)return;editing=true;VisualLabState draft=new VisualLabState(state.preset);try{

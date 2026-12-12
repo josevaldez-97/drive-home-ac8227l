@@ -1,27 +1,240 @@
 package com.ac8227l.drivehome;
+
 import android.content.Context;
+import android.content.res.ColorStateList;
+import android.graphics.Typeface;
+import android.graphics.drawable.GradientDrawable;
+import android.graphics.drawable.RippleDrawable;
+import android.text.TextUtils;
 import android.view.Gravity;
-import android.widget.*;
+import android.widget.ImageView;
+import android.widget.LinearLayout;
+import android.widget.ProgressBar;
+import android.widget.TextView;
+
+import java.util.Locale;
 import java.util.function.BooleanSupplier;
 
-/** Responsive presenter over the existing MediaPanel; no player or subscription. */
+/** Responsive presentation over MediaPanel and its existing actions. */
 final class LabMediaView extends LinearLayout {
- private final MediaPanel media;private final TextView source,title,progress;private final ImageView artwork;private final TextView[] buttons=new TextView[3];private MediaState snapshot;private final int style;private int glyphSize=26;private final LinearLayout transport;
- LabMediaView(Context c,MediaPanel media,Runnable select,BooleanSupplier active,boolean compact){this(c,media,select,active,compact,0);} LabMediaView(Context c,MediaPanel media,Runnable select,BooleanSupplier active,boolean compact,int style){super(c);this.media=media;this.style=style;setOrientation(VERTICAL);setPadding(4,4,4,4);source=new TextView(c);source.setTag("lab-secondary");source.setTextColor(0xff8bd9d0);source.setTextSize(14);source.setGravity(Gravity.CENTER_VERTICAL);source.setSingleLine(true);source.setEllipsize(android.text.TextUtils.TruncateAt.END);source.setOnClickListener(v->{if(active.getAsBoolean())select.run();});addView(source,new LayoutParams(-1,48));LinearLayout information=new LinearLayout(c);information.setGravity(Gravity.CENTER_VERTICAL);addView(information,new LayoutParams(-1,0,1));artwork=new ImageView(c);artwork.setTag("lab-media-artwork");artwork.setScaleType(ImageView.ScaleType.FIT_CENTER);information.addView(artwork,new LayoutParams(style==3?104:64,style==3?104:64));title=new TextView(c);title.setTextColor(0xfff1f6fa);title.setTextSize(style==4?26:style==1||style==0&&compact?16:22);title.setMaxLines(2);title.setGravity(Gravity.CENTER_VERTICAL);title.setEllipsize(android.text.TextUtils.TruncateAt.END);title.setOnClickListener(v->{if(active.getAsBoolean()){if(snapshot.hasSource())media.openCurrent(snapshot);else select.run();}});information.addView(title,new LayoutParams(0,-1,1));progress=new TextView(c);progress.setTag("lab-media-progress");progress.setTextColor(0xffb6c8d2);progress.setTextSize(12);addView(progress,new LayoutParams(-1,24));LinearLayout controls=new LinearLayout(c);transport=controls;addView(controls,new LayoutParams(-1,52));for(int i=0;i<3;i++){final int at=i;TextView b=new TextView(c);b.setGravity(Gravity.CENTER);b.setBackgroundResource(R.drawable.lab_control_pill);b.setTag("lab-media:"+i);buttons[i]=b;controls.addView(b,new LayoutParams(0,-1,1));b.setOnClickListener(v->{if(active.getAsBoolean()){if(at==1)media.center(snapshot);else media.send(at==0?16:32,snapshot);update();}});}setOnLongClickListener(v->{if(!active.getAsBoolean())return false;media.open();return true;});update();}
- @Override protected void onMeasure(int widthSpec,int heightSpec){int height=MeasureSpec.getSize(heightSpec);float density=getResources().getDisplayMetrics().density;int available=Math.max(0,height-getPaddingTop()-getPaddingBottom());int controlsHeight=Math.min(available,Math.round(48*density));boolean showInfo=available-controlsHeight>=Math.round(48*density);boolean showSource=available-controlsHeight>=Math.round(104*density);boolean showExtra=available-controlsHeight>=Math.round(140*density);source.setVisibility(showSource?VISIBLE:GONE);title.setMinimumHeight(0);artwork.setVisibility(style!=1&&style!=4&&showExtra&&snapshot!=null&&snapshot.artwork!=null?VISIBLE:GONE);progress.setVisibility(style!=1&&style!=4&&showExtra&&snapshot!=null&&snapshot.hasSource()&&snapshot.position>=0&&snapshot.duration>0?VISIBLE:GONE);((android.view.View)title.getParent()).setVisibility(showInfo?VISIBLE:GONE);android.view.View controls=(android.view.View)buttons[1].getParent();controls.setVisibility(VISIBLE);LinearLayout.LayoutParams params=(LinearLayout.LayoutParams)controls.getLayoutParams();if(params.height!=controlsHeight){params.height=controlsHeight;controls.setLayoutParams(params);}for(TextView button:buttons)button.setVisibility(VISIBLE);super.onMeasure(widthSpec,heightSpec);}
- void update(){snapshot=media.state();NativeUi.text(source,snapshot.hasSource()?snapshot.source:"Elegir fuente ▾");NativeUi.text(title,snapshot.hasSource()?snapshot.displayTitle()+(snapshot.artist==null||snapshot.artist.isEmpty()?"":"\n"+snapshot.artist):"Sin reproducción");NativeUi.image(artwork,snapshot.artwork);NativeUi.visible(artwork,snapshot.artwork==null?GONE:VISIBLE);boolean hasProgress=snapshot.hasSource()&&snapshot.position>=0&&snapshot.duration>0;NativeUi.visible(progress,hasProgress?VISIBLE:GONE);NativeUi.text(progress,hasProgress?time(snapshot.position)+" / "+time(snapshot.duration):"");for(int i=0;i<3;i++){if(i==1){MediaControlStyle.bindCenterControl(buttons[i],media,snapshot,glyphSize,false,.3f);continue;}MediaControlStyle.bindGlyph(buttons[i],i==0?MediaGlyph.PREVIOUS:MediaGlyph.NEXT,glyphSize,false);String reason=media.blockedReason(i==0?16:32,snapshot);NativeUi.enabled(buttons[i],reason==null);NativeUi.alpha(buttons[i],reason==null?1f:.3f);NativeUi.description(buttons[i],(i==0?"Anterior":"Siguiente")+(reason==null?"":": "+reason));}}
- void appearance(int size,int color,int background,boolean reverse){
-  glyphSize=Math.round(size*getResources().getDisplayMetrics().density);
-  if(transport.getChildAt(0)!=buttons[reverse?2:0]){
-   transport.removeAllViews();
-   for(int i=0;i<buttons.length;i++)transport.addView(buttons[reverse?2-i:i]);
-  }
-  for(TextView button:buttons){
-   if(background==1)button.setBackgroundResource(android.R.drawable.list_selector_background);
-   else if(background==2)button.setBackground(MediaControlStyle.background());
-   if(color!=0)button.setCompoundDrawableTintList(android.content.res.ColorStateList.valueOf(color));
-  }
-  update();
- }
- private String time(long millis){return (millis/60000)+":"+String.format(java.util.Locale.ROOT,"%02d",millis/1000%60);}
+    private static final int COMPACT = 1;
+    private static final int PREMIUM = 3;
+    private static final int RADIO = 4;
+    // Automatic themes use view-only styles. Persisted editing choices still range from 0 to 4.
+    private static final int SPORT = 5;
+    private static final int MINIMAL = 6;
+
+    private final MediaPanel media;
+    private final TextView source, title, artist, times;
+    private final LinearLayout information, metadata, transport, playbackProgress;
+    private final ImageView artwork;
+    private final ProgressBar progress;
+    private final TextView[] buttons = new TextView[3];
+    private final int style, accent;
+    private MediaState snapshot;
+    private int glyphSize = 26;
+
+    static int automaticStyle(int preset) {
+        switch (preset) {
+            case 0: return MINIMAL;
+            case 2: return SPORT;
+            case 3:
+            case 4: return PREMIUM;
+            default: return 0;
+        }
+    }
+
+    LabMediaView(Context context, MediaPanel media, Runnable select, BooleanSupplier active, boolean compact) {
+        this(context, media, select, active, compact, 0);
+    }
+
+    LabMediaView(Context context, MediaPanel media, Runnable select, BooleanSupplier active, boolean compact, int style) {
+        super(context);
+        this.media = media;
+        this.style = style;
+        accent = style == SPORT ? 0xffff784d : style == COMPACT ? 0xff8ab4f8 :
+                style == RADIO ? 0xff45aaff : style == MINIMAL ? 0xfff4f8fc : 0xff46d4bd;
+        setOrientation(VERTICAL);
+        setPadding(dp(4), dp(4), dp(4), dp(4));
+
+        source = label(14, accent);
+        source.setTag("lab-secondary");
+        source.setTypeface(Typeface.DEFAULT, Typeface.BOLD);
+        source.setOnClickListener(v -> { if (active.getAsBoolean()) select.run(); });
+        addView(source, new LayoutParams(-1, dp(48)));
+
+        information = new LinearLayout(context);
+        information.setGravity(Gravity.CENTER_VERTICAL);
+        addView(information, new LayoutParams(-1, 0, 1));
+
+        artwork = new ImageView(context);
+        artwork.setTag("lab-media-artwork");
+        artwork.setScaleType(ImageView.ScaleType.FIT_CENTER);
+        int artworkSize = dp(style == PREMIUM ? (compact ? 76 : 104) : 60);
+        LayoutParams artworkParams = new LayoutParams(artworkSize, artworkSize);
+        artworkParams.rightMargin = dp(10);
+        information.addView(artwork, artworkParams);
+
+        metadata = new LinearLayout(context);
+        metadata.setOrientation(VERTICAL);
+        metadata.setGravity(Gravity.CENTER_VERTICAL);
+        information.addView(metadata, new LayoutParams(0, -1, 1));
+        title = label(style == RADIO ? 26 : compact || style == COMPACT ? 18 : 24, 0xfff4f8fc);
+        title.setTypeface(Typeface.DEFAULT, Typeface.BOLD);
+        metadata.setOnClickListener(v -> {
+            if (active.getAsBoolean()) {
+                if (snapshot.hasSource()) media.openCurrent(snapshot);
+                else select.run();
+            }
+        });
+        metadata.addView(title, new LayoutParams(-1, -2));
+
+        artist = label(14, 0xffb6c8d2);
+        artist.setTag("lab-secondary");
+        metadata.addView(artist, new LayoutParams(-1, -2));
+        if (style == MINIMAL) {
+            title.setGravity(Gravity.CENTER);
+            artist.setGravity(Gravity.CENTER);
+        }
+
+        playbackProgress = new LinearLayout(context);
+        playbackProgress.setOrientation(VERTICAL);
+        playbackProgress.setGravity(Gravity.CENTER_VERTICAL);
+        progress = new ProgressBar(context, null, android.R.attr.progressBarStyleHorizontal);
+        progress.setMax(1000);
+        progress.setProgressTintList(ColorStateList.valueOf(accent));
+        progress.setProgressBackgroundTintList(ColorStateList.valueOf(0xff41515a));
+        progress.setImportantForAccessibility(IMPORTANT_FOR_ACCESSIBILITY_NO);
+        playbackProgress.addView(progress, new LayoutParams(-1, dp(4)));
+        times = label(12, 0xffb6c8d2);
+        times.setTag("lab-media-progress");
+        playbackProgress.addView(times, new LayoutParams(-1, dp(20)));
+        addView(playbackProgress, new LayoutParams(-1, dp(24)));
+
+        transport = new LinearLayout(context);
+        addView(transport, new LayoutParams(-1, dp(48)));
+        for (int i = 0; i < buttons.length; i++) {
+            final int at = i;
+            TextView control = new TextView(context);
+            control.setGravity(Gravity.CENTER);
+            control.setTag("lab-media:" + i);
+            buttons[i] = control;
+            transport.addView(control, new LayoutParams(0, -1, 1));
+            control.setOnClickListener(v -> {
+                if (active.getAsBoolean()) {
+                    if (at == 1) media.center(snapshot);
+                    else media.send(at == 0 ? 16 : 32, snapshot);
+                    update();
+                }
+            });
+        }
+        setOnLongClickListener(v -> {
+            if (!active.getAsBoolean()) return false;
+            media.open();
+            return true;
+        });
+        appearance(26, 0, 0, false);
+    }
+
+    @Override protected void onMeasure(int widthSpec, int heightSpec) {
+        int available = Math.max(0, MeasureSpec.getSize(heightSpec) - getPaddingTop() - getPaddingBottom());
+        int controlsHeight = Math.min(available, dp(48));
+        int aboveControls = available - controlsHeight;
+        source.setVisibility(aboveControls >= dp(104) ? VISIBLE : GONE);
+        information.setVisibility(aboveControls >= dp(48) ? VISIBLE : GONE);
+        artist.setVisibility(aboveControls >= dp(63) && snapshot.artist != null &&
+                !snapshot.artist.isEmpty() ? VISIBLE : GONE);
+        int artworkWidth = artwork.getLayoutParams().width + dp(10);
+        int contentWidth = MeasureSpec.getSize(widthSpec) - getPaddingLeft() - getPaddingRight();
+        artwork.setVisibility(style != RADIO && style != MINIMAL &&
+                contentWidth - artworkWidth >= dp(48) &&
+                aboveControls >= dp(style == PREMIUM ? 152 : 124) && snapshot.artwork != null ? VISIBLE : GONE);
+        playbackProgress.setVisibility(style != COMPACT && style != RADIO &&
+                aboveControls >= dp(130) && hasProgress() ? VISIBLE : GONE);
+        LayoutParams params = (LayoutParams) transport.getLayoutParams();
+        if (params.height != controlsHeight) {
+            params.height = controlsHeight;
+            transport.setLayoutParams(params);
+        }
+        super.onMeasure(widthSpec, heightSpec);
+    }
+
+    void update() {
+        MediaState previous = snapshot;
+        boolean showedProgress = previous != null && hasProgress();
+        snapshot = media.state();
+        NativeUi.text(source, snapshot.hasSource() ? snapshot.source : "Elegir fuente ▾");
+        NativeUi.text(title, snapshot.hasSource() ? snapshot.displayTitle() : "Sin reproducción");
+        NativeUi.text(artist, snapshot.artist == null ? "" : snapshot.artist);
+        NativeUi.image(artwork, snapshot.artwork);
+        boolean available = hasProgress();
+        NativeUi.text(times, available ? time(snapshot.position) + " / " + time(snapshot.duration) : "");
+        progress.setProgress(available ? (int) (1000 * Math.min(
+                1d, (double) snapshot.position / snapshot.duration)) : 0);
+        if (previous == null || showedProgress != available ||
+                (previous.artwork == null) != (snapshot.artwork == null) ||
+                TextUtils.isEmpty(previous.artist) != TextUtils.isEmpty(snapshot.artist)) {
+            requestLayout();
+        }
+
+        for (int i = 0; i < buttons.length; i++) {
+            TextView control = buttons[i];
+            if (i == 1) {
+                MediaControlStyle.bindCenterControl(control, media, snapshot, glyphSize, false, .3f);
+                continue;
+            }
+            MediaControlStyle.bindGlyph(control, i == 0 ? MediaGlyph.PREVIOUS : MediaGlyph.NEXT, glyphSize, false);
+            String reason = media.blockedReason(i == 0 ? 16 : 32, snapshot);
+            NativeUi.enabled(control, reason == null);
+            NativeUi.alpha(control, reason == null ? 1f : .3f);
+            NativeUi.description(control, (i == 0 ? "Anterior" : "Siguiente") +
+                    (reason == null ? "" : ": " + reason));
+        }
+    }
+
+    void appearance(int size, int color, int background, boolean reverse) {
+        glyphSize = dp(size);
+        if (transport.getChildAt(0) != buttons[reverse ? 2 : 0]) {
+            transport.removeAllViews();
+            for (int i = 0; i < buttons.length; i++) transport.addView(buttons[reverse ? 2 - i : i]);
+        }
+        for (int i = 0; i < buttons.length; i++) {
+            TextView button = buttons[i];
+            if (background == 1 || background == 0 && i != 1) {
+                button.setBackgroundResource(android.R.drawable.list_selector_background);
+            } else if (background == 2) {
+                button.setBackground(MediaControlStyle.background());
+            } else {
+                GradientDrawable surface = new GradientDrawable();
+                surface.setColor(0x33000000 | (accent & 0xffffff));
+                surface.setCornerRadius(dp(style == SPORT ? 8 : 24));
+                button.setBackground(new RippleDrawable(ColorStateList.valueOf(0x26ffffff), surface, null));
+            }
+            int tint = color != 0 ? color : i == 1 ? accent : 0xfff4f8fc;
+            button.setCompoundDrawableTintList(ColorStateList.valueOf(tint));
+        }
+        update();
+    }
+
+    private TextView label(int size, int color) {
+        TextView label = new TextView(getContext());
+        label.setTextColor(color);
+        label.setTextSize(size);
+        label.setGravity(Gravity.CENTER_VERTICAL);
+        label.setSingleLine(true);
+        label.setEllipsize(TextUtils.TruncateAt.END);
+        return label;
+    }
+
+    private boolean hasProgress() {
+        return snapshot.hasSource() && snapshot.position >= 0 && snapshot.duration > 0;
+    }
+
+    private int dp(int value) {
+        return Math.round(value * getResources().getDisplayMetrics().density);
+    }
+
+    private static String time(long millis) {
+        return (millis / 60000) + ":" + String.format(Locale.ROOT, "%02d", millis / 1000 % 60);
+    }
 }

@@ -45,7 +45,7 @@ public class VisualLabTest {
  }
  private void clickText(AlertDialog dialog,String label){for(View v:all(dialog.getWindow().getDecorView()))if(v instanceof Button&&label.contentEquals(((Button)v).getText())){v.performClick();return;}fail(label);}
  @Test public void allWidgetOrdersAndSizesRemainInSafeSlots()throws Exception {for(int preset=0;preset<5;preset++){lab.preset(preset);for(int rotate=0;rotate<4;rotate++){Collections.rotate(lab.state().widgets,1);for(int i=0;i<4;i++)lab.state().sizes.set(i,rotate%3==0?70:rotate%3==1?85:100);lab.render();layout(lab);geometry();}}}
- @Test public void stateRejectsInvalidImportsAndRoundTrips()throws Exception {VisualLabState state=new VisualLabState(2);assertFalse(state.add("clock"));state.remove(0);assertTrue(state.add("today"));state.move(3,0);state.sizes.set(0,70);state.speedStyle=2;assertTrue(state.save(activity));VisualLabState restored=VisualLabState.load(activity,2);assertEquals(state.json().toString(),restored.json().toString());assertEquals(2,restored.speedStyle);assertEquals(Integer.valueOf(70),restored.sizes.get(0));try{state.read(new JSONObject("{\"schema\":1,\"widgets\":[\"media\",\"media\"]}"));fail();}catch(JSONException expected){}assertEquals(restored.widgets,state.widgets);}
+ @Test public void stateRejectsInvalidImportsAndRoundTrips()throws Exception {VisualLabState state=new VisualLabState(2);assertFalse(state.add("clock"));state.remove(0);assertTrue(state.add("fuel"));state.move(3,0);state.sizes.set(0,70);state.speedStyle=2;assertTrue(state.save(activity));VisualLabState restored=VisualLabState.load(activity,2);assertEquals(state.json().toString(),restored.json().toString());assertEquals(2,restored.speedStyle);assertEquals(Integer.valueOf(70),restored.sizes.get(0));try{state.read(new JSONObject("{\"schema\":1,\"widgets\":[\"media\",\"media\"]}"));fail();}catch(JSONException expected){}assertEquals(restored.widgets,state.widgets);}
  @Test public void backupsAreAtomicAndDoNotIncludeFunctionalPreferences()throws Exception {VisualLabState state=VisualLabState.load(activity,2);state.widgets.clear();state.sizes.clear();state.save(activity);String raw=VisualLabBackup.exportData(activity);assertFalse(raw.contains("gpsEnabled"));state=new VisualLabState(2);state.save(activity);assertFalse(VisualLabBackup.restore(activity,raw.replace("\"schema\":1","\"schema\":9")));assertEquals(4,VisualLabState.load(activity,2).widgets.size());assertTrue(VisualLabBackup.restore(activity,raw));assertTrue(VisualLabState.load(activity,2).widgets.isEmpty());assertFalse(VisualLabBackup.restore(activity,String.join("",Collections.nCopies(17000,"x"))));}
  @Test public void missingImportedWallpaperDoesNotPartiallyRestore()throws Exception{String before=VisualLabBackup.exportData(activity);JSONObject modified=new JSONObject(before);modified.getJSONArray("layouts").getJSONObject(2).put("wallpaper","wall_0123456789abcdef0123456789abcdef.jpg");assertFalse(VisualLabBackup.restore(activity,modified.toString()));assertEquals(before,VisualLabBackup.exportData(activity));}
  @Test public void selectedVisualCompositionCanBeHomeAndLegacyCanBeRestored(){assertTrue(VisualLabState.homePreset(activity,2));activity.home();View root=((ViewGroup)activity.findViewById(android.R.id.content)).getChildAt(0);layout(root);assertNotNull(root.findViewWithTag("visual-lab"));assertNotNull(root.findViewWithTag("lab-settings"));root.findViewWithTag("lab-settings").performClick();AlertDialog settings=ShadowAlertDialog.getLatestAlertDialog();assertNotNull(settings.getWindow().getDecorView().findViewWithTag("settings:category:appearance"));settings.dismiss();assertTrue(VisualLabState.homePreset(activity,-1));activity.home();layout(root);assertNull(root.findViewWithTag("visual-lab"));assertNotNull(root.findViewWithTag("admin"));}
@@ -113,6 +113,45 @@ public class VisualLabTest {
   }
  }
  @Test public void sharedInstrumentsPersistAcrossEveryComposition()throws Exception {String[] instruments={"odometer","maintenance","compass","altitude","average","maximum","duration"};for(int preset=0;preset<VisualLabState.NAMES.length;preset++)for(String id:instruments){VisualLabState state=new VisualLabState(preset);state.widgets.clear();state.sizes.clear();assertTrue(id,state.add(id));assertTrue(state.save(activity));VisualLabState loaded=VisualLabState.load(activity,preset);assertEquals(Collections.singletonList(id),loaded.widgets);assertTrue(Arrays.asList(DrivingWidgetRegistry.IDS).contains(id));}String backup=VisualLabBackup.exportData(activity);assertTrue(VisualLabBackup.restore(activity,backup));}
+ @Test public void activeHomesShowSpeedLabelsAtBothViewportHeights() {
+  for (int preset : new int[]{0, 2, 3, 4}) for (int height : new int[]{600, 534}) {
+   assertTrue(VisualLabState.homePreset(activity, preset));
+   activity.home();
+   View home = ((ViewGroup) activity.findViewById(android.R.id.content)).getChildAt(0);
+   home.measure(View.MeasureSpec.makeMeasureSpec(1024, View.MeasureSpec.EXACTLY),
+           View.MeasureSpec.makeMeasureSpec(height, View.MeasureSpec.EXACTLY));
+   home.layout(0, 0, 1024, height);
+   for (String tag : new String[]{"lab-speed", "lab-speed-status", "lab-speed-unit"}) {
+    TextView label = home.findViewWithTag(tag);
+    assertNotNull(tag, label);
+    assertTrue(tag + " preset " + preset + " height " + height, label.getHeight() > 0);
+    assertNotNull(tag, label.getLayout());
+    assertTrue(tag, label.getLayout().getHeight() <= label.getHeight());
+   }
+  }
+ }
+
+ @Test public void code35DefaultsFavorGpsWithoutChangingSavedWidgetLists() throws Exception {
+  for (int preset : new int[]{0, 2, 3, 4}) {
+   VisualLabState defaults = new VisualLabState(preset);
+   assertTrue(defaults.widgets.contains("speed"));
+   assertFalse(defaults.widgets.contains("fuel"));
+   assertEquals(4, defaults.widgets.size());
+  }
+  assertEquals(Arrays.asList("apps", "clock", "today", "media"), new VisualLabState(1).widgets);
+  assertTrue(new VisualLabState(5).widgets.isEmpty());
+
+  VisualLabState saved = new VisualLabState(3);
+  saved.widgets.set(saved.widgets.indexOf("speed"), "fuel");
+  saved.speedStyle = 6;
+  saved.sizes.set(0, 85);
+  assertTrue(saved.save(activity));
+  VisualLabState restored = VisualLabState.load(activity, 3);
+  assertEquals(saved.widgets, restored.widgets);
+  assertEquals(saved.sizes, restored.sizes);
+  assertEquals(6, restored.speedStyle);
+ }
+
  @Test public void freeCompositionAndPreviousBackupStayCompatible()throws Exception {VisualLabState free=new VisualLabState(5);assertTrue(free.widgets.isEmpty());assertTrue(free.add("speed"));assertTrue(free.save(activity));assertTrue(VisualLabState.homePreset(activity,5));JSONObject exported=new JSONObject(VisualLabBackup.exportData(activity));assertEquals(6,exported.getJSONArray("layouts").length());assertTrue(VisualLabBackup.restore(activity,exported.toString()));assertEquals(Collections.singletonList("speed"),VisualLabState.load(activity,5).widgets);JSONArray old=new JSONArray();for(int i=0;i<5;i++)old.put(exported.getJSONArray("layouts").getJSONObject(i));exported.put("layouts",old).put("homePreset",2);assertTrue(VisualLabBackup.restore(activity,exported.toString()));assertEquals(Collections.singletonList("speed"),VisualLabState.load(activity,5).widgets);assertEquals(2,VisualLabState.homePreset(activity));}
  @Test public void duplicateCompositionKeepsSourceAndCanUndoDestination()throws Exception{VisualLabState source=new VisualLabState(0),destination=new VisualLabState(5);source.widgets.clear();source.sizes.clear();assertTrue(source.add("speed"));source.accent=0xff123456;assertTrue(source.save(activity));destination.widgets.clear();destination.sizes.clear();assertTrue(destination.add("clock"));assertTrue(destination.save(activity));assertTrue(source.duplicateTo(activity,5));assertEquals(Collections.singletonList("speed"),VisualLabState.load(activity,5).widgets);assertEquals(Collections.singletonList("speed"),VisualLabState.load(activity,0).widgets);assertTrue(VisualLabState.load(activity,5).undoCopy(activity));assertEquals(Collections.singletonList("clock"),VisualLabState.load(activity,5).widgets);assertFalse(VisualLabState.load(activity,5).undoCopy(activity));}
  @Test public void widgetAccentPersistsIndependentlyAndCanInherit()throws Exception{VisualLabState first=new VisualLabState(0),second=new VisualLabState(3);first.accent=0xff112233;first.widgetColors.put("clock",0xffabcdef);assertTrue(first.save(activity));assertTrue(second.save(activity));VisualLabState restored=VisualLabState.load(activity,0);assertEquals(0xffabcdef,restored.widgetAccent("clock"));assertEquals(0xff112233,restored.widgetAccent("speed"));assertEquals(second.accent,VisualLabState.load(activity,3).widgetAccent("clock"));String backup=VisualLabBackup.exportData(activity);restored.widgetColors.clear();assertTrue(restored.save(activity));assertTrue(VisualLabBackup.restore(activity,backup));assertEquals(0xffabcdef,VisualLabState.load(activity,0).widgetAccent("clock"));restored=VisualLabState.load(activity,0);restored.widgetColors.remove("clock");assertEquals(0xff112233,restored.widgetAccent("clock"));}
