@@ -1,9 +1,22 @@
+## Code35 · integración experimental
+
+- El menú rápido y el estudio de siete secciones conviven con los relojes,
+  velocímetros y presentaciones multimedia de Home. La composición libre conserva
+  su estado inicial vacío.
+- Se conservan las 14 carátulas históricas, los perfiles día/noche, el catálogo
+  de 21 widgets, las rutas de Mi vehículo y los formatos guardados.
+- Se mantiene la versión de Code34. La compilación CI usa recursos sintéticos.
+
 ## Code35 en desarrollo · HOME e instrumentos
 
 - Velocidad GPS entera en las cuatro composiciones predefinidas, con autonomía opcional.
 - Cuatro presentaciones de velocímetro y reloj. Se conservaron los estilos GPS anteriores.
 - Presentaciones multimedia nativas con prioridad táctil y datos del reproductor existente.
 - Validación CI sintética y pruebas focalizadas API 27. Sin incremento de versión.
+
+## Code35 · Interfaz de Ajustes en su rama de origen
+
+Menú rápido en composiciones, estudio de siete secciones, catálogo de widgets, selectores visuales y navegación por las siete secciones de Mi vehículo. Se conservan las rutas de Instrumentos y Respaldo y la versión de Code34.
 
 ## 4.0.0-extended.9 (34) · candidata experimental · 11/12/2026
 

@@ -1,4 +1,17 @@
-## Code35 · continuidad visual de CODEX 2
+## Code35 · siguiente incremento visual
+
+La integración usa la base `67855ae` e incorpora, en este orden, Home `0789a7c`
+y Ajustes `1b1cc24`. Codex 2 debe adaptar el segundo incremento al checkpoint
+publicado de `experimental/code35-integration`, conservando los eventos de
+personalización, el contrato de `VisualLabView.Host` y las preferencias anteriores.
+Validar la geometría de HOME y del estudio en 1024×600 y 1024×534.
+
+Mantener los fondos instalados, los degradados y la importación por USB o
+almacenamiento interno. Los tres PNG pendientes de Figma quedan fuera del
+checkpoint. Mantener intactos los motores protegidos y la versión de Code34
+hasta que se autorice la generación de una APK real.
+
+## Code35 · notas previas de Home
 
 Base `67855ae`, rama `experimental/code35-home-ui`. Código verificado en `8033929`.
 El tramo siguiente requiere coordinar con CODEX 1 la separación del render del HOME
@@ -16,6 +29,10 @@ enlace para Carbono naranja, pero el proxy Cloud devolvió HTTP 403 al descargar
 Conservar los fondos anteriores, las importaciones personales y la foto opcional
 del vehículo. Las presentaciones actuales de reloj se eligen por carátula y la
 selección individual queda para el editor coordinado.
+
+## Code35 · notas previas de Ajustes
+
+Fuente local 7681de8 sobre 67855ae. Revisar con Codex 2 los eventos y diálogos de VisualLabView y los accesos de functionalSettings en NativeDriveActivity. Contrastar las siete referencias de Figma cuando haya acceso y comprobar los fondos disponibles, importación USB y uso táctil en la radio. Revisar por separado MediaIncidentTest:42 con el sufijo de paquete .ci.
 
 ## Code34 · prueba manual de la candidata · 11/12/2026
 

@@ -1,3 +1,40 @@
+## Code35 · fase 3, integración y estabilidad · 12/12/2026
+
+Base protegida `67855ae0266babb310b4bc7e8774695bd1a2fff6`.
+Se incorporaron Home `0789a7c60a1d6bcb7f0d33871831df405085bdbb` y después
+Ajustes `1b1cc24382a0289da49568dbb744af4eaac6052f`. En `VisualLabView.java`
+se conservaron los relojes actualizados por `tick()` y `renderAppearance()`,
+junto al menú por pulsación prolongada, el estudio, los editores y los eventos
+de Ajustes. Las tres notas de continuidad preservan la evidencia de ambas ramas.
+
+Se mantuvieron intactos los motores, la lógica de repositorio y persistencia,
+el manifiesto, la firma configurada, el identificador y la versión. Se conservan
+los recursos existentes, los degradados y la importación local de archivos.
+Los PNG de Figma quedan pendientes conforme al alcance aprobado.
+
+La variante CI se compiló con recursos sintéticos y sin firma
+(`com.ac8227l.drivehome.ci`, API 27, versión 34). En la suite completa
+`testCiUnitTest` de Robolectric API 27 pasaron 350 de 351 pruebas en 40 clases,
+sin errores ni omitidas. El único fallo fue
+`MediaIncidentTest.androidGrantForExactComponentAllowsQueryWhileListenerConnects`
+(línea 42). También falló en la comprobación aislada del checkpoint Code34 con
+la misma variante. El fixture registra el componente del paquete de producción,
+mientras la variante CI usa el sufijo `.ci`. Se conservaron el test y el motor.
+
+`lintCi` registró cero errores y 131 advertencias. Pasaron las dos salvaguardas
+de `scripts/code34-boundaries.test.cjs`. La suite cubrió Ajustes, menú rápido,
+estudio, catálogo de 21 widgets, galería, Mi vehículo, selección e importación
+local de imágenes, respaldos, perfiles, preferencias anteriores y acciones
+multimedia simuladas. La geometría y la interacción de HOME y del estudio se
+comprobaron en 1024×600 y 1024×534.
+
+Las capturas sintéticas de 1024×600 están en `build/local-captures/visual-lab`
+y `build/local-captures/VEHICLE_GPS` del entorno de pruebas. Los XML, HTML y
+capturas quedan en Cloud. No hubo validación en radio, USB físico ni APK real.
+Para la APK real, recuperar los recursos privados del inventario, conservar y
+verificar el certificado histórico, ejecutar compilación, pruebas y lint de
+la variante real, y comprobar paquete, API 27, versión y SHA-256 del artefacto.
+
 ## Code35 · primer incremento visual en Cloud
 
 `experimental/code35-home-ui` parte de `67855ae`. Implementación `8033929`.
@@ -15,6 +52,10 @@ salvaguardas de separación visual. Emulador, prueba física y producción pendi
 Se consultaron las referencias aprobadas en Figma. La descarga de fondos está
 bloqueada por HTTP 403 del proxy Cloud. El tramo conserva las 14 carátulas
 históricas y deja pendiente su modernización integral.
+
+## Code35 · Interfaz de ajustes · 12/12/2026
+
+Rama experimental/code35-settings-ui, fuente 7681de8. Compilación sintética assembleCi y 60 pruebas dirigidas API27 aprobadas. Lint CI registró 130 advertencias y cero errores. Durante el desarrollo pasaron 346 de 347 pruebas en 40 suites. Falló MediaIncidentTest:42. Tras restituir el campo de respaldo y ajustar etiquetas, se ejecutaron las cuatro suites de interfaz. Figma devolvió HTTP 403. La validación física queda pendiente.
 
 ## Code34 · candidata experimental instalada · 11/12/2026
 

@@ -12,8 +12,21 @@ import java.util.*;
 final class VisualLabView extends FrameLayout {
  interface Host { default android.graphics.Bitmap vehiclePhoto(int style){return null;} void begin(); View media(boolean compact); default View media(boolean compact,int style){return media(compact);} View instrument(String id,int speedStyle,int accent); View shortcuts(int preset); View appGrid(); default View appTile(int preset,String id,String shortcut,List<String> group){return appGrid();} default AlertDialog editAppTile(boolean group,List<String> ids,java.util.function.Consumer<List<String>> save){return null;} void apps(); void vehicle(); void controls(); void backgrounds(); void settings(); android.graphics.Bitmap wallpaper(String id); List<String> wallpapers(); }
  private final Activity activity;private final Host host;private VisualLabState state;private boolean editing;private float scale=1;
- private final List<LabClockView> clocks=new ArrayList<>();private AlertDialog editor,auxiliary;
- VisualLabView(Activity activity,Host host){super(activity);this.activity=activity;this.host=host;state=VisualLabState.load(activity,0);setTag("visual-lab");setOnLongClickListener(v->{edit();return true;});}
+ private final List<LabClockView> clocks = new ArrayList<>();
+ private AlertDialog editor, auxiliary;
+
+ VisualLabView(Activity activity, Host host) {
+  super(activity);
+  this.activity = activity;
+  this.host = host;
+  state = VisualLabState.load(activity, 0);
+  setTag("visual-lab");
+  setOnLongClickListener(view -> {
+   quickMenu();
+   return true;
+  });
+ }
+
  private int renderedWidth,renderedHeight;
  @Override protected void onMeasure(int widthSpec,int heightSpec){
   int width=MeasureSpec.getSize(widthSpec),height=MeasureSpec.getSize(heightSpec);
@@ -82,7 +95,7 @@ final class VisualLabView extends FrameLayout {
      if(caption!=null)caption.setVisibility(GONE);
     }
    }
-   frame.addView(content,contentBounds);frame.setOnLongClickListener(v->{edit();return true;});place(frame,slot[0],slot[1],w,h);
+   frame.addView(content,contentBounds);frame.setOnLongClickListener(v->{quickMenu();return true;});place(frame,slot[0],slot[1],w,h);
   }
   View dock=host.shortcuts(state.preset);applyAppearance(dock,"dock");place(dock,24,500,state.showVehicle?640:760,76);if(state.showVehicle){action("Apps","lab-apps",676,512,96,host::apps);action("Vehículo","lab-vehicle",784,512,108,host::vehicle);}else action("Apps","lab-apps",796,512,96,host::apps);action("⚙","lab-settings",904,512,96,host::settings);tick();
  }
@@ -92,47 +105,89 @@ final class VisualLabView extends FrameLayout {
  }
  void edit(){edit(false);}
  void editNight(){edit(true);}
- private void edit(boolean nightProfile){if(editing)return;editing=true;VisualLabState draft=new VisualLabState(state.preset);try{
+ private void quickMenu(){
+  if(editing)return;
+  auxiliary=NativeUi.dialog(activity).setTitle("Personalizar HOME")
+      .setItems(new String[]{"Estudio de personalización","Añadir o editar widgets","Fondos","Perfil nocturno","Ajustes generales"},(d,i)->{
+       d.dismiss();
+       if(i==4)host.settings();
+       else edit(i==3,new int[]{0,1,3,6}[i]);
+      }).setNegativeButton("Cerrar",null).show();
+ }
+ private void edit(boolean nightProfile){edit(nightProfile,0);}
+ private void edit(boolean nightProfile,int section){if(editing)return;editing=true;VisualLabState draft=new VisualLabState(state.preset);try{
    draft.read(state.appearance(nightProfile).json());
    if(nightProfile&&!state.hasNightProfile()){
     if(state.nightAccent!=0)draft.accent=state.nightAccent;
     if(activity instanceof NativeDriveActivity){NativeDriveActivity owner=(NativeDriveActivity)activity;draft.wallpaper=owner.savedNightWallpaper(draft.wallpaper,draft.preset,owner.selectedTheme());}
    }
-  }catch(Exception e){throw new IllegalStateException(e);}LinearLayout panel=new LinearLayout(activity);panel.setOrientation(LinearLayout.VERTICAL);panel.setPadding(16,8,16,8);ScrollView scroll=new ScrollView(activity);scroll.addView(panel);Runnable[] rows=new Runnable[1];rows[0]=()->{panel.removeAllViews();TextView hint=text("Borrador · mantén pulsado el fondo para editar",16);hint.setTextColor(0xffb6c8d2);panel.addView(hint);panel.addView(new LabAreaFrame(activity,draft),new LinearLayout.LayoutParams(-1,168));for(int i=0;i<draft.widgets.size();i++){final int at=i;LinearLayout row=new LinearLayout(activity);TextView label=new TextView(activity);label.setText(VisualLabState.LABELS[Arrays.asList(VisualLabState.WIDGETS).indexOf(draft.widgets.get(i))]);label.setGravity(Gravity.CENTER_VERTICAL);if(draft.sharedGrid&&!nightProfile){label.append(" · posición");label.setContentDescription("Cambiar posición de "+label.getText());label.setOnClickListener(v->chooseGridCell(draft,at,rows[0]));}row.addView(label,new LinearLayout.LayoutParams(0,56,1));if(!nightProfile){editorButton(row,"↑",()->{draft.move(at,at-1);rows[0].run();});editorButton(row,"↓",()->{draft.move(at,at+1);rows[0].run();});editorButton(row,draft.sizes.get(i)+"%",()->{int size=draft.sizes.get(at);draft.sizes.set(at,size==100?85:size==85?70:100);rows[0].run();});editorButton(row,"Quitar",()->{draft.remove(at);rows[0].run();});}panel.addView(row);LinearLayout typography=new LinearLayout(activity);editorButton(typography,"Color",()->widgetColor(draft,at,rows[0]));editorButton(typography,"Fuente",()->widgetFont(draft,at));editorButton(typography,"Alinear",()->widgetAlignment(draft,at));editorButton(typography,"Tamaño texto",()->widgetTextScale(draft,at));editorButton(typography,"Texto secundario",()->secondaryColor(draft,at));if(!Arrays.asList("app","apps","favorites","group","quick","gps-status","media").contains(draft.widgets.get(at)))editorButton(typography,"Números",()->digitAppearance(draft,at));panel.addView(typography);LinearLayout appearance=new LinearLayout(activity);editorButton(appearance,"Opacidad",()->widgetOpacity(draft,at));editorButton(appearance,"Tarjeta",()->widgetCardStyle(draft,at));editorButton(appearance,"Grosor",()->fontWeight(draft,draft.widgets.get(at)));if(draft.sharedGrid&&!nightProfile){editorButton(appearance,"⇆ Ampliar",()->{if(!draft.toggleWide(at))Toast.makeText(activity,"Se necesita una zona libre a la derecha",Toast.LENGTH_SHORT).show();rows[0].run();});editorButton(appearance,"↕ Ampliar",()->{if(!draft.toggleTall(at))Toast.makeText(activity,"Se necesita una zona libre debajo",Toast.LENGTH_SHORT).show();rows[0].run();});}panel.addView(appearance);}
-   if(!nightProfile){LinearLayout add=new LinearLayout(activity);editorButton(add,"Añadir widget",()->auxiliary=new AlertDialog.Builder(activity).setTitle("Añadir widget").setItems(VisualLabState.LABELS,(d,n)->{if(!draft.add(VisualLabState.WIDGETS[n]))Toast.makeText(activity,"Ya está añadido o no hay espacio",Toast.LENGTH_SHORT).show();rows[0].run();}).show());editorButton(add,draft.showVehicle?"Acceso vehículo: sí":"Acceso vehículo: no",()->{draft.showVehicle=!draft.showVehicle;rows[0].run();});panel.addView(add);LinearLayout gridRow=new LinearLayout(activity);editorButton(gridRow,draft.sharedGrid?"Usar distribución original":"Usar cuadrícula compartida",()->{if(draft.sharedGrid&&draft.widgets.size()>4){Toast.makeText(activity,"La distribución original admite cuatro widgets",Toast.LENGTH_SHORT).show();return;}draft.sharedGrid=!draft.sharedGrid;rows[0].run();});editorButton(gridRow,"Cuadrícula 2 × 2",()->changeColumns(draft,2,rows[0]));editorButton(gridRow,"Cuadrícula 3 × 2",()->changeColumns(draft,3,rows[0]));panel.addView(gridRow);}
+  }catch(Exception e){throw new IllegalStateException(e);}
+  CustomizationStudio studio=new CustomizationStudio(activity,section);
+  Runnable[] rows=new Runnable[1];
+  rows[0]=()->{
+   studio.reset();
+   studio.page(CustomizationStudio.GRID).addView(new LabAreaFrame(activity,draft),new LinearLayout.LayoutParams(-1,168));
+   if(nightProfile)studio.caption(CustomizationStudio.GRID,"La distribución y los accesos se editan en el perfil de día.");
+   if(!nightProfile){
+    LinearLayout add=new LinearLayout(activity);
+    editorButton(add,"Añadir widget",()->auxiliary=CustomizationStudio.widgets(activity,draft,rows[0]));
+    editorButton(add,draft.showVehicle?"Acceso vehículo: sí":"Acceso vehículo: no",()->{
+     draft.showVehicle=!draft.showVehicle;
+     rows[0].run();
+    });
+    studio.row(CustomizationStudio.WIDGETS,add);
+   }
+   for(int i=0;i<draft.widgets.size();i++){final int at=i;LinearLayout row=new LinearLayout(activity);TextView label=new TextView(activity);label.setText(VisualLabState.LABELS[Arrays.asList(VisualLabState.WIDGETS).indexOf(draft.widgets.get(i))]);label.setGravity(Gravity.CENTER_VERTICAL);if(draft.sharedGrid&&!nightProfile){label.append(" · posición");label.setContentDescription("Cambiar posición de "+label.getText());label.setOnClickListener(v->chooseGridCell(draft,at,rows[0]));}row.addView(label,new LinearLayout.LayoutParams(0,56,1));if(!nightProfile){editorButton(row,"↑",()->{draft.move(at,at-1);rows[0].run();});editorButton(row,"↓",()->{draft.move(at,at+1);rows[0].run();});editorButton(row,draft.sizes.get(i)+"%",()->{int size=draft.sizes.get(at);draft.sizes.set(at,size==100?85:size==85?70:100);rows[0].run();});editorButton(row,"Quitar",()->{draft.remove(at);rows[0].run();});}studio.page(CustomizationStudio.GRID).addView(row);
+    studio.caption(CustomizationStudio.WIDGETS,label.getText());
+    LinearLayout typography=new LinearLayout(activity);editorButton(typography,"Color",()->widgetColor(draft,at,rows[0]));editorButton(typography,"Fuente",()->widgetFont(draft,at));editorButton(typography,"Alinear",()->widgetAlignment(draft,at));editorButton(typography,"Tamaño texto",()->widgetTextScale(draft,at));editorButton(typography,"Texto secundario",()->secondaryColor(draft,at));if(!Arrays.asList("app","apps","favorites","group","quick","gps-status","media").contains(draft.widgets.get(at)))editorButton(typography,"Números",()->digitAppearance(draft,at));studio.row(CustomizationStudio.WIDGETS,typography);LinearLayout appearance=new LinearLayout(activity);editorButton(appearance,"Opacidad",()->widgetOpacity(draft,at));editorButton(appearance,"Tarjeta",()->widgetCardStyle(draft,at));editorButton(appearance,"Grosor",()->fontWeight(draft,draft.widgets.get(at)));if(draft.sharedGrid&&!nightProfile){editorButton(appearance,"⇆ Ampliar",()->{if(!draft.toggleWide(at))Toast.makeText(activity,"Se necesita una zona libre a la derecha",Toast.LENGTH_SHORT).show();rows[0].run();});editorButton(appearance,"↕ Ampliar",()->{if(!draft.toggleTall(at))Toast.makeText(activity,"Se necesita una zona libre debajo",Toast.LENGTH_SHORT).show();rows[0].run();});}studio.row(CustomizationStudio.WIDGETS,appearance);}
+   if(!nightProfile){LinearLayout gridRow=new LinearLayout(activity);editorButton(gridRow,draft.sharedGrid?"Usar distribución original":"Usar cuadrícula compartida",()->{if(draft.sharedGrid&&draft.widgets.size()>4){Toast.makeText(activity,"La distribución original admite cuatro widgets",Toast.LENGTH_SHORT).show();return;}draft.sharedGrid=!draft.sharedGrid;rows[0].run();});editorButton(gridRow,"Cuadrícula 2 × 2",()->changeColumns(draft,2,rows[0]));editorButton(gridRow,"Cuadrícula 3 × 2",()->changeColumns(draft,3,rows[0]));studio.row(CustomizationStudio.GRID,gridRow);}
    LinearLayout instrumentsRow=new LinearLayout(activity);
    editorButton(instrumentsRow,draft.compactClock?"Reloj compacto":"Reloj amplio",()->{draft.compactClock=!draft.compactClock;rows[0].run();});
    editorButton(instrumentsRow,SpeedStyleCatalog.label(draft.speedStyle),()->{draft.speedStyle=SpeedStyleCatalog.next(draft.speedStyle);draft.dial=draft.speedStyle!=0;rows[0].run();});
-   panel.addView(instrumentsRow);
+   studio.row(CustomizationStudio.WIDGETS,instrumentsRow);
    String[] mediaStyles={"Automático","Compacto","Horizontal","Portada grande","Radio FM"};
    LinearLayout mediaRow=new LinearLayout(activity);
    editorButton(mediaRow,"Multimedia · "+mediaStyles[draft.mediaStyle],()->auxiliary=new AlertDialog.Builder(activity)
        .setTitle("Presentación multimedia").setSingleChoiceItems(mediaStyles,draft.mediaStyle,(dialog,style)->{draft.mediaStyle=style;dialog.dismiss();rows[0].run();})
        .setNegativeButton("Cancelar",null).show());
-   editorButton(mediaRow,"Controles",()->mediaAppearance(draft));panel.addView(mediaRow);
+   editorButton(mediaRow,"Controles",()->mediaAppearance(draft));studio.row(CustomizationStudio.WIDGETS,mediaRow);
    if(!nightProfile&&(draft.widgets.contains("app")||draft.widgets.contains("group"))){
     LinearLayout appsRow=new LinearLayout(activity);
     if(draft.widgets.contains("app"))editorButton(appsRow,"Elegir aplicación",()->auxiliary=host.editAppTile(false,Collections.emptyList(),ids->draft.appShortcut=ids.get(0)));
     if(draft.widgets.contains("group"))editorButton(appsRow,"Editar grupo",()->auxiliary=host.editAppTile(true,draft.appGroup,ids->draft.appGroup=ids));
-    panel.addView(appsRow);
+    studio.row(CustomizationStudio.APPS,appsRow);
    }
-   LinearLayout colors=new LinearLayout(activity);editorButton(colors,"Menta",()->draft.accent=0xff8bd9d0);editorButton(colors,"Ámbar",()->draft.accent=0xffffcb83);editorButton(colors,"Azul",()->draft.accent=0xff91cfff);editorButton(colors,"Color personalizado",()->compositionColor(draft));editorButton(colors,"Fondo",()->chooseWallpaper(draft,rows[0]));panel.addView(colors);
+   LinearLayout colors=new LinearLayout(activity);editorButton(colors,"Menta",()->draft.accent=0xff8bd9d0);editorButton(colors,"Ámbar",()->draft.accent=0xffffcb83);editorButton(colors,"Azul",()->draft.accent=0xff91cfff);editorButton(colors,"Color personalizado",()->compositionColor(draft));studio.row(CustomizationStudio.STYLE,colors);
    LinearLayout profile=new LinearLayout(activity);
-   editorButton(profile,"Capas y encuadre",()->editLayers(draft));
+   LinearLayout layers=new LinearLayout(activity);
+   editorButton(layers,"Capas y encuadre",()->editLayers(draft));
+   studio.row(CustomizationStudio.LAYERS,layers);
+   studio.caption(CustomizationStudio.LAYERS,"Vehículo · imagen, posición, tamaño y opacidad");
+   editorButton(profile,"Fondo",()->chooseWallpaper(draft,rows[0]));
    editorButton(profile,"Fondo sólido",()->appearanceColor("Fondo sólido",draft.wallpaperColor,false,color->{draft.wallpaperColor=color;draft.wallpaperEndColor=0;draft.wallpaper="plain";}));
    editorButton(profile,"Degradado",()->appearanceColor("Segundo color del degradado",draft.wallpaperEndColor,true,color->{draft.wallpaperEndColor=color;draft.wallpaper="plain";}));
-   panel.addView(profile);
+   studio.row(CustomizationStudio.BACKGROUND,profile);
    LinearLayout themeRow=new LinearLayout(activity);
    editorButton(themeRow,"Fuente general",()->chooseThemeFont(draft));editorButton(themeRow,"Grosor general",()->fontWeight(draft,null));
    editorButton(themeRow,"Texto general",()->appearanceColor("Texto general",draft.themeText,true,color->draft.themeText=color));
    editorButton(themeRow,"Color secundario",()->appearanceColor("Color secundario",draft.themeSecondary,true,color->draft.themeSecondary=color));
-   panel.addView(themeRow);
+   studio.row(CustomizationStudio.STYLE,themeRow);
    LinearLayout cardTheme=new LinearLayout(activity);
    editorButton(cardTheme,"Color de tarjetas",()->appearanceColor("Color de tarjetas",draft.themeSurface,true,color->draft.themeSurface=color));
    editorButton(cardTheme,"Borde general",()->appearanceColor("Borde general",draft.themeBorder,true,color->draft.themeBorder=color));
-   panel.addView(cardTheme);
-   WallpaperAppearance.backgroundAdjustment(activity,panel,draft);LinearLayout backupRow=new LinearLayout(activity);editorButton(backupRow,"Respaldar o restaurar",()->{editor.dismiss();backup();});editorButton(backupRow,"Duplicar",()->duplicate(draft));editorButton(backupRow,"Deshacer copia",()->{if(draft.undoCopy(activity)){editor.dismiss();preset(state.preset);}else Toast.makeText(activity,"No hay copia anterior",Toast.LENGTH_SHORT).show();});if(!nightProfile)panel.addView(backupRow);TextView opacity=new TextView(activity);opacity.setText("Opacidad de los componentes");panel.addView(opacity);SeekBar alpha=new SeekBar(activity);alpha.setMax(190);alpha.setProgress(draft.opacity);alpha.setOnSeekBarChangeListener(new SeekBar.OnSeekBarChangeListener(){public void onProgressChanged(SeekBar b,int p,boolean user){draft.opacity=p;}public void onStartTrackingTouch(SeekBar b){}public void onStopTrackingTouch(SeekBar b){}});panel.addView(alpha);
-  };rows[0].run();editor=new AlertDialog.Builder(activity).setTitle((nightProfile?"Perfil noche · ":"Editar día · ")+VisualLabState.NAMES[state.preset]).setView(scroll).setPositiveButton("Guardar",null).setNegativeButton("Cancelar",null).setNeutralButton("Restaurar",null).create();editor.setOnDismissListener(d->{if(auxiliary!=null)auxiliary.dismiss();editing=false;editor=null;});editor.show();editor.getWindow().setLayout(Math.round(850*scale),Math.round(500*scale));editor.getButton(-1).setOnClickListener(v->{if(saveEditorDraft(draft,nightProfile)){editor.dismiss();render();}else Toast.makeText(activity,"No se pudo guardar",Toast.LENGTH_LONG).show();});editor.getButton(-3).setOnClickListener(v->{if(nightProfile){VisualLabState base=VisualLabState.load(activity,state.preset);base.setNightProfile(null);if(base.save(activity)){state=base;editor.dismiss();render();}return;}VisualLabState defaults=new VisualLabState(state.preset);try{draft.read(defaults.json());}catch(Exception e){throw new IllegalStateException(e);}rows[0].run();});
+   studio.row(CustomizationStudio.STYLE,cardTheme);
+   WallpaperAppearance.backgroundAdjustment(activity,studio.page(CustomizationStudio.BACKGROUND),draft);
+   studio.caption(CustomizationStudio.BACKGROUND,"Importá imágenes desde Ajustes › Fondos y apariencia › Elegir imagen propia.");
+   studio.caption(CustomizationStudio.APPS,nightProfile?"Los accesos se comparten con el perfil de día.":"Añadí Aplicación o Grupo desde Widgets. El dock se edita desde Ajustes › Aplicaciones y accesos.");
+   studio.caption(CustomizationStudio.PROFILES,nightProfile?"Editando noche · Restaurar recupera la apariencia de día.":"Editando día · La disposición se comparte con la noche.");
+   LinearLayout change=new LinearLayout(activity);
+   editorButton(change,nightProfile?"Editar día":"Editar noche",()->auxiliary=NativeUi.dialog(activity)
+      .setMessage("¿Descartar el borrador actual y cambiar de perfil?")
+      .setPositiveButton("Descartar y cambiar",(d,w)->{AlertDialog previous=editor;previous.dismiss();post(()->{if(isAttachedToWindow())edit(!nightProfile);});})
+      .setNegativeButton("Cancelar",null).show());
+   studio.row(CustomizationStudio.PROFILES,change);
+   LinearLayout backupRow=new LinearLayout(activity);editorButton(backupRow,"Respaldar o restaurar",()->{editor.dismiss();backup();});editorButton(backupRow,"Duplicar",()->duplicate(draft));editorButton(backupRow,"Deshacer copia",()->{if(draft.undoCopy(activity)){editor.dismiss();preset(state.preset);}else Toast.makeText(activity,"No hay copia anterior",Toast.LENGTH_SHORT).show();});if(!nightProfile)studio.row(CustomizationStudio.PROFILES,backupRow);TextView opacity=new TextView(activity);opacity.setText("Opacidad de los componentes");studio.page(CustomizationStudio.STYLE).addView(opacity);SeekBar alpha=new SeekBar(activity);alpha.setMax(190);alpha.setProgress(draft.opacity);alpha.setOnSeekBarChangeListener(new SeekBar.OnSeekBarChangeListener(){public void onProgressChanged(SeekBar b,int p,boolean user){draft.opacity=p;}public void onStartTrackingTouch(SeekBar b){}public void onStopTrackingTouch(SeekBar b){}});studio.page(CustomizationStudio.STYLE).addView(alpha);
+  };rows[0].run();editor=NativeUi.dialog(activity).setTitle((nightProfile?"Perfil noche · ":"Editar día · ")+VisualLabState.NAMES[state.preset]).setView(studio).setPositiveButton("Guardar",null).setNegativeButton("Cancelar",null).setNeutralButton("Restaurar",null).create();editor.setOnDismissListener(d->{if(auxiliary!=null)auxiliary.dismiss();editing=false;editor=null;});editor.show();editor.getWindow().setLayout(Math.min(1000,activity.getResources().getDisplayMetrics().widthPixels),Math.min(560,activity.getResources().getDisplayMetrics().heightPixels));editor.getButton(-1).setOnClickListener(v->{if(saveEditorDraft(draft,nightProfile)){editor.dismiss();render();}else Toast.makeText(activity,"No se pudo guardar",Toast.LENGTH_LONG).show();});editor.getButton(-3).setOnClickListener(v->{if(nightProfile){VisualLabState base=VisualLabState.load(activity,state.preset);base.setNightProfile(null);if(base.save(activity)){state=base;editor.dismiss();render();}return;}VisualLabState defaults=new VisualLabState(state.preset);try{draft.read(defaults.json());}catch(Exception e){throw new IllegalStateException(e);}rows[0].run();});
  }
  private void editLayers(VisualLabState draft){
   VisualLabState copy=new VisualLabState(draft.preset);
@@ -151,7 +206,7 @@ final class VisualLabView extends FrameLayout {
   state=result;
   return true;
  }
- private void editorButton(LinearLayout row,String label,Runnable action){Button b=new Button(activity);b.setText(label);b.setMinWidth(52);b.setOnClickListener(v->action.run());row.addView(b,new LinearLayout.LayoutParams(-2,56));}
+ private void editorButton(LinearLayout row,String label,Runnable action){Button b=new Button(activity);b.setText(label);b.setAllCaps(false);b.setMinWidth(52);b.setOnClickListener(v->action.run());row.addView(b,new LinearLayout.LayoutParams(-2,56));}
  private void chooseWallpaper(VisualLabState draft,Runnable refresh){
   NativeDriveActivity owner=(NativeDriveActivity)activity;
   auxiliary=WallpaperAppearance.gallery(activity,host.wallpapers(),true,owner::visualWallpaperThumbnail,id->{
@@ -234,7 +289,7 @@ final class VisualLabView extends FrameLayout {
  }
  private void chooseThemeFont(VisualLabState draft){
   String[] names={"Original","Clara","Condensada","Monoespaciada","Negrita"};
-  auxiliary=new AlertDialog.Builder(activity).setTitle("Fuente general").setSingleChoiceItems(names,draft.themeFont,(dialog,selected)->{draft.themeFont=selected;dialog.dismiss();}).setNegativeButton("Cancelar",null).show();
+  auxiliary=CustomizationStudio.choices(activity,"Fuente general",names,draft.themeFont,true,selected->{draft.themeFont=selected;});
  }
  private void mediaAppearance(VisualLabState draft){
   LinearLayout form=new LinearLayout(activity);
@@ -273,15 +328,15 @@ final class VisualLabView extends FrameLayout {
  private void applyWidgetFont(View view,Integer font){if(font==null)return;if(view instanceof TextView){String family=font==1?"sans-serif-light":font==2?"sans-serif-condensed":font==3?"monospace":"sans-serif";((TextView)view).setTypeface(Typeface.create(family,font==4?Typeface.BOLD:Typeface.NORMAL));}if(view instanceof ViewGroup){ViewGroup group=(ViewGroup)view;for(int i=0;i<group.getChildCount();i++)applyWidgetFont(group.getChildAt(i),font);}}
  private void applyWidgetAlignment(View view,Integer alignment){if(alignment==null)return;if(view instanceof TextView){TextView text=(TextView)view;int vertical=text.getGravity()&Gravity.VERTICAL_GRAVITY_MASK;text.setGravity(vertical|(alignment==1?Gravity.LEFT:alignment==2?Gravity.CENTER_HORIZONTAL:Gravity.RIGHT));}if(view instanceof ViewGroup){ViewGroup group=(ViewGroup)view;for(int i=0;i<group.getChildCount();i++)applyWidgetAlignment(group.getChildAt(i),alignment);}}
  private void applyWidgetTextScale(View view,Integer percent){if(percent==null)return;if(view instanceof LabSpeedView){((LabSpeedView)view).fontScale(percent);return;}if(view instanceof TextView){TextView text=(TextView)view;if("lab-clock".equals(text.getTag())||"lab-clock-date".equals(text.getTag())){int max=Math.max(9,Math.round(text.getTextSize()*percent/100f));text.setAutoSizeTextTypeUniformWithConfiguration(8,max,1,android.util.TypedValue.COMPLEX_UNIT_PX);}else if(text.getAutoSizeTextType()==TextView.AUTO_SIZE_TEXT_TYPE_UNIFORM){int min=Math.max(1,Math.round(text.getAutoSizeMinTextSize()*percent/100f)),max=Math.max(min+1,Math.round(text.getAutoSizeMaxTextSize()*percent/100f));text.setAutoSizeTextTypeUniformWithConfiguration(min,max,1,android.util.TypedValue.COMPLEX_UNIT_PX);}else text.setTextSize(android.util.TypedValue.COMPLEX_UNIT_PX,text.getTextSize()*percent/100f);}if(view instanceof ViewGroup){ViewGroup group=(ViewGroup)view;for(int i=0;i<group.getChildCount();i++)applyWidgetTextScale(group.getChildAt(i),percent);}}
- private void widgetTextScale(VisualLabState draft,int index){String id=draft.widgets.get(index);SeekBar bar=new SeekBar(activity);bar.setMax(50);Integer current=draft.widgetTextScales.get(id);bar.setProgress((current==null?100:current)-75);auxiliary=new AlertDialog.Builder(activity).setTitle("Tamaño de texto: 75–125 %").setView(bar).setNegativeButton("Cancelar",null).setNeutralButton("Heredar",(d,w)->draft.widgetTextScales.remove(id)).setPositiveButton("Aplicar",(d,w)->draft.widgetTextScales.put(id,75+bar.getProgress())).show();}
- private void widgetAlignment(VisualLabState draft,int index){String id=draft.widgets.get(index);String[] names={"Heredar","Izquierda","Centro","Derecha"};auxiliary=new AlertDialog.Builder(activity).setTitle("Alineación del widget").setItems(names,(dialog,selected)->{if(selected==0)draft.widgetAlignments.remove(id);else draft.widgetAlignments.put(id,selected);}).setNegativeButton("Cancelar",null).show();}
- private void widgetFont(VisualLabState draft,int index){String id=draft.widgets.get(index);String[] names={"Heredar","Clara","Condensada","Monoespaciada","Negrita"};auxiliary=new AlertDialog.Builder(activity).setTitle("Fuente del widget").setItems(names,(dialog,selected)->{if(selected==0)draft.widgetFonts.remove(id);else draft.widgetFonts.put(id,selected);}).setNegativeButton("Cancelar",null).show();}
+ private void widgetTextScale(VisualLabState draft,int index){String id=draft.widgets.get(index);SeekBar bar=new SeekBar(activity);bar.setMax(50);Integer current=draft.widgetTextScales.get(id);bar.setProgress((current==null?100:current)-75);auxiliary=new AlertDialog.Builder(activity).setTitle("Tamaño de texto: 75–125 %").setView(CustomizationStudio.slider(bar,75," %")).setNegativeButton("Cancelar",null).setNeutralButton("Heredar",(d,w)->draft.widgetTextScales.remove(id)).setPositiveButton("Aplicar",(d,w)->draft.widgetTextScales.put(id,75+bar.getProgress())).show();}
+ private void widgetAlignment(VisualLabState draft,int index){String id=draft.widgets.get(index);String[] names={"Heredar","Izquierda","Centro","Derecha"};auxiliary=CustomizationStudio.choices(activity,"Alineación del widget",names,draft.widgetAlignments.getOrDefault(id,0),false,selected->{if(selected==0)draft.widgetAlignments.remove(id);else draft.widgetAlignments.put(id,selected);});}
+ private void widgetFont(VisualLabState draft,int index){String id=draft.widgets.get(index);String[] names={"Heredar","Clara","Condensada","Monoespaciada","Negrita"};auxiliary=CustomizationStudio.choices(activity,"Fuente del widget",names,draft.widgetFonts.getOrDefault(id,0),true,selected->{if(selected==0)draft.widgetFonts.remove(id);else draft.widgetFonts.put(id,selected);});}
  private void changeColumns(VisualLabState draft,int columns,Runnable redraw){
   if(draft.setColumns(columns))redraw.run();
   else Toast.makeText(activity,"Quitá widgets antes de reducir la cuadrícula",Toast.LENGTH_SHORT).show();
  }
  private void chooseGridCell(VisualLabState draft,int index,Runnable redraw){String[] cells=new String[draft.gridColumns*2];for(int i=0;i<cells.length;i++)cells[i]="Fila "+(i/draft.gridColumns+1)+" · columna "+(i%draft.gridColumns+1);auxiliary=new AlertDialog.Builder(activity).setTitle("Posición del widget").setItems(cells,(dialog,cell)->{draft.moveGrid(index,cell);redraw.run();}).setNegativeButton("Cancelar",null).show();}
- private void widgetCardStyle(VisualLabState draft,int index){String id=draft.widgets.get(index);LinearLayout box=new LinearLayout(activity);box.setOrientation(LinearLayout.VERTICAL);box.setPadding(20,8,20,8);EditText background=new EditText(activity),border=new EditText(activity);background.setSingleLine(true);border.setSingleLine(true);background.setHint("Fondo #RRGGBB · vacío para heredar");border.setHint("Borde #RRGGBB · vacío para ocultar");Integer bg=draft.widgetSurfaces.get(id),edge=draft.widgetBorders.get(id);if(bg!=null)background.setText(String.format(Locale.ROOT,"#%06X",bg&0xffffff));if(edge!=null&&edge!=0)border.setText(String.format(Locale.ROOT,"#%06X",edge&0xffffff));box.addView(background);box.addView(border);TextView label=new TextView(activity);label.setText("Redondeo de esquinas");box.addView(label);SeekBar corners=new SeekBar(activity);corners.setMax(48);Integer radius=draft.widgetCorners.get(id);corners.setProgress(radius==null?26:radius);box.addView(corners);
+ private void widgetCardStyle(VisualLabState draft,int index){String id=draft.widgets.get(index);LinearLayout box=new LinearLayout(activity);box.setOrientation(LinearLayout.VERTICAL);box.setPadding(20,8,20,8);EditText background=new EditText(activity),border=new EditText(activity);background.setSingleLine(true);border.setSingleLine(true);background.setHint("Fondo #RRGGBB · vacío para heredar");border.setHint("Borde #RRGGBB · vacío para ocultar");Integer bg=draft.widgetSurfaces.get(id),edge=draft.widgetBorders.get(id);if(bg!=null)background.setText(String.format(Locale.ROOT,"#%06X",bg&0xffffff));if(edge!=null&&edge!=0)border.setText(String.format(Locale.ROOT,"#%06X",edge&0xffffff));box.addView(background);box.addView(border);TextView label=new TextView(activity);label.setText("Redondeo de esquinas");box.addView(label);SeekBar corners=new SeekBar(activity);corners.setMax(48);Integer radius=draft.widgetCorners.get(id);corners.setProgress(radius==null?26:radius);box.addView(CustomizationStudio.slider(corners,0," px"));
   SeekBar margins=new SeekBar(activity);
   margins.setMax(18);
   Integer inset=draft.widgetMargins.get(id);
@@ -291,17 +346,17 @@ final class VisualLabView extends FrameLayout {
   labels.setChecked(!Integer.valueOf(0).equals(draft.widgetLabels.get(id)));
   if(!"media".equals(id)){
    TextView marginCaption=new TextView(activity);marginCaption.setText("Margen interior");box.addView(marginCaption);
-   box.addView(margins);box.addView(labels);
+   box.addView(CustomizationStudio.slider(margins,0," px"));box.addView(labels);
   }
-  auxiliary=new AlertDialog.Builder(activity).setTitle("Apariencia de tarjeta").setView(box).setNegativeButton("Cancelar",null).setNeutralButton("Heredar",(d,w)->{draft.widgetSurfaces.remove(id);draft.widgetBorders.remove(id);draft.widgetCorners.remove(id);draft.widgetMargins.remove(id);draft.widgetLabels.remove(id);}).setPositiveButton("Aplicar",null).create();auxiliary.show();auxiliary.getButton(-1).setOnClickListener(v->{String a=background.getText().toString().trim(),b=border.getText().toString().trim();if(!a.isEmpty()&&!a.matches("#[0-9a-fA-F]{6}")){background.setError("Usa #RRGGBB o deja vacío");return;}if(!b.isEmpty()&&!b.matches("#[0-9a-fA-F]{6}")){border.setError("Usa #RRGGBB o deja vacío");return;}if(a.isEmpty())draft.widgetSurfaces.remove(id);else draft.widgetSurfaces.put(id,(int)(0xff000000L|Long.parseLong(a.substring(1),16)));if(b.isEmpty())draft.widgetBorders.put(id,0);else draft.widgetBorders.put(id,(int)(0xff000000L|Long.parseLong(b.substring(1),16)));draft.widgetCorners.put(id,corners.getProgress());if(!"media".equals(id)){draft.widgetMargins.put(id,margins.getProgress());draft.widgetLabels.put(id,labels.isChecked()?1:0);}auxiliary.dismiss();});}
- private void widgetOpacity(VisualLabState draft,int index){String id=draft.widgets.get(index);SeekBar bar=new SeekBar(activity);bar.setMax(190);bar.setProgress(draft.widgetOpacity(id));auxiliary=new AlertDialog.Builder(activity).setTitle("Opacidad del widget").setView(bar).setNegativeButton("Cancelar",null).setNeutralButton("Heredar",(d,w)->draft.widgetOpacities.remove(id)).setPositiveButton("Aplicar",(d,w)->draft.widgetOpacities.put(id,bar.getProgress())).show();}
+  ScrollView cards=new ScrollView(activity);cards.addView(box);auxiliary=new AlertDialog.Builder(activity).setTitle("Apariencia de tarjeta").setView(cards).setNegativeButton("Cancelar",null).setNeutralButton("Heredar",(d,w)->{draft.widgetSurfaces.remove(id);draft.widgetBorders.remove(id);draft.widgetCorners.remove(id);draft.widgetMargins.remove(id);draft.widgetLabels.remove(id);}).setPositiveButton("Aplicar",null).create();auxiliary.show();auxiliary.getButton(-1).setOnClickListener(v->{String a=background.getText().toString().trim(),b=border.getText().toString().trim();if(!a.isEmpty()&&!a.matches("#[0-9a-fA-F]{6}")){background.setError("Usa #RRGGBB o deja vacío");return;}if(!b.isEmpty()&&!b.matches("#[0-9a-fA-F]{6}")){border.setError("Usa #RRGGBB o deja vacío");return;}if(a.isEmpty())draft.widgetSurfaces.remove(id);else draft.widgetSurfaces.put(id,(int)(0xff000000L|Long.parseLong(a.substring(1),16)));if(b.isEmpty())draft.widgetBorders.put(id,0);else draft.widgetBorders.put(id,(int)(0xff000000L|Long.parseLong(b.substring(1),16)));draft.widgetCorners.put(id,corners.getProgress());if(!"media".equals(id)){draft.widgetMargins.put(id,margins.getProgress());draft.widgetLabels.put(id,labels.isChecked()?1:0);}auxiliary.dismiss();});}
+ private void widgetOpacity(VisualLabState draft,int index){String id=draft.widgets.get(index);SeekBar bar=new SeekBar(activity);bar.setMax(190);bar.setProgress(draft.widgetOpacity(id));auxiliary=new AlertDialog.Builder(activity).setTitle("Opacidad del widget").setView(CustomizationStudio.slider(bar,0," / 190")).setNegativeButton("Cancelar",null).setNeutralButton("Heredar",(d,w)->draft.widgetOpacities.remove(id)).setPositiveButton("Aplicar",(d,w)->draft.widgetOpacities.put(id,bar.getProgress())).show();}
  private void compositionColor(VisualLabState draft){appearanceColor("Color general",draft.accent,false,color->draft.accent=color);}
  private void appearanceColor(String title,int value,boolean optional,java.util.function.IntConsumer apply){
   EditText input=new EditText(activity);
   input.setSingleLine(true);
   input.setHint(optional?"#RRGGBB · vacío para quitar":"#RRGGBB");
   if(value!=0)input.setText(String.format(Locale.ROOT,"#%06X",value&0xffffff));
-  auxiliary=new AlertDialog.Builder(activity).setTitle(title).setView(input)
+  auxiliary=new AlertDialog.Builder(activity).setTitle(title).setView(CustomizationStudio.palette(input))
       .setNegativeButton("Cancelar",null).setPositiveButton("Aplicar",null).create();
   auxiliary.show();
   auxiliary.getButton(-1).setOnClickListener(view->{
@@ -312,7 +367,7 @@ final class VisualLabView extends FrameLayout {
    auxiliary.dismiss();
   });
  }
- private void widgetColor(VisualLabState draft,int index,Runnable redraw){String id=draft.widgets.get(index);EditText input=new EditText(activity);input.setSingleLine(true);input.setHint("#RRGGBB · vacío para heredar");Integer current=draft.widgetColors.get(id);if(current!=null)input.setText(String.format(Locale.ROOT,"#%06X",current&0xffffff));auxiliary=new AlertDialog.Builder(activity).setTitle("Color de "+VisualLabState.LABELS[Arrays.asList(VisualLabState.WIDGETS).indexOf(id)]).setView(input).setNegativeButton("Cancelar",null).setPositiveButton("Aplicar",null).create();auxiliary.show();auxiliary.getButton(-1).setOnClickListener(v->{String value=input.getText().toString().trim();if(value.isEmpty())draft.widgetColors.remove(id);else if(value.matches("#[0-9a-fA-F]{6}"))draft.widgetColors.put(id,(int)(0xff000000L|Long.parseLong(value.substring(1),16)));else{input.setError("Usa #RRGGBB o deja vacío");return;}auxiliary.dismiss();redraw.run();});}
+ private void widgetColor(VisualLabState draft,int index,Runnable redraw){String id=draft.widgets.get(index);EditText input=new EditText(activity);input.setSingleLine(true);input.setHint("#RRGGBB · vacío para heredar");Integer current=draft.widgetColors.get(id);if(current!=null)input.setText(String.format(Locale.ROOT,"#%06X",current&0xffffff));auxiliary=new AlertDialog.Builder(activity).setTitle("Color de "+VisualLabState.LABELS[Arrays.asList(VisualLabState.WIDGETS).indexOf(id)]).setView(CustomizationStudio.palette(input)).setNegativeButton("Cancelar",null).setPositiveButton("Aplicar",null).create();auxiliary.show();auxiliary.getButton(-1).setOnClickListener(v->{String value=input.getText().toString().trim();if(value.isEmpty())draft.widgetColors.remove(id);else if(value.matches("#[0-9a-fA-F]{6}"))draft.widgetColors.put(id,(int)(0xff000000L|Long.parseLong(value.substring(1),16)));else{input.setError("Usa #RRGGBB o deja vacío");return;}auxiliary.dismiss();redraw.run();});}
  void duplicateCurrent(){duplicate(state);} private void duplicate(VisualLabState draft){int[] targets={2,3,4,0,5};String[] names=new String[targets.length];for(int i=0;i<targets.length;i++)names[i]=VisualLabState.NAMES[targets[i]];auxiliary=new AlertDialog.Builder(activity).setTitle("Duplicar en otra composición").setItems(names,(d,n)->{int target=targets[n];if(target==draft.preset){Toast.makeText(activity,"Elige otra composición",Toast.LENGTH_SHORT).show();return;}auxiliary=new AlertDialog.Builder(activity).setMessage("Se reemplazará la composición de destino; podrás deshacer la copia desde su editor.").setNegativeButton("Cancelar",null).setPositiveButton("Duplicar",(dialog,which)->{if(draft.duplicateTo(activity,target))Toast.makeText(activity,"Composición duplicada",Toast.LENGTH_SHORT).show();else Toast.makeText(activity,"No se pudo duplicar",Toast.LENGTH_LONG).show();}).show();}).setNegativeButton("Cancelar",null).show();}
  void backup(){auxiliary=new AlertDialog.Builder(activity).setTitle("Distribuciones del laboratorio").setItems(new String[]{"Copiar respaldo de las composiciones","Restaurar un respaldo"},(d,n)->{if(n==0){android.content.ClipboardManager clipboard=(android.content.ClipboardManager)activity.getSystemService(android.content.Context.CLIPBOARD_SERVICE);clipboard.setPrimaryClip(android.content.ClipData.newPlainText("Drive Home visual lab",VisualLabBackup.exportData(activity)));Toast.makeText(activity,"Respaldo copiado",Toast.LENGTH_SHORT).show();}else{EditText input=new EditText(activity);input.setHint("Pega aquí el respaldo JSON");input.setFilters(new android.text.InputFilter[]{new android.text.InputFilter.LengthFilter(16384)});auxiliary=new AlertDialog.Builder(activity).setTitle("Restaurar distribuciones").setView(input).setNegativeButton("Cancelar",null).setPositiveButton("Restaurar",null).create();auxiliary.show();auxiliary.getButton(-1).setOnClickListener(v->{if(VisualLabBackup.restore(activity,input.getText().toString())){auxiliary.dismiss();preset(state.preset);}else input.setError("Respaldo inválido; no se modificó nada");});}}).show();}
  void close(){if(auxiliary!=null)auxiliary.dismiss();if(editor!=null)editor.dismiss();}

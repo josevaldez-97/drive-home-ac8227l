@@ -7,7 +7,7 @@ import org.json.*;import java.util.*;import java.io.*;import java.util.concurren
 final class VehiclePanel {
  private final Activity activity;private final VehicleRepository repository;private final Runnable enableGps;private AlertDialog dialog,editor;private LinearLayout body;private int page;private boolean editing;private final Runnable changed=()->{if(!editing)refresh();};private final List<Runnable> bindings=new ArrayList<>();private VehicleRepository.Snapshot rendered;private ScrollView scroll;private LinearLayout navigation,tabBar;private final ExecutorService files=Executors.newSingleThreadExecutor();private boolean closed;
  VehiclePanel(Activity a,VehicleRepository r,Runnable gps){activity=a;repository=r;enableGps=gps;}
- void open(int section){if(closed)return;page=section;if(dialog!=null){render();scroll.scrollTo(0,0);return;}body=new LinearLayout(activity);body.setOrientation(LinearLayout.VERTICAL);body.setPadding(18,8,18,8);scroll=new ScrollView(activity);scroll.setTag("vehicle:scroll");scroll.setFillViewport(true);scroll.addView(body);LinearLayout shell=new LinearLayout(activity);shell.setOrientation(LinearLayout.VERTICAL);tabBar=new LinearLayout(activity);shell.addView(tabBar);shell.addView(scroll,new LinearLayout.LayoutParams(-1,0,1));dialog=new AlertDialog.Builder(activity).setTitle("Drive Home · Mi vehículo").setView(shell).setPositiveButton("Cerrar",null).create();dialog.setOnDismissListener(d->{repository.unobserve(changed);dialog=null;body=null;scroll=null;bindings.clear();rendered=null;navigation=null;tabBar=null;});dialog.show();dialog.getWindow().setLayout(Math.min(980,activity.getResources().getDisplayMetrics().widthPixels),-1);repository.observe(changed);render();}
+ void open(int section){if(closed)return;page=section;if(dialog!=null){render();scroll.scrollTo(0,0);return;}body=new LinearLayout(activity);body.setOrientation(LinearLayout.VERTICAL);body.setPadding(18,8,18,8);scroll=new ScrollView(activity);scroll.setTag("vehicle:scroll");scroll.setFillViewport(true);scroll.addView(body);LinearLayout shell=new LinearLayout(activity);shell.setOrientation(LinearLayout.VERTICAL);tabBar=new LinearLayout(activity);shell.addView(tabBar);shell.addView(scroll,new LinearLayout.LayoutParams(-1,0,1));dialog=NativeUi.dialog(activity).setView(shell).setPositiveButton("Cerrar",null).create();dialog.setOnDismissListener(d->{repository.unobserve(changed);dialog=null;body=null;scroll=null;bindings.clear();rendered=null;navigation=null;tabBar=null;});dialog.show();dialog.getWindow().setLayout(Math.min(980,activity.getResources().getDisplayMetrics().widthPixels),-1);repository.observe(changed);render();}
  void pause(){if(editor!=null){editor.dismiss();editor=null;}if(dialog!=null)dialog.dismiss();}
  void close(){closed=true;pause();files.shutdown();}
  private void line(String text){TextView label=VehicleUi.text(activity,text,16,0xffa5bcd0);label.setPadding(10,10,10,10);body.addView(label);}
@@ -17,8 +17,52 @@ final class VehiclePanel {
  private void liveRow(){navigation=new LinearLayout(activity);body.addView(navigation);}
  private void refresh(){if(body==null)return;VehicleRepository.Snapshot s=repository.snapshot();if(rendered==null||rendered.ready!=s.ready||rendered.trip.recording!=s.trip.recording||rendered.trips!=s.trips||!rendered.fuel.equals(s.fuel)||!rendered.maintenance.equals(s.maintenance)||!rendered.profile.toString().equals(s.profile.toString())){int y=scroll.getScrollY();render();ScrollView owner=scroll;owner.post(()->{if(scroll==owner)owner.scrollTo(0,y);});}else for(Runnable update:bindings)update.run();}
  private Button action(String title,String tag,Runnable run){Button button=new Button(activity);button.setText(title);button.setTag(tag);button.setMinHeight(52);button.setAllCaps(false);button.setGravity(Gravity.CENTER_VERTICAL);button.setPadding(18,8,18,8);button.setOnClickListener(v->run.run());body.addView(button);return button;}
- private void tabs(){tabBar.removeAllViews();LinearLayout row=new LinearLayout(activity);tabBar.addView(row,new LinearLayout.LayoutParams(-1,-2));String[] names={"Mis viajes","Combustible","Mantenimiento","Perfil","Instrumentos","Respaldo","Estadísticas"};for(int i=0;i<names.length;i++){final int n=i;Button b=new Button(activity);b.setText(names[i]);b.setTextSize(12);b.setAllCaps(false);b.setPadding(4,0,4,0);b.setSelected(page==i);b.setTextColor(page==i?0xff39c6e8:0xffa5bcd0);b.setContentDescription(names[i]+(page==i?", seleccionado":""));b.setTag("vehicle:tab:"+i);row.addView(b,new LinearLayout.LayoutParams(0,52,1));b.setOnClickListener(v->{page=n;render();scroll.scrollTo(0,0);});}}
- private void render(){if(body==null)return;bindings.clear();body.removeAllViews();body.setBackgroundColor(0xff091827);tabs();VehicleRepository.Snapshot s=repository.snapshot();rendered=s;if(!s.ready){line(s.error.isEmpty()?"Cargando datos…":"Datos del vehículo no disponibles; se conservaron los archivos existentes.");return;}if(page==0)trip(s);else if(page==1)fuel(s);else if(page==2)maintenance(s);else if(page==3)profile(s);else if(page==4)instruments(s);else if(page==6){heading("Estadísticas","Distancia y velocidad durante movimiento registrado");action("Distancia por período","vehicle:stats-distance",this::dailyHistory);action("Tiempo y velocidades por período","vehicle:stats-motion",this::motionHistory);action("Gastos de combustible por período","vehicle:stats-fuel",this::fuelFilter);}else backup();}
+ private static final int ODOMETER=7, ESTIMATES=8;
+ private Button tab(int section,String name){
+  Button button=NativeUi.action(activity,name,"vehicle:tab:"+section);
+  button.setTextSize(14);
+  button.setPadding(3,0,3,0);
+  button.setSelected(page==section);
+  button.setTextColor(page==section?0xff66e3ff:0xffdae7f1);
+  button.setBackgroundColor(page==section?0xff164561:0xff102337);
+  button.setContentDescription(name+(page==section?", seleccionado":""));
+  button.setOnClickListener(v->open(section));
+  return button;
+ }
+ private void tabs(){
+  tabBar.removeAllViews();
+  tabBar.setOrientation(LinearLayout.VERTICAL);
+  LinearLayout header=new LinearLayout(activity);
+  TextView title=VehicleUi.text(activity,"Mi vehículo",22,0xfff4f8fc);
+  title.setGravity(Gravity.CENTER_VERTICAL);
+  title.setPadding(14,0,0,0);
+  header.addView(title,new LinearLayout.LayoutParams(0,48,1));
+  header.addView(tab(4,"Instrumentos GPS"),new LinearLayout.LayoutParams(180,48));
+  header.addView(tab(5,"Respaldo"),new LinearLayout.LayoutParams(130,48));
+  tabBar.addView(header);
+  LinearLayout row=new LinearLayout(activity);
+  tabBar.addView(row);
+  String[] names={"Resumen","Viajes","Combustible","Odómetro","Estadísticas","Estimaciones","Mantenimiento"};
+  int[] sections={3,0,1,ODOMETER,6,ESTIMATES,2};
+  for(int i=0;i<names.length;i++)
+   row.addView(tab(sections[i],names[i]),new LinearLayout.LayoutParams(0,56,1));
+ }
+ private void odometer(){
+  heading("Odómetro estimado","Referencia manual del tablero y distancia GPS acumulada");
+  liveRow();
+  live("Odómetro estimado",v->number(v.trip.vehicleKm(),"km"));
+  live("GPS acumulado",v->number(v.trip.totalM/1000,"km"));
+  live("Parcial",v->number(v.trip.partialM/1000,"km"));
+  odometerActions();
+ }
+ private void estimates(VehicleRepository.Snapshot s){
+  heading("Estimaciones","Cálculos a partir de tus registros y la referencia manual. El nivel físico del tanque se desconoce.");
+  estimateCards();
+  metrics("Rendimiento manual",number(s.profile.optDouble("efficiency",Double.NaN),"km/L"),
+          "Consumo observado",number(s.consumption().kmPerL,"km/L"));
+  action("Editar referencia de combustible","vehicle:profile",this::profileEditor);
+ }
+ private void render(){if(body==null)return;bindings.clear();body.removeAllViews();body.setBackgroundColor(0xff091827);tabs();VehicleRepository.Snapshot s=repository.snapshot();rendered=s;if(!s.ready){line(s.error.isEmpty()?"Cargando datos…":"Datos del vehículo no disponibles; se conservaron los archivos existentes.");return;}if(page==ODOMETER)odometer();else if(page==ESTIMATES)estimates(s);else if(page==0)trip(s);else if(page==1)fuel(s);else if(page==2)maintenance(s);else if(page==3)profile(s);else if(page==4)instruments(s);else if(page==6){heading("Estadísticas","Distancia y velocidad durante movimiento registrado");action("Distancia por período","vehicle:stats-distance",this::dailyHistory);action("Tiempo y velocidades por período","vehicle:stats-motion",this::motionHistory);action("Gastos de combustible por período","vehicle:stats-fuel",this::fuelFilter);}else backup();}
  static String number(double n,String unit){return Double.isFinite(n)?String.format(Locale.getDefault(),"%.1f %s",n,unit):"No disponible";}
  private void trip(VehicleRepository.Snapshot s){
  action(repository.automaticDistance()?"Desactivar distancia diaria automática":"Activar distancia diaria · GPS también fuera del HOME","vehicle:auto-distance",()->{boolean enable=!repository.automaticDistance();repository.automaticDistance(enable);if(enable)enableGps.run();render();});
@@ -34,16 +78,22 @@ final class VehiclePanel {
   action("Autorizar GPS fuera del HOME","vehicle:background-opt-in",()->{enableGps.run();render();});
  action("Historial y estadísticas por período","vehicle:daily-history",this::dailyHistory);
  action("Historial de viajes ("+s.trips+")","vehicle:trip-history",()->history("trips"));
+ odometerActions();
+ line("El odómetro estimado usa su referencia del tablero y la distancia GPS. Iniciar un viaje o activar la distancia diaria autoriza su registro fuera del HOME. Requiere permiso de ubicación.");
+ }
+ private void odometerActions(){
  action("Odómetro · corregir referencia del tablero…","vehicle:odometer",this::correctOdometer);
  action("Reiniciar solo el parcial","vehicle:partial",()->confirm("¿Reiniciar el parcial? El acumulado se conserva.",()->repository.resetPartial(this::result)));
  action("Historial de correcciones","vehicle:corrections",()->history("corrections"));
- line("El odómetro estimado usa su referencia del tablero y la distancia GPS. Iniciar un viaje o activar la distancia diaria autoriza su registro fuera del HOME. Requiere permiso de ubicación.");
  }
  private static String minutes(long ms){return String.format(Locale.ROOT,"%d:%02d",ms/60000,(ms/1000)%60);}
+ private void estimateCards(){
+ liveRow();live("Autonomía estimada",v->number(v.range(),"km"));live("Combustible estimado",v->number(v.remaining(),"L"));live("Tanque completo estimado",v->number(v.profile.optDouble("tank",40d)*v.efficiency(),"km"));
+ }
  private void fuel(VehicleRepository.Snapshot s){
  heading("Combustible y autonomía","Historial de cargas · consumo observado y estimaciones");action("+ Registrar carga","vehicle:add-fuel",()->fuelEditor(null));action("Carga rápida en guaraníes","vehicle:quick-fuel",this::quickFuel);action("Editar montos rápidos","vehicle:fuel-presets",this::editFuelAmounts);FuelMath.Result r=s.consumption();String currency=r.currency==null?"monedas múltiples":r.currency;
  metrics("Consumo observado",number(r.kmPerL,"km/L"),"Consumo cada 100 km",number(r.lPer100(),"L/100 km"),"Costo por km",number(r.costPerKm,currency+"/km"));
- liveRow();live("Autonomía estimada",v->number(v.range(),"km"));live("Combustible estimado",v->number(v.remaining(),"L"));live("Tanque completo estimado",v->number(v.profile.optDouble("tank",40d)*v.efficiency(),"km"));
+ estimateCards();
  metrics("Combustible comprado",number(r.litresPurchased,"L"),"Gasto registrado",number(r.totalCost,currency));
  action("Resumen por mes / año…","vehicle:fuel-filter",this::fuelFilter);
  LinkedHashMap<String,Double> loads=new LinkedHashMap<>();for(int i=Math.max(0,s.fuel.size()-6);i<s.fuel.size();i++){FuelMath.Entry e=s.fuel.get(i);loads.put(date(e.time)+" · #"+e.id,e.litres);}if(!loads.isEmpty())body.addView(VehicleUi.bars(activity,"Últimas cargas · litros comprados",loads,"L"));else line("Aún no hay cargas. Registre sus datos reales para calcular el consumo.");
@@ -57,7 +107,12 @@ final class VehiclePanel {
  for(Maintenance m:s.maintenance){Button button=action(m.name,"vehicle:service:"+m.id,()->serviceEditor(m));Runnable update=()->{String status=m.status(System.currentTimeMillis(),repository.snapshot().trip.vehicleKm());String next=m.name+"  ·  "+status+"\n"+(m.dueAt>0?date(m.dueAt):"Sin fecha")+"  ·  "+number(m.dueKm,"km");if(!next.contentEquals(button.getText()))button.setText(next);button.setTextColor("Vencido".equals(status)?0xffffbf75:0xffe5f2fb);};bindings.add(update);update.run();}
  if(s.maintenance.isEmpty())line("Sin servicios. Agregue sus intervalos según su vehículo; Drive Home no asigna intervalos oficiales.");
  }
- private void profile(VehicleRepository.Snapshot s){heading(s.profile.optString("brand","Great Wall")+" "+s.profile.optString("model","Voleex C30"),"Perfil del vehículo · referencias manuales");metrics("Capacidad del tanque",number(s.profile.optDouble("tank",40d),"L"),"Rendimiento manual",number(s.profile.optDouble("efficiency",Double.NaN),"km/L"));metrics("Combustible",s.profile.optString("fuelType","").isEmpty()?"No definido":s.profile.optString("fuelType"),"Moneda",s.profile.optString("currency","PYG"),"Año",s.profile.optString("year","").isEmpty()?"No definido":s.profile.optString("year"));liveRow();live("Odómetro estimado",v->number(v.trip.vehicleKm(),"km"));action("Editar perfil y referencia de combustible","vehicle:profile",this::profileEditor);action("Corregir kilometraje del tablero…","vehicle:profile-km",this::correctOdometer);line("Los campos opcionales vacíos no se sustituyen por datos ficticios. La referencia de combustible es una estimación manual.");}
+ private void profile(VehicleRepository.Snapshot s){
+  heading("Resumen","GPS · distancias registradas");
+  liveRow();
+  live("Distancia de hoy",v->number(v.todayM/1000,"km"));
+  live("Viaje actual",v->number(v.trip.tripM/1000,"km"));
+  heading(s.profile.optString("brand","Great Wall")+" "+s.profile.optString("model","Voleex C30"),"Perfil del vehículo · referencias manuales");metrics("Capacidad del tanque",number(s.profile.optDouble("tank",40d),"L"),"Rendimiento manual",number(s.profile.optDouble("efficiency",Double.NaN),"km/L"));metrics("Combustible",s.profile.optString("fuelType","").isEmpty()?"No definido":s.profile.optString("fuelType"),"Moneda",s.profile.optString("currency","PYG"),"Año",s.profile.optString("year","").isEmpty()?"No definido":s.profile.optString("year"));liveRow();live("Odómetro estimado",v->number(v.trip.vehicleKm(),"km"));action("Editar perfil y referencia de combustible","vehicle:profile",this::profileEditor);action("Corregir kilometraje del tablero…","vehicle:profile-km",this::correctOdometer);line("Los campos opcionales vacíos no se sustituyen por datos ficticios. La referencia de combustible es una estimación manual.");}
  private void instruments(VehicleRepository.Snapshot s){heading("Instrumentos GPS","Solo datos recibidos · sin sensores adicionales");liveRow();live("Velocidad GPS",v->number(v.speed,"km/h"));live("Rumbo en movimiento",v->number(v.bearing,"°"));live("Altitud GPS",v->number(v.altitude,"m"));liveRow();live("Promedio en movimiento",v->number(v.trip.averageKmh(),"km/h"));live("Máxima registrada",v->number((v.trip.movingMs>0||v.trip.stoppedMs>0||v.trip.maxKmh>0)?v.trip.maxKmh:Double.NaN,"km/h"));live("Autonomía estimada",v->number(v.range(),"km"));line("El rumbo se oculta en parado o sin señal reciente. Los valores no disponibles no representan cero. No se leen sensores del automóvil.");}
  private void backup(){line("Respaldo local de vehículo, viajes, combustible, servicios y correcciones. No contiene coordenadas ni claves. La importación reemplaza estos datos solo después de validarlos.");action("Exportar datos del vehículo…","vehicle:export",()->document(true));action("Importar respaldo del vehículo…","vehicle:import",()->confirm("¿Seleccionar un respaldo que reemplazará los datos del vehículo?",()->document(false)));action("Exportar carátulas, accesos, favoritos y grupos…","vehicle:export-config",()->configDocument(true));action("Importar personalización…","vehicle:import-config",()->confirm("¿Reemplazar la personalización con el respaldo?",()->configDocument(false)));line("Las imágenes personales del fondo se trasladan aparte. Si falta una imagen, se rechaza la importación de configuración sin reemplazarla.");}
  private void document(boolean export){Intent intent=new Intent(export?Intent.ACTION_CREATE_DOCUMENT:Intent.ACTION_OPEN_DOCUMENT).setType("application/json").addCategory(Intent.CATEGORY_OPENABLE);if(export)intent.putExtra(Intent.EXTRA_TITLE,"DriveHome-vehiculo.json");try{activity.startActivityForResult(intent,export?3701:3702);}catch(RuntimeException e){result("Selector de documentos no disponible");}}

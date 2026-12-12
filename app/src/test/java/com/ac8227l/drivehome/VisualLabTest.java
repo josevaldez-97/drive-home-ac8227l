@@ -34,7 +34,7 @@ public class VisualLabTest {
  @Test public void fiveNativeCompositionsHaveReachableControlsAndCaptures()throws Exception {for(int n=0;n<5;n++){lab.preset(n);layout(lab);geometry();assertNotNull(lab.findViewWithTag("lab-apps"));assertNotNull(lab.findViewWithTag("lab-media:1"));assertNotNull(lab.findViewWithTag("lab-settings"));assertNull(lab.findViewWithTag("lab-edit"));assertNull(lab.findViewWithTag("lab-presets"));capture("composition-"+n);}}
  @Test public void editingCancelSaveRestoreAndIndependentPreferences()throws Exception {
   String legacy=PersonalizationBackup.exportData(activity);
-  assertTrue(lab.performLongClick());AlertDialog editor=ShadowAlertDialog.getLatestAlertDialog();clickText(editor,"Quitar");editor.getButton(-2).performClick();
+  AlertDialog editor=quickStudio(0);clickText(editor,"Quitar");editor.getButton(-2).performClick();
   shadowOf(Looper.getMainLooper()).idle();
   assertEquals("Cancel preserves active",4,lab.state().widgets.size());assertEquals(legacy,PersonalizationBackup.exportData(activity));
   lab.edit();editor=ShadowAlertDialog.getLatestAlertDialog();clickText(editor,"Quitar");editor.getButton(-1).performClick();
@@ -42,6 +42,79 @@ public class VisualLabTest {
   assertEquals("Save active",3,lab.state().widgets.size());assertEquals("Save disk",3,VisualLabState.load(activity,0).widgets.size());
   lab.preset(1);assertEquals("Independent preset",4,lab.state().widgets.size());lab.preset(0);lab.edit();editor=ShadowAlertDialog.getLatestAlertDialog();editor.getButton(-3).performClick();editor.getButton(-1).performClick();
   shadowOf(Looper.getMainLooper()).idle();assertEquals("Restore",4,lab.state().widgets.size());assertEquals(legacy,PersonalizationBackup.exportData(activity));
+ }
+ private AlertDialog quickStudio(int choice){
+  assertTrue(lab.performLongClick());
+  AlertDialog menu=ShadowAlertDialog.getLatestAlertDialog();
+  assertEquals(5,menu.getListView().getCount());
+  assertTrue(menu.getListView().performItemClick(null,choice,choice));
+  shadowOf(Looper.getMainLooper()).idle();
+  AlertDialog studio=ShadowAlertDialog.getLatestAlertDialog();
+  assertNotSame(menu,studio);
+  assertTrue(studio.isShowing());
+  return studio;
+ }
+
+ @Test public void clockRefreshAndWidgetLongPressWorkTogetherAtBothHeights() {
+  lab.preset(2);
+  for (int height : new int[]{600, 534}) {
+   lab.measure(View.MeasureSpec.makeMeasureSpec(1024, View.MeasureSpec.EXACTLY),
+           View.MeasureSpec.makeMeasureSpec(height, View.MeasureSpec.EXACTLY));
+   lab.layout(0, 0, 1024, height);
+
+   TextView time = lab.findViewWithTag("lab-clock");
+   TextView date = lab.findViewWithTag("lab-clock-date");
+   assertNotNull(time);
+   assertNotNull(date);
+   time.setText("");
+   date.setText("");
+   lab.tick();
+   assertSame(time, lab.findViewWithTag("lab-clock"));
+   assertFalse(time.getText().toString().isEmpty());
+   assertFalse(date.getText().toString().isEmpty());
+
+   View clockSlot = lab.findViewWithTag("lab-slot:0");
+   assertTrue(clockSlot.performLongClick());
+   AlertDialog menu = ShadowAlertDialog.getLatestAlertDialog();
+   assertEquals("Estudio de personalización", menu.getListView().getItemAtPosition(0));
+   menu.dismiss();
+  }
+ }
+
+ @Test public void widgetGalleryUsesTheRealCatalogAndCancelPreservesTheDraft()throws Exception{
+  layout(lab);
+  List<String> previous=new ArrayList<>(lab.state().widgets);
+  AlertDialog studio=quickStudio(1);
+  clickText(studio,"Añadir widget");
+  AlertDialog dialog=ShadowAlertDialog.getLatestAlertDialog();
+  GridView grid=dialog.getWindow().getDecorView().findViewWithTag("studio:catalog");
+  assertEquals(21,grid.getCount());
+  captureUi("code35-catalogo",true);
+  for(int i=0;i<grid.getCount();i++)assertEquals(VisualLabState.LABELS[i],grid.getItemAtPosition(i));
+  dialog.dismiss();
+  studio.getButton(-2).performClick();
+  assertEquals(previous,lab.state().widgets);
+ }
+ @Test public void studioKeepsOneSectionVisibleAcrossBothScreenHeights(){
+  layout(lab);
+  AlertDialog dialog=quickStudio(1);
+  View decor=dialog.getWindow().getDecorView();
+  for(int height:new int[]{534,600}){
+   for(int i=0;i<7;i++){
+    View tab=decor.findViewWithTag("studio:tab:"+i);
+    assertTrue(tab.performClick());
+    decor.measure(View.MeasureSpec.makeMeasureSpec(1024,View.MeasureSpec.EXACTLY),
+            View.MeasureSpec.makeMeasureSpec(height,View.MeasureSpec.EXACTLY));
+    decor.layout(0,0,1024,height);
+    assertTrue(tab.getHeight()>=48);
+    for(int j=0;j<7;j++){
+     View page=decor.findViewWithTag("studio:page:"+j);
+     assertEquals(i==j?View.VISIBLE:View.GONE,page.getVisibility());
+     if(i==j)assertTrue(page.getWidth()>400);
+    }
+   }
+  }
+  dialog.getButton(-2).performClick();
  }
  private void clickText(AlertDialog dialog,String label){for(View v:all(dialog.getWindow().getDecorView()))if(v instanceof Button&&label.contentEquals(((Button)v).getText())){v.performClick();return;}fail(label);}
  @Test public void allWidgetOrdersAndSizesRemainInSafeSlots()throws Exception {for(int preset=0;preset<5;preset++){lab.preset(preset);for(int rotate=0;rotate<4;rotate++){Collections.rotate(lab.state().widgets,1);for(int i=0;i<4;i++)lab.state().sizes.set(i,rotate%3==0?70:rotate%3==1?85:100);lab.render();layout(lab);geometry();}}}
@@ -54,7 +127,7 @@ public class VisualLabTest {
  @Test public void settingsSelectsVisualHomeWithoutReplacingHistoricalChoice()throws Exception{int historical=new ConfigStore(activity).theme();activity.admin();View root=((ViewGroup)activity.findViewById(android.R.id.content)).getChildAt(0);layout(root);shadowOf(Looper.getMainLooper()).idleFor(500,java.util.concurrent.TimeUnit.MILLISECONDS);root.findViewWithTag("functional-settings").performClick();AlertDialog settings=ShadowAlertDialog.getLatestAlertDialog();assertNotNull(settings.getWindow().getDecorView().findViewWithTag("settings:action:composition"));settings.getWindow().getDecorView().findViewWithTag("settings:action:composition").performClick();AlertDialog selector=ShadowAlertDialog.getLatestAlertDialog();captureUi("selector-composiciones",true);selector.getListView().performItemClick(null,0,0);layout(root);assertEquals(2,VisualLabState.homePreset(activity));assertEquals(historical,new ConfigStore(activity).theme());assertNotNull(root.findViewWithTag("visual-lab"));}
  @Test public void editingDockFavoritesDoesNotChangeHistoricalLayout(){ConfigStore config=new ConfigStore(activity);List<String> old=HomeApps.read(config,0);VisualLabState selected=VisualLabState.load(activity,2);selected.dock=new ArrayList<>(Collections.singletonList("demo.one/.Main"));selected.favorites=new ArrayList<>();assertTrue(selected.save(activity));assertTrue(VisualLabState.homePreset(activity,2));activity.home();View root=((ViewGroup)activity.findViewById(android.R.id.content)).getChildAt(0);layout(root);shadowOf(Looper.getMainLooper()).idleFor(500,java.util.concurrent.TimeUnit.MILLISECONDS);View tile=root.findViewWithTag("home-app:demo.one/.Main");assertNotNull(tile);assertTrue(tile.performLongClick());AlertDialog editor=ShadowAlertDialog.getLatestAlertDialog();clickText(editor,"☆");editor.getButton(-1).performClick();shadowOf(Looper.getMainLooper()).idle();assertEquals(Collections.singletonList("demo.one/.Main"),VisualLabState.load(activity,2).favorites);assertEquals(old,HomeApps.read(config,0));assertEquals(Arrays.asList("demo.radio","demo.music","demo.bluetooth","demo.navigation"),VisualLabState.load(activity,3).dock);}
  @Test public void dockFavoritesAreIndependentAndIncludedInBackup()throws Exception{VisualLabState first=VisualLabState.load(activity,2),second=VisualLabState.load(activity,3);first.dock=new ArrayList<>(Arrays.asList("demo.one/.Main","demo.two/.Main"));first.favorites=new ArrayList<>(Collections.singletonList("demo.two/.Main"));first.controls=new ArrayList<>(Arrays.asList("volume","media"));first.wallpaper="plain";first.showVehicle=false;first.wallpaperZoom=130;first.wallpaperX=50;first.wallpaperY=-40;second.dock=new ArrayList<>(Collections.singletonList("demo.other/.Main"));second.favorites=new ArrayList<>();second.controls=new ArrayList<>(Collections.singletonList("clock"));second.wallpaper="night";assertTrue(first.save(activity));assertTrue(second.save(activity));assertTrue(VisualLabState.homePreset(activity,2));String backup=VisualLabBackup.exportData(activity);assertTrue(VisualLabState.homePreset(activity,-1));first.dock.clear();first.favorites.clear();first.controls.clear();assertTrue(first.save(activity));assertTrue(VisualLabBackup.restore(activity,backup));assertEquals(2,VisualLabState.homePreset(activity));assertEquals(Arrays.asList("demo.one/.Main","demo.two/.Main"),VisualLabState.load(activity,2).dock);assertEquals(Collections.singletonList("demo.two/.Main"),VisualLabState.load(activity,2).favorites);assertEquals(Arrays.asList("volume","media"),VisualLabState.load(activity,2).controls);assertEquals(Collections.singletonList("clock"),VisualLabState.load(activity,3).controls);assertFalse(VisualLabState.load(activity,2).showVehicle);assertEquals("plain",VisualLabState.load(activity,2).wallpaper);assertEquals(130,VisualLabState.load(activity,2).wallpaperZoom);assertEquals(50,VisualLabState.load(activity,2).wallpaperX);assertEquals(-40,VisualLabState.load(activity,2).wallpaperY);assertEquals("night",VisualLabState.load(activity,3).wallpaper);assertEquals(Collections.singletonList("demo.other/.Main"),VisualLabState.load(activity,3).dock);}
- @Test public void editingCanChooseIndependentWallpaperAndCaptureScreens()throws Exception{lab.preset(2);layout(lab);assertTrue(lab.performLongClick());AlertDialog editor=ShadowAlertDialog.getLatestAlertDialog();captureUi("editor-widgets",true);clickText(editor,"Fondo");AlertDialog chooser=ShadowAlertDialog.getLatestAlertDialog();captureUi("selector-fondos",true);chooser.getListView().performItemClick(null,2,2);editor.getButton(-1).performClick();shadowOf(Looper.getMainLooper()).idle();assertEquals("night",VisualLabState.load(activity,2).wallpaper);assertEquals("",VisualLabState.load(activity,3).wallpaper);lab.preset(2);layout(lab);capture("composicion-fondo-independiente");activity.admin();View root=((ViewGroup)activity.findViewById(android.R.id.content)).getChildAt(0);layout(root);shadowOf(Looper.getMainLooper()).idleFor(500,java.util.concurrent.TimeUnit.MILLISECONDS);captureUi("selector-caratulas",false);root.findViewWithTag("settings-tab:1").performClick();layout(root);captureUi("fondos-originales",false);shadowOf(Looper.getMainLooper()).idleFor(500,java.util.concurrent.TimeUnit.MILLISECONDS);root.findViewWithTag("functional-settings").performClick();AlertDialog settings=ShadowAlertDialog.getLatestAlertDialog();captureUi("ajustes",true);settings.getWindow().getDecorView().findViewWithTag("settings:category:control").performClick();settings.getWindow().getDecorView().findViewWithTag("settings:action:control-center").performClick();captureUi("centro-control",true);ShadowAlertDialog.getLatestAlertDialog().dismiss();activity.showApps();layout(root);captureUi("cajon-aplicaciones",false);}
+ @Test public void editingCanChooseIndependentWallpaperAndCaptureScreens()throws Exception{lab.preset(2);layout(lab);AlertDialog editor=quickStudio(2);captureUi("editor-widgets",true);clickText(editor,"Fondo");AlertDialog chooser=ShadowAlertDialog.getLatestAlertDialog();captureUi("selector-fondos",true);chooser.getListView().performItemClick(null,2,2);editor.getButton(-1).performClick();shadowOf(Looper.getMainLooper()).idle();assertEquals("night",VisualLabState.load(activity,2).wallpaper);assertEquals("",VisualLabState.load(activity,3).wallpaper);lab.preset(2);layout(lab);capture("composicion-fondo-independiente");activity.admin();View root=((ViewGroup)activity.findViewById(android.R.id.content)).getChildAt(0);layout(root);shadowOf(Looper.getMainLooper()).idleFor(500,java.util.concurrent.TimeUnit.MILLISECONDS);captureUi("selector-caratulas",false);root.findViewWithTag("settings-tab:1").performClick();layout(root);captureUi("fondos-originales",false);shadowOf(Looper.getMainLooper()).idleFor(500,java.util.concurrent.TimeUnit.MILLISECONDS);root.findViewWithTag("functional-settings").performClick();AlertDialog settings=ShadowAlertDialog.getLatestAlertDialog();captureUi("ajustes",true);settings.getWindow().getDecorView().findViewWithTag("settings:category:control").performClick();settings.getWindow().getDecorView().findViewWithTag("settings:action:control-center").performClick();captureUi("centro-control",true);ShadowAlertDialog.getLatestAlertDialog().dismiss();activity.showApps();layout(root);captureUi("cajon-aplicaciones",false);}
  @Test public void firstMeasureSizesVisualHomeChildrenBeforeFirstLayout(){
   assertTrue(VisualLabState.homePreset(activity,2));
   activity.home();
