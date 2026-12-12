@@ -1,3 +1,7 @@
+## Code35 · Cambios de presentación pendientes de integración
+
+Menú rápido en composiciones, estudio de siete secciones, catálogo de widgets, selectores visuales y navegación por las siete secciones de Mi vehículo. Se conservan las rutas de Instrumentos y Respaldo y la versión de Code34.
+
 ## 4.0.0-extended.9 (34) · candidata experimental · 11/12/2026
 
 - Cierre de la revisión visual code34 con versión 34, firma histórica, paquete original y API27.

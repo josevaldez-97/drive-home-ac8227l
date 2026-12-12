@@ -1,3 +1,7 @@
+## Code35 · Ajustes · 12/12/2026
+
+Fuente local 7681de8 sobre 67855ae. Revisar con Codex 2 los eventos y diálogos de VisualLabView y los accesos de functionalSettings en NativeDriveActivity. Contrastar las siete referencias de Figma cuando haya acceso y comprobar los fondos disponibles, importación USB y uso táctil en la radio. Revisar por separado MediaIncidentTest:42 con el sufijo de paquete .ci.
+
 ## Code34 · prueba manual de la candidata · 11/12/2026
 
 La autoradio 8227L_demo tiene instalada la candidata 4.0.0-extended.9 (34) desde 95b4f78. Verificación básica de HOME, Ajustes y logcat completada. Pasaron 344 pruebas y lint registró 0 errores y 129 advertencias.

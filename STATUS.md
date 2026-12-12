@@ -1,3 +1,7 @@
+## Code35 · Interfaz de ajustes · 12/12/2026
+
+Rama experimental/code35-settings-ui, fuente 7681de8. Compilación sintética assembleCi y 60 pruebas dirigidas API27 aprobadas. Lint CI registró 130 advertencias y cero errores. Durante el desarrollo pasaron 346 de 347 pruebas en 40 suites. Falló MediaIncidentTest:42. Tras restituir el campo de respaldo y ajustar etiquetas, se ejecutaron las cuatro suites de interfaz. Figma devolvió HTTP 403. La validación física queda pendiente.
+
 ## Code34 · candidata experimental instalada · 11/12/2026
 
 APK 4.0.0-extended.9 (34), compilada desde 95b4f78. Paquete com.ac8227l.drivehome, minSdk y targetSdk 27. Verificados el certificado histórico, 52 recursos originales byte por byte y 14 miniaturas privadas. SHA256 20f654836277125f8bebc11d37780b47ff7dc51c0372019b59161f564e737740.
