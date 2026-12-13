@@ -8,7 +8,7 @@ final class WidgetAppearance {
     static final int TEXT = 1, FONT = 2, SIZE = 4, ALIGNMENT = 8;
     static final int TEXT_OVERRIDES = TEXT | FONT | SIZE | ALIGNMENT;
 
-    static final WidgetAppearance DAY = new WidgetAppearance(0xfff4f8fc, 0xff111d2b, 210,
+    static final WidgetAppearance DAY = new WidgetAppearance(0xfff4f8fc, 0xff111d2b, 236,
             0, 0, 100, Gravity.CENTER_HORIZONTAL, -1, 0);
     static final WidgetAppearance NIGHT = new WidgetAppearance(0xfff4f8fc, 0xff090f18, 220,
             0, 0, 100, Gravity.CENTER_HORIZONTAL, -1, 0);

@@ -4,6 +4,8 @@ import android.annotation.SuppressLint;
 import android.app.AlertDialog;
 import android.content.Context;
 import android.graphics.Rect;
+import android.graphics.Typeface;
+import android.graphics.drawable.GradientDrawable;
 import android.view.Gravity;
 import android.view.View;
 import android.widget.Button;
@@ -129,15 +131,9 @@ final class LayoutEditor extends FrameLayout implements DashboardRenderer.EditCo
     private void editToolbar() {
         toolbar.removeAllViews();
         button("Añadir", this::chooseWidget);
-        options = button("Widget", this::widgetActions);
+        options = button("Más", this::widgetActions);
         undoButton = button("Deshacer", this::undo);
-        button(night ? "Noche" : "Día", () -> {
-            closeInspector();
-            night = !night;
-            renderer.show(draft, night);
-            editToolbar();
-        });
-        button("Fondo y foto", this::editImages);
+        button("Fondo", this::editImages);
         button("Cancelar", this::cancel);
         button("Guardar", this::save);
         refreshToolbar();
@@ -202,7 +198,10 @@ final class LayoutEditor extends FrameLayout implements DashboardRenderer.EditCo
     boolean nudge(int dx, int dy) {
         WidgetPlacement item = draft.widget(selected);
         if (item == null) return false;
-        WidgetPlacement next = item.position(item.column + dx, item.row + dy, item.width, item.height);
+        return adjust(item.position(item.column + dx, item.row + dy, item.width, item.height));
+    }
+
+    private boolean adjust(WidgetPlacement next) {
         DashboardGrid grid = renderer.grid();
         if (grid == null || !GridOccupancy.accepts(draft, next) || !grid.fitsTouchTargets(next)) return false;
         apply(draft.with(next));
@@ -260,10 +259,13 @@ final class LayoutEditor extends FrameLayout implements DashboardRenderer.EditCo
     }
 
     private void refreshToolbar() {
-        if (undoButton != null) undoButton.setEnabled(!undo.isEmpty());
+        if (undoButton != null) {
+            undoButton.setEnabled(!undo.isEmpty());
+            undoButton.setTextColor(undo.isEmpty() ? 0xff9cabbc : 0xffffffff);
+        }
         if (options != null) {
-            options.setEnabled(!draft.widgets.isEmpty());
-            options.setText(inspector == null ? "Widget" : "Listo");
+            options.setText(inspector != null ? "Listo" : night ? "Más · Noche" : "Más · Día");
+            if (inspector != null) WidgetStylePanel.updateGeometry(inspector, draft.widget(selected));
         }
     }
 
@@ -291,19 +293,29 @@ final class LayoutEditor extends FrameLayout implements DashboardRenderer.EditCo
             return;
         }
         WidgetPlacement item = draft.widget(selected);
-        if (item == null) {
-            String[] names = new String[draft.widgets.size()];
-            for (int i = 0; i < names.length; i++) names[i] = draft.widgets.get(i).type.title;
-            panel = new AlertDialog.Builder(getContext()).setTitle("Seleccionar widget")
-                    .setItems(names, (d, i) -> { select(draft.widgets.get(i).id); widgetActions(); })
-                    .setNegativeButton("Cerrar", null).show();
-            return;
-        }
-        panel = new AlertDialog.Builder(getContext()).setTitle(item.type.title)
-                .setItems(new String[]{"Apariencia", "Mover por celdas", "Quitar"}, (d, i) -> {
-                    if (i == 0) openInspector(item);
-                    else if (i == 1) stepMenu();
-                    else removeSelected();
+        String profile = night ? "Ver perfil de día" : "Ver perfil de noche";
+        String[] actions = item != null ? new String[]{"Ajustar widget", profile, "Quitar widget"}
+                : draft.widgets.isEmpty() ? new String[]{profile} : new String[]{"Seleccionar widget", profile};
+        panel = new AlertDialog.Builder(getContext())
+                .setTitle(item == null ? "Edición" : item.type.title)
+                .setItems(actions, (dialog, index) -> {
+                    if (index == 1 || draft.widgets.isEmpty()) {
+                        night = !night;
+                        renderer.show(draft, night);
+                        refreshToolbar();
+                    } else if (index == 2) removeSelected();
+                    else if (item != null) openInspector(item);
+                    else chooseSelection();
+                }).setNegativeButton("Cerrar", null).show();
+    }
+
+    private void chooseSelection() {
+        String[] names = new String[draft.widgets.size()];
+        for (int i = 0; i < names.length; i++) names[i] = draft.widgets.get(i).type.title;
+        panel = new AlertDialog.Builder(getContext()).setTitle("Seleccionar widget")
+                .setItems(names, (dialog, index) -> {
+                    select(draft.widgets.get(index).id);
+                    widgetActions();
                 }).setNegativeButton("Cerrar", null).show();
     }
 
@@ -312,6 +324,13 @@ final class LayoutEditor extends FrameLayout implements DashboardRenderer.EditCo
         inspector = WidgetStylePanel.create(getContext(), item.type, item.appearance(night),
                 appearance -> {
                     if (session == inspectorSession && inspector != null) setAppearance(appearance);
+                }, (dx, dy, dw, dh) -> {
+                    if (session != inspectorSession || inspector == null) return;
+                    WidgetPlacement current = draft.widget(selected);
+                    if (!adjust(current.position(current.column + dx, current.row + dy,
+                            current.width + dw, current.height + dh))) {
+                        hint("Sin espacio o tamaño mínimo alcanzado");
+                    }
                 });
         addView(inspector, new LayoutParams(0, 0));
         refreshToolbar();
@@ -328,14 +347,6 @@ final class LayoutEditor extends FrameLayout implements DashboardRenderer.EditCo
         removeView(closing);
     }
 
-    private void stepMenu() {
-        int[] dx = {-1, 1, 0, 0}, dy = {0, 0, -1, 1};
-        panel = new AlertDialog.Builder(getContext()).setTitle("Mover una celda")
-                .setItems(new String[]{"Izquierda", "Derecha", "Arriba", "Abajo"}, (d, i) -> {
-                    if (!nudge(dx[i], dy[i])) hint("Posición ocupada o fuera del área");
-                }).setNegativeButton("Cerrar", null).show();
-    }
-
     private Button button(String label, Runnable action) {
         Button button = new Button(getContext());
         button.setText(label);
@@ -347,11 +358,23 @@ final class LayoutEditor extends FrameLayout implements DashboardRenderer.EditCo
         button.setOnClickListener(v -> {
             if (v.getParent() == toolbar && getParent() != null) action.run();
         });
-        if (draft != null) {
-            button.setPadding(dp(8),0,dp(8),0);
-            button.setTextSize(android.util.TypedValue.COMPLEX_UNIT_PX, Math.min(dp(16), 20));
-        }
-        toolbar.addView(button, new LinearLayout.LayoutParams(-2, dp(48)));
+        boolean primary = label.equals("Guardar") || label.startsWith("Añadir");
+        GradientDrawable background = new GradientDrawable();
+        background.setColor(primary ? 0xff84efdb : 0xff21354a);
+        background.setCornerRadius(dp(12));
+        button.setBackground(new android.graphics.drawable.RippleDrawable(
+                android.content.res.ColorStateList.valueOf(0x44ffffff), background, null));
+        button.setTextColor(primary ? 0xff08252b : 0xfff7fbff);
+        button.setTypeface(Typeface.DEFAULT_BOLD);
+        button.setPadding(dp(8), 0, dp(8), 0);
+        button.setMaxLines(1);
+        button.setTextSize(android.util.TypedValue.COMPLEX_UNIT_PX, Math.min(dp(17), 20));
+        LinearLayout.LayoutParams params = draft == null
+                ? new LinearLayout.LayoutParams(dp(label.equals("Editar") ? 96 : 160), dp(48))
+                : new LinearLayout.LayoutParams(0, dp(48), 1);
+        params.setMarginStart(dp(4));
+        params.setMarginEnd(dp(4));
+        toolbar.addView(button, params);
         return button;
     }
 

@@ -10,7 +10,8 @@ import android.view.Gravity;
 import android.view.View;
 import android.widget.ArrayAdapter;
 import android.widget.EditText;
-import android.widget.HorizontalScrollView;
+import android.widget.FrameLayout;
+import android.widget.Button;
 import android.widget.LinearLayout;
 import android.widget.Spinner;
 import android.widget.TextView;
@@ -23,28 +24,53 @@ import java.util.function.IntConsumer;
 final class WidgetStylePanel {
     private WidgetStylePanel() {}
 
+    interface GeometryChange {
+        void adjust(int dx, int dy, int dw, int dh);
+    }
+
     @SuppressLint("RtlHardcoded") // Alignment refers to physical edges of the instrument.
     static View create(Context context, WidgetRegistry type, WidgetAppearance initial,
-                       Consumer<WidgetAppearance> preview) {
-        HorizontalScrollView scroll = new HorizontalScrollView(context);
-        scroll.setTag("pilot-appearance");
-        scroll.setBackgroundColor(0xff152332);
-        scroll.setFillViewport(true);
-        LinearLayout row = new LinearLayout(context);
-        scroll.addView(row, new HorizontalScrollView.LayoutParams(-2, -1));
+                       Consumer<WidgetAppearance> preview, GeometryChange geometry) {
+        LinearLayout panel = new LinearLayout(context);
+        panel.setTag("pilot-appearance");
+        panel.setBackgroundColor(0xff152332);
+        panel.setClickable(true);
+        boolean styled = type.kind == WidgetRegistry.Kind.SPEED || type.kind == WidgetRegistry.Kind.MEDIA;
+        String[] categories = styled
+                ? new String[]{"Apariencia", "Texto", "Tamaño", "Estilo", "Posición", "Dimensiones"}
+                : new String[]{"Apariencia", "Texto", "Tamaño", "Posición", "Dimensiones"};
+        Spinner category = choices(panel, type.title, "category", categories, 0);
+        panel.getChildAt(0).setLayoutParams(new LinearLayout.LayoutParams(0, -1, 0.34f));
+        FrameLayout pages = new FrameLayout(context);
+        panel.addView(pages, new LinearLayout.LayoutParams(0, -1, 1));
+        LinearLayout row = page(pages);
+        LinearLayout text = page(pages);
+        LinearLayout sizing = page(pages);
+        LinearLayout styles = styled ? page(pages) : null;
+        LinearLayout move = page(pages);
+        LinearLayout resize = page(pages);
+        steps(move, "Columna", "column", geometry, 1, 0, 0, 0);
+        steps(move, "Fila", "row", geometry, 0, 1, 0, 0);
+        steps(resize, "Ancho", "width", geometry, 0, 0, 1, 0);
+        steps(resize, "Alto", "height", geometry, 0, 0, 0, 1);
+        watch(category, index -> {
+            for (int i = 0; i < pages.getChildCount(); i++) {
+                pages.getChildAt(i).setVisibility(i == index ? View.VISIBLE : View.GONE);
+            }
+        });
 
-        EditText ink = field(row, "Texto", "text", hex(initial.textColor), false);
+        EditText ink = field(text, "Color del texto", "text", hex(initial.textColor), false);
         EditText surface = field(row, "Superficie", "surface", hex(initial.surfaceColor), false);
         EditText opacity = field(row, "Opacidad (0–255)", "opacity", String.valueOf(initial.opacity), true);
-        EditText border = field(row, "Borde (vacío: sin borde)", "border",
+        EditText border = field(row, "Borde · vacío quita", "border",
                 initial.borderColor == 0 ? "" : hex(initial.borderColor), false);
-        EditText size = field(row, "Tamaño (75–125 %)", "size", String.valueOf(initial.textPercent), true);
-        Spinner font = choices(row, "Tipografía", "font",
+        EditText size = field(sizing, "Tamaño (75–125 %)", "size", String.valueOf(initial.textPercent), true);
+        Spinner font = choices(text, "Tipografía", "font",
                 new String[]{"Del widget", "Sans", "Condensada", "Monoespaciada"}, initial.font);
         int[] alignments = {Gravity.CENTER_HORIZONTAL, Gravity.LEFT, Gravity.CENTER_HORIZONTAL, Gravity.RIGHT};
         int position = !initial.overrides(WidgetAppearance.ALIGNMENT) ? 0
                 : initial.alignment == Gravity.LEFT ? 1 : initial.alignment == Gravity.RIGHT ? 3 : 2;
-        Spinner alignment = choices(row, "Alineación", "alignment",
+        Spinner alignment = choices(text, "Alineación", "alignment",
                 new String[]{"Del widget", "Izquierda", "Centro", "Derecha"}, position);
 
         int[] speedStyles = SpeedStyleCatalog.ACTIVE;
@@ -57,9 +83,9 @@ final class WidgetStylePanel {
                 names[i + 1] = SpeedStyleCatalog.label(speedStyles[i]);
                 if (initial.style == speedStyles[i]) selected = i + 1;
             }
-            style = choices(row, "Velocímetro", "style", names, selected);
+            style = choices(styles, "Velocímetro", "style", names, selected);
         } else if (type.kind == WidgetRegistry.Kind.MEDIA) {
-            style = choices(row, "Multimedia", "style",
+            style = choices(styles, "Multimedia", "style",
                     new String[]{"Del widget", "Automático", "Compacto", "Horizontal", "Portada grande", "Radio FM"},
                     Math.max(0, Math.min(5, initial.style + 1)));
         } else {
@@ -101,7 +127,50 @@ final class WidgetStylePanel {
                     : type.kind == WidgetRegistry.Kind.SPEED ? speedStyles[value - 1] : value - 1;
             watcher.emit();
         });
-        return scroll;
+        return panel;
+    }
+
+    private static LinearLayout page(FrameLayout pages) {
+        LinearLayout page = new LinearLayout(pages.getContext());
+        page.setGravity(Gravity.CENTER_VERTICAL);
+        page.setVisibility(pages.getChildCount() == 0 ? View.VISIBLE : View.GONE);
+        pages.addView(page, new FrameLayout.LayoutParams(-1, -1));
+        return page;
+    }
+
+    static void updateGeometry(View panel, WidgetPlacement item) {
+        coordinate(panel, "column", "Columna", item.column + 1);
+        coordinate(panel, "row", "Fila", item.row + 1);
+        coordinate(panel, "width", "Ancho", item.width);
+        coordinate(panel, "height", "Alto", item.height);
+    }
+
+    private static void coordinate(View panel, String id, String label, int value) {
+        TextView view = panel.findViewWithTag("pilot-coordinate:" + id);
+        NativeUi.text(view, label + " " + value);
+    }
+
+    private static void steps(LinearLayout row, String label, String id, GeometryChange action,
+                              int dx, int dy, int dw, int dh) {
+        int touch = Math.round(48 * row.getResources().getDisplayMetrics().density);
+        for (int sign : new int[]{-1, 1}) {
+            if (sign == 1) {
+                TextView value = new TextView(row.getContext());
+                value.setTag("pilot-coordinate:" + id);
+                value.setGravity(Gravity.CENTER);
+                value.setTextColor(Color.WHITE);
+                value.setTextSize(android.util.TypedValue.COMPLEX_UNIT_PX, 17);
+                row.addView(value, new LinearLayout.LayoutParams(0, touch, 1));
+            }
+            Button step = new Button(row.getContext());
+            step.setText(sign > 0 ? "+" : "−");
+            step.setTextSize(20);
+            step.setPadding(0, 0, 0, 0);
+            step.setTag("pilot-step:" + id + ":" + sign);
+            step.setContentDescription(label + (sign > 0 ? " más" : " menos"));
+            step.setOnClickListener(v -> action.adjust(sign * dx, sign * dy, sign * dw, sign * dh));
+            row.addView(step, new LinearLayout.LayoutParams(touch, touch));
+        }
     }
 
     private static EditText field(LinearLayout parent, String title, String tag, String value,
@@ -138,11 +207,11 @@ final class WidgetStylePanel {
         column.setOrientation(LinearLayout.VERTICAL);
         int padding = Math.round(8 * density);
         column.setPadding(padding, 0, padding, 0);
-        row.addView(column, new LinearLayout.LayoutParams(Math.round(154 * density), -1));
+        row.addView(column, new LinearLayout.LayoutParams(0, -1, 1));
         TextView label = new TextView(context);
         label.setText(title);
-        label.setTextSize(12);
-        label.setTextColor(Color.WHITE);
+        label.setTextSize(14);
+        label.setTextColor(0xffa2ebdf);
         label.setSingleLine();
         column.addView(label, new LinearLayout.LayoutParams(-1, Math.round(18 * density)));
         input.setTag("pilot-style:" + tag);

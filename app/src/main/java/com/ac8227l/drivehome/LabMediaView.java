@@ -82,7 +82,7 @@ final class LabMediaView extends LinearLayout {
         metadata.setOrientation(VERTICAL);
         metadata.setGravity(Gravity.CENTER_VERTICAL);
         information.addView(metadata, new LayoutParams(0, -1, 1));
-        title = label(style == RADIO ? 26 : compact || style == COMPACT ? 18 : 24, 0xfff4f8fc);
+        title = label(style == RADIO ? 26 : compact || style == COMPACT ? 20 : 24, 0xfff4f8fc);
         title.setTypeface(Typeface.DEFAULT, Typeface.BOLD);
         metadata.setOnClickListener(v -> {
             if (active.getAsBoolean()) {
@@ -92,7 +92,7 @@ final class LabMediaView extends LinearLayout {
         });
         metadata.addView(title, new LayoutParams(-1, -2));
 
-        artist = label(14, 0xffb6c8d2);
+        artist = label(14, 0xffd8e7f2);
         artist.setTag("lab-secondary");
         metadata.addView(artist, new LayoutParams(-1, -2));
         if (style == MINIMAL) {
@@ -109,7 +109,7 @@ final class LabMediaView extends LinearLayout {
         progress.setProgressBackgroundTintList(ColorStateList.valueOf(0xff41515a));
         progress.setImportantForAccessibility(IMPORTANT_FOR_ACCESSIBILITY_NO);
         playbackProgress.addView(progress, new LayoutParams(-1, dp(4)));
-        times = label(12, 0xffb6c8d2);
+        times = label(12, 0xffd8e7f2);
         times.setTag("lab-media-progress");
         playbackProgress.addView(times, new LayoutParams(-1, dp(20)));
         addView(playbackProgress, new LayoutParams(-1, dp(24)));
@@ -146,7 +146,7 @@ final class LabMediaView extends LinearLayout {
         style = next;
         accent = accentFor(style);
         source.setTextColor(accent);
-        title.setTextSize(style == RADIO ? 26 : compact || style == COMPACT ? 18 : 24);
+        title.setTextSize(style == RADIO ? 26 : compact || style == COMPACT ? 20 : 24);
         int gravity = style == MINIMAL ? Gravity.CENTER : Gravity.CENTER_VERTICAL;
         title.setGravity(gravity);
         artist.setGravity(gravity);
@@ -207,13 +207,13 @@ final class LabMediaView extends LinearLayout {
         for (int i = 0; i < buttons.length; i++) {
             TextView control = buttons[i];
             if (i == 1) {
-                MediaControlStyle.bindCenterControl(control, media, snapshot, glyphSize, false, .3f);
+                MediaControlStyle.bindCenterControl(control, media, snapshot, glyphSize, false, .58f);
                 continue;
             }
             MediaControlStyle.bindGlyph(control, i == 0 ? MediaGlyph.PREVIOUS : MediaGlyph.NEXT, glyphSize, false);
             String reason = media.blockedReason(i == 0 ? 16 : 32, snapshot);
             NativeUi.enabled(control, reason == null);
-            NativeUi.alpha(control, reason == null ? 1f : .3f);
+            NativeUi.alpha(control, reason == null ? 1f : .58f);
             NativeUi.description(control, (i == 0 ? "Anterior" : "Siguiente") +
                     (reason == null ? "" : ": " + reason));
         }

@@ -82,10 +82,29 @@ final class DashboardRenderer extends ViewGroup {
         if (backdrop != null) addView(backdrop);
         title = new TextView(context);
         title.setTextSize(21);
+        title.setTypeface(android.graphics.Typeface.DEFAULT_BOLD);
+        title.setShadowLayer(dp(3), 0, 1, 0xff000000);
         title.setTextColor(0xffff784d);
         title.setGravity(android.view.Gravity.CENTER_VERTICAL);
         addView(title);
         dock = host.createDock();
+        GradientDrawable dockSurface = new GradientDrawable();
+        dockSurface.setColor(0xf00c1928);
+        dockSurface.setCornerRadius(dp(16));
+        dock.setBackground(dockSurface);
+        if (dock instanceof ViewGroup) {
+            ViewGroup strip = (ViewGroup) dock;
+            for (int i = 0; i < strip.getChildCount(); i++) {
+                View child = strip.getChildAt(i);
+                if (child instanceof TextView) {
+                    TextView shortcut = (TextView) child;
+                    shortcut.setTypeface(android.graphics.Typeface.DEFAULT_BOLD);
+                    shortcut.setMaxLines(1);
+                    shortcut.setTextSize(android.util.TypedValue.COMPLEX_UNIT_PX, Math.min(dp(17), 19));
+                    shortcut.setBackgroundResource(android.R.drawable.list_selector_background);
+                }
+            }
+        }
         addView(dock);
     }
 
@@ -94,7 +113,7 @@ final class DashboardRenderer extends ViewGroup {
         host.showImages(layout, night);
         this.layout = layout;
         this.night = night;
-        title.setText(layout.title);
+        NativeUi.text(title, layout.title);
         Iterator<Map.Entry<String, Tile>> existing = tiles.entrySet().iterator();
         while (existing.hasNext()) {
             Map.Entry<String, Tile> entry = existing.next();

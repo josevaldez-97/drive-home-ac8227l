@@ -332,3 +332,7 @@ de actualización desde esa base. La carpeta code27 se conserva como recuperaci�
 
 ## Code33 · 10/12/2026
 Auditoría sobre code32 (6b63e09). Causa del cierre al volver de Música todavía indeterminada. Ver docs/AUDITORIA_CODE33.md para la próxima captura manual. Sin cambios funcionales ni APK nueva.
+
+## CODEX 2 · Code36 UX · 13/12/2026
+
+Integración pendiente con la rama de estabilidad de CODEX 1. Conservar sus casos de prueba y los del inspector. Validar en AC8227L con recursos originales la lectura al sol, el teclado en 534 px, el tacto del dock y el paso de GPS sin datos a vehículo detenido. Repetir en día y noche.

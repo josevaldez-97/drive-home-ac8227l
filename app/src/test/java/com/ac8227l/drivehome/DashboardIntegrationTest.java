@@ -119,9 +119,11 @@ public class DashboardIntegrationTest {
             editor.select("speed");
             capture("editor",height);
             ViewGroup toolbar=(ViewGroup)editor.getChildAt(1);
-            assertEquals(7,toolbar.getChildCount());
+            assertEquals(6,toolbar.getChildCount());
+            assertEquals("Guardar", ((TextView)toolbar.getChildAt(5)).getText().toString());
             for(int i=0;i<toolbar.getChildCount();i++){
                 TextView button=(TextView)toolbar.getChildAt(i);
+                assertTrue(button.getWidth()>=48 && button.getHeight()>=48);
                 assertNotNull(button.getLayout());
                 assertTrue(button.getLayout().getLineWidth(0)>0);
                 assertTrue(button.getRight()<=toolbar.getWidth());
@@ -325,5 +327,27 @@ public class DashboardIntegrationTest {
         assertEquals(before,prefs.getAll());
         assertTrue(store.undo());
         assertNull(store.load().widget("clock"));
+    }
+
+    @Test public void inspectorAndFreeAtBothHeights() throws Exception {
+        assertTrue(store.enable(true));
+        assertTrue(new DashboardStore(activity,5).enable(true));
+        for (int height : new int[]{600,534}) {
+            LayoutEditor editor = (LayoutEditor)home(2,height).getChildAt(0);
+            TextView value = editor.findViewWithTag("lab-speed");
+            LabSpeedView gauge = (LabSpeedView)value.getParent();
+            gauge.value("0 km/h");
+            capture("stationary",height);
+            editor.beginEditing();
+            editor.select("speed");
+            ((ViewGroup)editor.getChildAt(1)).getChildAt(1).performClick();
+            ShadowAlertDialog.getLatestAlertDialog().getListView().performItemClick(null,0,0);
+            assertNotNull(editor.findViewWithTag("pilot-appearance"));
+            capture("inspector",height);
+            editor.cancel();
+            LayoutEditor free = (LayoutEditor)home(5,height).getChildAt(0);
+            assertTrue(free.home().widgets.isEmpty());
+            capture("free",height);
+        }
     }
 }
