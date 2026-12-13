@@ -1,3 +1,11 @@
+## Code36 · transferencia de personalización en tiempo real
+
+Fuente `b6179176ae39d936163812872117cd0080aba0db` sobre la fundación publicada.
+Para integrar el compositor en su fase autorizada, reutilizar los contratos de
+[CODE36_FOUNDATION](docs/CODE36_FOUNDATION.md) con un borrador por sesión.
+Validar en AC8227L los ajustes continuos de fondo y vehículo, la cancelación y
+la ausencia de superposición en 1024×600 y 1024×534.
+
 ## Code36 · integración del compositor
 
 Fuente de la Fase 1: `4ba1bd48b011c67fbe97c23c0511312f5ffe932c` en `experimental/code36-foundation`.

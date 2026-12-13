@@ -1,3 +1,16 @@
+## Code36 · ajuste final de fundación
+
+Fuente `b6179176ae39d936163812872117cd0080aba0db` sobre `7663df9`.
+El editor muestra fondo y foto del vehículo en tiempo real sobre un borrador.
+Los cambios de apariencia conservan los recursos decodificados y las cargas
+pendientes. Guardar confirma los cambios y Cancelar conserva las preferencias.
+
+Pasaron las cinco salvaguardas y 363 pruebas en 42 suites CI
+API 27, sin fallos, errores ni omitidas. Lint registró 0 errores y
+129 advertencias. Las pruebas nuevas cubren reutilización de carga,
+continuidad de píxeles, retención de la vista del vehículo y cancelación.
+La comprobación visual en la unidad AC8227L sigue pendiente.
+
 ## Code36 · Fase 1, fundación y estabilidad
 
 Fuente `4ba1bd48b011c67fbe97c23c0511312f5ffe932c` sobre `fc8eb62`.

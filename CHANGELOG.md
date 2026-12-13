@@ -1,3 +1,9 @@
+## Code36 · personalización en tiempo real
+
+- Encuadre, zoom, posición, opacidad y sombreado se ven sobre el borrador.
+- La vista previa conserva la carga y los píxeles del fondo y del vehículo al
+  ajustar su apariencia. La confirmación controla el guardado de preferencias.
+
 ## Code36 · fundación visual
 
 - Fondo único para HOME, vistas previas y miniaturas, con superficie completa,
