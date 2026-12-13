@@ -150,7 +150,8 @@ public class DashboardPilotTest {
         assertTrue(editor.add(WidgetRegistry.get("speed")));
         assertTrue(editor.nudge(1, 0));
         WidgetAppearance day = editor.draft().widget("speed").day;
-        ((LinearLayout)editor.getChildAt(1)).getChildAt(3).performClick();
+        ((LinearLayout)editor.getChildAt(1)).getChildAt(1).performClick();
+        ShadowAlertDialog.getLatestAlertDialog().getListView().performItemClick(null, 1, 1);
         WidgetAppearance night = new WidgetAppearance(0xffeeeeee, 0xff001122, 210, 0, 0, 100, Gravity.LEFT, 4);
         editor.setAppearance(night);
         editor.save();
@@ -192,6 +193,49 @@ public class DashboardPilotTest {
         }
     }
 
+    @Test @Config(qualifiers = "w683dp-h400dp-land-hdpi")
+    public void inspectorStepsRespectGridAndTouchSizeAtBothHeights() {
+        Activity activity = Robolectric.buildActivity(Activity.class).setup().get();
+        try (PilotHost host = new PilotHost(activity, null)) {
+            LayoutEditor editor = new LayoutEditor(activity, host, DashboardLayout.sport());
+            activity.setContentView(editor);
+            for (int height : new int[]{600, 534}) {
+                measure(editor, height);
+                View tile = editor.findViewWithTag("pilot-widget:speed");
+                Rect home = bounds(tile);
+                openStyle(editor, "speed");
+                measure(editor, height);
+                LinearLayout toolbar = (LinearLayout) editor.getChildAt(1);
+                for (int i = 0; i < toolbar.getChildCount(); i++) {
+                    View button = toolbar.getChildAt(i);
+                    assertTrue(button.getWidth() >= 72 && button.getHeight() >= 72);
+                }
+                choose(editor, "category", 5);
+                measure(editor, height);
+                View shrink = editor.findViewWithTag("pilot-step:width:-1");
+                assertTrue(shrink.isShown());
+                assertTrue(shrink.getHeight() >= 72 && shrink.getWidth() >= 72);
+                shrink.performClick();
+                measure(editor, height);
+                assertTrue(tile.getWidth() < home.width());
+                choose(editor, "category", 4);
+                measure(editor, height);
+                View right = editor.findViewWithTag("pilot-step:column:1");
+                assertTrue(right.isShown());
+                right.performClick();
+                measure(editor, height);
+                assertTrue(tile.getLeft() > home.left);
+                right.performClick();
+                assertEquals(4, editor.draft().widget("speed").column);
+                editor.undo();
+                assertEquals(3, editor.draft().widget("speed").column);
+                editor.cancel();
+                measure(editor, height);
+                assertEquals(home, bounds(tile));
+            }
+        }
+    }
+
     @Test @Config(qualifiers = "w1024dp-h600dp-land-mdpi")
     public void inspectorUpdatesExistingViewsBeforeSaveAndCanUndoOrCancel() {
         Activity activity = Robolectric.buildActivity(Activity.class).setup().get();
@@ -226,8 +270,10 @@ public class DashboardPilotTest {
                 field(editor, "border").setText("#FFAA00");
                 assertEquals(0xffffaa00, editor.draft().widget("speed").day.borderColor);
                 field(editor, "size").setText("75");
+                choose(editor, "category", 1);
                 choose(editor, "font", 3);
                 choose(editor, "alignment", 1);
+                choose(editor, "category", 3);
                 choose(editor, "style", 1);
                 measure(editor, height);
                 assertNotEquals(initialTypeface, value.getTypeface());
@@ -319,6 +365,7 @@ public class DashboardPilotTest {
             View center = media.findViewWithTag("lab-media:1");
             int sport = media.style();
             openStyle(editor, "media");
+            choose(editor, "category", 3);
             choose(editor, "style", 5);
             assertNotEquals(sport, media.style());
             assertSame(media, tile.getChildAt(0));

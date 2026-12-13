@@ -55,8 +55,15 @@ final class LabClockView extends LinearLayout {
         time = label(context, "lab-clock", Math.round(timeSize * scale), accent);
         time.setTypeface(Typeface.create(minimal ? "sans-serif-light" :
                 sport ? "sans-serif-condensed" : "sans-serif-medium", sport ? Typeface.BOLD : Typeface.NORMAL));
-        if (sport) time.setLetterSpacing(.08f);
-        date = label(context, "lab-clock-date", Math.round(15 * scale), 0xffb6c8d2);
+        if (sport) {
+            time.setLetterSpacing(.015f);
+            time.setFontFeatureSettings("tnum");
+        }
+        if (scaleText) {
+            time.setAutoSizeTextTypeUniformWithConfiguration(12, Math.max(14, timeSize),
+                    1, TypedValue.COMPLEX_UNIT_PX);
+        }
+        date = label(context, "lab-clock-date", Math.round(17 * scale), 0xffd8e7f2);
         dateFormat = new SimpleDateFormat(minimal ? "dd.MM.yyyy" : sport || analog ?
                 "EEE / d MMM" : "EEEE, d MMMM", SPANISH);
 
@@ -84,7 +91,7 @@ final class LabClockView extends LinearLayout {
 
     void update(Date now) {
         String hoursAndMinutes = timeFormat.format(now);
-        NativeUi.text(time, sport ? hoursAndMinutes.replace(":", "  ") : hoursAndMinutes);
+        NativeUi.text(time, hoursAndMinutes);
         NativeUi.text(date, dateFormat.format(now));
         if (dial != null) dial.update(now);
     }

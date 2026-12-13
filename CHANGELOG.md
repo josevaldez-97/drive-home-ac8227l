@@ -279,3 +279,9 @@ La validación física y las tareas pendientes se describen en `NEXT_TASK.md`.
 
 ## Code33 · 10/12/2026
 Auditoría sobre code32 (6b63e09). Causa del cierre al volver de Música todavía indeterminada. Ver docs/AUDITORIA_CODE33.md para la próxima captura manual. Sin cambios funcionales ni APK nueva.
+
+## CODEX 2 · Code36 UX · 13/12/2026
+
+- M2 y M3. Barra con acciones principales y menú Más. Inspector por categorías con posición y dimensiones por celda, vista previa, deshacer y cancelación.
+- M4. Mayor contraste de las tarjetas nuevas de día, etiquetas, multimedia y dock.
+- B1 y B2. El indicador sin lectura se diferencia del cero válido. Reloj Sport con separador visible y cifras tabulares.

@@ -416,3 +416,11 @@ Extended code27 (644965e40b7b4acd44430cbdb2daa449ee532349). 282 pruebas, lint si
 
 ## Code33 · 10/12/2026
 Auditoría sobre code32 (6b63e09). Causa del cierre al volver de Música todavía indeterminada. Ver docs/AUDITORIA_CODE33.md para la próxima captura manual. Sin cambios funcionales ni APK nueva.
+
+## CODEX 2 · Code36 UX · 13/12/2026
+
+Rama `experimental/code36-ux-final` sobre `f6ca3242fa69f3b72a070bf33fd9049b7850e7b3`. M2, M3, M4, B1 y B2 implementadas. Se mantiene el renderizador compartido, la cuadrícula 12×6 y el catálogo de 21 widgets. Las pruebas incluyen controles de 48 dp a densidad hdpi, colisiones, deshacer y cancelar.
+
+Pasaron 379 pruebas en 44 suites y cinco salvaguardas, sin omisiones. Lint dio 0 errores y 133 advertencias. Se ejecutaron assembleCi y sus dependencias de compilación y DEX excluyendo packageCi y createCiApkListingFileRedirect para evitar crear APK. Se repitió el aviso de Robolectric sobre el decodificador «unimplemented» sin fallo asociado.
+
+Comparativas [1024×600](docs/code36-ux/comparativa-600.png) y [1024×534](docs/code36-ux/comparativa-534.png). Base a la izquierda y resultado a la derecha. En orden, HOME sin señal, HOME con 0 km/h simulado, editor, inspector y composición libre. Renderizado de la aplicación con Robolectric y recursos sintéticos de CI. Pendiente de prueba física.
