@@ -18,7 +18,12 @@ test('Code35 conserva motores, datos, permisos, firma e identificador', () => {
  assert.equal(digest(local(main + 'VisualLabBackup.java')), '3b7325d9e05fae5dfcfeda244989e90a158fe138777732f2e7433485edffed36');
  assert.equal(digest(local(main + 'DashboardBackup.java')), 'b154f1224ceed6fb6ca5c15ad39242df3f6b4591626476a588409fb8eb34195f');
  assert.equal(digest(local(main + 'DashboardStore.java')), 'c1f48ff9f8abff6263908b8ef149c43aa4628185ee81d956d573e8250d0acb9a');
- assert.deepEqual(changed.filter(file => file !== main + 'VisualLabBackup.java').filter(file =>
+ // Keep every Code35 build setting except the two approved release identifiers.
+ const build = 'app/build.gradle';
+ const expected = pinned(build).replace('versionCode 35', 'versionCode 36')
+  .replace("versionName '4.0.0-extended.10'", "versionName '4.0.0-extended.11'");
+ assert.equal(local(build), expected);
+ assert.deepEqual(changed.filter(file => file !== main + 'VisualLabBackup.java' && file !== build).filter(file =>
   file.startsWith(main) && protectedMain.test(file.slice(main.length)) ||
   /^(?:app\/build\.gradle|build\.gradle|gradle\.properties|app\/src\/main\/AndroidManifest\.xml)$/.test(file)), []);
 });
