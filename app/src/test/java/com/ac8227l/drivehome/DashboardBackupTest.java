@@ -129,4 +129,98 @@ public class DashboardBackupTest {
         assertEquals(sport.encode(custom()),sport.encode(sport.load()));
         assertEquals(old,legacy.getAll());
     }
+
+    @Test public void confirmedEditAfterCopyOrResetCannotBeUndoneByOldHistory() throws Exception {
+        assertTrue(sport.copyTo(free));
+        assertTrue(free.save(custom()));
+        assertFalse(free.undo());
+        assertTrue(free.enabled());
+        assertEquals(free.encode(custom()),free.encode(free.load()));
+        assertTrue(free.reset());
+        assertTrue(free.save(custom().without("clock")));
+        Map<String,?> saved=grid.getAll();
+        assertFalse(free.undo());
+        assertEquals(saved,grid.getAll());
+        assertTrue(free.reset());
+        assertTrue(free.undo());
+        assertEquals(free.encode(custom().without("clock")),free.encode(free.load()));
+        assertFalse(free.undo());
+    }
+
+    @Test public void damagedSourceCannotReplaceDestinationOrChangeHistoryOrActivation() {
+        assertTrue(free.save(custom()));
+        assertTrue(free.enable(true));
+        assertTrue(free.reset());
+        assertTrue(free.enable(false));
+        grid.edit().putString("layout_2","{invalid").commit();
+        Map<String,?> before=grid.getAll();
+        assertEquals(4,sport.load().widgets.size());
+        assertFalse(sport.copyTo(free));
+        assertEquals(before,grid.getAll());
+        assertFalse(free.enabled());
+        assertTrue(free.enable(true));
+        assertTrue(free.undo());
+        assertNull(free.load().widget("today"));
+    }
+
+    @Test public void missingSourceCopiesDefaultsAndNoChangePreservesUndo() throws Exception {
+        assertFalse(grid.contains("layout_2"));
+        assertTrue(sport.copyTo(free));
+        assertFalse(grid.contains("layout_2"));
+        assertEquals(free.encode(DashboardLayout.sport()),free.encode(free.load()));
+        Map<String,?> before=grid.getAll();
+        assertTrue(free.save(DashboardLayout.sport()));
+        assertTrue(sport.copyTo(free));
+        assertEquals(before,grid.getAll());
+        assertTrue(new DashboardStore(context,5).undo());
+        assertFalse(free.enabled());
+        assertFalse(grid.contains("layout_5"));
+    }
+
+    @Test public void wrongTypeAndRejectedOperationsDoNotWriteEitherFace() {
+        assertTrue(sport.copyTo(free));
+        grid.edit().putInt("layout_2",123).commit();
+        Map<String,?> before=grid.getAll();
+        java.util.List<String> writes=new java.util.ArrayList<>();
+        SharedPreferences.OnSharedPreferenceChangeListener listener=(prefs,key)->writes.add(key);
+        grid.registerOnSharedPreferenceChangeListener(listener);
+        try {
+            assertFalse(sport.copyTo(free));
+            assertFalse(free.copyTo(sport));
+            assertFalse(sport.save(custom()));
+            assertFalse(sport.reset());
+            assertFalse(sport.undo());
+            assertTrue(writes.isEmpty());
+            assertEquals(before,grid.getAll());
+        } finally {
+            grid.unregisterOnSharedPreferenceChangeListener(listener);
+        }
+    }
+
+    @Test public void undoRefusesMismatchedOrUnverifiableResultsWithoutWriting() throws Exception {
+        assertTrue(sport.copyTo(free));
+        String copied=grid.getString("layout_5",null);
+        grid.edit().putString("layout_5",free.encode(custom())).commit();
+        Map<String,?> before=grid.getAll();
+        assertFalse(free.undo());
+        assertEquals(before,grid.getAll());
+        JSONArray history=new JSONArray(grid.getString("history_5",null));
+        history.getJSONObject(0).remove("after");
+        grid.edit().putString("layout_5",copied).putString("history_5",history.toString()).commit();
+        before=grid.getAll();
+        assertFalse(free.undo());
+        assertEquals(before,grid.getAll());
+    }
+
+    @Test public void profileOnlyEditInvalidatesOnlyItsOwnUndo() {
+        assertTrue(sport.save(custom()));
+        assertTrue(sport.reset());
+        assertTrue(sport.copyTo(free));
+        VisualLabState night=new VisualLabState(5);
+        night.wallpaperZoom=124;
+        assertTrue(free.save(free.load().images(true,DashboardStore.image(night))));
+        assertFalse(free.undo());
+        assertTrue(sport.undo());
+        assertEquals(DashboardStore.image(night),free.load().nightImage);
+    }
 }

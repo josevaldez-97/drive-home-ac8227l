@@ -105,36 +105,66 @@ final class DashboardStore {
         return result;
     }
 
-    DashboardLayout load() {
-        try {
-            String raw = prefs.getString("layout_" + preset, null);
-            if (raw != null) return decode(raw);
-        } catch (JSONException | IllegalArgumentException | ClassCastException ignored) {
-            // Never overwrite a damaged snapshot just by opening HOME.
+    private enum State { MISSING, VALID, DAMAGED }
+
+    private static final class Snapshot {
+        final State state;
+        final DashboardLayout layout;
+
+        Snapshot(State state, DashboardLayout layout) {
+            this.state = state;
+            this.layout = layout;
         }
+    }
+
+    private String layoutKey() { return "layout_" + preset; }
+    private String historyKey() { return "history_" + preset; }
+    private DashboardLayout defaults() {
         return preset == 2 ? DashboardLayout.sport() : DashboardLayout.free();
     }
 
-    private String historyKey() { return "history_" + preset; }
+    private Snapshot read() {
+        try {
+            String raw = prefs.getString(layoutKey(), null);
+            if (raw == null) return new Snapshot(State.MISSING, defaults());
+            return new Snapshot(State.VALID, decode(raw));
+        } catch (JSONException | IllegalArgumentException | ClassCastException invalid) {
+            return new Snapshot(State.DAMAGED, null);
+        }
+    }
 
-    // Duplicating into an inactive face explicitly activates it. Undo also restores that choice.
+    DashboardLayout load() {
+        Snapshot current = read();
+        // HOME can still render. Never use this fallback as the source of a write.
+        return current.state == State.DAMAGED ? defaults() : current.layout;
+    }
+
     boolean copyTo(DashboardStore target) {
-        return enabled() && target.supported() && target.preset != preset && target.replace(load());
+        if (!enabled() || !target.supported() || target.preset == preset) return false;
+        Snapshot source = read();
+        return source.state != State.DAMAGED && target.replace(source.layout);
     }
 
     boolean reset() {
-        return enabled() && replace(preset == 2 ? DashboardLayout.sport() : DashboardLayout.free());
+        return enabled() && replace(defaults());
     }
 
     private boolean replace(DashboardLayout layout) {
+        Snapshot current = read();
+        if (current.state == State.DAMAGED) return false;
         try {
             String raw = encode(layout);
             decode(raw);
+            String before = encode(current.layout);
+            boolean active = enabled();
+            if (active && raw.equals(before)) return true;
             JSONArray history = new JSONArray(prefs.getString(historyKey(),"[]"));
             if (history.length() >= 8) history.remove(0);
-            history.put(new JSONObject().put("enabled",enabled()).put("layout",encode(load())));
+            history.put(new JSONObject().put("enabled",active)
+                    .put("layout",current.state == State.MISSING ? JSONObject.NULL : before)
+                    .put("after",raw));
             return prefs.edit().putString(historyKey(),history.toString())
-                    .putBoolean("enabled_" + preset,true).putString("layout_" + preset,raw).commit();
+                    .putBoolean("enabled_" + preset,true).putString(layoutKey(),raw).commit();
         } catch (JSONException | IllegalArgumentException | ClassCastException e) { return false; }
     }
 
@@ -144,20 +174,30 @@ final class DashboardStore {
             JSONArray history = new JSONArray(prefs.getString(historyKey(),"[]"));
             if (history.length() == 0) return false;
             JSONObject last = history.getJSONObject(history.length()-1);
-            String raw = last.getString("layout");
-            decode(raw);
+            // A legacy entry without the result cannot prove it is safe to undo.
+            String current = prefs.getString(layoutKey(),null);
+            if (current == null || !current.equals(last.opt("after"))) return false;
+            decode(current);
+            if (!(last.get("enabled") instanceof Boolean)) return false;
+            Object previous = last.get("layout");
+            String raw = previous == JSONObject.NULL ? null : last.getString("layout");
+            if (raw != null) decode(raw);
             history.remove(history.length()-1);
             return prefs.edit().putString(historyKey(),history.toString())
                     .putBoolean("enabled_" + preset,last.getBoolean("enabled"))
-                    .putString("layout_" + preset,raw).commit();
+                    .putString(layoutKey(),raw).commit();
         } catch (JSONException | IllegalArgumentException | ClassCastException e) { return false; }
     }
 
     boolean save(DashboardLayout layout) {
+        if (!supported()) return false;
+        Snapshot current = read();
+        if (current.state == State.DAMAGED) return false;
         try {
             String raw = encode(layout);
             decode(raw);
-            return supported() && prefs.edit().putString("layout_" + preset,raw).commit();
+            if (raw.equals(encode(current.layout))) return true;
+            return prefs.edit().putString(layoutKey(),raw).remove(historyKey()).commit();
         } catch (JSONException | IllegalArgumentException e) { return false; }
     }
 }

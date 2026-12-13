@@ -307,4 +307,23 @@ public class DashboardIntegrationTest {
         assertEquals("Volver al diseño anterior",options(2).getButton(-3).getText().toString());
         assertNotEquals(View.VISIBLE,options(3).getButton(-3).getVisibility());
     }
+
+    @Test public void cancellingAndSavingAnUnchangedDraftKeepResetUndo() {
+        assertTrue(store.enable(true));
+        assertTrue(store.save(DashboardLayout.sport().without("clock")));
+        assertTrue(store.reset());
+        LayoutEditor editor=(LayoutEditor)home(2,534).getChildAt(0);
+        Map<String,?> before=prefs.getAll();
+        editor.beginEditing();
+        editor.select("speed");
+        editor.removeSelected();
+        editor.cancel();
+        assertEquals(before,prefs.getAll());
+        editor.beginEditing();
+        editor.save();
+        assertNull(editor.draft());
+        assertEquals(before,prefs.getAll());
+        assertTrue(store.undo());
+        assertNull(store.load().widget("clock"));
+    }
 }
