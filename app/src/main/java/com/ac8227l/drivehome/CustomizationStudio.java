@@ -145,6 +145,10 @@ final class CustomizationStudio extends LinearLayout {
     }
 
     static View slider(SeekBar bar, int offset, String unit) {
+        return slider(bar, offset, unit, value -> {});
+    }
+
+    static View slider(SeekBar bar, int offset, String unit, IntConsumer changed) {
         LinearLayout box = new LinearLayout(bar.getContext());
         box.setOrientation(VERTICAL);
         TextView label = new TextView(bar.getContext());
@@ -153,7 +157,7 @@ final class CustomizationStudio extends LinearLayout {
         Runnable update = () -> NativeUi.text(label,(offset+bar.getProgress())+unit);
         update.run();
         bar.setOnSeekBarChangeListener(new SeekBar.OnSeekBarChangeListener() {
-            public void onProgressChanged(SeekBar b,int value,boolean user){update.run();}
+            public void onProgressChanged(SeekBar b,int value,boolean user){update.run();changed.accept(value+offset);}
             public void onStartTrackingTouch(SeekBar b){}
             public void onStopTrackingTouch(SeekBar b){}
         });

@@ -14,6 +14,9 @@ import android.view.View;
 import android.widget.ImageView;
 
 import java.io.File;
+import java.util.ArrayList;
+import java.util.List;
+import java.util.Objects;
 import java.util.concurrent.FutureTask;
 import java.util.concurrent.LinkedBlockingQueue;
 import java.util.concurrent.ThreadPoolExecutor;
@@ -142,6 +145,8 @@ final class WallpaperRenderer extends ImageView {
     private Drawable gradient;
     private Runnable cancel;
     private int generation;
+    private boolean loading, resolved;
+    private final List<Runnable> listeners = new ArrayList<>();
     private final boolean small;
 
     WallpaperRenderer(Context context, Loader images, Spec spec, boolean small) {
@@ -156,30 +161,52 @@ final class WallpaperRenderer extends ImageView {
     Spec specification() { return spec; }
 
     void bind(Spec next) {
-        stop();
+        boolean changed = spec == null || spec.gradient != next.gradient
+                || next.gradient == 0 && !Objects.equals(spec.id, next.id);
         spec = next;
-        bitmap = null;
-        gradient = next.gradient == 0 ? null : getContext().getDrawable(next.gradient).mutate();
+        if (changed) {
+            stop();
+            bitmap = null;
+            resolved = false;
+            gradient = next.gradient == 0 ? null : getContext().getDrawable(next.gradient).mutate();
+            if (isAttachedToWindow()) load(null);
+        }
         setScaleType(next.fit ? ScaleType.FIT_CENTER : ScaleType.CENTER_CROP);
-        if (isAttachedToWindow()) load(null);
         invalidate();
     }
 
-    // Also used by the detached composition snapshot. A caller may redraw once loaded.
+    // Detached thumbnails can request the same source without replacing an in-flight decode.
     void load(Runnable loaded) {
         if (images == null || gradient != null || spec.id == null) return;
-        stop();
-        int expected = generation;
-        cancel = images.load(spec.id, small, decoded -> {
+        if (resolved) {
+            if (loaded != null) loaded.run();
+            return;
+        }
+        if (loaded != null) listeners.add(loaded);
+        if (loading) return;
+        loading = true;
+        int expected = ++generation;
+        Runnable request = images.load(spec.id, small, decoded -> {
             if (expected != generation) return;
             bitmap = decoded;
+            resolved = true;
+            loading = false;
+            cancel = null;
+            List<Runnable> ready = new ArrayList<>(listeners);
+            listeners.clear();
             invalidate();
-            if (loaded != null) loaded.run();
+            for (Runnable listener : ready) {
+                if (expected != generation) break;
+                listener.run();
+            }
         });
+        if (loading && expected == generation) cancel = request;
     }
 
     void stop() {
         generation++;
+        loading = false;
+        listeners.clear();
         if (cancel != null) {
             cancel.run();
             cancel = null;

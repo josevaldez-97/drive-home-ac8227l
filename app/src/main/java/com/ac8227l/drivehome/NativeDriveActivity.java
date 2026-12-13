@@ -682,7 +682,9 @@ public class NativeDriveActivity extends Activity {
  }
  private static String simpleName(String key){for(int i=0;i<KEYS.length;i++)if(KEYS[i].equals(key))return LABELS[i];return key;}
  private WallpaperRenderer.Spec legacyWallpaper(String id){
-  JSONObject settings=config.layoutSettings(theme);
+  return legacyWallpaper(id,theme,config.layoutSettings(theme));
+ }
+ WallpaperRenderer.Spec legacyWallpaper(String id,int theme,JSONObject settings){
   boolean fit=settings.optBoolean("wallpaperFit",false);
   int tint=settings.has("wallpaperShade")
     ? (Math.max(0,Math.min(85,settings.optInt("wallpaperShade",15)))*255/100<<24)|0x030f1e
@@ -694,6 +696,11 @@ public class NativeDriveActivity extends Activity {
     0xff102b45,fit,panorama?576f/534f:1,0,legacyY,255,"plain".equals(id)?0:tint);
  }
  WallpaperRenderer visualBackdrop(VisualLabState state,boolean night,boolean explicitNight){
+  WallpaperRenderer view=wallpaperView(WallpaperRenderer.Spec.thumbnail("plain"),false);
+  bindVisualBackdrop(view,state,night,explicitNight);
+  return view;
+ }
+ void bindVisualBackdrop(WallpaperRenderer view,VisualLabState state,boolean night,boolean explicitNight){
   String id=state.wallpaper;
   if(night&&!explicitNight)id=nightWallpaper(id,state.preset,theme);
   boolean inherited=id.isEmpty();
@@ -705,16 +712,21 @@ public class NativeDriveActivity extends Activity {
   boolean solid="plain".equals(id)||"night".equals(state.backdrop)&&inherited;
   java.io.File imported=wallpapers.file(id);
   boolean available=!id.startsWith("wall_")||imported!=null&&imported.isFile();
-  WallpaperRenderer view=wallpaperView(new WallpaperRenderer.Spec(solid||!available?null:id,solid?0:gradient,
+  view.bind(new WallpaperRenderer.Spec(solid||!available?null:id,solid?0:gradient,
     state.wallpaperColor,state.wallpaperFit,state.wallpaperZoom/100f,state.wallpaperX/100f,state.wallpaperY/100f,
-    state.wallpaperAlpha*255/100,(state.wallpaperShade*255/100<<24)|0x040c14),false);
-  if(solid||!available){
-   if(state.wallpaperEndColor!=0)view.setBackground(new GradientDrawable(GradientDrawable.Orientation.TL_BR,
-     new int[]{state.wallpaperColor,state.wallpaperEndColor}));
-   else if(inherited&&"night".equals(state.backdrop))view.setBackground(new GradientDrawable(
-     GradientDrawable.Orientation.TL_BR,new int[]{0xff132637,0xff030b14}));
+    state.wallpaperAlpha*255/100,(state.wallpaperShade*255/100<<24)|0x040c14));
+  int end=(solid||!available)?state.wallpaperEndColor:0;
+  boolean nightFallback=end==0&&(solid||!available)&&inherited&&"night".equals(state.backdrop);
+  int[] colors=end!=0?new int[]{state.wallpaperColor,end}:nightFallback?new int[]{0xff132637,0xff030b14}:null;
+  if(colors==null&&view.getBackground()!=null) view.setBackground(null);
+  if(colors!=null){
+   GradientDrawable existing=(GradientDrawable)view.getBackground();
+   if(existing==null)view.setBackground(new GradientDrawable(GradientDrawable.Orientation.TL_BR,colors));
+   else if(!Arrays.equals(colors,existing.getColors()))existing.setColors(colors);
   }
-  return view;
+ }
+ float wallpaperViewportRatio(){
+  return root.getWidth()>0&&root.getHeight()>0?(float)root.getWidth()/root.getHeight():1024f/600;
  }
  WallpaperRenderer.Images wallpaperImages(){return wallpapers.images();}
  WallpaperRenderer wallpaperView(WallpaperRenderer.Spec spec,boolean small){

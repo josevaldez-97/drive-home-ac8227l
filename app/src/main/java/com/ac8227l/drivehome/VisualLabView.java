@@ -32,6 +32,7 @@ final class VisualLabView extends FrameLayout {
   boolean nightMode();
   WallpaperRenderer backdrop(VisualLabState appearance,boolean night,boolean explicitNight);
   WallpaperRenderer vehicleImage(String id,boolean crop);
+  VehiclePhotoLayer vehicleLayer();
   android.graphics.Bitmap vehiclePhoto(int style);
   List<String> wallpapers();
  }
@@ -85,31 +86,9 @@ final class VisualLabView extends FrameLayout {
   backdrop.setTag("lab-wallpaper");
   addView(backdrop,new LayoutParams(-1,-1));
   if(state.vehiclePhoto!=0||!state.vehicleImage.isEmpty()){
-   android.graphics.Bitmap photo=state.vehicleImage.isEmpty()?host.vehiclePhoto(state.vehiclePhoto):null;
-   if(photo!=null||!state.vehicleImage.isEmpty()){
-    ImageView car;
-    if(state.vehicleImage.isEmpty()){
-     car=new ImageView(activity);
-     car.setScaleType(state.vehicleCrop?ImageView.ScaleType.CENTER_CROP:ImageView.ScaleType.FIT_CENTER);
-     car.setImageBitmap(photo);
-    }else{
-     car=host.vehicleImage(state.vehicleImage,state.vehicleCrop);
-     car.setImportantForAccessibility(IMPORTANT_FOR_ACCESSIBILITY_YES);
-    }
-    car.setTag("lab-vehicle-photo");
-    car.setContentDescription(state.vehicleImage.isEmpty()?"Voleex C30":"Imagen del vehículo");
-    car.setAlpha(state.vehicleAlpha/100f);int vw=Math.round(426*state.vehicleScale/100f),vh=Math.round(230*state.vehicleScale/100f);int x0=(1024-vw)/2,y0=Math.max(40,Math.min(480-vh,293-vh/2));int vx=state.vehicleX<0?x0+(x0-24)*state.vehicleX/100:x0+(1000-vw-x0)*state.vehicleX/100;int vy=state.vehicleY<0?y0+(y0-40)*state.vehicleY/100:y0+(480-vh-y0)*state.vehicleY/100;
-    if(state.preset==3&&!state.sharedGrid){
-     android.graphics.Rect area=PolishedHomeLayout.premiumVehicle();
-     // Leave the instruments and dock clear while retaining the user's zoom and positioning.
-     FrameLayout layer=new FrameLayout(activity);
-     FrameLayout.LayoutParams photoBounds=new FrameLayout.LayoutParams(Math.round(vw*scale),Math.round(vh*scale),Gravity.CENTER);
-     layer.addView(car,photoBounds);
-     car.setTranslationX(state.vehicleX*Math.max(0,area.width()-Math.min(vw,area.width()))*scale/200f);
-     car.setTranslationY(state.vehicleY*Math.max(0,area.height()-Math.min(vh,area.height()))*scale/200f);
-     place(layer,area.left,area.top,area.width(),area.height());
-    }else place(car,vx,vy,vw,vh);
-   }
+   VehiclePhotoLayer vehicle=host.vehicleLayer();
+   vehicle.bind(state);
+   addView(vehicle,new LayoutParams(-1,-1));
   }
   if (state.preset == 5 && state.widgets.isEmpty()) {
    TextView hint = text("Mantén pulsado para personalizar", 20);
@@ -196,6 +175,7 @@ final class VisualLabView extends FrameLayout {
    }
   }catch(Exception e){throw new IllegalStateException(e);}
   CustomizationStudio studio=new CustomizationStudio(activity,section);
+  AppearancePreview preview=new AppearancePreview((NativeDriveActivity)activity,nightProfile);
   Runnable[] rows=new Runnable[1];
   rows[0]=()->{
    studio.reset();
@@ -233,12 +213,12 @@ final class VisualLabView extends FrameLayout {
    LinearLayout colors=new LinearLayout(activity);editorButton(colors,"Menta",()->draft.accent=0xff8bd9d0);editorButton(colors,"Ámbar",()->draft.accent=0xffffcb83);editorButton(colors,"Azul",()->draft.accent=0xff91cfff);editorButton(colors,"Color personalizado",()->compositionColor(draft));studio.row(CustomizationStudio.STYLE,colors);
    LinearLayout profile=new LinearLayout(activity);
    LinearLayout layers=new LinearLayout(activity);
-   editorButton(layers,"Capas y encuadre",()->editLayers(draft));
+   editorButton(layers,"Capas y encuadre",()->editLayers(draft,nightProfile,()->preview.bind(draft)));
    studio.row(CustomizationStudio.LAYERS,layers);
    studio.caption(CustomizationStudio.LAYERS,"Vehículo · imagen, posición, tamaño y opacidad");
    editorButton(profile,"Fondo",()->chooseWallpaper(draft,rows[0]));
-   editorButton(profile,"Fondo sólido",()->appearanceColor("Fondo sólido",draft.wallpaperColor,false,color->{draft.wallpaperColor=color;draft.wallpaperEndColor=0;draft.wallpaper="plain";}));
-   editorButton(profile,"Degradado",()->appearanceColor("Segundo color del degradado",draft.wallpaperEndColor,true,color->{draft.wallpaperEndColor=color;draft.wallpaper="plain";}));
+   editorButton(profile,"Fondo sólido",()->appearanceColor("Fondo sólido",draft.wallpaperColor,false,color->{draft.wallpaperColor=color;draft.wallpaperEndColor=0;draft.wallpaper="plain";preview.bind(draft);}));
+   editorButton(profile,"Degradado",()->appearanceColor("Segundo color del degradado",draft.wallpaperEndColor,true,color->{draft.wallpaperEndColor=color;draft.wallpaper="plain";preview.bind(draft);}));
    studio.row(CustomizationStudio.BACKGROUND,profile);
    LinearLayout themeRow=new LinearLayout(activity);
    editorButton(themeRow,"Fuente general",()->chooseThemeFont(draft));editorButton(themeRow,"Grosor general",()->fontWeight(draft,null));
@@ -249,7 +229,9 @@ final class VisualLabView extends FrameLayout {
    editorButton(cardTheme,"Color de tarjetas",()->appearanceColor("Color de tarjetas",draft.themeSurface,true,color->draft.themeSurface=color));
    editorButton(cardTheme,"Borde general",()->appearanceColor("Borde general",draft.themeBorder,true,color->draft.themeBorder=color));
    studio.row(CustomizationStudio.STYLE,cardTheme);
-   WallpaperAppearance.backgroundAdjustment(activity,studio.page(CustomizationStudio.BACKGROUND),draft);
+   WallpaperAppearance.addPreview((NativeDriveActivity)activity,studio.page(CustomizationStudio.BACKGROUND),preview);
+   preview.bind(draft);
+   WallpaperAppearance.backgroundAdjustment(activity,studio.page(CustomizationStudio.BACKGROUND),draft,()->preview.bind(draft));
    studio.caption(CustomizationStudio.BACKGROUND,"Importá imágenes desde Ajustes › Fondos y apariencia › Elegir imagen propia.");
    studio.caption(CustomizationStudio.APPS,nightProfile?"Los accesos se comparten con el perfil de día.":"Añadí Aplicación o Grupo desde Widgets. El dock se edita desde Ajustes › Aplicaciones y accesos.");
    studio.caption(CustomizationStudio.PROFILES,nightProfile?"Editando noche · Restaurar recupera la apariencia de día.":"Editando día · La disposición se comparte con la noche.");
@@ -262,11 +244,11 @@ final class VisualLabView extends FrameLayout {
    LinearLayout backupRow=new LinearLayout(activity);editorButton(backupRow,"Respaldar o restaurar",()->{editor.dismiss();backup();});editorButton(backupRow,"Duplicar",()->duplicate(draft));editorButton(backupRow,"Deshacer copia",()->{if(draft.undoCopy(activity)){editor.dismiss();preset(state.preset);}else Toast.makeText(activity,"No hay copia anterior",Toast.LENGTH_SHORT).show();});if(!nightProfile)studio.row(CustomizationStudio.PROFILES,backupRow);TextView opacity=new TextView(activity);opacity.setText("Opacidad de los componentes");studio.page(CustomizationStudio.STYLE).addView(opacity);SeekBar alpha=new SeekBar(activity);alpha.setMax(190);alpha.setProgress(draft.opacity);alpha.setOnSeekBarChangeListener(new SeekBar.OnSeekBarChangeListener(){public void onProgressChanged(SeekBar b,int p,boolean user){draft.opacity=p;}public void onStartTrackingTouch(SeekBar b){}public void onStopTrackingTouch(SeekBar b){}});studio.page(CustomizationStudio.STYLE).addView(alpha);
   };rows[0].run();editor=NativeUi.dialog(activity).setTitle((nightProfile?"Perfil noche · ":"Editar día · ")+VisualLabState.NAMES[state.preset]).setView(studio).setPositiveButton("Guardar",null).setNegativeButton("Cancelar",null).setNeutralButton("Restaurar",null).create();editor.setOnDismissListener(d->{if(auxiliary!=null)auxiliary.dismiss();editing=false;editor=null;});editor.show();editor.getWindow().setLayout(Math.min(1000,activity.getResources().getDisplayMetrics().widthPixels),Math.min(560,activity.getResources().getDisplayMetrics().heightPixels));editor.getButton(-1).setOnClickListener(v->{if(saveEditorDraft(draft,nightProfile)){editor.dismiss();render();}else Toast.makeText(activity,"No se pudo guardar",Toast.LENGTH_LONG).show();});editor.getButton(-3).setOnClickListener(v->{if(nightProfile){VisualLabState base=VisualLabState.load(activity,state.preset);base.setNightProfile(null);if(base.save(activity)){state=base;editor.dismiss();render();}return;}VisualLabState defaults=new VisualLabState(state.preset);try{draft.read(defaults.json());}catch(Exception e){throw new IllegalStateException(e);}rows[0].run();});
  }
- private void editLayers(VisualLabState draft){
+ private void editLayers(VisualLabState draft,boolean night,Runnable changed){
   VisualLabState copy=new VisualLabState(draft.preset);
   try{copy.read(draft.json());}catch(org.json.JSONException impossible){throw new IllegalStateException(impossible);}
-  auxiliary=WallpaperAppearance.editVisual(activity,copy,()->{
-   try{draft.read(copy.json());return true;}catch(org.json.JSONException impossible){return false;}
+  auxiliary=WallpaperAppearance.editVisual((NativeDriveActivity)activity,copy,night,()->{
+   try{draft.read(copy.json());changed.run();return true;}catch(org.json.JSONException impossible){return false;}
   });
  }
  private boolean saveEditorDraft(VisualLabState draft,boolean night){

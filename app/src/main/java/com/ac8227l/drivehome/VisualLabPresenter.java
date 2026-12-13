@@ -26,6 +26,9 @@ final class VisualLabPresenter implements VisualLabView.Host {
  public WallpaperRenderer vehicleImage(String id,boolean crop){
   return activity.wallpaperView(new WallpaperRenderer.Spec(id,0,0,!crop,1,0,0,255,0),false);
  }
+ public VehiclePhotoLayer vehicleLayer(){
+  return new VehiclePhotoLayer(activity,activity.wallpaperImages(),this::vehiclePhoto);
+ }
  public List<String> wallpapers(){return activity.visualWallpapers();}
 
  public String gpsStatus(){return activity.visualGpsStatus();}

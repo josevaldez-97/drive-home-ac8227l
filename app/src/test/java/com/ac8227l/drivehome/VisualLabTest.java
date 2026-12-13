@@ -324,6 +324,37 @@ public class VisualLabTest {
   assertTrue(Color.blue(painted.getPixel(50,37))>90);
   painted.recycle();
   String backup=VisualLabBackup.exportData(activity);String missing=backup.replace(id,"wall_22222222222222222222222222222222.jpg");assertFalse(VisualLabBackup.restore(activity,missing));assertEquals(id,VisualLabState.load(activity,2).vehicleImage);assertTrue(VisualLabBackup.restore(activity,backup));assertEquals("plain",VisualLabState.load(activity,2).wallpaper);assertEquals(id,VisualLabState.load(activity,2).vehicleImage);}
+ @Test public void visualSlidersUpdateTheSamePreviewAndCancelLeavesPreferencesUntouched()throws Exception{
+  VisualLabState stored=new VisualLabState(2);
+  stored.wallpaper="night";
+  stored.vehiclePhoto=1;
+  assertTrue(stored.save(activity));
+  String original=VisualLabBackup.exportData(activity);
+  AlertDialog dialog=WallpaperAppearance.openVisual(activity,2);
+  View screen=dialog.getWindow().getDecorView();
+  WallpaperRenderer backdrop=screen.findViewWithTag("preview-wallpaper");
+  ImageView vehicle=screen.findViewWithTag("lab-vehicle-photo");
+  assertNotNull(vehicle);
+  seek(screen,"Escala del fondo").setProgress(25);
+  seek(screen,"Posición horizontal · amplía primero").setProgress(180);
+  seek(screen,"Opacidad del vehículo").setProgress(45);
+  seek(screen,"Oscurecimiento").setProgress(65);
+  assertSame(backdrop,screen.findViewWithTag("preview-wallpaper"));
+  assertSame(vehicle,screen.findViewWithTag("lab-vehicle-photo"));
+  assertEquals(1.25f,backdrop.specification().zoom,.001f);
+  assertEquals(.8f,backdrop.specification().x,.001f);
+  assertEquals(65*255/100,backdrop.specification().shade>>>24);
+  assertEquals(.45f,vehicle.getAlpha(),.001f);
+  assertEquals(original,VisualLabBackup.exportData(activity));
+  dialog.getButton(AlertDialog.BUTTON_NEGATIVE).performClick();
+  assertEquals(original,VisualLabBackup.exportData(activity));
+ }
+ private SeekBar seek(View root,String label){
+  for(View child:all(root)){
+   if(child instanceof SeekBar&&child.getContentDescription()!=null&&label.contentEquals(child.getContentDescription()))return (SeekBar)child;
+  }
+  throw new AssertionError(label);
+ }
  @Test public void importedVehicleImageCanBeChosenFromSettings()throws Exception{String id="wall_33333333333333333333333333333333.jpg";File dir=new File(activity.getFilesDir(),"wallpapers");assertTrue(dir.isDirectory()||dir.mkdirs());Bitmap bitmap=Bitmap.createBitmap(32,24,Bitmap.Config.ARGB_8888);bitmap.eraseColor(0xff779933);try(FileOutputStream out=new FileOutputStream(new File(dir,id))){assertTrue(bitmap.compress(Bitmap.CompressFormat.JPEG,90,out));}bitmap.recycle();Field pending=NativeDriveActivity.class.getDeclaredField("pendingWallpaper");pending.setAccessible(true);pending.set(activity,id);assertFalse(activity.visualVehicleImages().contains(id));pending.set(activity,null);assertTrue(activity.visualVehicleImages().contains(id));AlertDialog settings=WallpaperAppearance.openVisual(activity,2);Button choose=null;for(View view:all(settings.getWindow().getDecorView()))if(view instanceof Button&&"Elegir imagen importada".contentEquals(((Button)view).getText()))choose=(Button)view;assertNotNull(choose);assertTrue(choose.performClick());AlertDialog gallery=ShadowAlertDialog.getLatestAlertDialog();int last=gallery.getListView().getCount()-1;assertTrue(last>=0);gallery.getListView().performItemClick(null,last,last);assertTrue(settings.getButton(-1).performClick());assertFalse(settings.isShowing());assertEquals(id,VisualLabState.load(activity,2).vehicleImage);}
  @Test public void widgetCardStylePersistsAppliesAndRestores()throws Exception{VisualLabState state=new VisualLabState(2);state.opacity=120;state.widgetSurfaces.put("media",0xff123456);state.widgetBorders.put("media",0xffabcdef);state.widgetCorners.put("media",8);assertTrue(state.save(activity));lab.preset(2);layout(lab);View frame=lab.findViewWithTag("lab-slot:3");assertNotNull(frame);android.graphics.drawable.GradientDrawable background=(android.graphics.drawable.GradientDrawable)frame.getBackground();assertEquals(0x78123456,background.getColor().getDefaultColor());assertEquals(8f,background.getCornerRadius(),.01f);String backup=VisualLabBackup.exportData(activity);state.widgetSurfaces.clear();state.widgetBorders.clear();state.widgetCorners.clear();assertTrue(state.save(activity));assertTrue(VisualLabBackup.restore(activity,backup));VisualLabState restored=VisualLabState.load(activity,2);assertEquals(Integer.valueOf(0xff123456),restored.widgetSurfaces.get("media"));assertEquals(Integer.valueOf(0xffabcdef),restored.widgetBorders.get("media"));assertEquals(Integer.valueOf(8),restored.widgetCorners.get("media"));JSONObject invalid=restored.json();invalid.put("widgetCorners",new JSONObject().put("media",99));try{restored.read(invalid);fail();}catch(JSONException expected){}assertEquals(Integer.valueOf(8),restored.widgetCorners.get("media"));}
  @Test public void expandedGridPersistsSixWidgetsAndPreventsCollidingSpans()throws Exception{
