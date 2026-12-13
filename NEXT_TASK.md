@@ -1,3 +1,9 @@
+## Code36 · fase 2 integrada
+
+Codex 2 puede auditar el merge `12cbd37` y la fuente `5a91f98d2a91ed5f99cb45a9454325b208345d15` siguiendo [la guía de integración](docs/CODE36_INTEGRATION.md). Revisar las bajas de widgets, las acciones durante la edición, la herencia nocturna y el retorno al diseño anterior sin perder ajustes. Validar en AC8227L antes de ampliar el alcance. No instalar la APK sintética.
+
+### Antecedentes de ambas ramas
+
 ## Code36 · transferencia de personalización en tiempo real
 
 Fuente `b6179176ae39d936163812872117cd0080aba0db` sobre la fundación publicada.

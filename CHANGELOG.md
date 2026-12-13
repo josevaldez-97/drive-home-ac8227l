@@ -1,3 +1,9 @@
+## Code36 · fase 2 integrada
+
+Integración opcional de Sport Dashboard y Composición libre. HOME y editor comparten vistas, fondo y foto independiente. Se añadió guardado local versionado con perfiles, validación, cancelación y deshacer. Se conserva la navegación y se retiran del presentador las tarjetas eliminadas. Se corrigió la apertura del estudio anterior y el dibujo inicial de los rótulos de edición. Ver [contratos y capturas](docs/CODE36_INTEGRATION.md).
+
+### Antecedentes de ambas ramas
+
 ## Code36 · personalización en tiempo real
 
 - Encuadre, zoom, posición, opacidad y sombreado se ven sobre el borrador.

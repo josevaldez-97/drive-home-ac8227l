@@ -1,3 +1,12 @@
+## Code36 · fase 2 integrada
+
+Fuente `5a91f98d2a91ed5f99cb45a9454325b208345d15` en `experimental/code36-integration`.
+La ejecución offline de assembleCi, testCiUnitTest y lintCi terminó correctamente. Pasaron 377 pruebas en 44 suites, sin fallos, errores ni omisiones. Incluye Grid Pilot 9, integración 5, fondos 4, VisualLab 49 y MediaIncident 12. Lint registró 0 errores y 133 advertencias. Pasaron las cinco salvaguardas. Robolectric emitió un aviso del decodificador de imágenes «unimplemented» sin fallo asociado. Las cuatro capturas se revisaron tras corregir el dibujo inicial de la barra.
+
+[Contratos, pruebas y pendientes de hardware](docs/CODE36_INTEGRATION.md). CI sintética, sin emulador AVD, instalación ni pruebas físicas. No se generó APK de publicación.
+
+### Antecedentes de ambas ramas
+
 ## Code36 · ajuste final de fundación
 
 Fuente `b6179176ae39d936163812872117cd0080aba0db` sobre `7663df9`.
