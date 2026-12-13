@@ -5,7 +5,6 @@ import android.content.Context;
 import android.graphics.Canvas;
 import android.graphics.Paint;
 import android.graphics.Rect;
-import android.graphics.Typeface;
 import android.graphics.drawable.GradientDrawable;
 import android.view.MotionEvent;
 import android.view.View;
@@ -22,7 +21,7 @@ import java.util.Map;
 @SuppressLint("ViewConstructor") // The programmatic host supplies widget and dock factories.
 final class DashboardRenderer extends ViewGroup {
     interface Host {
-        View createWidget(WidgetPlacement widget, WidgetAppearance appearance);
+        View createWidget(WidgetPlacement widget);
         View createDock();
         default View background() { return null; }
         default void releaseWidget(View widget) {}
@@ -39,13 +38,13 @@ final class DashboardRenderer extends ViewGroup {
     private static final class Tile {
         final FrameLayout frame;
         final View content;
-        final WidgetAppearance appearance;
+        final WidgetAppearanceBinding appearance;
         final int accessibility;
 
-        Tile(FrameLayout frame, View content, WidgetAppearance appearance) {
+        Tile(FrameLayout frame, View content, GradientDrawable surface, int borderWidth) {
             this.frame = frame;
             this.content = content;
-            this.appearance = appearance;
+            this.appearance = new WidgetAppearanceBinding(content, surface, borderWidth);
             this.accessibility = content.getImportantForAccessibility();
         }
     }
@@ -87,15 +86,15 @@ final class DashboardRenderer extends ViewGroup {
     }
 
     void show(DashboardLayout layout, boolean night) {
+        if (this.layout == null || this.night != night) host.showProfile(night);
         this.layout = layout;
         this.night = night;
-        host.showProfile(night);
         title.setText(layout.title);
         Iterator<Map.Entry<String, Tile>> existing = tiles.entrySet().iterator();
         while (existing.hasNext()) {
             Map.Entry<String, Tile> entry = existing.next();
             WidgetPlacement widget = layout.widget(entry.getKey());
-            if (widget == null || entry.getValue().appearance != widget.appearance(night)) {
+            if (widget == null) {
                 Tile tile = entry.getValue();
                 host.releaseWidget(tile.content);
                 removeView(tile.frame);
@@ -103,66 +102,28 @@ final class DashboardRenderer extends ViewGroup {
             }
         }
         for (WidgetPlacement widget : layout.widgets) {
-            if (tiles.containsKey(widget.id)) continue;
             WidgetAppearance appearance = widget.appearance(night);
+            Tile existingTile = tiles.get(widget.id);
+            if (existingTile != null) {
+                existingTile.appearance.apply(appearance);
+                continue;
+            }
             FrameLayout frame = new FrameLayout(getContext());
             frame.setTag("pilot-widget:" + widget.id);
             frame.setImportantForAccessibility(IMPORTANT_FOR_ACCESSIBILITY_NO);
             GradientDrawable surface = new GradientDrawable();
-            surface.setColor(appearance.surface());
             surface.setCornerRadius(dp(14));
-            if (appearance.borderColor != 0) surface.setStroke(dp(1), appearance.borderColor);
             frame.setBackground(surface);
-            View content = host.createWidget(widget, appearance);
-            if (appearance != WidgetAppearance.DAY && appearance != WidgetAppearance.NIGHT) {
-                applyTextAppearance(content, appearance);
-            }
+            View content = host.createWidget(widget);
             frame.addView(content, new FrameLayout.LayoutParams(-1, -1));
-            Tile tile = new Tile(frame, content, appearance);
+            Tile tile = new Tile(frame, content, surface, dp(1));
+            tile.appearance.apply(appearance);
             setWidgetAccessibility(tile);
             tiles.put(widget.id, tile);
             addView(frame);
         }
         requestLayout();
         invalidate();
-    }
-
-    private static void applyTextAppearance(View view, WidgetAppearance appearance) {
-        if (view instanceof LabSpeedView) ((LabSpeedView) view).fontScale(appearance.textPercent);
-        styleLabels(view, appearance, view instanceof LabSpeedView);
-    }
-
-    private static void styleLabels(View view, WidgetAppearance appearance, boolean speedLabels) {
-        if (view instanceof TextView) {
-            TextView label = (TextView) view;
-            label.setTextColor(appearance.textColor);
-            label.setGravity((label.getGravity() & android.view.Gravity.VERTICAL_GRAVITY_MASK)
-                    | appearance.alignment);
-            if (appearance.font != 0) {
-                String[] families = {"", "sans-serif", "sans-serif-condensed", "monospace"};
-                Typeface current = label.getTypeface();
-                boolean bold = current != null && current.isBold();
-                boolean italic = current != null && current.isItalic();
-                Typeface typeface = Typeface.create(families[appearance.font],
-                        bold ? (italic ? Typeface.BOLD_ITALIC : Typeface.BOLD)
-                                : (italic ? Typeface.ITALIC : Typeface.NORMAL));
-                label.setTypeface(typeface);
-            }
-            if (!speedLabels && appearance.textPercent != 100) {
-                float factor = appearance.textPercent / 100f;
-                if (label.getAutoSizeTextType() == TextView.AUTO_SIZE_TEXT_TYPE_UNIFORM) {
-                    int min = Math.max(1, Math.round(label.getAutoSizeMinTextSize() * factor));
-                    int max = Math.max(min + 1, Math.round(label.getAutoSizeMaxTextSize() * factor));
-                    label.setAutoSizeTextTypeUniformWithConfiguration(min, max, 1,
-                            android.util.TypedValue.COMPLEX_UNIT_PX);
-                } else {
-                    label.setTextSize(android.util.TypedValue.COMPLEX_UNIT_PX, label.getTextSize() * factor);
-                }
-            }
-        } else if (view instanceof ViewGroup) {
-            ViewGroup group = (ViewGroup) view;
-            for (int i = 0; i < group.getChildCount(); i++) styleLabels(group.getChildAt(i), appearance, speedLabels);
-        }
     }
 
     void editWith(EditController controller) {
@@ -189,9 +150,25 @@ final class DashboardRenderer extends ViewGroup {
     }
 
     void preview(WidgetPlacement candidate, boolean valid) {
+        WidgetPlacement previous = ghostValid ? ghost : null;
         ghost = candidate;
         ghostValid = valid;
+        if (previous != null || valid) {
+            WidgetPlacement affected = valid ? candidate : layout.widget(previous.id);
+            if (affected != null) {
+                FrameLayout frame = tiles.get(affected.id).frame;
+                Rect bounds = grid.bounds(affected);
+                if (frame.getWidth() != bounds.width() || frame.getHeight() != bounds.height()) {
+                    measure(frame, bounds);
+                }
+                place(frame, bounds);
+            }
+        }
         invalidate();
+    }
+
+    private WidgetPlacement presented(WidgetPlacement item) {
+        return ghostValid && item.id.equals(ghost.id) ? ghost : item;
     }
 
     boolean isEditing() { return editor != null; }
@@ -203,6 +180,8 @@ final class DashboardRenderer extends ViewGroup {
     Rect headerBounds() {
         return new Rect(heading);
     }
+
+    Rect dockBounds() { return new Rect(dockArea); }
 
     @Override protected void onMeasure(int widthSpec, int heightSpec) {
         int width = MeasureSpec.getSize(widthSpec), height = MeasureSpec.getSize(heightSpec);
@@ -217,7 +196,7 @@ final class DashboardRenderer extends ViewGroup {
         measure(title, heading);
         measure(dock, dockArea);
         if (layout != null) for (WidgetPlacement item : layout.widgets) {
-            measure(tiles.get(item.id).frame, grid.bounds(item));
+            measure(tiles.get(item.id).frame, grid.bounds(presented(item)));
         }
     }
 
@@ -226,7 +205,7 @@ final class DashboardRenderer extends ViewGroup {
         place(title, heading);
         place(dock, dockArea);
         if (layout != null) for (WidgetPlacement item : layout.widgets) {
-            place(tiles.get(item.id).frame, grid.bounds(item));
+            place(tiles.get(item.id).frame, grid.bounds(presented(item)));
         }
     }
 
@@ -245,7 +224,7 @@ final class DashboardRenderer extends ViewGroup {
         }
         WidgetPlacement current = layout.widget(selected);
         if (current != null) {
-            Rect bounds = grid.bounds(current);
+            Rect bounds = grid.bounds(presented(current));
             outline(canvas, bounds, 0xff82e5da);
             overlay.setStyle(Paint.Style.FILL);
             canvas.drawCircle(bounds.right - dp(12), bounds.bottom - dp(12), dp(6), overlay);

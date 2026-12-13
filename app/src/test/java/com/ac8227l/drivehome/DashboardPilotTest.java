@@ -3,8 +3,11 @@ package com.ac8227l.drivehome;
 import static org.junit.Assert.*;
 
 import android.app.Activity;
+import android.app.AlertDialog;
 import android.graphics.Bitmap;
 import android.graphics.Canvas;
+import android.graphics.Typeface;
+import android.graphics.drawable.GradientDrawable;
 import android.graphics.Rect;
 import android.os.Looper;
 import android.os.SystemClock;
@@ -12,7 +15,10 @@ import android.view.Gravity;
 import android.view.MotionEvent;
 import android.view.View;
 import android.widget.Button;
+import android.widget.EditText;
+import android.widget.FrameLayout;
 import android.widget.LinearLayout;
+import android.widget.Spinner;
 import android.widget.TextView;
 
 import java.io.File;
@@ -29,6 +35,7 @@ import org.robolectric.RobolectricTestRunner;
 import org.robolectric.Shadows;
 import org.robolectric.annotation.Config;
 import org.robolectric.annotation.GraphicsMode;
+import org.robolectric.shadows.ShadowAlertDialog;
 
 @RunWith(RobolectricTestRunner.class)
 @Config(sdk = 27, qualifiers = "mdpi")
@@ -185,6 +192,162 @@ public class DashboardPilotTest {
         }
     }
 
+    @Test @Config(qualifiers = "w1024dp-h600dp-land-mdpi")
+    public void inspectorUpdatesExistingViewsBeforeSaveAndCanUndoOrCancel() {
+        Activity activity = Robolectric.buildActivity(Activity.class).setup().get();
+        try (PilotHost host = new PilotHost(activity, null)) {
+            LayoutEditor editor = new LayoutEditor(activity, host, DashboardLayout.sport());
+            activity.setContentView(editor);
+            for (int height : new int[]{600, 534}) {
+                measure(editor, height);
+                DashboardLayout original = editor.home();
+                FrameLayout tile = editor.findViewWithTag("pilot-widget:speed");
+                LabSpeedView gauge = (LabSpeedView) tile.getChildAt(0);
+                TextView value = gauge.findViewWithTag("lab-speed");
+                TextView status = gauge.findViewWithTag("lab-speed-status");
+                int initialColor = value.getCurrentTextColor();
+                Typeface initialTypeface = value.getTypeface();
+                float initialStatusSize = status.getTextSize();
+                Rect homeBounds = bounds(tile);
+
+                openStyle(editor, "speed");
+                measure(editor, height);
+                assertEquals(homeBounds, bounds(tile));
+                field(editor, "opacity").setText("160");
+                assertEquals(initialColor, value.getCurrentTextColor());
+                assertEquals(initialTypeface, value.getTypeface());
+                field(editor, "text").setText("#66FFCC");
+                assertEquals(0xff66ffcc, value.getCurrentTextColor());
+                field(editor, "text").setText("#66");
+                assertEquals(0xff66ffcc, value.getCurrentTextColor());
+                field(editor, "surface").setText("#224466");
+                field(editor, "opacity").setText("128");
+                assertEquals(0x80224466, ((GradientDrawable) tile.getBackground()).getColor().getDefaultColor());
+                field(editor, "border").setText("#FFAA00");
+                assertEquals(0xffffaa00, editor.draft().widget("speed").day.borderColor);
+                field(editor, "size").setText("75");
+                choose(editor, "font", 3);
+                choose(editor, "alignment", 1);
+                choose(editor, "style", 1);
+                measure(editor, height);
+                assertNotEquals(initialTypeface, value.getTypeface());
+                assertEquals(Gravity.LEFT, value.getGravity() & Gravity.HORIZONTAL_GRAVITY_MASK);
+                assertTrue(status.getTextSize() < initialStatusSize);
+                assertEquals(SpeedStyleCatalog.ACTIVE[0], gauge.style());
+                assertSame(original, editor.home());
+                assertSame(gauge, tile.getChildAt(0));
+                assertSame(value, gauge.findViewWithTag("lab-speed"));
+                assertEquals("0", value.getText().toString());
+                assertSame(tile, editor.findViewWithTag("pilot-widget:speed"));
+
+                editor.undo();
+                assertEquals(4, gauge.style());
+                assertEquals(0xff66ffcc, value.getCurrentTextColor());
+                editor.cancel();
+                assertSame(original, editor.home());
+                assertEquals(initialColor, value.getCurrentTextColor());
+                assertEquals(initialTypeface, value.getTypeface());
+                assertEquals(WidgetAppearance.DAY.surface(),
+                        ((GradientDrawable) tile.getBackground()).getColor().getDefaultColor());
+
+                openStyle(editor, "speed");
+                field(editor, "text").setText("#FFAA00");
+                editor.save();
+                measure(editor, height);
+                assertEquals(0xffffaa00, value.getCurrentTextColor());
+                assertEquals(homeBounds, bounds(tile));
+                // Restore the original appearance for the next independent viewport.
+                editor.beginEditing();
+                editor.select("speed");
+                editor.setAppearance(WidgetAppearance.DAY);
+                editor.save();
+            }
+        }
+    }
+
+    @Test public void geometryPreviewMovesAndResizesTheSameViewBeforeRelease() {
+        Activity activity = Robolectric.buildActivity(Activity.class).setup().get();
+        try (PilotHost host = new PilotHost(activity, null)) {
+            LayoutEditor editor = new LayoutEditor(activity, host, DashboardLayout.sport());
+            activity.setContentView(editor);
+            for (int height : new int[]{600, 534}) {
+                measure(editor, height);
+                View speed = editor.findViewWithTag("pilot-widget:speed");
+                View clock = editor.findViewWithTag("pilot-widget:clock");
+                Rect speedHome = bounds(speed), clockHome = bounds(clock);
+                DashboardLayout original = editor.home();
+                editor.beginEditing();
+                editor.select("speed");
+                WidgetPlacement start = original.widget("speed");
+                WidgetPlacement shrunk = start.position(3, 0, 5, 3);
+                editor.propose(shrunk);
+                assertEquals(editor.renderer().grid().bounds(shrunk), bounds(speed));
+                assertEquals(clockHome, bounds(clock));
+                assertSame(original, editor.draft());
+                editor.propose(start.position(0, 0, 5, 3));
+                assertEquals(speedHome, bounds(speed));
+                editor.cancelGesture();
+                editor.select("clock");
+                WidgetPlacement moved = original.widget("clock").position(0, 2, 3, 2);
+                editor.propose(moved);
+                Rect movedBounds = bounds(clock);
+                assertEquals(editor.renderer().grid().bounds(moved), movedBounds);
+                editor.finishGesture();
+                assertSame(original, editor.home());
+                editor.save();
+                measure(editor, height);
+                assertEquals(movedBounds, bounds(clock));
+                assertSame(clock, editor.findViewWithTag("pilot-widget:clock"));
+                assertEquals(2, editor.home().widget("clock").row);
+                editor.beginEditing();
+                editor.select("clock");
+                assertTrue(editor.nudge(0, -1));
+                editor.save();
+            }
+        }
+    }
+
+    @Test @Config(qualifiers = "w1024dp-h600dp-land-mdpi")
+    public void mediaStyleKeepsTheExistingViewAndTransportControls() {
+        Activity activity = Robolectric.buildActivity(Activity.class).setup().get();
+        try (PilotHost host = new PilotHost(activity, null)) {
+            LayoutEditor editor = new LayoutEditor(activity, host, DashboardLayout.sport());
+            activity.setContentView(editor);
+            measure(editor, 600);
+            FrameLayout tile = editor.findViewWithTag("pilot-widget:media");
+            LabMediaView media = (LabMediaView) tile.getChildAt(0);
+            View center = media.findViewWithTag("lab-media:1");
+            int sport = media.style();
+            openStyle(editor, "media");
+            choose(editor, "style", 5);
+            assertNotEquals(sport, media.style());
+            assertSame(media, tile.getChildAt(0));
+            assertSame(center, media.findViewWithTag("lab-media:1"));
+            editor.cancel();
+            assertEquals(sport, media.style());
+            assertSame(center, media.findViewWithTag("lab-media:1"));
+        }
+    }
+
+    private static void openStyle(LayoutEditor editor, String id) {
+        editor.beginEditing();
+        editor.select(id);
+        ((LinearLayout) editor.getChildAt(1)).getChildAt(1).performClick();
+        AlertDialog menu = ShadowAlertDialog.getLatestAlertDialog();
+        menu.getListView().performItemClick(null, 0, 0);
+        assertNotNull(editor.findViewWithTag("pilot-appearance"));
+    }
+
+    private static EditText field(LayoutEditor editor, String id) {
+        return editor.findViewWithTag("pilot-style:" + id);
+    }
+
+    private static void choose(LayoutEditor editor, String id, int position) {
+        Spinner spinner = editor.findViewWithTag("pilot-style:" + id);
+        spinner.setSelection(position);
+        Shadows.shadowOf(Looper.getMainLooper()).idle();
+    }
+
     @Test public void capturesSportFromTheSharedAndroidRenderer() throws Exception {
         Activity activity = Robolectric.buildActivity(Activity.class).setup().get();
         File out = new File(System.getProperty("drivehome.output"), "code36-grid-pilot");
@@ -194,9 +357,12 @@ public class DashboardPilotTest {
             activity.setContentView(editor);
             measure(editor, 600);
             capture(editor, new File(out, "sport-home-1024x600.png"));
-            editor.beginEditing();
-            editor.select("speed");
-            editor.propose(editor.draft().widget("speed").position(1, 1, 6, 4));
+            openStyle(editor, "speed");
+            field(editor, "text").setText("#82E5DA");
+            field(editor, "border").setText("#82E5DA");
+            field(editor, "opacity").setText("170");
+            field(editor, "size").setText("85");
+            editor.propose(editor.draft().widget("speed").position(3, 0, 6, 3));
             measure(editor, 534);
             capture(editor, new File(out, "sport-editor-1024x534.png"));
         }
@@ -276,10 +442,10 @@ public class DashboardPilotTest {
                     Collections.emptyList());
         }
 
-        @Override public View createWidget(WidgetPlacement item, WidgetAppearance appearance) {
+        @Override public View createWidget(WidgetPlacement item) {
             switch (item.type.kind) {
                 case SPEED:
-                    LabSpeedView speed = new LabSpeedView(activity, appearance.style < 0 ? 4 : appearance.style, 0xffff784d);
+                    LabSpeedView speed = new LabSpeedView(activity, 4, 0xffff784d);
                     speed.value("0 km/h");
                     return speed;
                 case CLOCK:
@@ -295,7 +461,7 @@ public class DashboardPilotTest {
                     }
                     if (media == null) media = new MediaPanel(activity, new OemIntegration(activity));
                     return new LabMediaView(activity, media, () -> {}, () -> false, true,
-                            appearance.style < 0 ? LabMediaView.automaticStyle(2) : appearance.style);
+                            LabMediaView.automaticStyle(2));
                 case ACCESS:
                     return accessStrip();
                 default:

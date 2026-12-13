@@ -12,15 +12,45 @@ import android.widget.TextView;
 /** Pure presentation of the existing GPS value. No location source is created here. */
 final class LabSpeedView extends FrameLayout {
  private final Paint readoutPaint = new Paint(Paint.ANTI_ALIAS_FLAG);
- private final TextView value,unit,status; private final int style; private int autoMax;private float fontFactor=1f;private AutomotiveDialView automotive;
- LabSpeedView(Context c,int style,int accent){super(c);this.style=style;
-  if(style==2)addView(new CircularDial(c,accent),new LayoutParams(-1,-1));
-  else if(style==1||style>=3&&style<=7){automotive=new AutomotiveDialView(c,style,accent);addView(automotive,new LayoutParams(-1,-1));}
+ private final TextView value,unit,status;
+ private final int accent;
+ private int style = -1, autoMax;
+ private float fontFactor = 1f, reading = Float.NaN;
+ private AutomotiveDialView automotive;
+ LabSpeedView(Context c,int style,int accent){super(c);this.accent=accent;
   status=new Readout(c);status.setTextColor(0xffb6c8d2);status.setGravity(Gravity.CENTER);status.setSingleLine();status.setIncludeFontPadding(false);status.setTag("lab-speed-status");addView(status);
-  value=new Readout(c);value.setTextColor(0xfff4f8fc);value.setTypeface(Typeface.create(style==4?"sans-serif-condensed":"sans-serif-medium",Typeface.NORMAL));value.setGravity(Gravity.CENTER);value.setSingleLine();value.setIncludeFontPadding(false);value.setTag("lab-speed");value.setAutoSizeTextTypeUniformWithConfiguration(12,style==3?72:84,2,TypedValue.COMPLEX_UNIT_PX);addView(value);
+  value=new Readout(c);value.setTextColor(0xfff4f8fc);value.setGravity(Gravity.CENTER);value.setSingleLine();value.setIncludeFontPadding(false);value.setTag("lab-speed");addView(value);
   unit=new Readout(c);unit.setText("km/h");unit.setTextColor(0xffb6c8d2);unit.setGravity(Gravity.CENTER);unit.setSingleLine();unit.setIncludeFontPadding(false);unit.setTag("lab-speed-unit");addView(unit);
+  style(style);
   value("—");
  }
+ int style() { return style; }
+
+ void style(int next) {
+  if (style == next) return;
+  style = next;
+  autoMax = 0;
+  if (getChildCount() > 3) removeViewAt(0);
+  automotive = null;
+  View dial = null;
+  if (style == 2) dial = new CircularDial(getContext(), accent);
+  else if (style == 1 || style >= 3 && style <= 7) {
+   automotive = new AutomotiveDialView(getContext(), style, accent);
+   automotive.speed(reading);
+   dial = automotive;
+  }
+  if (dial != null) {
+   dial.setVisibility(Float.isFinite(reading) ? VISIBLE : INVISIBLE);
+   addView(dial, 0, new LayoutParams(-1, -1));
+  }
+  value.setTypeface(Typeface.create(style == 4 ? "sans-serif-condensed" : "sans-serif-medium",
+          Typeface.NORMAL));
+  value.setAutoSizeTextTypeUniformWithConfiguration(12, style == 3 ? 72 : 84, 2,
+          TypedValue.COMPLEX_UNIT_PX);
+  fontScale(Math.round(fontFactor * 100));
+  invalidate();
+ }
+
  @Override protected void onMeasure(int widthSpec, int heightSpec) {
   int width = MeasureSpec.getSize(widthSpec);
   int height = MeasureSpec.getSize(heightSpec);
@@ -112,7 +142,7 @@ final class LabSpeedView extends FrameLayout {
  void fontScale(int percent){fontFactor=Math.max(.75f,Math.min(1.25f,percent/100f));if(style!=1&&style!=2&&style!=4&&style!=7){int max=Math.max(13,Math.round((style==3?72:84)*fontFactor));value.setAutoSizeTextTypeUniformWithConfiguration(12,max,2,TypedValue.COMPLEX_UNIT_PX);}requestLayout();}
  void value(String text) {
   String raw = text == null ? "" : text.trim();
-  float reading = Float.NaN;
+  reading = Float.NaN;
   try {
    float parsed = Float.parseFloat(raw.replaceAll("\\s*km/h\\s*$", "").replace(',', '.'));
    if (Float.isFinite(parsed) && parsed >= 0) reading = parsed;

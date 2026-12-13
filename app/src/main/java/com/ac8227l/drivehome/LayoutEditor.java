@@ -15,6 +15,7 @@ import java.util.ArrayDeque;
 import java.util.ArrayList;
 import java.util.Deque;
 import java.util.List;
+import java.util.Objects;
 
 /** Session-only editor. Only Guardar replaces the in-memory HOME snapshot. */
 @SuppressLint("ViewConstructor") // The programmatic host supplies the initial composition.
@@ -31,6 +32,8 @@ final class LayoutEditor extends FrameLayout implements DashboardRenderer.EditCo
     private boolean validCandidate;
     private Button options, undoButton;
     private AlertDialog panel;
+    private View inspector;
+    private int inspectorSession;
 
     LayoutEditor(Context context, DashboardRenderer.Host host, DashboardLayout initial) {
         super(context);
@@ -74,6 +77,7 @@ final class LayoutEditor extends FrameLayout implements DashboardRenderer.EditCo
 
     private void closeEditor() {
         if (draft == null) return;
+        closeInspector();
         if (panel != null) panel.dismiss();
         renderer.editWith(null);
         renderer.selection(null);
@@ -99,6 +103,7 @@ final class LayoutEditor extends FrameLayout implements DashboardRenderer.EditCo
         options = button("Widget", this::widgetActions);
         undoButton = button("Deshacer", this::undo);
         button(night ? "Noche" : "Día", () -> {
+            closeInspector();
             night = !night;
             renderer.show(draft, night);
             editToolbar();
@@ -111,17 +116,27 @@ final class LayoutEditor extends FrameLayout implements DashboardRenderer.EditCo
     @Override protected void onMeasure(int width, int height) {
         super.onMeasure(width, height);
         Rect header = renderer.headerBounds();
-        toolbar.measure(MeasureSpec.makeMeasureSpec(header.width(), MeasureSpec.EXACTLY),
-                MeasureSpec.makeMeasureSpec(header.height(), MeasureSpec.EXACTLY));
+        measureAt(toolbar, header);
+        if (inspector != null) measureAt(inspector, renderer.dockBounds());
     }
 
     @Override protected void onLayout(boolean changed, int l, int t, int r, int b) {
         super.onLayout(changed, l, t, r, b);
         Rect header = renderer.headerBounds();
         toolbar.layout(header.left, header.top, header.right, header.bottom);
+        if (inspector != null) {
+            Rect dock = renderer.dockBounds();
+            inspector.layout(dock.left, dock.top, dock.right, dock.bottom);
+        }
+    }
+
+    private static void measureAt(View view, Rect area) {
+        view.measure(MeasureSpec.makeMeasureSpec(area.width(), MeasureSpec.EXACTLY),
+                MeasureSpec.makeMeasureSpec(area.height(), MeasureSpec.EXACTLY));
     }
 
     @Override public void select(String id) {
+        if (!Objects.equals(selected, id)) closeInspector();
         selected = id;
         occupancy = new GridOccupancy(draft, id);
         renderer.selection(id);
@@ -158,14 +173,15 @@ final class LayoutEditor extends FrameLayout implements DashboardRenderer.EditCo
         WidgetPlacement item = draft.widget(selected);
         if (item == null) return false;
         WidgetPlacement next = item.position(item.column + dx, item.row + dy, item.width, item.height);
-        if (!GridOccupancy.accepts(draft, next) || !renderer.grid().fitsTouchTargets(next)) return false;
+        DashboardGrid grid = renderer.grid();
+        if (grid == null || !GridOccupancy.accepts(draft, next) || !grid.fitsTouchTargets(next)) return false;
         apply(draft.with(next));
         return true;
     }
 
     boolean add(WidgetRegistry type) {
-        if (draft.widget(type.id) != null || renderer.grid() == null) return false;
         DashboardGrid grid = renderer.grid();
+        if (draft.widget(type.id) != null || grid == null) return false;
         GridOccupancy used = new GridOccupancy(draft, null);
         for (int row = 0; row < DashboardGrid.ROWS; row++) {
             for (int col = 0; col < DashboardGrid.COLUMNS; col++) {
@@ -195,6 +211,8 @@ final class LayoutEditor extends FrameLayout implements DashboardRenderer.EditCo
 
     void undo() {
         if (undo.isEmpty()) return;
+        closeInspector();
+        renderer.cancelTouch();
         draft = undo.pop();
         updateDraft();
     }
@@ -213,7 +231,10 @@ final class LayoutEditor extends FrameLayout implements DashboardRenderer.EditCo
 
     private void refreshToolbar() {
         if (undoButton != null) undoButton.setEnabled(!undo.isEmpty());
-        if (options != null) options.setEnabled(!draft.widgets.isEmpty());
+        if (options != null) {
+            options.setEnabled(!draft.widgets.isEmpty());
+            options.setText(inspector == null ? "Widget" : "Listo");
+        }
     }
 
     private void chooseWidget() {
@@ -234,6 +255,11 @@ final class LayoutEditor extends FrameLayout implements DashboardRenderer.EditCo
     }
 
     private void widgetActions() {
+        if (inspector != null) {
+            closeInspector();
+            refreshToolbar();
+            return;
+        }
         WidgetPlacement item = draft.widget(selected);
         if (item == null) {
             String[] names = new String[draft.widgets.size()];
@@ -245,11 +271,31 @@ final class LayoutEditor extends FrameLayout implements DashboardRenderer.EditCo
         }
         panel = new AlertDialog.Builder(getContext()).setTitle(item.type.title)
                 .setItems(new String[]{"Apariencia", "Mover por celdas", "Quitar"}, (d, i) -> {
-                    if (i == 0) panel = WidgetStylePanel.open(getContext(), item.type,
-                            item.appearance(night), this::setAppearance);
+                    if (i == 0) openInspector(item);
                     else if (i == 1) stepMenu();
                     else removeSelected();
                 }).setNegativeButton("Cerrar", null).show();
+    }
+
+    private void openInspector(WidgetPlacement item) {
+        int session = ++inspectorSession;
+        inspector = WidgetStylePanel.create(getContext(), item.type, item.appearance(night),
+                appearance -> {
+                    if (session == inspectorSession && inspector != null) setAppearance(appearance);
+                });
+        addView(inspector, new LayoutParams(0, 0));
+        refreshToolbar();
+    }
+
+    private void closeInspector() {
+        if (inspector == null) return;
+        View closing = inspector;
+        inspector = null;
+        inspectorSession++;
+        android.view.inputmethod.InputMethodManager keyboard =
+                getContext().getSystemService(android.view.inputmethod.InputMethodManager.class);
+        if (keyboard != null) keyboard.hideSoftInputFromWindow(closing.getWindowToken(), 0);
+        removeView(closing);
     }
 
     private void stepMenu() {

@@ -1,3 +1,8 @@
+## Code36 · vista previa del compositor
+
+- Color, opacidad, tipografía, tamaño, alineación, borde y estilo se aplican al borrador con el inspector abierto. Arrastrar o redimensionar actualiza la vista existente antes de soltar.
+- Guardar confirma la sesión. Cancelar y Deshacer restauran la geometría y la apariencia.
+
 ## Code36 · piloto de cuadrícula, fase 1
 
 - Se añade un compositor experimental 12×6 con cabecera y dock independientes, Sport Dashboard y composición libre vacía.

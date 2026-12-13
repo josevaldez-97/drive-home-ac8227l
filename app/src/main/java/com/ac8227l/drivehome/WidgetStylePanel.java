@@ -1,42 +1,51 @@
 package com.ac8227l.drivehome;
 
 import android.annotation.SuppressLint;
-import android.app.AlertDialog;
 import android.content.Context;
 import android.graphics.Color;
+import android.text.Editable;
+import android.text.InputType;
+import android.text.TextWatcher;
 import android.view.Gravity;
+import android.view.View;
 import android.widget.ArrayAdapter;
 import android.widget.EditText;
+import android.widget.HorizontalScrollView;
 import android.widget.LinearLayout;
-import android.widget.ScrollView;
 import android.widget.Spinner;
 import android.widget.TextView;
 
 import java.util.Locale;
 import java.util.function.Consumer;
+import java.util.function.IntConsumer;
 
-/** Compact inspector for the selected widget and active profile. */
+/** Inline inspector occupies the dock space while leaving all widgets visible. */
 final class WidgetStylePanel {
     private WidgetStylePanel() {}
 
-    @SuppressLint("RtlHardcoded") // The user selects a physical left or right alignment.
-    static AlertDialog open(Context context, WidgetRegistry type, WidgetAppearance current,
-                            Consumer<WidgetAppearance> apply) {
-        LinearLayout form = new LinearLayout(context);
-        form.setOrientation(LinearLayout.VERTICAL);
-        form.setPadding(24, 12, 24, 8);
-        ScrollView scroll = new ScrollView(context);
-        scroll.addView(form);
-        EditText ink = field(form, "Color del texto", hex(current.textColor));
-        EditText surface = field(form, "Color de la superficie", hex(current.surfaceColor));
-        EditText border = field(form, "Borde · vacío para ocultar",
-                current.borderColor == 0 ? "" : hex(current.borderColor));
-        EditText opacity = field(form, "Opacidad de superficie · 0–255", String.valueOf(current.opacity));
-        EditText size = field(form, "Tamaño del texto · 75–125 %", String.valueOf(current.textPercent));
-        Spinner font = choices(form, "Tipografía", new String[]{"Del widget", "Sans", "Condensada", "Monoespaciada"}, current.font);
-        int[] alignments = {Gravity.LEFT, Gravity.CENTER_HORIZONTAL, Gravity.RIGHT};
-        int position = current.alignment == Gravity.LEFT ? 0 : current.alignment == Gravity.RIGHT ? 2 : 1;
-        Spinner alignment = choices(form, "Alineación", new String[]{"Izquierda", "Centro", "Derecha"}, position);
+    @SuppressLint("RtlHardcoded") // Alignment refers to physical edges of the instrument.
+    static View create(Context context, WidgetRegistry type, WidgetAppearance initial,
+                       Consumer<WidgetAppearance> preview) {
+        HorizontalScrollView scroll = new HorizontalScrollView(context);
+        scroll.setTag("pilot-appearance");
+        scroll.setBackgroundColor(0xff152332);
+        scroll.setFillViewport(true);
+        LinearLayout row = new LinearLayout(context);
+        scroll.addView(row, new HorizontalScrollView.LayoutParams(-2, -1));
+
+        EditText ink = field(row, "Texto", "text", hex(initial.textColor), false);
+        EditText surface = field(row, "Superficie", "surface", hex(initial.surfaceColor), false);
+        EditText opacity = field(row, "Opacidad (0–255)", "opacity", String.valueOf(initial.opacity), true);
+        EditText border = field(row, "Borde (vacío: sin borde)", "border",
+                initial.borderColor == 0 ? "" : hex(initial.borderColor), false);
+        EditText size = field(row, "Tamaño (75–125 %)", "size", String.valueOf(initial.textPercent), true);
+        Spinner font = choices(row, "Tipografía", "font",
+                new String[]{"Del widget", "Sans", "Condensada", "Monoespaciada"}, initial.font);
+        int[] alignments = {Gravity.CENTER_HORIZONTAL, Gravity.LEFT, Gravity.CENTER_HORIZONTAL, Gravity.RIGHT};
+        int position = !initial.overrides(WidgetAppearance.ALIGNMENT) ? 0
+                : initial.alignment == Gravity.LEFT ? 1 : initial.alignment == Gravity.RIGHT ? 3 : 2;
+        Spinner alignment = choices(row, "Alineación", "alignment",
+                new String[]{"Del widget", "Izquierda", "Centro", "Derecha"}, position);
 
         int[] speedStyles = SpeedStyleCatalog.ACTIVE;
         Spinner style;
@@ -46,87 +55,165 @@ final class WidgetStylePanel {
             int selected = 0;
             for (int i = 0; i < speedStyles.length; i++) {
                 names[i + 1] = SpeedStyleCatalog.label(speedStyles[i]);
-                if (current.style == speedStyles[i]) selected = i + 1;
+                if (initial.style == speedStyles[i]) selected = i + 1;
             }
-            style = choices(form, "Estilo del velocímetro", names, selected);
+            style = choices(row, "Velocímetro", "style", names, selected);
         } else if (type.kind == WidgetRegistry.Kind.MEDIA) {
-            style = choices(form, "Estilo multimedia",
+            style = choices(row, "Multimedia", "style",
                     new String[]{"Del widget", "Automático", "Compacto", "Horizontal", "Portada grande", "Radio FM"},
-                    Math.max(0, Math.min(5, current.style + 1)));
+                    Math.max(0, Math.min(5, initial.style + 1)));
         } else {
             style = null;
         }
 
-        AlertDialog dialog = new AlertDialog.Builder(context).setTitle("Apariencia · " + type.title)
-                .setView(scroll).setNegativeButton("Cancelar", null).setPositiveButton("Aplicar", null).create();
-        dialog.show();
-        dialog.getButton(AlertDialog.BUTTON_POSITIVE).setOnClickListener(v -> {
-            try {
-                int a = number(opacity, 0, 255), percent = number(size, 75, 125);
-                int text = color(ink), card = color(surface);
-                int edge = border.length() == 0 ? 0 : color(border);
-                int selected = style == null ? 0 : style.getSelectedItemPosition();
-                int styleId = selected == 0 ? -1
-                        : (type.kind == WidgetRegistry.Kind.SPEED ? speedStyles[selected - 1] : selected - 1);
-                apply.accept(new WidgetAppearance(text, card, a, edge, font.getSelectedItemPosition(),
-                        percent, alignments[alignment.getSelectedItemPosition()], styleId));
-                dialog.dismiss();
-            } catch (IllegalArgumentException ignored) {
-                // Field-specific errors stay visible in the scrollable form.
-            }
+        Watcher watcher = new Watcher(initial, preview);
+        watch(ink, value -> {
+            watcher.text = value;
+            watcher.overrides |= WidgetAppearance.TEXT;
+            watcher.emit();
+        }, false);
+        watch(surface, value -> { watcher.surface = value; watcher.emit(); }, false);
+        watch(border, value -> { watcher.border = value; watcher.emit(); }, true);
+        watch(opacity, value -> { watcher.opacity = value; watcher.emit(); }, 0, 255);
+        watch(size, value -> {
+            watcher.size = value;
+            watcher.overrides |= WidgetAppearance.SIZE;
+            watcher.emit();
+        }, 75, 125);
+        watch(font, value -> {
+            if (watcher.font == value) return;
+            watcher.font = value;
+            watcher.overrides |= WidgetAppearance.FONT;
+            watcher.emit();
         });
-        return dialog;
+        watch(alignment, value -> {
+            if (value == 0) {
+                if ((watcher.overrides & WidgetAppearance.ALIGNMENT) == 0) return;
+                watcher.overrides &= ~WidgetAppearance.ALIGNMENT;
+            } else {
+                watcher.overrides |= WidgetAppearance.ALIGNMENT;
+            }
+            watcher.alignment = alignments[value];
+            watcher.emit();
+        });
+        if (style != null) watch(style, value -> {
+            watcher.style = value == 0 ? -1
+                    : type.kind == WidgetRegistry.Kind.SPEED ? speedStyles[value - 1] : value - 1;
+            watcher.emit();
+        });
+        return scroll;
     }
 
-    private static EditText field(LinearLayout parent, String title, String value) {
-        label(parent, title);
+    private static EditText field(LinearLayout parent, String title, String tag, String value,
+                                  boolean numeric) {
         EditText field = new EditText(parent.getContext());
-        field.setSingleLine(true);
+        field.setTextSize(15);
+        field.setTextColor(Color.WHITE);
+        field.setInputType(numeric ? InputType.TYPE_CLASS_NUMBER
+                : InputType.TYPE_CLASS_TEXT | InputType.TYPE_TEXT_FLAG_NO_SUGGESTIONS);
+        field.setSingleLine();
         field.setContentDescription(title);
         field.setText(value);
-        parent.addView(field, new LinearLayout.LayoutParams(-1, -2));
+        column(parent, title, tag, field);
         return field;
     }
 
-    private static Spinner choices(LinearLayout parent, String title, String[] values, int selected) {
-        label(parent, title);
+    private static Spinner choices(LinearLayout parent, String title, String tag,
+                                   String[] values, int selected) {
         Spinner spinner = new Spinner(parent.getContext());
         spinner.setContentDescription(title);
         ArrayAdapter<String> adapter = new ArrayAdapter<>(parent.getContext(), android.R.layout.simple_spinner_item, values);
         adapter.setDropDownViewResource(android.R.layout.simple_spinner_dropdown_item);
         spinner.setAdapter(adapter);
-        spinner.setSelection(Math.min(values.length - 1, selected));
-        parent.addView(spinner, new LinearLayout.LayoutParams(-1, -2));
+        spinner.setSelection(selected);
+        spinner.setBackgroundTintList(android.content.res.ColorStateList.valueOf(Color.WHITE));
+        column(parent, title, tag, spinner);
         return spinner;
     }
 
-    private static void label(LinearLayout parent, String title) {
-        TextView label = new TextView(parent.getContext());
+    private static void column(LinearLayout row, String title, String tag, View input) {
+        Context context = row.getContext();
+        float density = context.getResources().getDisplayMetrics().density;
+        LinearLayout column = new LinearLayout(context);
+        column.setOrientation(LinearLayout.VERTICAL);
+        int padding = Math.round(8 * density);
+        column.setPadding(padding, 0, padding, 0);
+        row.addView(column, new LinearLayout.LayoutParams(Math.round(154 * density), -1));
+        TextView label = new TextView(context);
         label.setText(title);
-        parent.addView(label);
+        label.setTextSize(12);
+        label.setTextColor(Color.WHITE);
+        label.setSingleLine();
+        column.addView(label, new LinearLayout.LayoutParams(-1, Math.round(18 * density)));
+        input.setTag("pilot-style:" + tag);
+        column.addView(input, new LinearLayout.LayoutParams(-1, Math.round(48 * density)));
+    }
+
+    private static void watch(EditText field, IntConsumer change, boolean allowEmpty) {
+        watch(field, text -> {
+            if (text.isEmpty() && allowEmpty) change.accept(0);
+            else if (text.matches("#[0-9A-Fa-f]{6}")) change.accept(Color.parseColor(text));
+        });
+    }
+
+    private static void watch(EditText field, IntConsumer change, int min, int max) {
+        watch(field, text -> {
+            try {
+                int value = Integer.parseInt(text);
+                if (value >= min && value <= max) change.accept(value);
+            } catch (NumberFormatException ignored) {
+                // An incomplete entry keeps the last valid preview.
+            }
+        });
+    }
+
+    private static void watch(EditText field, Consumer<String> change) {
+        field.addTextChangedListener(new TextWatcher() {
+            @Override public void beforeTextChanged(CharSequence s, int start, int count, int after) {}
+            @Override public void onTextChanged(CharSequence s, int start, int before, int count) {
+                change.accept(s.toString());
+            }
+            @Override public void afterTextChanged(Editable s) {}
+        });
+    }
+
+    private static void watch(Spinner field, IntConsumer change) {
+        field.setOnItemSelectedListener(new android.widget.AdapterView.OnItemSelectedListener() {
+            @Override public void onItemSelected(android.widget.AdapterView<?> parent, View view, int position, long id) {
+                change.accept(position);
+            }
+            @Override public void onNothingSelected(android.widget.AdapterView<?> parent) {}
+        });
     }
 
     private static String hex(int color) {
         return String.format(Locale.ROOT, "#%06X", color & 0xffffff);
     }
 
-    private static int color(EditText field) {
-        try {
-            return Color.parseColor(field.getText().toString());
-        } catch (IllegalArgumentException invalid) {
-            field.setError("Usa un color hexadecimal, por ejemplo #FFFFFF");
-            throw invalid;
-        }
-    }
+    private static final class Watcher {
+        private final Consumer<WidgetAppearance> preview;
+        private WidgetAppearance last;
+        private int text, surface, opacity, border, font, size, alignment, style, overrides;
 
-    private static int number(EditText field, int min, int max) {
-        try {
-            int value = Integer.parseInt(field.getText().toString());
-            if (value < min || value > max) throw new NumberFormatException();
-            return value;
-        } catch (NumberFormatException invalid) {
-            field.setError("Valor entre " + min + " y " + max);
-            throw invalid;
+        Watcher(WidgetAppearance start, Consumer<WidgetAppearance> preview) {
+            this.preview = preview;
+            last = start;
+            text = start.textColor;
+            surface = start.surfaceColor;
+            opacity = start.opacity;
+            border = start.borderColor;
+            font = start.font;
+            size = start.textPercent;
+            alignment = start.alignment;
+            style = start.style;
+            overrides = start.overrides;
+        }
+
+        void emit() {
+            WidgetAppearance next = new WidgetAppearance(text, surface, opacity, border, font, size, alignment, style, overrides);
+            if (last.sameValues(next)) return;
+            last = next;
+            preview.accept(next);
         }
     }
 }

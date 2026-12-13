@@ -1,3 +1,9 @@
+## Code36 · vista previa del compositor
+
+Checkpoint inicial publicado y verificado en GitHub: `ff93721aeb27d865d979b9453f3065764588abb5`. El compositor aplica la apariencia y la geometría al borrador mientras se editan. Mantiene el mismo árbol de widgets durante los cambios y guarda en memoria.
+
+Pasaron `assembleCi`, `lintCi` (0 errores, 130 advertencias), las 9 pruebas del piloto y 55 de regresión, además de ambas salvaguardas Code34. Se verificaron 1024×600 y 1024×534 en Robolectric API 27. Ver [contrato del piloto](docs/CODE36_GRID_PILOT.md) para la conexión pendiente con Foundation.
+
 ## Code36 · piloto de cuadrícula, fase 1
 
 Rama `experimental/code36-grid-pilot`, base exacta `fc8eb62a5bad0ade0ce6374c65b866c8aa955857`. Sport Dashboard y composición libre usan el mismo renderizador experimental 12×6 en HOME y edición. El host de pruebas conserva los datos de edición en memoria y permite probar los gestos sin lanzar aplicaciones OEM.
