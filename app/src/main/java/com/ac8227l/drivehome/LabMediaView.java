@@ -30,7 +30,10 @@ final class LabMediaView extends LinearLayout {
     private final ImageView artwork;
     private final ProgressBar progress;
     private final TextView[] buttons = new TextView[3];
-    private final int style, accent;
+    private final boolean compact;
+    private int style, accent;
+    private int controlSize = 26, controlColor, controlBackground;
+    private boolean reverseControls;
     private MediaState snapshot;
     private int glyphSize = 26;
 
@@ -51,9 +54,9 @@ final class LabMediaView extends LinearLayout {
     LabMediaView(Context context, MediaPanel media, Runnable select, BooleanSupplier active, boolean compact, int style) {
         super(context);
         this.media = media;
+        this.compact = compact;
         this.style = style;
-        accent = style == SPORT ? 0xffff784d : style == COMPACT ? 0xff8ab4f8 :
-                style == RADIO ? 0xff45aaff : style == MINIMAL ? 0xfff4f8fc : 0xff46d4bd;
+        accent = accentFor(style);
         setOrientation(VERTICAL);
         setPadding(dp(4), dp(4), dp(4), dp(4));
 
@@ -136,6 +139,30 @@ final class LabMediaView extends LinearLayout {
         appearance(26, 0, 0, false);
     }
 
+    int style() { return style; }
+
+    void style(int next) {
+        if (style == next) return;
+        style = next;
+        accent = accentFor(style);
+        source.setTextColor(accent);
+        title.setTextSize(style == RADIO ? 26 : compact || style == COMPACT ? 18 : 24);
+        int gravity = style == MINIMAL ? Gravity.CENTER : Gravity.CENTER_VERTICAL;
+        title.setGravity(gravity);
+        artist.setGravity(gravity);
+        LayoutParams params = (LayoutParams) artwork.getLayoutParams();
+        params.width = params.height = dp(style == PREMIUM ? (compact ? 76 : 104) : 60);
+        artwork.setLayoutParams(params);
+        progress.setProgressTintList(ColorStateList.valueOf(accent));
+        appearance(controlSize, controlColor, controlBackground, reverseControls);
+        requestLayout();
+    }
+
+    private static int accentFor(int style) {
+        return style == SPORT ? 0xffff784d : style == COMPACT ? 0xff8ab4f8 :
+                style == RADIO ? 0xff45aaff : style == MINIMAL ? 0xfff4f8fc : 0xff46d4bd;
+    }
+
     @Override protected void onMeasure(int widthSpec, int heightSpec) {
         int available = Math.max(0, MeasureSpec.getSize(heightSpec) - getPaddingTop() - getPaddingBottom());
         int controlsHeight = Math.min(available, dp(48));
@@ -193,6 +220,10 @@ final class LabMediaView extends LinearLayout {
     }
 
     void appearance(int size, int color, int background, boolean reverse) {
+        controlSize = size;
+        controlColor = color;
+        controlBackground = background;
+        reverseControls = reverse;
         glyphSize = dp(size);
         if (transport.getChildAt(0) != buttons[reverse ? 2 : 0]) {
             transport.removeAllViews();

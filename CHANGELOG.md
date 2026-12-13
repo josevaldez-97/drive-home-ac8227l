@@ -11,6 +11,15 @@
 - Composiciones modernas centradas sin cambiar su escala proporcional.
 - Ajustes acepta un toque nuevo al reconstruir HOME y sigue descartando gestos
   de pantallas anteriores. Se añaden salvaguardas sobre el checkpoint Code35.
+## Code36 · vista previa del compositor
+
+- Color, opacidad, tipografía, tamaño, alineación, borde y estilo se aplican al borrador con el inspector abierto. Arrastrar o redimensionar actualiza la vista existente antes de soltar.
+- Guardar confirma la sesión. Cancelar y Deshacer restauran la geometría y la apariencia.
+
+## Code36 · piloto de cuadrícula, fase 1
+
+- Se añade un compositor experimental 12×6 con cabecera y dock independientes, Sport Dashboard y composición libre vacía.
+- HOME y edición comparten renderizador. El editor ofrece selección, arrastre, tirador, movimiento por celdas, deshacer y apariencia por perfil. Guarda solamente dentro de la sesión del piloto.
 
 ## 4.0.0-extended.10 (35) · candidata de cierre Cloud
 

@@ -14,6 +14,17 @@ contrato `Host` de [CODE36_FOUNDATION](docs/CODE36_FOUNDATION.md). Probar HOME,
 Ajustes, Apps y las preferencias existentes en 1024×600 y 1024×534. Quedan
 por medir fluidez y memoria en AC8227L y validar USB, Bluetooth, FM y GPS en
 el equipo. Mantener la firma histórica, la versión y la base Code34.
+## Code36 · conexión pendiente con Foundation
+
+El incremento de vista previa continúa desde `ff93721aeb27d865d979b9453f3065764588abb5` en `experimental/code36-grid-pilot`. Consultar [el contrato del piloto](docs/CODE36_GRID_PILOT.md), contrastado con Foundation `7663df9ae5a850d5f089b20af959722961282083`. Coordinar la conexión de las vistas, su ciclo de vida y la resolución del fondo en la siguiente fase autorizada. La persistencia del piloto sigue siendo de sesión.
+
+Pasaron `assembleCi`, `lintCi`, 64 pruebas focalizadas en API 27 y las dos salvaguardas Code34. Queda pendiente validar la interfaz y medir el arrastre en AC8227L.
+
+## Code36 · traspaso del piloto al equipo de integración
+
+El commit del piloto en `experimental/code36-grid-pilot` parte de `fc8eb62a5bad0ade0ce6374c65b866c8aa955857`. Consultar [el contrato de integración](docs/CODE36_GRID_PILOT.md) para montar el host, conectar las vistas y callbacks existentes y reutilizar la instancia de fondos de CODEX 1. Acordar un formato de guardado antes de realizar cambios en las preferencias. La fase entregada conserva los diseños y las preferencias Code35.
+
+Pasaron `assembleCi`, seis pruebas dirigidas del piloto en API 27, `lintCi` (0 errores y 130 advertencias) y dos salvaguardas de Code34. En la siguiente fase autorizada, validar el adaptador real antes de ampliar a otras carátulas. En AC8227L faltan comprobar las acciones reales y medir el arrastre frente al objetivo p95 ≤ 32 ms.
 
 ## Code35 · entrega para Windows
 
