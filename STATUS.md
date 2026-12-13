@@ -1,3 +1,7 @@
+## Code36 · Release Candidate
+
+Candidata 36 / 4.0.0-extended.11. Fuente exacta para Windows `23248f8ba30893e806f4946f7e28a5b0d090d6bd`. Merge `7c7a494` de estabilidad y UX. Pasaron 395 pruebas de 45 suites, sin fallos ni omisiones, las cinco salvaguardas, assembleCi y lintCi con 0 errores y 135 advertencias. Las diez capturas de Robolectric API 27 son sintéticas. Quedan la compilación privada Windows y la prueba física. [Guía de transferencia](docs/CODE36_HANDOFF.md).
+
 ## Code36 · protección A3 y A4
 
 Fuente `6d075e812178c8f4ebd1f3a0927778310bd9d5a7` sobre `4dcdbae`. Ambas regresiones se reprodujeron antes del cambio. CI offline con assembleCi, testCiUnitTest y lintCi completada. Pasaron 393 pruebas de 45 suites sin fallos, errores ni omisiones, incluidas 10 de DashboardBackupTest y 7 de DashboardIntegrationTest. Lint registró 0 errores y 135 advertencias. Se mantiene el aviso «unimplemented» del decodificador de Robolectric sin prueba fallida. Pasaron las cinco salvaguardas con la huella actualizada de DashboardStore. Sin validación física.

@@ -1,3 +1,7 @@
+## Code36 · Release Candidate
+
+En Windows preparar un worktree de `23248f8ba30893e806f4946f7e28a5b0d090d6bd` siguiendo [la guía Code36](docs/CODE36_HANDOFF.md). Verificar los 71 recursos inventariados, las 14 miniaturas y el certificado histórico antes de compilar. Conservar la APK y respaldos Code35. La instalación en la radio requiere autorización específica. No instalar ni distribuir la variante CI.
+
 ## Code36 · protección A3 y A4
 
 Revisar la fuente `6d075e812178c8f4ebd1f3a0927778310bd9d5a7` frente a `4dcdbae`. En la siguiente validación física comprobar que tras cerrar y abrir HOME se protege la edición posterior a una copia y se puede deshacer tras cancelar. Consultar [los límites de recuperación](docs/CODE36_STABILITY.md).

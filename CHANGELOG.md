@@ -1,3 +1,7 @@
+## Code36 · Release Candidate
+
+Se integraron A1–A4, M1–M5, B1 y B2 con los historiales de ambos agentes. El compositor sigue limitado a Sport Dashboard y Composición libre. Versión 36 / 4.0.0-extended.11. [Validación, capturas y transferencia Windows](docs/CODE36_HANDOFF.md).
+
 ## Code36 · protección A3 y A4
 
 Deshacer verifica el resultado de la operación y cada edición efectiva invalida el historial de su carátula. Duplicar distingue la ausencia de configuración de un registro dañado y rechaza este último sin escrituras. Se mantienen el esquema de respaldo y la versión.
