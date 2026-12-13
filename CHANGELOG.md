@@ -1,3 +1,7 @@
+## Code36 · fase 3 de estabilidad
+
+A1 incorpora ambos diseños y activaciones al respaldo visual. A2 separa restaurar, duplicar y deshacer por carátula y compositor. M1 añade acceso visible desde galería y estudio. M5 conserva el último fotograma válido durante la carga de fondos y fotos. [Formato y límites](docs/CODE36_STABILITY.md).
+
 ## Code36 · fase 2 integrada
 
 Integración opcional de Sport Dashboard y Composición libre. HOME y editor comparten vistas, fondo y foto independiente. Se añadió guardado local versionado con perfiles, validación, cancelación y deshacer. Se conserva la navegación y se retiran del presentador las tarjetas eliminadas. Se corrigió la apertura del estudio anterior y el dibujo inicial de los rótulos de edición. Ver [contratos y capturas](docs/CODE36_INTEGRATION.md).

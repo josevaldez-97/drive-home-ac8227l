@@ -27,7 +27,7 @@ SharedPreferences privado `dashboard_v1`. Solo se aceptan los sufijos 2 y 5. `en
 | día, noche de cada widget | null para valor predeterminado o herencia, o [texto ARGB, superficie ARGB, opacidad 0–255, borde, fuente, porcentaje 75–125, gravedad horizontal, estilo, máscara de texto] |
 | day, night opcionales | Cadena JSON con wallpaper, wallpaperFit, wallpaperShade, wallpaperAlpha, wallpaperZoom, wallpaperX, wallpaperY, vehiclePhoto, vehicleImage, vehicleScale, vehicleX, vehicleY, vehicleAlpha y vehicleCrop |
 
-Se validan tamaño máximo de 32 768 caracteres, versión, perfil, catálogo, unicidad, ocupación, rangos y reconstrucción canónica. Un registro inválido recupera el diseño inicial en memoria sin escribir. Las imágenes se referencian por ID local. La ausencia de un archivo permite abrir HOME con el fondo de reserva. Las preferencias anteriores se mantienen separadas. Se heredan imágenes hasta que se apliquen ajustes propios. Favoritos, aplicaciones, grupos e importaciones siguen en sus almacenes actuales. El respaldo JSON histórico del laboratorio no incluye dashboard_v1.
+Se validan tamaño máximo de 32 768 caracteres, versión, perfil, catálogo, unicidad, ocupación, rangos y reconstrucción canónica. Un registro inválido recupera el diseño inicial en memoria sin escribir. Las imágenes se referencian por ID local. La ausencia de un archivo permite abrir HOME con el fondo de reserva. Las preferencias anteriores se mantienen separadas. Se heredan imágenes hasta que se apliquen ajustes propios. Favoritos, aplicaciones, grupos e importaciones siguen en sus almacenes actuales. Desde la fase 3, el respaldo visual también incluye dashboard_v1. Ver [estabilidad y compatibilidad](CODE36_STABILITY.md).
 
 ## Auditoría de Codex 2
 

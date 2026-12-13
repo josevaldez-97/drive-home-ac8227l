@@ -1,3 +1,7 @@
+## Code36 · fase 3 de estabilidad
+
+Auditar `2c19b48c925f3295a8b52e52922a696f34f3b8cf` frente a `f6ca324` siguiendo [la guía de estabilidad](docs/CODE36_STABILITY.md). Validar en AC8227L la restauración con archivos locales y los cambios rápidos de fondo y foto. La versión permanece en 35. No instalar la variante CI.
+
 ## Code36 · fase 2 integrada
 
 Codex 2 puede auditar el merge `12cbd37` y la fuente `5a91f98d2a91ed5f99cb45a9454325b208345d15` siguiendo [la guía de integración](docs/CODE36_INTEGRATION.md). Revisar las bajas de widgets, las acciones durante la edición, la herencia nocturna y el retorno al diseño anterior sin perder ajustes. Validar en AC8227L antes de ampliar el alcance. No instalar la APK sintética.

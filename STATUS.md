@@ -1,3 +1,7 @@
+## Code36 · fase 3 de estabilidad
+
+Fuente `2c19b48c925f3295a8b52e52922a696f34f3b8cf`. CI offline completada con assembleCi, testCiUnitTest y lintCi. Pasaron 386 pruebas en 45 suites sin fallos, errores ni omisiones y las cinco salvaguardas. DashboardBackupTest 4, DashboardIntegrationTest 6, DashboardPilotTest 9, WallpaperRendererTest 6, VisualLabTest 51 y MediaIncidentTest 12. Robolectric API 27 en 1024×600 y 1024×534. Se mantiene el aviso de decodificador «unimplemented» sin fallo asociado. Lint registró 0 errores y 135 advertencias. Las dos nuevas sugieren apply en las escrituras de reversión, donde se mantiene commit síncrono. Sin APK de publicación.
+
 ## Code36 · fase 2 integrada
 
 Fuente `5a91f98d2a91ed5f99cb45a9454325b208345d15` en `experimental/code36-integration`.
