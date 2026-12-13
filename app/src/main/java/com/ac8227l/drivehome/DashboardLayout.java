@@ -9,7 +9,15 @@ final class DashboardLayout {
     final String title;
     final List<WidgetPlacement> widgets;
 
-    private DashboardLayout(String title, List<WidgetPlacement> widgets) {
+    final String dayImage, nightImage;
+
+    DashboardLayout images(boolean night, String image) {
+        return new DashboardLayout(title, widgets, night ? dayImage : image, night ? image : nightImage);
+    }
+
+    private DashboardLayout(String title, List<WidgetPlacement> widgets, String dayImage, String nightImage) {
+        this.dayImage = dayImage;
+        this.nightImage = nightImage;
         this.title = title;
         this.widgets = Collections.unmodifiableList(widgets);
     }
@@ -26,8 +34,8 @@ final class DashboardLayout {
         return empty("Composición libre");
     }
 
-    private static DashboardLayout empty(String title) {
-        return new DashboardLayout(title, new ArrayList<>());
+    static DashboardLayout empty(String title) {
+        return new DashboardLayout(title, new ArrayList<>(), null, null);
     }
 
     private static WidgetPlacement placement(String id, int column, int row, int width, int height) {
@@ -45,12 +53,12 @@ final class DashboardLayout {
         WidgetPlacement old = widget(placement.id);
         if (old == null) result.add(placement);
         else result.set(result.indexOf(old), placement);
-        return new DashboardLayout(title, result);
+        return new DashboardLayout(title, result, dayImage, nightImage);
     }
 
     DashboardLayout without(String id) {
         List<WidgetPlacement> result = new ArrayList<>(widgets);
         result.remove(widget(id));
-        return new DashboardLayout(title, result);
+        return new DashboardLayout(title, result, dayImage, nightImage);
     }
 }

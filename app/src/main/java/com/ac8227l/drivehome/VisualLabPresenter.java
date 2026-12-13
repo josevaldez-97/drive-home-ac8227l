@@ -10,9 +10,21 @@ final class VisualLabPresenter implements VisualLabView.Host {
  private final NativeDriveActivity activity;private final MediaPanel media;private final VehicleRepository vehicles;private final IntFunction<View> shortcuts;private final Runnable apps,controls,backgrounds,source;private final BooleanSupplier active;
  private final Map<InstrumentCard,String> instruments=new LinkedHashMap<>();private final List<LabMediaView> tiles=new ArrayList<>();private final List<LabSpeedView> speeds=new ArrayList<>();
  VisualLabPresenter(NativeDriveActivity a,MediaPanel m,VehicleRepository v,IntFunction<View> shortcuts,Runnable apps,Runnable controls,Runnable backgrounds,Runnable source,BooleanSupplier active){activity=a;media=m;vehicles=v;this.shortcuts=shortcuts;this.apps=apps;this.controls=controls;this.backgrounds=backgrounds;this.source=source;this.active=active;}
+ public boolean active(){return active.getAsBoolean();}
  public void begin(){instruments.clear();tiles.clear();speeds.clear();}
- public View media(boolean compact,int style){LabMediaView tile=new LabMediaView(activity,media,source,active,compact,style);tiles.add(tile);return tile;}
- public View instrument(String id,int speedStyle,int accent){if("speed".equals(id)){LabSpeedView speed=new LabSpeedView(activity,speedStyle,accent);speeds.add(speed);speed.setOnClickListener(v->{if(active.getAsBoolean())controls.run();});update();return speed;}InstrumentCard card=new InstrumentCard(activity,id,1,accent);instruments.put(card,id);card.setOnClickListener(v->{if(active.getAsBoolean())controls.run();});update();return card;}
+ public void releaseWidget(View widget){
+  instruments.remove(widget);
+  tiles.remove(widget);
+  speeds.remove(widget);
+ }
+ private boolean interactive(){return active.getAsBoolean()&&!activity.dashboardEditing();}
+ public View media(boolean compact,int style){
+  LabMediaView[] owner=new LabMediaView[1];
+  owner[0]=new LabMediaView(activity,media,source,()->interactive()&&tiles.contains(owner[0]),compact,style);
+  tiles.add(owner[0]);
+  return owner[0];
+ }
+ public View instrument(String id,int speedStyle,int accent){if("speed".equals(id)){LabSpeedView speed=new LabSpeedView(activity,speedStyle,accent);speeds.add(speed);speed.setOnClickListener(v->{if(interactive()&&speeds.contains(v))controls.run();});update();return speed;}InstrumentCard card=new InstrumentCard(activity,id,1,accent);instruments.put(card,id);card.setOnClickListener(v->{if(interactive()&&instruments.containsKey(v))controls.run();});update();return card;}
  public View appTile(int preset,String id,String shortcut,List<String> group){return activity.visualAppTile(preset,id,shortcut,group);}
  public android.app.AlertDialog editAppTile(boolean group,List<String> ids,java.util.function.Consumer<List<String>> save){return activity.editVisualAppTile(group,ids,save);}
  public View appGrid(){View grid=activity.homeAppsGrid();soften(grid);return grid;}

@@ -17,10 +17,11 @@ import java.util.Deque;
 import java.util.List;
 import java.util.Objects;
 
-/** Session-only editor. Only Guardar replaces the in-memory HOME snapshot. */
+/** Only Guardar commits the immutable draft through the host. */
 @SuppressLint("ViewConstructor") // The programmatic host supplies the initial composition.
 final class LayoutEditor extends FrameLayout implements DashboardRenderer.EditController {
     private static final int MAX_UNDO = 24;
+    private final DashboardRenderer.Host host;
     private final DashboardRenderer renderer;
     private final LinearLayout toolbar;
     private final Deque<DashboardLayout> undo = new ArrayDeque<>();
@@ -36,7 +37,13 @@ final class LayoutEditor extends FrameLayout implements DashboardRenderer.EditCo
     private int inspectorSession;
 
     LayoutEditor(Context context, DashboardRenderer.Host host, DashboardLayout initial) {
+        this(context,host,initial,false);
+    }
+
+    LayoutEditor(Context context, DashboardRenderer.Host host, DashboardLayout initial, boolean night) {
         super(context);
+        this.host = host;
+        homeNight = night;
         committed = initial;
         renderer = new DashboardRenderer(context, host);
         addView(renderer, new LayoutParams(-1, -1));
@@ -71,6 +78,11 @@ final class LayoutEditor extends FrameLayout implements DashboardRenderer.EditCo
 
     void save() {
         if (draft == null) return;
+        renderer.cancelTouch();
+        if (!host.save(draft)) {
+            hint("No se pudo guardar la composición");
+            return;
+        }
         committed = draft;
         closeEditor();
     }
@@ -97,6 +109,23 @@ final class LayoutEditor extends FrameLayout implements DashboardRenderer.EditCo
         options = undoButton = null;
     }
 
+    void editNight() {
+        if (!night) {
+            night = true;
+            renderer.show(draft,true);
+            editToolbar();
+        }
+    }
+
+    void editImages() {
+        closeInspector();
+        refreshToolbar();
+        DashboardLayout original = draft;
+        panel = host.editImages(original, night, image -> {
+            if (draft == original) apply(original.images(night, image));
+        });
+    }
+
     private void editToolbar() {
         toolbar.removeAllViews();
         button("Añadir", this::chooseWidget);
@@ -108,6 +137,7 @@ final class LayoutEditor extends FrameLayout implements DashboardRenderer.EditCo
             renderer.show(draft, night);
             editToolbar();
         });
+        button("Fondo y foto", this::editImages);
         button("Cancelar", this::cancel);
         button("Guardar", this::save);
         refreshToolbar();
@@ -314,7 +344,13 @@ final class LayoutEditor extends FrameLayout implements DashboardRenderer.EditCo
         button.setMinimumHeight(dp(48));
         button.setMinWidth(dp(48));
         button.setMinimumWidth(dp(48));
-        button.setOnClickListener(v -> action.run());
+        button.setOnClickListener(v -> {
+            if (v.getParent() == toolbar && getParent() != null) action.run();
+        });
+        if (draft != null) {
+            button.setPadding(dp(8),0,dp(8),0);
+            button.setTextSize(android.util.TypedValue.COMPLEX_UNIT_PX, Math.min(dp(16), 20));
+        }
         toolbar.addView(button, new LinearLayout.LayoutParams(-2, dp(48)));
         return button;
     }

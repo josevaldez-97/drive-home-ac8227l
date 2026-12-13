@@ -1,0 +1,280 @@
+package com.ac8227l.drivehome;
+
+import android.app.AlertDialog;
+import android.content.SharedPreferences;
+import android.graphics.Bitmap;
+import android.graphics.Canvas;
+import android.os.Looper;
+import android.view.View;
+import android.view.ViewGroup;
+import android.widget.SeekBar;
+import android.widget.TextView;
+
+import java.io.File;
+import java.io.FileOutputStream;
+import java.util.Map;
+import java.util.List;
+import java.util.ArrayList;
+import org.junit.*;
+import org.junit.runner.RunWith;
+import org.robolectric.*;
+import org.robolectric.annotation.*;
+import org.robolectric.android.controller.ActivityController;
+import org.robolectric.shadows.ShadowAlertDialog;
+import org.robolectric.util.ReflectionHelpers;
+import static org.junit.Assert.*;
+import static org.robolectric.Shadows.shadowOf;
+
+@RunWith(RobolectricTestRunner.class)
+@Config(sdk=27, qualifiers="w1024dp-h600dp-land-mdpi")
+@GraphicsMode(GraphicsMode.Mode.NATIVE)
+public class DashboardIntegrationTest {
+    private NativeDriveActivity activity;
+    private ActivityController<NativeDriveActivity> controller;
+    private SharedPreferences prefs;
+    private DashboardStore store;
+
+    @Before public void start() {
+        new ConfigStore(RuntimeEnvironment.getApplication()).gpsEnabled(false);
+        launch();
+        prefs = activity.getSharedPreferences("dashboard_v1",0);
+        store = new DashboardStore(activity,2);
+    }
+
+    private void launch() {
+        controller = Robolectric.buildActivity(NativeDriveActivity.class).setup().visible();
+        activity = controller.get();
+        measure(root(),600);
+        shadowOf(Looper.getMainLooper()).idle();
+    }
+
+    @After public void stop() {
+        controller.pause().stop().destroy();
+        GpsWorker.awaitIdle();
+        shadowOf(Looper.getMainLooper()).idle();
+        assertTrue(OemSessionAccessService.observers.isEmpty());
+    }
+
+    private View root() { return ((ViewGroup)activity.findViewById(android.R.id.content)).getChildAt(0); }
+
+    private void measure(View v,int height) {
+        v.measure(View.MeasureSpec.makeMeasureSpec(1024,View.MeasureSpec.EXACTLY),
+                View.MeasureSpec.makeMeasureSpec(height,View.MeasureSpec.EXACTLY));
+        v.layout(0,0,1024,height);
+    }
+
+    private VisualLabView home(int preset,int height) {
+        assertTrue(VisualLabState.homePreset(activity,preset));
+        measure(root(),height);
+        activity.home();
+        measure(root(),height);
+        return root().findViewWithTag("visual-lab");
+    }
+
+    private VisualLabView toggle(VisualLabView lab) {
+        assertTrue(lab.performLongClick());
+        AlertDialog menu=ShadowAlertDialog.getLatestAlertDialog();
+        assertTrue(menu.getButton(-3).performClick());
+        shadowOf(Looper.getMainLooper()).idle();
+        measure(root(),root().getHeight());
+        return root().findViewWithTag("visual-lab");
+    }
+
+    private void capture(String name,int height) throws Exception {
+        measure(root(),height);
+        Bitmap bitmap=Bitmap.createBitmap(1024,height,Bitmap.Config.ARGB_8888);
+        root().draw(new Canvas(bitmap));
+        File dir=new File(System.getProperty("drivehome.output"),"code36-integrated");
+        assertTrue(dir.isDirectory()||dir.mkdirs());
+        try(FileOutputStream out=new FileOutputStream(new File(dir,name+"-"+height+".png"))){
+            assertTrue(bitmap.compress(Bitmap.CompressFormat.PNG,100,out));
+        }
+        if (name.equals("editor")) {
+            int ink=0;
+            for(int y=8;y<60;y++) for(int x=24;x<1000;x++)
+                if(android.graphics.Color.red(bitmap.getPixel(x,y))>150) ink++;
+            assertTrue("Editor toolbar has no visible labels",ink>200);
+        }
+        bitmap.recycle();
+    }
+
+    @Test public void optInBothSizesOneBackgroundAndBack() throws Exception {
+        VisualLabView lab=home(2,600);
+        assertFalse(store.enabled());
+        assertNotNull(lab.findViewWithTag("lab-slot:0"));
+        lab=toggle(lab);
+        assertTrue(store.enabled());
+        for(int height:new int[]{600,534}) {
+            lab=home(2,height);
+            LayoutEditor editor=(LayoutEditor)lab.getChildAt(0);
+            View image=lab.findViewWithTag("lab-wallpaper");
+            assertEquals(1024,image.getWidth());
+            assertEquals(height,image.getHeight());
+            assertEquals(1,all(root(),WallpaperRenderer.class).size());
+            assertEquals(1,all(root(),VehiclePhotoLayer.class).size());
+            assertEquals(1,all(root(),LabMediaView.class).size());
+            View speed=lab.findViewWithTag("pilot-widget:speed");
+            capture("home",height);
+            editor.beginEditing();
+            editor.select("speed");
+            capture("editor",height);
+            ViewGroup toolbar=(ViewGroup)editor.getChildAt(1);
+            assertEquals(7,toolbar.getChildCount());
+            for(int i=0;i<toolbar.getChildCount();i++){
+                TextView button=(TextView)toolbar.getChildAt(i);
+                assertNotNull(button.getLayout());
+                assertTrue(button.getLayout().getLineWidth(0)>0);
+                assertTrue(button.getRight()<=toolbar.getWidth());
+                assertTrue(button.getLayout().getLineWidth(0)<=button.getWidth());
+            }
+            lab.findViewWithTag("lab-settings").performClick();
+            assertTrue(activity.dashboardEditing());
+            assertSame(speed,lab.findViewWithTag("pilot-widget:speed"));
+            activity.onBackPressed();
+            assertNull(editor.draft());
+            assertSame(image,lab.findViewWithTag("lab-wallpaper"));
+            assertFalse(prefs.contains("layout_2"));
+        }
+        lab=toggle(lab);
+        assertFalse(store.enabled());
+        assertNotNull(lab.findViewWithTag("lab-slot:0"));
+        assertFalse(new DashboardStore(activity,3).enable(true));
+        lab.findViewWithTag("lab-settings").performClick();
+        assertNull(root().findViewWithTag("visual-lab"));
+    }
+
+    private <T> List<T> all(View v,Class<T> type) {
+        List<T> result=new ArrayList<>();
+        if(type.isInstance(v)) result.add(type.cast(v));
+        if(v instanceof ViewGroup) {
+            ViewGroup group=(ViewGroup)v;
+            for(int i=0;i<group.getChildCount();i++) result.addAll(all(group.getChildAt(i),type));
+        }
+        return result;
+    }
+
+    @Test public void releaseAndCancelRestoreExactlyOnce() {
+        assertTrue(store.enable(true));
+        VisualLabView lab=home(2,600);
+        LayoutEditor editor=(LayoutEditor)lab.getChildAt(0);
+        VisualLabPresenter presenter=ReflectionHelpers.getField(activity,"labPresenter");
+        List<LabMediaView> media=ReflectionHelpers.getField(presenter,"tiles");
+        List<LabSpeedView> speed=ReflectionHelpers.getField(presenter,"speeds");
+        Map<?,?> cards=ReflectionHelpers.getField(presenter,"instruments");
+        List<?> clocks=ReflectionHelpers.getField(lab,"clocks");
+        LabSpeedView old=speed.get(0);
+        TextView reading=old.findViewWithTag("lab-speed");
+        old.value("—");
+        assertEquals("—",reading.getText().toString());
+        old.value("0 km/h");
+        assertEquals("0",reading.getText().toString());
+        editor.beginEditing();
+        for(String id:new String[]{"media","speed","today","clock"}) {
+            editor.select(id);
+            editor.removeSelected();
+        }
+        assertTrue(media.isEmpty()&&speed.isEmpty()&&cards.isEmpty()&&clocks.isEmpty());
+        presenter.update();
+        presenter.mediaChanged();
+        editor.cancel();
+        assertEquals(1,media.size());
+        assertEquals(1,speed.size());
+        assertEquals(1,cards.size());
+        assertEquals(1,clocks.size());
+        assertNotSame(old,speed.get(0));
+        assertEquals("0",reading.getText().toString());
+        assertFalse(prefs.contains("layout_2"));
+    }
+
+    @Test public void freeRestartsWithStylesImagesAndOriginalPreferences() {
+        DashboardStore free=new DashboardStore(activity,5);
+        assertTrue(free.enable(true));
+        VisualLabState legacy=new VisualLabState(5);
+        legacy.wallpaper="plain";
+        legacy.vehiclePhoto=1;
+        assertTrue(legacy.save(activity));
+        VisualLabView lab=home(5,534);
+        String before=VisualLabState.load(activity,5).json().toString();
+        LayoutEditor editor=(LayoutEditor)lab.getChildAt(0);
+        assertTrue(editor.home().widgets.isEmpty());
+        editor.beginEditing();
+        assertTrue(editor.add(WidgetRegistry.get("speed")));
+        assertTrue(editor.nudge(1,0));
+        editor.setAppearance(new WidgetAppearance(0xffffffff,0xff445566,88,0xff999999,2,105,3,4));
+        editor.editImages();
+        AlertDialog dialog=ShadowAlertDialog.getLatestAlertDialog();
+        SeekBar zoom=all(dialog.getWindow().getDecorView(),SeekBar.class).get(0);
+        zoom.setProgress(29);
+        dialog.getButton(-1).performClick();
+        assertNotNull(editor.draft().dayImage);
+        editor.undo();
+        assertNull(editor.draft().dayImage);
+        editor.editImages();
+        dialog=ShadowAlertDialog.getLatestAlertDialog();
+        all(dialog.getWindow().getDecorView(),SeekBar.class).get(0).setProgress(29);
+        dialog.getButton(-1).performClick();
+        editor.editNight();
+        editor.setAppearance(new WidgetAppearance(0xffffaaaa,0xff111111,40,0,1,95,5,7));
+        assertFalse(prefs.contains("layout_5"));
+        editor.save();
+        assertTrue(prefs.contains("layout_5"));
+        stop();
+        launch();
+        assertEquals(5,VisualLabState.homePreset(activity));
+        activity.home();
+        measure(root(),534);
+        lab=root().findViewWithTag("visual-lab");
+        editor=(LayoutEditor)lab.getChildAt(0);
+        WidgetPlacement p=editor.home().widget("speed");
+        assertEquals(1,p.column);
+        assertEquals(88,p.day.opacity);
+        assertEquals(7,p.night.style);
+        assertEquals(129,DashboardStore.profile(legacy,editor.home().dayImage).wallpaperZoom);
+        assertEquals(before,VisualLabState.load(activity,5).json().toString());
+        lab=toggle(lab);
+        assertFalse(free.enabled());
+        lab=toggle(lab);
+        assertEquals(1,((LayoutEditor)lab.getChildAt(0)).home().widgets.size());
+    }
+
+    @Test public void importedReferencesAndIndependentNightSurviveReopening() {
+        VisualLabState day = new VisualLabState(2);
+        day.wallpaper = "wall_11111111111111111111111111111111.jpg";
+        day.vehicleImage = "wall_22222222222222222222222222222222.jpg";
+        day.vehicleCrop = true;
+        VisualLabState night = new VisualLabState(2);
+        night.wallpaper = "night";
+        night.vehiclePhoto = 2;
+        night.wallpaperShade = 73;
+        DashboardLayout layout = DashboardLayout.sport()
+                .images(false,DashboardStore.image(day)).images(true,DashboardStore.image(night));
+        assertTrue(store.save(layout));
+        assertTrue(store.enable(true));
+        DashboardLayout loaded = new DashboardStore(activity,2).load();
+        VisualLabState base = new VisualLabState(2);
+        assertEquals(day.wallpaper,DashboardStore.profile(base,loaded.dayImage).wallpaper);
+        assertEquals(day.vehicleImage,DashboardStore.profile(base,loaded.dayImage).vehicleImage);
+        assertEquals(73,DashboardStore.profile(base,loaded.nightImage).wallpaperShade);
+        assertEquals(2,DashboardStore.profile(base,loaded.nightImage).vehiclePhoto);
+        // Deleted imports must not prevent startup or switching to the other profile.
+        LayoutEditor editor=(LayoutEditor)home(2,534).getChildAt(0);
+        View background=editor.findViewWithTag("lab-wallpaper");
+        assertNotNull(background);
+        editor.showNight(true);
+        assertSame(background,editor.findViewWithTag("lab-wallpaper"));
+        assertEquals(layout.dayImage,store.load().dayImage);
+    }
+
+    @Test public void invalidSnapshotFallsBackWithoutRepairWrites() {
+        assertTrue(store.save(DashboardLayout.sport().without("clock")));
+        String raw=prefs.getString("layout_2","");
+        for(String bad:new String[]{"{","{}","[]",raw.replace("schema\":1","schema\":2"),
+                raw.replace("speed","unknown"), raw.replace("3,0,6,4","9,1,6,4"),
+                raw.replace("3,0,6,4","3,1,6,4")}) {
+            assertNotEquals(raw,bad);
+            prefs.edit().putString("layout_2",bad).commit();
+            assertEquals(4,store.load().widgets.size());
+            assertEquals(bad,prefs.getString("layout_2",""));
+        }
+    }
+}

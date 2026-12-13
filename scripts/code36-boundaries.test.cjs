@@ -42,7 +42,24 @@ test('La Activity conserva permisos, rutas OEM, persistencia y orden del ciclo d
  ];
  // Keep the entire drawer and its launch callbacks protected separately.
  const drawer = source => source.slice(source.indexOf(' void showApps()'), source.indexOf(' @Override public boolean dispatchTouchEvent'));
- const activity = local(file).replace(/this::wallpaperThumbnailId/g, "this::visualWallpaperThumbnail")
+ // Only these exact editor gates are allowed. Compare the remaining callbacks byte for byte.
+ const live = local(file);
+ const gates = [
+  [' boolean dashboardEditing(){return labView!=null&&labView.dashboardEditing();}\n', ''],
+  ['if(dashboardEditing()){labView.cancelDashboard();return;}', ''],
+  ['if(!dashboardEditing()&&labView==owner', 'if(labView==owner'],
+  ['if(!dashboardEditing()&&labView==owner', 'if(labView==owner'],
+  ['view->{if(view.isAttachedToWindow()&&!dashboardEditing())showApps();}', 'view->showApps()'],
+  ['  HomeAppStrip[] strip=new HomeAppStrip[1];\n  strip[0]=new HomeAppStrip', '  return new HomeAppStrip'],
+  ['if(strip[0].isAttachedToWindow()&&!dashboardEditing()&&labView==owner', 'if(labView==owner'],
+  ['if(strip[0].isAttachedToWindow()&&!dashboardEditing()&&labView==owner', 'if(labView==owner'],
+  ['  return strip[0];\n', '']
+ ];
+ const guarded = gates.reduce((source, [gate, original]) => {
+  assert.ok(source.includes(gate), gate);
+  return source.replace(gate, original);
+ }, live);
+ const activity = guarded.replace(/this::wallpaperThumbnailId/g, "this::visualWallpaperThumbnail")
   .replace("  AlertDialog[] gallery=new AlertDialog[1];\n", "")
   .replace("\n  gallery[0]=activeDialog;", "");
  const baseline = pinned(file).replace("wallpapers::thumbnail", "this::visualWallpaperThumbnail")

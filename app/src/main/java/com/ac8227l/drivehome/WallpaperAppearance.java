@@ -68,6 +68,10 @@ final class WallpaperAppearance {
  }
  static AlertDialog editVisual(NativeDriveActivity activity,VisualLabState settings,boolean night,
                                java.util.function.BooleanSupplier applied){
+  return editVisual(activity,settings,night,applied,false);
+ }
+ static AlertDialog editVisual(NativeDriveActivity activity,VisualLabState settings,boolean night,
+                               java.util.function.BooleanSupplier applied,boolean dashboard){
   AppearancePreview preview=new AppearancePreview(activity,night);
   Runnable changed=()->preview.bind(settings);
   LinearLayout body=new LinearLayout(activity);
@@ -79,6 +83,13 @@ final class WallpaperAppearance {
   content.setOrientation(LinearLayout.VERTICAL);
   content.setPadding(20,12,20,12);
   scroll.addView(content);
+  if(dashboard){
+   Button choose=new Button(activity);
+   choose.setText("Elegir fondo");
+   choose.setOnClickListener(v->gallery(activity,activity.visualWallpapers(),true,activity::wallpaperThumbnailId,
+     id->{settings.wallpaper=id;changed.run();}));
+   content.addView(choose);
+  }
   CheckBox fit=new CheckBox(activity);
   fit.setText("Mostrar imagen completa");
   fit.setChecked(settings.wallpaperFit);
@@ -129,6 +140,7 @@ final class WallpaperAppearance {
   changed.run();
   AlertDialog dialog=new AlertDialog.Builder(activity).setTitle("Encuadre y fondo").setView(body)
       .setPositiveButton("Guardar",null).setNegativeButton("Cancelar",null).show();
+  if(dashboard)dialog.getButton(-1).setText("Aplicar al borrador");
   dialog.getWindow().setLayout(Math.min(1000,activity.getResources().getDisplayMetrics().widthPixels),
       Math.min(540,activity.getResources().getDisplayMetrics().heightPixels));
   dialog.getButton(-1).setOnClickListener(v->{

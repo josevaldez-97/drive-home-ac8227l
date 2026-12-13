@@ -12,6 +12,8 @@ import java.util.*;
 final class VisualLabView extends FrameLayout {
  interface Host {
   void begin();
+  boolean active();
+  void releaseWidget(View widget);
   String gpsStatus();
   String instrumentValue(String id);
   MediaState mediaState();
@@ -53,6 +55,9 @@ final class VisualLabView extends FrameLayout {
   });
  }
 
+ private LayoutEditor dashboard;
+ boolean dashboardEditing(){return dashboard!=null&&dashboard.renderer().isEditing();}
+ void cancelDashboard(){if(dashboard!=null)dashboard.cancel();}
  private int renderedWidth,renderedHeight;
  @Override protected void onMeasure(int widthSpec,int heightSpec){
   int width=MeasureSpec.getSize(widthSpec),height=MeasureSpec.getSize(heightSpec);
@@ -61,7 +66,7 @@ final class VisualLabView extends FrameLayout {
    renderedHeight=height;
    scale=Math.min(width/1024f,height/600f);
    contentLeft=Math.round((width-1024*scale)/2);
-   render();
+   if(dashboard==null)render();
   }
   super.onMeasure(widthSpec,heightSpec);
  }
@@ -74,6 +79,18 @@ final class VisualLabView extends FrameLayout {
  private GradientDrawable surface(String id){GradientDrawable d=new GradientDrawable();Integer color=state.widgetSurfaces.get(id),corner=state.widgetCorners.get(id),border=state.widgetBorders.get(id);d.setColor((state.widgetOpacity(id)<<24)|((color==null?(state.themeSurface==0?0x081723:state.themeSurface):color)&0xffffff));d.setCornerRadius((corner==null?26:corner)*scale);if(border==null&&state.themeBorder!=0)border=state.themeBorder;if(border!=null&&border!=0)d.setStroke(Math.max(1,Math.round(2*scale)),border|0xff000000);return d;}
  void render(){
   boolean night=host.nightMode();
+  cancelDashboard();
+  dashboard=null;
+  DashboardStore store=new DashboardStore(activity,state.preset);
+  if(store.enabled()){
+   host.begin();
+   removeAllViews();
+   clocks.clear();
+   DashboardHost bridge=new DashboardHost((NativeDriveActivity)activity,host,state,store,clocks,this::quickMenu);
+   dashboard=new LayoutEditor(activity,bridge,store.load(),night);
+   addView(dashboard,new LayoutParams(-1,-1));
+   return;
+  }
   VisualLabState saved=state;
   try{state=saved.appearance(night);renderAppearance(night,saved.hasNightProfile());}
   finally{state=saved;}
@@ -158,11 +175,26 @@ final class VisualLabView extends FrameLayout {
  void edit(){edit(false);}
  void editNight(){edit(true);}
  private void quickMenu(){
-  if(editing)return;
-  auxiliary=NativeUi.dialog(activity).setTitle("Personalizar HOME")
-      .setItems(new String[]{"Estudio de personalización","Añadir o editar widgets","Fondos","Perfil nocturno","Ajustes generales"},(d,i)->{
+  if(editing||dashboardEditing())return;
+  int preset=state.preset;
+  DashboardStore store=new DashboardStore(activity,preset);
+  AlertDialog.Builder menu=NativeUi.dialog(activity).setTitle("Personalizar HOME");
+  if(store.supported())menu.setNeutralButton(dashboard==null?"Usar compositor Code36":"Volver al diseño anterior",(d,i)->{
+   if(d!=auxiliary||!host.active()||dashboardEditing()||state.preset!=preset)return;
+   if(store.enable(dashboard==null))render();
+   else Toast.makeText(activity,"No se pudo cambiar el diseño",Toast.LENGTH_SHORT).show();
+  });
+  String studioLabel=dashboard==null?"Estudio de personalización":"Accesos y diseño anterior";
+  auxiliary=menu.setItems(new String[]{studioLabel,"Añadir o editar widgets","Fondos","Perfil nocturno","Ajustes generales"},(d,i)->{
        d.dismiss();
+       if(d!=auxiliary||state.preset!=preset||dashboardEditing()||!host.active())return;
        if(i==4)host.settings();
+       else if(dashboard!=null&&i==0)edit(false,CustomizationStudio.APPS);
+       else if(dashboard!=null){
+        dashboard.beginEditing();
+        if(i==2)dashboard.editImages();
+        if(i==3)dashboard.editNight();
+       }
        else edit(i==3,new int[]{0,1,3,6}[i]);
       }).setNegativeButton("Cerrar",null).show();
  }
@@ -204,10 +236,12 @@ final class VisualLabView extends FrameLayout {
        .setTitle("Presentación multimedia").setSingleChoiceItems(mediaStyles,draft.mediaStyle,(dialog,style)->{draft.mediaStyle=style;dialog.dismiss();rows[0].run();})
        .setNegativeButton("Cancelar",null).show());
    editorButton(mediaRow,"Controles",()->mediaAppearance(draft));studio.row(CustomizationStudio.WIDGETS,mediaRow);
-   if(!nightProfile&&(draft.widgets.contains("app")||draft.widgets.contains("group"))){
+   boolean app=draft.widgets.contains("app")||dashboard!=null&&dashboard.home().widget("app")!=null;
+   boolean group=draft.widgets.contains("group")||dashboard!=null&&dashboard.home().widget("group")!=null;
+   if(!nightProfile&&(app||group)){
     LinearLayout appsRow=new LinearLayout(activity);
-    if(draft.widgets.contains("app"))editorButton(appsRow,"Elegir aplicación",()->auxiliary=host.editAppTile(false,Collections.emptyList(),ids->draft.appShortcut=ids.get(0)));
-    if(draft.widgets.contains("group"))editorButton(appsRow,"Editar grupo",()->auxiliary=host.editAppTile(true,draft.appGroup,ids->draft.appGroup=ids));
+    if(app)editorButton(appsRow,"Elegir aplicación",()->auxiliary=host.editAppTile(false,Collections.emptyList(),ids->draft.appShortcut=ids.get(0)));
+    if(group)editorButton(appsRow,"Editar grupo",()->auxiliary=host.editAppTile(true,draft.appGroup,ids->draft.appGroup=ids));
     studio.row(CustomizationStudio.APPS,appsRow);
    }
    LinearLayout colors=new LinearLayout(activity);editorButton(colors,"Menta",()->draft.accent=0xff8bd9d0);editorButton(colors,"Ámbar",()->draft.accent=0xffffcb83);editorButton(colors,"Azul",()->draft.accent=0xff91cfff);editorButton(colors,"Color personalizado",()->compositionColor(draft));studio.row(CustomizationStudio.STYLE,colors);
@@ -425,5 +459,5 @@ final class VisualLabView extends FrameLayout {
  private void widgetColor(VisualLabState draft,int index,Runnable redraw){String id=draft.widgets.get(index);EditText input=new EditText(activity);input.setSingleLine(true);input.setHint("#RRGGBB · vacío para heredar");Integer current=draft.widgetColors.get(id);if(current!=null)input.setText(String.format(Locale.ROOT,"#%06X",current&0xffffff));auxiliary=new AlertDialog.Builder(activity).setTitle("Color de "+VisualLabState.LABELS[Arrays.asList(VisualLabState.WIDGETS).indexOf(id)]).setView(CustomizationStudio.palette(input)).setNegativeButton("Cancelar",null).setPositiveButton("Aplicar",null).create();auxiliary.show();auxiliary.getButton(-1).setOnClickListener(v->{String value=input.getText().toString().trim();if(value.isEmpty())draft.widgetColors.remove(id);else if(value.matches("#[0-9a-fA-F]{6}"))draft.widgetColors.put(id,(int)(0xff000000L|Long.parseLong(value.substring(1),16)));else{input.setError("Usa #RRGGBB o deja vacío");return;}auxiliary.dismiss();redraw.run();});}
  void duplicateCurrent(){duplicate(state);} private void duplicate(VisualLabState draft){int[] targets={2,3,4,0,5};String[] names=new String[targets.length];for(int i=0;i<targets.length;i++)names[i]=VisualLabState.NAMES[targets[i]];auxiliary=new AlertDialog.Builder(activity).setTitle("Duplicar en otra composición").setItems(names,(d,n)->{int target=targets[n];if(target==draft.preset){Toast.makeText(activity,"Elige otra composición",Toast.LENGTH_SHORT).show();return;}auxiliary=new AlertDialog.Builder(activity).setMessage("Se reemplazará la composición de destino; podrás deshacer la copia desde su editor.").setNegativeButton("Cancelar",null).setPositiveButton("Duplicar",(dialog,which)->{if(draft.duplicateTo(activity,target))Toast.makeText(activity,"Composición duplicada",Toast.LENGTH_SHORT).show();else Toast.makeText(activity,"No se pudo duplicar",Toast.LENGTH_LONG).show();}).show();}).setNegativeButton("Cancelar",null).show();}
  void backup(){auxiliary=new AlertDialog.Builder(activity).setTitle("Distribuciones del laboratorio").setItems(new String[]{"Copiar respaldo de las composiciones","Restaurar un respaldo"},(d,n)->{if(n==0){android.content.ClipboardManager clipboard=(android.content.ClipboardManager)activity.getSystemService(android.content.Context.CLIPBOARD_SERVICE);clipboard.setPrimaryClip(android.content.ClipData.newPlainText("Drive Home visual lab",VisualLabBackup.exportData(activity)));Toast.makeText(activity,"Respaldo copiado",Toast.LENGTH_SHORT).show();}else{EditText input=new EditText(activity);input.setHint("Pega aquí el respaldo JSON");input.setFilters(new android.text.InputFilter[]{new android.text.InputFilter.LengthFilter(16384)});auxiliary=new AlertDialog.Builder(activity).setTitle("Restaurar distribuciones").setView(input).setNegativeButton("Cancelar",null).setPositiveButton("Restaurar",null).create();auxiliary.show();auxiliary.getButton(-1).setOnClickListener(v->{if(VisualLabBackup.restore(activity,input.getText().toString())){auxiliary.dismiss();preset(state.preset);}else input.setError("Respaldo inválido; no se modificó nada");});}}).show();}
- void close(){if(auxiliary!=null)auxiliary.dismiss();if(editor!=null)editor.dismiss();}
+ void close(){cancelDashboard();if(auxiliary!=null)auxiliary.dismiss();if(editor!=null)editor.dismiss();}
 }

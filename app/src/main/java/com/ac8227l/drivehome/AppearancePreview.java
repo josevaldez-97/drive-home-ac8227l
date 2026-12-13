@@ -22,7 +22,11 @@ final class AppearancePreview extends FrameLayout {
     }
 
     void bind(VisualLabState draft) {
-        owner.bindVisualBackdrop(wallpaper, draft, night, true);
+        bind(draft, night, true);
+    }
+
+    void bind(VisualLabState draft, boolean night, boolean explicit) {
+        owner.bindVisualBackdrop(wallpaper, draft, night, explicit);
         vehicle.bind(draft);
     }
 }

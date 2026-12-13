@@ -69,7 +69,8 @@ public class NativeDriveActivity extends Activity {
  @Override protected void onDestroy(){vehiclePanel.close();vehicles.unobserve(vehicleChanged);drivingRuntime.unobserve(gpsChanged);connections.stop();diagnostics.close();mediaPanel.close();dismissTransientDialog();if(drawer!=null)drawer.dispose();ui.removeCallbacksAndMessages(null);root.removeCallbacks(renderLater);drivingRuntime.release();apps.close();wallpapers.close();art.clear();super.onDestroy();}
  @Override public void onRequestPermissionsResult(int c,String[] p,int[] r){super.onRequestPermissionsResult(c,p,r);if(c==41){gps.permissionResult(r.length>0&&r[0]==android.content.pm.PackageManager.PERMISSION_GRANTED);refreshTripTracking();}}
  @Override public boolean onKeyUp(int key,KeyEvent event){boolean result=super.onKeyUp(key,event);if((key==KeyEvent.KEYCODE_VOLUME_UP||key==KeyEvent.KEYCODE_VOLUME_DOWN||key==KeyEvent.KEYCODE_VOLUME_MUTE)&&volumeRefresh!=null){ui.removeCallbacks(volumeRefresh);ui.postDelayed(volumeRefresh,120);}return result;}
- @Override public void onBackPressed(){switch(HomeController.back(screen,homeEntry||isDefaultHome())){case CANCEL_SETTINGS:cancelSettings();break;case HOME:home();break;case JANCAR:openTarget("jancar");break;case STAY:break;}}
+ boolean dashboardEditing(){return labView!=null&&labView.dashboardEditing();}
+ @Override public void onBackPressed(){if(dashboardEditing()){labView.cancelDashboard();return;}switch(HomeController.back(screen,homeEntry||isDefaultHome())){case CANCEL_SETTINGS:cancelSettings();break;case HOME:home();break;case JANCAR:openTarget("jancar");break;case STAY:break;}}
  @Override protected void onSaveInstanceState(Bundle state){super.onSaveInstanceState(state);state.putBoolean("home_entry_v3",homeEntry);if(draft!=null){state.putString("draft_v22",draft.encode());state.putInt("settings_tab",settingsTab);state.putString("pending_wallpaper",pendingWallpaper);}}
  private float sx(){return root.getWidth()/1024f;}private float sy(){return root.getHeight()/600f;}
  private float unit(){return Math.min(sx(),sy());}
@@ -139,8 +140,8 @@ public class NativeDriveActivity extends Activity {
  View homeApps(){final int epoch=navigationEpoch;return new HomeAppStrip(this,config,theme,apps,inventory,id->launchHomeApp(id,epoch),this::editHomeApps,unit());}
  private View labApps(int preset){final int epoch=navigationEpoch;VisualLabState state=VisualLabState.load(this,preset);List<String> ids=state.dock==null?HomeApps.read(config,theme):new ArrayList<>(state.dock);List<String> favorites=state.dock==null?HomeApps.favorites(config,theme):state.favorites==null?new ArrayList<>():new ArrayList<>(state.favorites);VisualLabView owner=labView;
   return new HomeAppStrip(this,apps,inventory,id->{
-   if(labView==owner&&mediaSourceActive(epoch,labDialog)&&SystemClock.uptimeMillis()>=transitionUntil)openHomeApp(id);
-  },()->{if(labView==owner&&mediaSourceActive(epoch,labDialog))editLabApps(preset);},unit(),ids,favorites);}
+   if(!dashboardEditing()&&labView==owner&&mediaSourceActive(epoch,labDialog)&&SystemClock.uptimeMillis()>=transitionUntil)openHomeApp(id);
+  },()->{if(!dashboardEditing()&&labView==owner&&mediaSourceActive(epoch,labDialog))editLabApps(preset);},unit(),ids,favorites);}
  View visualAppTile(int preset,String type,String shortcut,List<String> group){
   VisualLabState layout=VisualLabState.load(this,preset);
   List<String> favorites=layout.dock==null?HomeApps.favorites(config,theme):layout.favorites==null?Collections.emptyList():layout.favorites;
@@ -148,14 +149,16 @@ public class NativeDriveActivity extends Activity {
   if(items==null||items.isEmpty()){
    Button empty=new Button(this);
    empty.setText("favorites".equals(type)?"Favoritos":"Aplicaciones");
-   empty.setOnClickListener(view->showApps());
+   empty.setOnClickListener(view->{if(view.isAttachedToWindow()&&!dashboardEditing())showApps();});
    return empty;
   }
   final int epoch=navigationEpoch;
   VisualLabView owner=labView;
-  return new HomeAppStrip(this,apps,inventory,id->{
-   if(labView==owner&&mediaSourceActive(epoch,labDialog)&&SystemClock.uptimeMillis()>=transitionUntil)openHomeApp(id);
-  },()->{if(labView==owner&&mediaSourceActive(epoch,labDialog)&&owner!=null)owner.edit();},unit(),items,favorites);
+  HomeAppStrip[] strip=new HomeAppStrip[1];
+  strip[0]=new HomeAppStrip(this,apps,inventory,id->{
+   if(strip[0].isAttachedToWindow()&&!dashboardEditing()&&labView==owner&&mediaSourceActive(epoch,labDialog)&&SystemClock.uptimeMillis()>=transitionUntil)openHomeApp(id);
+  },()->{if(strip[0].isAttachedToWindow()&&!dashboardEditing()&&labView==owner&&mediaSourceActive(epoch,labDialog)&&owner!=null)owner.edit();},unit(),items,favorites);
+  return strip[0];
  }
  AlertDialog editVisualAppTile(boolean group,List<String> ids,java.util.function.Consumer<List<String>> save){
   if(!group){

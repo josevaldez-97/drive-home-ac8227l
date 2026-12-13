@@ -26,6 +26,10 @@ final class DashboardRenderer extends ViewGroup {
         default View background() { return null; }
         default void releaseWidget(View widget) {}
         default void showProfile(boolean night) {}
+        default void showImages(DashboardLayout layout, boolean night) {}
+        default boolean save(DashboardLayout layout) { return true; }
+        default android.app.AlertDialog editImages(DashboardLayout layout, boolean night,
+                java.util.function.Consumer<String> apply) { return null; }
     }
 
     interface EditController {
@@ -87,6 +91,7 @@ final class DashboardRenderer extends ViewGroup {
 
     void show(DashboardLayout layout, boolean night) {
         if (this.layout == null || this.night != night) host.showProfile(night);
+        host.showImages(layout, night);
         this.layout = layout;
         this.night = night;
         title.setText(layout.title);
