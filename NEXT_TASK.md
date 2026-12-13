@@ -1,3 +1,7 @@
+## Code36 · protección A3 y A4
+
+Revisar la fuente `6d075e812178c8f4ebd1f3a0927778310bd9d5a7` frente a `4dcdbae`. En la siguiente validación física comprobar que tras cerrar y abrir HOME se protege la edición posterior a una copia y se puede deshacer tras cancelar. Consultar [los límites de recuperación](docs/CODE36_STABILITY.md).
+
 ## Code36 · fase 3 de estabilidad
 
 Auditar `2c19b48c925f3295a8b52e52922a696f34f3b8cf` frente a `f6ca324` siguiendo [la guía de estabilidad](docs/CODE36_STABILITY.md). Validar en AC8227L la restauración con archivos locales y los cambios rápidos de fondo y foto. La versión permanece en 35. No instalar la variante CI.

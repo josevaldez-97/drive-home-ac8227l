@@ -24,3 +24,11 @@ WallpaperRenderer conserva el último contenido válido y su encuadre durante la
 La salvaguarda de Code36 fija con SHA-256 los archivos VisualLabBackup, DashboardBackup y DashboardStore y el método compositionOptions. Fuera de ese método conserva las comparaciones anteriores de la actividad. Revisar el diff antes de actualizar cualquiera de estas huellas. No se necesitan cambios en LayoutEditor, DashboardRenderer ni WidgetStylePanel.
 
 La suite offline usa recursos sintéticos y Robolectric API 27. En AC8227L queda comprobar destellos al alternar fotografías grandes, presión de memoria, reinicio real y recuperación desde el portapapeles con los recursos privados. No instalar la variante CI.
+
+## A3 y A4 · protección de ediciones y copias
+
+Al confirmar una edición, DashboardStore compara el JSON canónico de la carátula con el estado anterior. Si cambia, guarda el diseño y elimina únicamente su historial en la misma confirmación de preferencias. Cancelar y guardar sin cambios mantienen el historial. Una copia que activa un destino inactivo cuenta como cambio aunque la distribución coincida.
+
+Cada copia o restauración efectiva registra en `history_2` o `history_5` el diseño previo, la activación anterior y el resultado canónico `after`. El valor previo nulo identifica un diseño que aún no tenía registro. Deshacer exige que la configuración actual coincida con `after`. Las entradas antiguas sin este dato no permiten verificar cambios posteriores y se rechazan sin escribir. No se modifica el formato de los respaldos.
+
+Cuando falta una configuración se puede copiar el diseño predeterminado. Si los datos están dañados, HOME muestra el diseño de reserva y conserva los datos originales. Se bloquean la copia desde o hacia esa carátula y las escrituras ordinarias sobre el registro dañado. Para recuperar una configuración dañada, preservar primero el original y usar un respaldo visual válido anterior al daño. La exportación visual desde el estado de reserva no sirve para recuperar los bytes dañados.

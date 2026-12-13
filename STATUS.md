@@ -1,3 +1,7 @@
+## Code36 · protección A3 y A4
+
+Fuente `6d075e812178c8f4ebd1f3a0927778310bd9d5a7` sobre `4dcdbae`. Ambas regresiones se reprodujeron antes del cambio. CI offline con assembleCi, testCiUnitTest y lintCi completada. Pasaron 393 pruebas de 45 suites sin fallos, errores ni omisiones, incluidas 10 de DashboardBackupTest y 7 de DashboardIntegrationTest. Lint registró 0 errores y 135 advertencias. Se mantiene el aviso «unimplemented» del decodificador de Robolectric sin prueba fallida. Pasaron las cinco salvaguardas con la huella actualizada de DashboardStore. Sin validación física.
+
 ## Code36 · fase 3 de estabilidad
 
 Fuente `2c19b48c925f3295a8b52e52922a696f34f3b8cf`. CI offline completada con assembleCi, testCiUnitTest y lintCi. Pasaron 386 pruebas en 45 suites sin fallos, errores ni omisiones y las cinco salvaguardas. DashboardBackupTest 4, DashboardIntegrationTest 6, DashboardPilotTest 9, WallpaperRendererTest 6, VisualLabTest 51 y MediaIncidentTest 12. Robolectric API 27 en 1024×600 y 1024×534. Se mantiene el aviso de decodificador «unimplemented» sin fallo asociado. Lint registró 0 errores y 135 advertencias. Las dos nuevas sugieren apply en las escrituras de reversión, donde se mantiene commit síncrono. Sin APK de publicación.

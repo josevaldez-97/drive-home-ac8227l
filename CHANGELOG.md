@@ -1,3 +1,7 @@
+## Code36 · protección A3 y A4
+
+Deshacer verifica el resultado de la operación y cada edición efectiva invalida el historial de su carátula. Duplicar distingue la ausencia de configuración de un registro dañado y rechaza este último sin escrituras. Se mantienen el esquema de respaldo y la versión.
+
 ## Code36 · fase 3 de estabilidad
 
 A1 incorpora ambos diseños y activaciones al respaldo visual. A2 separa restaurar, duplicar y deshacer por carátula y compositor. M1 añade acceso visible desde galería y estudio. M5 conserva el último fotograma válido durante la carga de fondos y fotos. [Formato y límites](docs/CODE36_STABILITY.md).
