@@ -103,7 +103,7 @@ final class WallpaperRenderer extends ImageView {
         private Bitmap decode(String id, boolean small) {
             File file = id.startsWith("wall_") ? store.file(id) : null;
             int resource = id.startsWith("wall_") ? 0 : context.getResources()
-                    .getIdentifier(WallpaperStore.resourceName(id), "drawable", context.getPackageName());
+                    .getIdentifier("d_car".equals(id) || "f_car".equals(id) ? id : WallpaperStore.resourceName(id), "drawable", context.getPackageName());
             if (file == null && resource == 0) return null;
             BitmapFactory.Options options = new BitmapFactory.Options();
             options.inScaled = false;
@@ -140,7 +140,8 @@ final class WallpaperRenderer extends ImageView {
     private final Loader images;
     private final Paint paint = new Paint(Paint.FILTER_BITMAP_FLAG);
     private final RectF bounds = new RectF();
-    private Spec spec;
+    private Spec spec, displayed;
+    private Drawable retainedBackground;
     private Bitmap bitmap;
     private Drawable gradient;
     private Runnable cancel;
@@ -163,21 +164,30 @@ final class WallpaperRenderer extends ImageView {
     void bind(Spec next) {
         boolean changed = spec == null || spec.gradient != next.gradient
                 || next.gradient == 0 && !Objects.equals(spec.id, next.id);
-        spec = next;
         if (changed) {
             stop();
-            bitmap = null;
             resolved = false;
-            gradient = next.gradient == 0 ? null : getContext().getDrawable(next.gradient).mutate();
-            if (isAttachedToWindow()) load(null);
+            boolean immediate = next.gradient != 0 || next.id == null;
+            if (immediate || small) {
+                bitmap = null;
+                setImageDrawable(null);
+                gradient = next.gradient == 0 ? null : getContext().getDrawable(next.gradient).mutate();
+                displayed = next;
+                retainedBackground = null;
+            } else if (displayed == spec) {
+                retainedBackground = getBackground();
+            }
         }
+        spec = next;
+        if (displayed == null || resolved || next.gradient != 0 || next.id == null) displayed = next;
+        if (changed && isAttachedToWindow()) load(null);
         setScaleType(next.fit ? ScaleType.FIT_CENTER : ScaleType.CENTER_CROP);
         invalidate();
     }
 
     // Detached thumbnails can request the same source without replacing an in-flight decode.
     void load(Runnable loaded) {
-        if (images == null || gradient != null || spec.id == null) return;
+        if (images == null || spec.gradient != 0 || spec.id == null) return;
         if (resolved) {
             if (loaded != null) loaded.run();
             return;
@@ -188,8 +198,15 @@ final class WallpaperRenderer extends ImageView {
         int expected = ++generation;
         Runnable request = images.load(spec.id, small, decoded -> {
             if (expected != generation) return;
-            bitmap = decoded;
-            resolved = true;
+            if (decoded != null && !decoded.isRecycled()) {
+                bitmap = decoded;
+                if ("d_car".equals(spec.id) || "f_car".equals(spec.id)) setImageBitmap(decoded);
+                else setImageDrawable(null);
+                gradient = null;
+                retainedBackground = null;
+                displayed = spec;
+                resolved = true;
+            }
             loading = false;
             cancel = null;
             List<Runnable> ready = new ArrayList<>(listeners);
@@ -228,22 +245,26 @@ final class WallpaperRenderer extends ImageView {
         if (width <= 0 || height <= 0) return;
         int checkpoint = canvas.save();
         canvas.clipRect(0, 0, width, height);
-        if (getBackground() == null) canvas.drawColor(spec.base);
+        Spec frame = displayed;
+        if (retainedBackground != null) {
+            retainedBackground.setBounds(0,0,width,height);
+            retainedBackground.draw(canvas);
+        } else if (getBackground() == null) canvas.drawColor(frame.base);
         if (gradient != null || bitmap != null) {
             int sourceWidth = bitmap == null ? width : bitmap.getWidth();
             int sourceHeight = bitmap == null ? height : bitmap.getHeight();
-            imageBounds(bounds, width, height, sourceWidth, sourceHeight, spec);
+            imageBounds(bounds, width, height, sourceWidth, sourceHeight, frame);
             if (gradient != null) {
                 gradient.setBounds(Math.round(bounds.left), Math.round(bounds.top),
                         Math.round(bounds.right), Math.round(bounds.bottom));
-                gradient.setAlpha(spec.opacity);
+                gradient.setAlpha(frame.opacity);
                 gradient.draw(canvas);
             } else {
-                paint.setAlpha(spec.opacity);
+                paint.setAlpha(frame.opacity);
                 canvas.drawBitmap(bitmap, null, bounds, paint);
             }
         }
-        canvas.drawColor(spec.shade);
+        canvas.drawColor(frame.shade);
         canvas.restoreToCount(checkpoint);
     }
 

@@ -1,53 +1,41 @@
 package com.ac8227l.drivehome;
 
 import android.content.Context;
-import android.graphics.Bitmap;
 import android.graphics.Canvas;
 import android.graphics.Rect;
 import android.widget.FrameLayout;
 import android.widget.ImageView;
 
-import java.util.function.IntFunction;
 
 /** Keeps the two photo sources independent of the wallpaper and widget hierarchy. */
 final class VehiclePhotoLayer extends FrameLayout {
-    private final IntFunction<Bitmap> stockPhoto;
-    private final WallpaperRenderer imported;
-    private final ImageView stock;
+    private final WallpaperRenderer renderer;
     private final Rect photo = new Rect();
     private final Rect clip = new Rect();
     private ImageView visiblePhoto;
-    private int stockId, zoom, x, y;
+    private int zoom, x, y;
     private boolean premium;
 
-    VehiclePhotoLayer(Context context, WallpaperRenderer.Loader loader, IntFunction<Bitmap> stockPhoto) {
+    VehiclePhotoLayer(Context context, WallpaperRenderer.Loader loader) {
         super(context);
-        this.stockPhoto = stockPhoto;
-        imported = new WallpaperRenderer(context, loader, importedSpec(null, false), false);
-        stock = new ImageView(context);
+        renderer = new WallpaperRenderer(context, loader, photoSpec(null, false), false);
     }
 
     void bind(VisualLabState draft) {
         boolean custom = !draft.vehicleImage.isEmpty();
-        ImageView next = custom ? imported : draft.vehiclePhoto == 0 ? null : stock;
-        if (next != visiblePhoto) {
+        if (!custom && draft.vehiclePhoto == 0) {
             if (visiblePhoto != null) removeView(visiblePhoto);
-            visiblePhoto = next;
-            if (next != null) {
-                next.setTag("lab-vehicle-photo");
-                next.setImportantForAccessibility(IMPORTANT_FOR_ACCESSIBILITY_YES);
-                next.setContentDescription(custom ? "Imagen del vehículo" : "Voleex C30");
-            }
+            visiblePhoto = null;
+            renderer.bind(photoSpec(null, false));
+            return;
         }
-        if (next == null) return;
-        if (custom) imported.bind(importedSpec(draft.vehicleImage, draft.vehicleCrop));
-        else {
-            if (stockId != draft.vehiclePhoto) {
-                stockId = draft.vehiclePhoto;
-                stock.setImageBitmap(stockPhoto.apply(stockId));
-            }
-            stock.setScaleType(draft.vehicleCrop ? ImageView.ScaleType.CENTER_CROP : ImageView.ScaleType.FIT_CENTER);
-        }
+        WallpaperRenderer next = renderer;
+        visiblePhoto = next;
+        next.setTag("lab-vehicle-photo");
+        next.setImportantForAccessibility(IMPORTANT_FOR_ACCESSIBILITY_YES);
+        next.setContentDescription(custom ? "Imagen del vehículo" : "Voleex C30");
+        String source = custom ? draft.vehicleImage : draft.vehiclePhoto == 1 ? "d_car" : "f_car";
+        next.bind(photoSpec(source, draft.vehicleCrop));
         next.setAlpha(draft.vehicleAlpha / 100f);
         if (next.getParent() == null) addView(next);
         boolean nextPremium = draft.preset == 3 && !draft.sharedGrid;
@@ -60,7 +48,7 @@ final class VehiclePhotoLayer extends FrameLayout {
         }
     }
 
-    private static WallpaperRenderer.Spec importedSpec(String id, boolean crop) {
+    private static WallpaperRenderer.Spec photoSpec(String id, boolean crop) {
         return new WallpaperRenderer.Spec(id, 0, 0, !crop, 1, 0, 0, 255, 0);
     }
 

@@ -277,4 +277,34 @@ public class DashboardIntegrationTest {
             assertEquals(bad,prefs.getString("layout_2",""));
         }
     }
+
+    private AlertDialog options(int preset) {
+        ReflectionHelpers.callInstanceMethod(activity,"compositionOptions",
+                ReflectionHelpers.ClassParameter.from(int.class,preset));
+        return ShadowAlertDialog.getLatestAlertDialog();
+    }
+
+    @Test public void galleryUsesTheActiveModeForResetAndUndo() throws Exception {
+        activity.admin();
+        assertTrue(store.save(DashboardLayout.sport().without("clock")));
+        String before=VisualLabState.load(activity,2).json().toString();
+        AlertDialog menu=options(2);
+        assertEquals("Usar compositor Code36",menu.getButton(-3).getText().toString());
+        menu.getButton(-3).performClick();
+        shadowOf(Looper.getMainLooper()).idle();
+        assertTrue(store.enabled());
+        menu=options(2);
+        assertTrue(menu.getListView().performItemClick(null,3,3));
+        shadowOf(Looper.getMainLooper()).idle();
+        ShadowAlertDialog.getLatestAlertDialog().getButton(-1).performClick();
+        shadowOf(Looper.getMainLooper()).idle();
+        assertEquals(4,store.load().widgets.size());
+        menu=options(2);
+        assertTrue(menu.getListView().performItemClick(null,4,4));
+        shadowOf(Looper.getMainLooper()).idle();
+        assertEquals(3,store.load().widgets.size());
+        assertEquals(before,VisualLabState.load(activity,2).json().toString());
+        assertEquals("Volver al diseño anterior",options(2).getButton(-3).getText().toString());
+        assertNotEquals(View.VISIBLE,options(3).getButton(-3).getVisibility());
+    }
 }

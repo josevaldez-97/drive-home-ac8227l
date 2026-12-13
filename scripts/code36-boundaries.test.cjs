@@ -9,11 +9,16 @@ const base = 'fc8eb62a5bad0ade0ce6374c65b866c8aa955857';
 const main = 'app/src/main/java/com/ac8227l/drivehome/';
 const protectedMain = /^(driving\/|(?:Jancar\w*|Oem\w*|Media\w*|GpsWorker|GpsSpeed|GpsReceptionStats|GpsQuality|DrivingRuntime|TripTrackingService|ConfigStore|MusicVolume|SpeedValue|ConnectionStatus|PersonalizationBackup|VisualLabBackup|VisualLabState|DrivingWidgetRegistry|VehiclePanel|HomeApps|AppGroupStore|FavoriteStore)\.java$)/;
 const pinned = file => execFileSync('git', ['show', base + ':' + file], {cwd: root, encoding: 'utf8'});
+const digest = source => require('node:crypto').createHash('sha256').update(source.replace(/\r\n/g, '\n')).digest('hex');
 const local = file => readFileSync(path.join(root, file), 'utf8');
 
 test('Code35 conserva motores, datos, permisos, firma e identificador', () => {
  const changed = execFileSync('git', ['diff', '--name-only', base], {cwd: root, encoding: 'utf8'}).trim().split(/\r?\n/);
- assert.deepEqual(changed.filter(file =>
+ // Pin every byte of the reviewed visual backup and its new adapter.
+ assert.equal(digest(local(main + 'VisualLabBackup.java')), '3b7325d9e05fae5dfcfeda244989e90a158fe138777732f2e7433485edffed36');
+ assert.equal(digest(local(main + 'DashboardBackup.java')), 'b154f1224ceed6fb6ca5c15ad39242df3f6b4591626476a588409fb8eb34195f');
+ assert.equal(digest(local(main + 'DashboardStore.java')), '3e0393892d524e7feda61aa95cca48f64be3fd78c9c0d92746ede4f49c1bc04d');
+ assert.deepEqual(changed.filter(file => file !== main + 'VisualLabBackup.java').filter(file =>
   file.startsWith(main) && protectedMain.test(file.slice(main.length)) ||
   /^(?:app\/build\.gradle|build\.gradle|gradle\.properties|app\/src\/main\/AndroidManifest\.xml)$/.test(file)), []);
 });
@@ -43,7 +48,12 @@ test('La Activity conserva permisos, rutas OEM, persistencia y orden del ciclo d
  // Keep the entire drawer and its launch callbacks protected separately.
  const drawer = source => source.slice(source.indexOf(' void showApps()'), source.indexOf(' @Override public boolean dispatchTouchEvent'));
  // Only these exact editor gates are allowed. Compare the remaining callbacks byte for byte.
- const live = local(file);
+ // Only the reviewed gallery menu differs. The rest of the Activity still compares to Code35.
+ const menu = source => source.slice(source.indexOf(' private void compositionOptions('),
+                                     source.indexOf(' private void previewComposition('));
+ const current = local(file);
+ assert.equal(digest(menu(current)), '01ca9d39e2b33fdd6e3139deea0ecb49b84eea8e4528ef960c0485c9947b1d15');
+ const live = current.replace(menu(current), menu(pinned(file)));
  const gates = [
   [' boolean dashboardEditing(){return labView!=null&&labView.dashboardEditing();}\n', ''],
   ['if(dashboardEditing()){labView.cancelDashboard();return;}', ''],

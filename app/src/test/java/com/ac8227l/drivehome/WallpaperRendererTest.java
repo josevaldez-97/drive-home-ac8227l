@@ -97,7 +97,7 @@ public class WallpaperRendererTest {
     @Test public void vehicleAppearanceKeepsTheImportedViewAndDoesNotRequestAgain() {
         List<Consumer<Bitmap>> requests = new ArrayList<>();
         VehiclePhotoLayer layer = new VehiclePhotoLayer(RuntimeEnvironment.getApplication(),
-                (id, small, receiver) -> {requests.add(receiver);return () -> {};}, id -> null);
+                (id, small, receiver) -> {requests.add(receiver);return () -> {};});
         VisualLabState draft = new VisualLabState(3);
         draft.vehicleImage = "wall_fixture.jpg";
         layer.bind(draft);
@@ -117,5 +117,73 @@ public class WallpaperRendererTest {
         assertFalse(photo.specification().fit);
         assertEquals(.6f, photo.getAlpha(), .001f);
         assertEquals(1, requests.size());
+    }
+
+    @Test public void rapidSwitchKeepsLastGoodFrameUntilSuccessfulDecode() {
+        for (int height : new int[]{534,600}) {
+            List<Consumer<Bitmap>> pending=new ArrayList<>();
+            WallpaperRenderer view=new WallpaperRenderer(RuntimeEnvironment.getApplication(),
+                    (id,small,receive)->{pending.add(receive);return ()->{};},spec("a",false),false);
+            view.layout(0,0,1024,height);
+            Bitmap screen=Bitmap.createBitmap(1024,height,Bitmap.Config.ARGB_8888);
+            Bitmap first=Bitmap.createBitmap(8,8,Bitmap.Config.ARGB_8888);
+            first.eraseColor(Color.RED);
+            Bitmap second=Bitmap.createBitmap(8,8,Bitmap.Config.ARGB_8888);
+            second.eraseColor(Color.GREEN);
+            view.load(null);
+            pending.get(0).accept(first);
+            for (String id:new String[]{"b","c","d"}) {
+                view.bind(spec(id,true));
+                view.load(null);
+                screen.eraseColor(Color.BLACK);
+                view.draw(new Canvas(screen));
+                assertEquals(Color.RED,screen.getPixel(1,1));
+            }
+            pending.get(2).accept(second);
+            pending.get(3).accept(null);
+            view.draw(new Canvas(screen));
+            assertEquals(Color.RED,screen.getPixel(512,200));
+            view.load(null);
+            pending.get(4).accept(second);
+            pending.get(1).accept(first);
+            view.draw(new Canvas(screen));
+            assertEquals(Color.GREEN,screen.getPixel(512,200));
+            assertEquals(Color.BLUE,screen.getPixel(1,1));
+        }
+    }
+
+    @Test public void vehicleStockAndImportShareTheLastValidFrame() {
+        List<Consumer<Bitmap>> pending=new ArrayList<>();
+        VehiclePhotoLayer layer=new VehiclePhotoLayer(RuntimeEnvironment.getApplication(),
+                (id,small,receive)->{pending.add(receive);return ()->{};});
+        VisualLabState draft=new VisualLabState(2);
+        draft.vehiclePhoto=1;
+        layer.bind(draft);
+        WallpaperRenderer view=layer.findViewWithTag("lab-vehicle-photo");
+        view.layout(0,0,64,64);
+        view.load(null);
+        Bitmap first=Bitmap.createBitmap(8,8,Bitmap.Config.ARGB_8888);
+        first.eraseColor(Color.RED);
+        pending.get(0).accept(first);
+        draft.vehicleImage="wall_fixture.jpg";
+        layer.bind(draft);
+        view.load(null);
+        assertSame(view,layer.findViewWithTag("lab-vehicle-photo"));
+        Bitmap screen=Bitmap.createBitmap(64,64,Bitmap.Config.ARGB_8888);
+        view.draw(new Canvas(screen));
+        assertEquals(Color.RED,screen.getPixel(32,32));
+        draft.vehicleImage="";
+        draft.vehiclePhoto=2;
+        layer.bind(draft);
+        view.load(null);
+        Bitmap latest=Bitmap.createBitmap(8,8,Bitmap.Config.ARGB_8888);
+        latest.eraseColor(Color.GREEN);
+        pending.get(2).accept(latest);
+        pending.get(1).accept(first);
+        view.draw(new Canvas(screen));
+        assertEquals(Color.GREEN,screen.getPixel(32,32));
+        draft.vehiclePhoto=0;
+        layer.bind(draft);
+        assertNull(layer.findViewWithTag("lab-vehicle-photo"));
     }
 }

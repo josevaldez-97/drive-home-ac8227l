@@ -68,7 +68,7 @@ final class DashboardStore {
         return value;
     }
 
-    private String encode(DashboardLayout layout) throws JSONException {
+    String encode(DashboardLayout layout) throws JSONException {
         JSONArray widgets = new JSONArray();
         for (WidgetPlacement p : layout.widgets) {
             widgets.put(new JSONArray().put(p.id).put(p.column).put(p.row).put(p.width).put(p.height)
@@ -79,7 +79,7 @@ final class DashboardStore {
                 .put("day",layout.dayImage).put("night",layout.nightImage).toString();
     }
 
-    private DashboardLayout decode(String raw) throws JSONException {
+    DashboardLayout decode(String raw) throws JSONException {
         if (!supported() || raw.length() > 32768) throw new JSONException("Tamaño");
         JSONObject data = new JSONObject(raw);
         if (data.getInt("schema") != 1 || data.getInt("preset") != preset) throw new JSONException("Versión");
@@ -113,6 +113,44 @@ final class DashboardStore {
             // Never overwrite a damaged snapshot just by opening HOME.
         }
         return preset == 2 ? DashboardLayout.sport() : DashboardLayout.free();
+    }
+
+    private String historyKey() { return "history_" + preset; }
+
+    // Duplicating into an inactive face explicitly activates it. Undo also restores that choice.
+    boolean copyTo(DashboardStore target) {
+        return enabled() && target.supported() && target.preset != preset && target.replace(load());
+    }
+
+    boolean reset() {
+        return enabled() && replace(preset == 2 ? DashboardLayout.sport() : DashboardLayout.free());
+    }
+
+    private boolean replace(DashboardLayout layout) {
+        try {
+            String raw = encode(layout);
+            decode(raw);
+            JSONArray history = new JSONArray(prefs.getString(historyKey(),"[]"));
+            if (history.length() >= 8) history.remove(0);
+            history.put(new JSONObject().put("enabled",enabled()).put("layout",encode(load())));
+            return prefs.edit().putString(historyKey(),history.toString())
+                    .putBoolean("enabled_" + preset,true).putString("layout_" + preset,raw).commit();
+        } catch (JSONException | IllegalArgumentException | ClassCastException e) { return false; }
+    }
+
+    boolean undo() {
+        if (!enabled()) return false;
+        try {
+            JSONArray history = new JSONArray(prefs.getString(historyKey(),"[]"));
+            if (history.length() == 0) return false;
+            JSONObject last = history.getJSONObject(history.length()-1);
+            String raw = last.getString("layout");
+            decode(raw);
+            history.remove(history.length()-1);
+            return prefs.edit().putString(historyKey(),history.toString())
+                    .putBoolean("enabled_" + preset,last.getBoolean("enabled"))
+                    .putString("layout_" + preset,raw).commit();
+        } catch (JSONException | IllegalArgumentException | ClassCastException e) { return false; }
     }
 
     boolean save(DashboardLayout layout) {

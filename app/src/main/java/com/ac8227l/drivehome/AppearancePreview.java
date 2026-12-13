@@ -16,7 +16,7 @@ final class AppearancePreview extends FrameLayout {
         setTag("appearance-preview");
         wallpaper = owner.wallpaperView(WallpaperRenderer.Spec.thumbnail("plain"), false);
         wallpaper.setTag("preview-wallpaper");
-        vehicle = new VehiclePhotoLayer(owner, owner.wallpaperImages(), owner::visualVehiclePhoto);
+        vehicle = new VehiclePhotoLayer(owner, owner.wallpaperImages());
         addView(wallpaper, new LayoutParams(-1, -1));
         addView(vehicle, new LayoutParams(-1, -1));
     }

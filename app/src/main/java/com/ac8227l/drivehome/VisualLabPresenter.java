@@ -39,7 +39,7 @@ final class VisualLabPresenter implements VisualLabView.Host {
   return activity.wallpaperView(new WallpaperRenderer.Spec(id,0,0,!crop,1,0,0,255,0),false);
  }
  public VehiclePhotoLayer vehicleLayer(){
-  return new VehiclePhotoLayer(activity,activity.wallpaperImages(),this::vehiclePhoto);
+  return new VehiclePhotoLayer(activity,activity.wallpaperImages());
  }
  public List<String> wallpapers(){return activity.visualWallpapers();}
 

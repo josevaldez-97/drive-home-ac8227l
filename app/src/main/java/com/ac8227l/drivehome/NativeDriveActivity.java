@@ -445,8 +445,16 @@ public class NativeDriveActivity extends Activity {
  }
  private void compositionOptions(int preset){
   if(activeDialog!=null)activeDialog.dismiss();
-  activeDialog=new AlertDialog.Builder(this).setTitle(VisualLabState.NAMES[preset]).setItems(
+  DashboardStore compositor=new DashboardStore(this,preset);
+  boolean grid=compositor.enabled();
+  AlertDialog.Builder options=new AlertDialog.Builder(this).setTitle(VisualLabState.NAMES[preset]+(grid?" · Code36":""));
+  if(compositor.supported())options.setNeutralButton(grid?"Volver al diseño anterior":"Usar compositor Code36",(d,i)->{
+   if(!compositor.enable(!grid))Toast.makeText(this,"No se pudo cambiar el diseño",Toast.LENGTH_SHORT).show();
+   chooseVisualHome();
+  });
+  activeDialog=options.setItems(
    new String[]{"Editar día","Editar noche","Duplicar","Restaurar diseño original","Deshacer copia o restauración"},(dialog,action)->{
+    if(grid!=compositor.enabled())return;
     if(action<=2){
      previewComposition(preset,action==0);
      if(labView!=null&&action==1)labView.editNight();
@@ -454,11 +462,11 @@ public class NativeDriveActivity extends Activity {
      return;
     }
     VisualLabState selected=VisualLabState.load(this,preset);
-    if(action==4){if(!selected.undoCopy(this))Toast.makeText(this,"No hay una operación para deshacer",Toast.LENGTH_SHORT).show();chooseVisualHome();return;}
-    activeDialog=new AlertDialog.Builder(this).setTitle("Restaurar diseño original")
+    if(action==4){if(!(grid?compositor.undo():selected.undoCopy(this)))Toast.makeText(this,"No hay una operación para deshacer",Toast.LENGTH_SHORT).show();chooseVisualHome();return;}
+    activeDialog=new AlertDialog.Builder(this).setTitle(grid?"Restaurar Code36 · "+VisualLabState.NAMES[preset]:"Restaurar diseño original")
      .setMessage("La composición actual quedará disponible en Deshacer.")
      .setPositiveButton("Restaurar",(confirm,which)->{
-      if(!selected.restoreOriginal(this))Toast.makeText(this,"No se pudo restaurar",Toast.LENGTH_SHORT).show();
+      if(!(grid?compositor.reset():selected.restoreOriginal(this)))Toast.makeText(this,"No se pudo restaurar",Toast.LENGTH_SHORT).show();
       chooseVisualHome();
      }).setNegativeButton("Cancelar",null).show();
    }).setNegativeButton("Cancelar",null).show();

@@ -240,6 +240,12 @@ public class VisualLabTest {
   layout(lab);
   ImageView photo=lab.findViewWithTag("lab-vehicle-photo");
   assertNotNull(photo);
+  ((WallpaperRenderer)photo).load(null);
+  long deadline=System.nanoTime()+java.util.concurrent.TimeUnit.SECONDS.toNanos(5);
+  while(photo.getDrawable()==null&&System.nanoTime()<deadline){
+   shadowOf(Looper.getMainLooper()).idle();
+   if(photo.getDrawable()==null)Thread.sleep(10);
+  }
   assertNotNull(photo.getDrawable());
   assertEquals("plain",lab.state().wallpaper);
   capture("c30-foto-independiente");
@@ -504,4 +510,54 @@ public class VisualLabTest {
   assertTrue(lab.findViewWithTag("lab-quick").hasOnClickListeners());
  }
 
+ @Test public void studioSwitchesWithoutLongPressAndRestoresOnlyCode36() throws Exception {
+  for(int preset:new int[]{2,5}){
+   lab.preset(preset);
+   layout(lab);
+   DashboardStore store=new DashboardStore(activity,preset);
+   assertTrue(store.save(DashboardLayout.sport().without("clock")));
+   String original=VisualLabState.load(activity,preset).json().toString();
+   lab.edit();
+   AlertDialog studio=ShadowAlertDialog.getLatestAlertDialog();
+   clickText(studio,"Usar compositor Code36");
+   ShadowAlertDialog.getLatestAlertDialog().getButton(-1).performClick();
+   shadowOf(Looper.getMainLooper()).idle();
+   assertTrue(store.enabled());
+   assertTrue(lab.getChildAt(0) instanceof LayoutEditor);
+   lab.edit();
+   studio=ShadowAlertDialog.getLatestAlertDialog();
+   studio.getButton(-3).performClick();
+   ShadowAlertDialog.getLatestAlertDialog().getButton(-1).performClick();
+   shadowOf(Looper.getMainLooper()).idle();
+   assertEquals(preset==2?4:0,store.load().widgets.size());
+   lab.edit();
+   clickText(ShadowAlertDialog.getLatestAlertDialog(),"Deshacer copia o restauración");
+   shadowOf(Looper.getMainLooper()).idle();
+   assertEquals(3,store.load().widgets.size());
+   lab.edit();
+   clickText(ShadowAlertDialog.getLatestAlertDialog(),"Volver al diseño anterior");
+   ShadowAlertDialog.getLatestAlertDialog().getButton(-1).performClick();
+   shadowOf(Looper.getMainLooper()).idle();
+   assertFalse(store.enabled());
+   assertEquals(original,VisualLabState.load(activity,preset).json().toString());
+  }
+ }
+
+ @Test public void duplicateCurrentTargetsOtherDashboardAfterConfirmationOnly(){
+  DashboardStore sport=new DashboardStore(activity,2),free=new DashboardStore(activity,5);
+  assertTrue(sport.enable(true));
+  lab.preset(2);
+  layout(lab);
+  lab.duplicateCurrent();
+  ShadowAlertDialog.getLatestAlertDialog().getButton(-2).performClick();
+  shadowOf(Looper.getMainLooper()).idle();
+  assertFalse(free.enabled());
+  lab.duplicateCurrent();
+  ShadowAlertDialog.getLatestAlertDialog().getButton(-1).performClick();
+  shadowOf(Looper.getMainLooper()).idle();
+  assertTrue(free.enabled());
+  assertEquals(4,free.load().widgets.size());
+  assertTrue(free.undo());
+  assertFalse(free.enabled());
+ }
 }
