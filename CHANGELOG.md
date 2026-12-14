@@ -297,3 +297,7 @@ Auditoría sobre code32 (6b63e09). Causa del cierre al volver de Música todaví
 - M2 y M3. Barra con acciones principales y menú Más. Inspector por categorías con posición y dimensiones por celda, vista previa, deshacer y cancelación.
 - M4. Mayor contraste de las tarjetas nuevas de día, etiquetas, multimedia y dock.
 - B1 y B2. El indicador sin lectura se diferencia del cero válido. Reloj Sport con separador visible y cifras tabulares.
+
+## Code37 · CODEX 2 · 14/12/2026
+
+Editor universal con catálogo de 21 widgets, apariencia por perfil y ámbito, paletas HSL, opacidad independiente del texto, estilos, accesos y ajuste directo de las capas de fondo y foto. Continúa en Sport Dashboard y Composición libre. Sin incremento de versión.

@@ -436,3 +436,7 @@ Rama `experimental/code36-ux-final` sobre `f6ca3242fa69f3b72a070bf33fd9049b7850e
 Pasaron 379 pruebas en 44 suites y cinco salvaguardas, sin omisiones. Lint dio 0 errores y 133 advertencias. Se ejecutaron assembleCi y sus dependencias de compilación y DEX excluyendo packageCi y createCiApkListingFileRedirect para evitar crear APK. Se repitió el aviso de Robolectric sobre el decodificador «unimplemented» sin fallo asociado.
 
 Comparativas [1024×600](docs/code36-ux/comparativa-600.png) y [1024×534](docs/code36-ux/comparativa-534.png). Base a la izquierda y resultado a la derecha. En orden, HOME sin señal, HOME con 0 km/h simulado, editor, inspector y composición libre. Renderizado de la aplicación con Robolectric y recursos sintéticos de CI. Pendiente de prueba física.
+
+## Code37 · CODEX 2 · 14/12/2026
+
+Editor universal en `experimental/code37-universal-editor`, sobre `7f31ba8`. Pasaron testCiUnitTest con 403 pruebas en 45 suites, sin fallos ni omisiones, y cinco salvaguardas. Lint CI registró 0 errores y 135 advertencias. Se mantiene el aviso del decodificador de Robolectric. Ver [contratos, capturas y límites](docs/CODE37_EDITOR.md). La extensión visual local requiere integración con el respaldo y el historial de CODEX 1. Pendiente de pruebas físicas.

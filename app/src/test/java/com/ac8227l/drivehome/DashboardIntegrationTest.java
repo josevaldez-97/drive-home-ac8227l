@@ -81,9 +81,13 @@ public class DashboardIntegrationTest {
     }
 
     private void capture(String name,int height) throws Exception {
-        measure(root(),height);
+        capture(root(),name,height);
+    }
+
+    private void capture(View view,String name,int height) throws Exception {
+        measure(view,height);
         Bitmap bitmap=Bitmap.createBitmap(1024,height,Bitmap.Config.ARGB_8888);
-        root().draw(new Canvas(bitmap));
+        view.draw(new Canvas(bitmap));
         File dir=new File(System.getProperty("drivehome.output"),"code36-integrated");
         assertTrue(dir.isDirectory()||dir.mkdirs());
         try(FileOutputStream out=new FileOutputStream(new File(dir,name+"-"+height+".png"))){
@@ -119,8 +123,8 @@ public class DashboardIntegrationTest {
             editor.select("speed");
             capture("editor",height);
             ViewGroup toolbar=(ViewGroup)editor.getChildAt(1);
-            assertEquals(6,toolbar.getChildCount());
-            assertEquals("Guardar", ((TextView)toolbar.getChildAt(5)).getText().toString());
+            assertEquals(8,toolbar.getChildCount());
+            assertEquals("Guardar", ((TextView)toolbar.getChildAt(7)).getText().toString());
             for(int i=0;i<toolbar.getChildCount();i++){
                 TextView button=(TextView)toolbar.getChildAt(i);
                 assertTrue(button.getWidth()>=48 && button.getHeight()>=48);
@@ -204,17 +208,14 @@ public class DashboardIntegrationTest {
         assertTrue(editor.nudge(1,0));
         editor.setAppearance(new WidgetAppearance(0xffffffff,0xff445566,88,0xff999999,2,105,3,4));
         editor.editImages();
-        AlertDialog dialog=ShadowAlertDialog.getLatestAlertDialog();
-        SeekBar zoom=all(dialog.getWindow().getDecorView(),SeekBar.class).get(0);
+        SeekBar zoom=editor.findViewWithTag("pilot-style:image");
+        assertNotNull(zoom);
         zoom.setProgress(29);
-        dialog.getButton(-1).performClick();
         assertNotNull(editor.draft().dayImage);
         editor.undo();
         assertNull(editor.draft().dayImage);
         editor.editImages();
-        dialog=ShadowAlertDialog.getLatestAlertDialog();
-        all(dialog.getWindow().getDecorView(),SeekBar.class).get(0).setProgress(29);
-        dialog.getButton(-1).performClick();
+        ((SeekBar)editor.findViewWithTag("pilot-style:image")).setProgress(29);
         editor.editNight();
         editor.setAppearance(new WidgetAppearance(0xffffaaaa,0xff111111,40,0,1,95,5,7));
         assertFalse(prefs.contains("layout_5"));
@@ -341,13 +342,106 @@ public class DashboardIntegrationTest {
             editor.beginEditing();
             editor.select("speed");
             ((ViewGroup)editor.getChildAt(1)).getChildAt(1).performClick();
-            ShadowAlertDialog.getLatestAlertDialog().getListView().performItemClick(null,0,0);
             assertNotNull(editor.findViewWithTag("pilot-appearance"));
             capture("inspector",height);
+            editor.findViewWithTag("swatch:"+0xff164663).performClick();
+            capture("preview",height);
             editor.cancel();
             LayoutEditor free = (LayoutEditor)home(5,height).getChildAt(0);
             assertTrue(free.home().widgets.isEmpty());
             capture("free",height);
         }
+    }
+
+    @Test public void universalStyleSurvivesReopeningAndCancelLeavesStorageAlone() throws Exception {
+        assertTrue(store.enable(true));
+        LayoutEditor editor=(LayoutEditor)home(2,534).getChildAt(0);
+        editor.beginEditing();
+        editor.select("speed");
+        ((ViewGroup)editor.getChildAt(1)).getChildAt(1).performClick();
+        measure(root(),534);
+        editor.findViewWithTag("swatch:"+0xff46d8bd).performClick();
+        assertEquals(0xff46d8bd,editor.style().resolve(false,editor.draft().widget("speed")).surfaceColor);
+        editor.save();
+        assertNull(editor.draft());
+        stop();
+        launch();
+        editor=(LayoutEditor)home(2,534).getChildAt(0);
+        assertEquals(0xff46d8bd,editor.style().resolve(false,editor.home().widget("speed")).surfaceColor);
+        assertEquals(WidgetAppearance.NIGHT.surfaceColor,editor.style().resolve(true,editor.home().widget("speed")).surfaceColor);
+        SharedPreferences ext=activity.getSharedPreferences("editor_visual_v1",0);
+        Map<String,?> before=ext.getAll();
+        editor.beginEditing();
+        editor.select("speed");
+        ((ViewGroup)editor.getChildAt(1)).getChildAt(1).performClick();
+        editor.findViewWithTag("swatch:"+0xffff784d).performClick();
+        editor.cancel();
+        assertEquals(before,ext.getAll());
+        assertEquals(0xff46d8bd,editor.style().resolve(false,editor.home().widget("speed")).surfaceColor);
+    }
+
+    @Test public void inlineLayersReuseHomeAndRollbackBothProfiles() throws Exception {
+        assertTrue(store.enable(true));
+        for(int height:new int[]{600,534}) {
+            home(2,height);
+            shadowOf(Looper.getMainLooper()).idle();
+            LayoutEditor editor=(LayoutEditor)root().<ViewGroup>findViewWithTag("visual-lab").getChildAt(0);
+            View wallpaper=editor.findViewWithTag("lab-wallpaper");
+            editor.beginEditing();
+            editor.editImages();
+            measure(editor,height);
+            ((SeekBar)editor.findViewWithTag("pilot-style:image")).setProgress(25);
+            android.widget.Spinner layer=editor.findViewWithTag("pilot-style:layer");
+            layer.setSelection(1);
+            measure(editor,height);
+            shadowOf(Looper.getMainLooper()).idle();
+            assertNotNull(editor.draft());
+            assertNotNull(editor.findViewWithTag("image-controls"));
+            assertEquals(1,layer.getSelectedItemPosition());
+            ((SeekBar)editor.findViewWithTag("pilot-style:image")).setProgress(75);
+            VisualLabState result=DashboardStore.profile(new VisualLabState(2),editor.draft().dayImage);
+            assertEquals(125,result.wallpaperZoom);
+            assertEquals(125,result.vehicleScale);
+            assertSame(wallpaper,editor.findViewWithTag("lab-wallpaper"));
+            capture(editor,"layers",height);
+            assertEquals(height,editor.getHeight());
+            assertTrue(editor.findViewWithTag("image-controls").getBottom()<=height);
+            editor.editNight();
+            editor.editImages();
+            ((SeekBar)editor.findViewWithTag("pilot-style:image")).setProgress(15);
+            assertNotNull(editor.draft().nightImage);
+            editor.cancel();
+            assertNull(editor.home().nightImage);
+            assertNull(editor.home().dayImage);
+        }
+    }
+
+    @Test public void accessReferencesDoNotTouchLegacyPreferencesOrOtherWidgets() throws Exception {
+        assertTrue(store.enable(true));
+        VisualLabState legacy=VisualLabState.load(activity,2);
+        String original=legacy.json().toString();
+        home(2,600);
+        shadowOf(Looper.getMainLooper()).idle();
+        LayoutEditor editor=(LayoutEditor)root().<ViewGroup>findViewWithTag("visual-lab").getChildAt(0);
+        editor.beginEditing();
+        View speed=editor.findViewWithTag("pilot-widget:speed");
+        for(String id:new String[]{"group","favorites"}) {
+            ((ViewGroup)editor.getChildAt(1)).getChildAt(3).performClick();
+            AlertDialog catalog=ShadowAlertDialog.getLatestAlertDialog();
+            View card=catalog.getWindow().getDecorView().findViewWithTag("catalog:"+id);
+            assertTrue(card.performClick());
+            AlertDialog picker=ShadowAlertDialog.getLatestAlertDialog();
+            assertNotSame(catalog,picker);
+            picker.getButton(-1).performClick();
+            shadowOf(Looper.getMainLooper()).idle();
+            assertNotNull(editor.style().links(id));
+            assertNotNull(editor.draft().widget(id));
+            assertSame(speed,editor.findViewWithTag("pilot-widget:speed"));
+            editor.undo();
+            assertNull(editor.style().links(id));
+            assertNull(editor.draft().widget(id));
+        }
+        editor.cancel();
+        assertEquals(original,VisualLabState.load(activity,2).json().toString());
     }
 }

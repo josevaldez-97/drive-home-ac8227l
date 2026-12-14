@@ -340,3 +340,7 @@ Auditoría sobre code32 (6b63e09). Causa del cierre al volver de Música todaví
 ## CODEX 2 · Code36 UX · 13/12/2026
 
 Integración pendiente con la rama de estabilidad de CODEX 1. Conservar sus casos de prueba y los del inspector. Validar en AC8227L con recursos originales la lectura al sol, el teclado en 534 px, el tacto del dock y el paso de GPS sin datos a vehículo detenido. Repetir en día y noche.
+
+## Code37 · Integración pendiente de CODEX 1
+
+Ver [contrato del editor](docs/CODE37_EDITOR.md). Integrar ajustes y referencias con las operaciones de copia, restauración, respaldo e historial A3/A4. Sustituir la asociación temporal por título por un ID estable de plantilla. Verificar el borrador al cambiar el tamaño de ventana y con teclado HEX. Validar en hardware tras integrar.

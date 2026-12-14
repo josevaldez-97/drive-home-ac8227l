@@ -24,6 +24,14 @@ final class LabSpeedView extends FrameLayout {
   style(style);
   value("—");
  }
+ void accent(Integer value) {
+  int color = value == null ? accent : value;
+  if (automotive != null) automotive.accent(color);
+  if (getChildAt(0) instanceof CircularDial) {
+   CircularDial dial = (CircularDial)getChildAt(0);
+   if (dial.accent != color) { dial.accent=color; dial.invalidate(); }
+  }
+ }
  int style() { return style; }
 
  void style(int next) {
@@ -153,7 +161,7 @@ final class LabSpeedView extends FrameLayout {
  private static int exact(int size) {
   return MeasureSpec.makeMeasureSpec(size, MeasureSpec.EXACTLY);
  }
- private static final class CircularDial extends View {private final Paint p=new Paint(Paint.ANTI_ALIAS_FLAG);private final int accent;CircularDial(Context c,int color){super(c);accent=color;setImportantForAccessibility(IMPORTANT_FOR_ACCESSIBILITY_NO);}@Override protected void onDraw(Canvas canvas){float r=Math.max(0,Math.min(getWidth()*.45f,getHeight()*.31f));p.setStyle(Paint.Style.STROKE);p.setStrokeWidth(Math.max(1,r*.025f));p.setColor(accent);canvas.drawCircle(getWidth()/2f,getHeight()/2f,r,p);}}
+ private static final class CircularDial extends View {private final Paint p=new Paint(Paint.ANTI_ALIAS_FLAG);private int accent;CircularDial(Context c,int color){super(c);accent=color;setImportantForAccessibility(IMPORTANT_FOR_ACCESSIBILITY_NO);}@Override protected void onDraw(Canvas canvas){float r=Math.max(0,Math.min(getWidth()*.45f,getHeight()*.31f));p.setStyle(Paint.Style.STROKE);p.setStrokeWidth(Math.max(1,r*.025f));p.setColor(accent);canvas.drawCircle(getWidth()/2f,getHeight()/2f,r,p);}}
  void fontScale(int percent){fontFactor=Math.max(.75f,Math.min(1.25f,percent/100f));if(style!=1&&style!=2&&style!=4&&style!=7){int max=Math.max(13,Math.round((style==3?72:84)*fontFactor));value.setAutoSizeTextTypeUniformWithConfiguration(12,max,2,TypedValue.COMPLEX_UNIT_PX);}requestLayout();}
  void value(String text) {
   String raw = text == null ? "" : text.trim();

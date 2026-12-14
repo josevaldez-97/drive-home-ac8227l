@@ -3,286 +3,265 @@ package com.ac8227l.drivehome;
 import android.annotation.SuppressLint;
 import android.content.Context;
 import android.graphics.Color;
-import android.text.Editable;
-import android.text.InputType;
-import android.text.TextWatcher;
-import android.view.Gravity;
-import android.view.View;
-import android.widget.ArrayAdapter;
-import android.widget.EditText;
-import android.widget.FrameLayout;
-import android.widget.Button;
-import android.widget.LinearLayout;
-import android.widget.Spinner;
-import android.widget.TextView;
+import android.text.*;
+import android.view.*;
+import android.widget.*;
+import java.util.*;
+import java.util.function.*;
+import static com.ac8227l.drivehome.UniversalStyle.Key;
 
-import java.util.Locale;
-import java.util.function.Consumer;
-import java.util.function.IntConsumer;
-
-/** Inline inspector occupies the dock space while leaving all widgets visible. */
+/** A single level of controls. Only the active property creates Android views. */
+@SuppressLint("RtlHardcoded")
 final class WidgetStylePanel {
-    private WidgetStylePanel() {}
+    interface GeometryChange { void adjust(int dx,int dy,int dw,int dh); }
+    private final LinearLayout row, controls;
+    private final Supplier<UniversalStyle> current;
+    private final Consumer<UniversalStyle> preview;
+    private final GeometryChange geometry;
+    private final boolean night;
+    private WidgetPlacement selected;
+    private final Button reset;
+    private WidgetPlacement target;
+    private Key key = Key.SURFACE;
+    private Spinner property;
+    private int generation;
+    private final Consumer<Boolean> showDock;
 
-    interface GeometryChange {
-        void adjust(int dx, int dy, int dw, int dh);
+    WidgetStylePanel(Context context, WidgetPlacement selected, boolean night,
+                     Supplier<UniversalStyle> current, Consumer<UniversalStyle> preview,
+                     GeometryChange geometry,Consumer<Boolean> showDock) {
+        this.showDock=showDock;
+        this.selected=selected;
+        target=selected;
+        this.night=night;
+        this.current=current;
+        this.preview=preview;
+        this.geometry=geometry;
+        row=new LinearLayout(context);
+        row.setTag("pilot-appearance");
+        row.setGravity(Gravity.CENTER_VERTICAL);
+        row.setBackgroundColor(0xff142334);
+        row.setClickable(true);
+        Spinner scope=spinner(row,"scope",selected==null ? new String[]{"General"} :
+                new String[]{"General","Individual"},selected==null?0:1,.47f);
+        controls=new LinearLayout(context);
+        controls.setGravity(Gravity.CENTER_VERTICAL);
+        reset=new Button(context);
+        reset.setTag("pilot-reset");
+        reset.setAllCaps(false);
+        reset.setPadding(0,0,0,0);
+        reset.setTextSize(0,16);
+        reset.setOnClickListener(v->{ change(null); render(); });
+        row.addView(controls,new LinearLayout.LayoutParams(0,-1,1.6f));
+        row.addView(reset,new LinearLayout.LayoutParams(0,-1,.37f));
+        listen(scope,selected==null?0:1,i->{target=i==0?null:this.selected; properties();});
+        properties();
     }
 
-    @SuppressLint("RtlHardcoded") // Alignment refers to physical edges of the instrument.
-    static View create(Context context, WidgetRegistry type, WidgetAppearance initial,
-                       Consumer<WidgetAppearance> preview, GeometryChange geometry) {
-        LinearLayout panel = new LinearLayout(context);
-        panel.setTag("pilot-appearance");
-        panel.setBackgroundColor(0xff152332);
-        panel.setClickable(true);
-        boolean styled = type.kind == WidgetRegistry.Kind.SPEED || type.kind == WidgetRegistry.Kind.MEDIA;
-        String[] categories = styled
-                ? new String[]{"Apariencia", "Texto", "Tamaño", "Estilo", "Posición", "Dimensiones"}
-                : new String[]{"Apariencia", "Texto", "Tamaño", "Posición", "Dimensiones"};
-        Spinner category = choices(panel, type.title, "category", categories, 0);
-        panel.getChildAt(0).setLayoutParams(new LinearLayout.LayoutParams(0, -1, 0.34f));
-        FrameLayout pages = new FrameLayout(context);
-        panel.addView(pages, new LinearLayout.LayoutParams(0, -1, 1));
-        LinearLayout row = page(pages);
-        LinearLayout text = page(pages);
-        LinearLayout sizing = page(pages);
-        LinearLayout styles = styled ? page(pages) : null;
-        LinearLayout move = page(pages);
-        LinearLayout resize = page(pages);
-        steps(move, "Columna", "column", geometry, 1, 0, 0, 0);
-        steps(move, "Fila", "row", geometry, 0, 1, 0, 0);
-        steps(resize, "Ancho", "width", geometry, 0, 0, 1, 0);
-        steps(resize, "Alto", "height", geometry, 0, 0, 0, 1);
-        watch(category, index -> {
-            for (int i = 0; i < pages.getChildCount(); i++) {
-                pages.getChildAt(i).setVisibility(i == index ? View.VISIBLE : View.GONE);
-            }
-        });
+    View view() { return row; }
 
-        EditText ink = field(text, "Color del texto", "text", hex(initial.textColor), false);
-        EditText surface = field(row, "Superficie", "surface", hex(initial.surfaceColor), false);
-        EditText opacity = field(row, "Opacidad (0–255)", "opacity", String.valueOf(initial.opacity), true);
-        EditText border = field(row, "Borde · vacío quita", "border",
-                initial.borderColor == 0 ? "" : hex(initial.borderColor), false);
-        EditText size = field(sizing, "Tamaño (75–125 %)", "size", String.valueOf(initial.textPercent), true);
-        Spinner font = choices(text, "Tipografía", "font",
-                new String[]{"Del widget", "Sans", "Condensada", "Monoespaciada"}, initial.font);
-        int[] alignments = {Gravity.CENTER_HORIZONTAL, Gravity.LEFT, Gravity.CENTER_HORIZONTAL, Gravity.RIGHT};
-        int position = !initial.overrides(WidgetAppearance.ALIGNMENT) ? 0
-                : initial.alignment == Gravity.LEFT ? 1 : initial.alignment == Gravity.RIGHT ? 3 : 2;
-        Spinner alignment = choices(text, "Alineación", "alignment",
-                new String[]{"Del widget", "Izquierda", "Centro", "Derecha"}, position);
-
-        int[] speedStyles = SpeedStyleCatalog.ACTIVE;
-        Spinner style;
-        if (type.kind == WidgetRegistry.Kind.SPEED) {
-            String[] names = new String[speedStyles.length + 1];
-            names[0] = "Del widget";
-            int selected = 0;
-            for (int i = 0; i < speedStyles.length; i++) {
-                names[i + 1] = SpeedStyleCatalog.label(speedStyles[i]);
-                if (initial.style == speedStyles[i]) selected = i + 1;
-            }
-            style = choices(styles, "Velocímetro", "style", names, selected);
-        } else if (type.kind == WidgetRegistry.Kind.MEDIA) {
-            style = choices(styles, "Multimedia", "style",
-                    new String[]{"Del widget", "Automático", "Compacto", "Horizontal", "Portada grande", "Radio FM"},
-                    Math.max(0, Math.min(5, initial.style + 1)));
-        } else {
-            style = null;
+    private void properties() {
+        if(property!=null) row.removeView(property);
+        List<Key> keys=new ArrayList<>(Arrays.asList(Key.values()));
+        if(target==null) keys.removeAll(Arrays.asList(Key.MOVE,Key.RESIZE,Key.STYLE));
+        else {
+            keys.remove(Key.DOCK);
+            if(target.type.kind==WidgetRegistry.Kind.ACCESS || target.type.kind==WidgetRegistry.Kind.INSTRUMENT)
+                keys.remove(Key.STYLE);
         }
-
-        Watcher watcher = new Watcher(initial, preview);
-        watch(ink, value -> {
-            watcher.text = value;
-            watcher.overrides |= WidgetAppearance.TEXT;
-            watcher.emit();
-        }, false);
-        watch(surface, value -> { watcher.surface = value; watcher.emit(); }, false);
-        watch(border, value -> { watcher.border = value; watcher.emit(); }, true);
-        watch(opacity, value -> { watcher.opacity = value; watcher.emit(); }, 0, 255);
-        watch(size, value -> {
-            watcher.size = value;
-            watcher.overrides |= WidgetAppearance.SIZE;
-            watcher.emit();
-        }, 75, 125);
-        watch(font, value -> {
-            if (watcher.font == value) return;
-            watcher.font = value;
-            watcher.overrides |= WidgetAppearance.FONT;
-            watcher.emit();
-        });
-        watch(alignment, value -> {
-            if (value == 0) {
-                if ((watcher.overrides & WidgetAppearance.ALIGNMENT) == 0) return;
-                watcher.overrides &= ~WidgetAppearance.ALIGNMENT;
-            } else {
-                watcher.overrides |= WidgetAppearance.ALIGNMENT;
-            }
-            watcher.alignment = alignments[value];
-            watcher.emit();
-        });
-        if (style != null) watch(style, value -> {
-            watcher.style = value == 0 ? -1
-                    : type.kind == WidgetRegistry.Kind.SPEED ? speedStyles[value - 1] : value - 1;
-            watcher.emit();
-        });
-        return panel;
+        if(!keys.contains(key)) key=Key.SURFACE;
+        String[] labels=new String[keys.size()];
+        for(int i=0;i<labels.length;i++) labels[i]=keys.get(i).title;
+        property=spinner(row,"category",labels,keys.indexOf(key),.59f);
+        row.removeView(property);
+        row.addView(property,1);
+        listen(property,keys.indexOf(key),i->{ key=keys.get(i); render(); });
+        render();
     }
 
-    private static LinearLayout page(FrameLayout pages) {
-        LinearLayout page = new LinearLayout(pages.getContext());
-        page.setGravity(Gravity.CENTER_VERTICAL);
-        page.setVisibility(pages.getChildCount() == 0 ? View.VISIBLE : View.GONE);
-        pages.addView(page, new FrameLayout.LayoutParams(-1, -1));
-        return page;
+    private void change(Integer v) {
+        UniversalStyle old=current.get();
+        if(Objects.equals(old.local(night,target,key),v)
+                && !(key==Key.OPACITY && v!=null && old.number(night,target,Key.MODE)!=0)) return;
+        UniversalStyle next=old.change(night,target==null?UniversalStyle.ALL:target.id,key,v);
+        if(key==Key.OPACITY && v!=null && next.number(night,target,Key.MODE)!=0)
+            next=next.change(night,target==null?UniversalStyle.ALL:target.id,Key.MODE,0);
+        preview.accept(next);
+        resetLabel();
     }
-
-    static void updateGeometry(View panel, WidgetPlacement item) {
-        coordinate(panel, "column", "Columna", item.column + 1);
-        coordinate(panel, "row", "Fila", item.row + 1);
-        coordinate(panel, "width", "Ancho", item.width);
-        coordinate(panel, "height", "Alto", item.height);
+    private void resetLabel() {
+        boolean local=current.get().local(night,target,key)!=null;
+        reset.setEnabled(local);
+        reset.setText(target==null ? local?"Restablecer":"Original" : local?"Heredar":"Heredado");
     }
-
-    private static void coordinate(View panel, String id, String label, int value) {
-        TextView view = panel.findViewWithTag("pilot-coordinate:" + id);
-        NativeUi.text(view, label + " " + value);
-    }
-
-    private static void steps(LinearLayout row, String label, String id, GeometryChange action,
-                              int dx, int dy, int dw, int dh) {
-        int touch = Math.round(48 * row.getResources().getDisplayMetrics().density);
-        for (int sign : new int[]{-1, 1}) {
-            if (sign == 1) {
-                TextView value = new TextView(row.getContext());
-                value.setTag("pilot-coordinate:" + id);
-                value.setGravity(Gravity.CENTER);
-                value.setTextColor(Color.WHITE);
-                value.setTextSize(android.util.TypedValue.COMPLEX_UNIT_PX, 17);
-                row.addView(value, new LinearLayout.LayoutParams(0, touch, 1));
-            }
-            Button step = new Button(row.getContext());
-            step.setText(sign > 0 ? "+" : "−");
-            step.setTextSize(20);
-            step.setPadding(0, 0, 0, 0);
-            step.setTag("pilot-step:" + id + ":" + sign);
-            step.setContentDescription(label + (sign > 0 ? " más" : " menos"));
-            step.setOnClickListener(v -> action.adjust(sign * dx, sign * dy, sign * dw, sign * dh));
-            row.addView(step, new LinearLayout.LayoutParams(touch, touch));
+    private void render() {
+        showDock.accept(key==Key.DOCK);
+        int token=++generation;
+        controls.removeAllViews();
+        resetLabel();
+        reset.setVisibility(key==Key.MOVE || key==Key.RESIZE ? View.GONE : View.VISIBLE);
+        int v=current.get().number(night,target,key);
+        if(key==Key.MODE && target!=null && current.get().local(night,target,key)==null
+                && current.get().local(night,target,Key.OPACITY)!=null) v=0;
+        IntConsumer write=value->{ if(token==generation) change(value); };
+        switch(key) {
+            case MOVE: steps("Columna","column",1,0,0,0); steps("Fila","row",0,1,0,0); break;
+            case RESIZE: steps("Ancho","width",0,0,1,0); steps("Alto","height",0,0,0,1); break;
+            case OPACITY: slider(controls,"opacity",0,100,Math.round(v*100f/255),"%",n->write.accept(Math.round(n*255f/100))); break;
+            case DOCK:
+                slider(controls,"dock",0,100,v,"%",write);
+                Button done=new Button(row.getContext());
+                done.setText(R.string.editor_return);
+                done.setOnClickListener(b->property.setSelection(0));
+                controls.addView(done,new LinearLayout.LayoutParams(-2,-1));
+                break;
+            case SIZE: slider(controls,"size",75,125,v,"%",write); break;
+            case RADIUS: slider(controls,"radius",0,40,v," dp",write); break;
+            case MODE: options("mode",v,new String[]{"Opacidad ajustable","Sin superficie","Transparente","Sólida"},write); break;
+            case FONT: options("font",v,new String[]{"Del widget","Sans","Condensada","Monoespaciada"},write); break;
+            case WEIGHT: options("weight",v,new String[]{"Del widget","Normal","Negrita"},write); break;
+            case ALIGN:
+                int[] gravity={Gravity.CENTER_HORIZONTAL,Gravity.LEFT,Gravity.RIGHT};
+                options("alignment",v==Gravity.LEFT?1:v==Gravity.RIGHT?2:0,new String[]{"Centro","Izquierda","Derecha"},i->write.accept(gravity[i]));
+                break;
+            case STYLE:
+                if(target.type.kind==WidgetRegistry.Kind.SPEED) {
+                    int[] ids=SpeedStyleCatalog.ACTIVE;
+                    String[] choices=new String[ids.length+1];
+                    choices[0]="Del widget";
+                    int position=0;
+                    for(int i=0;i<ids.length;i++) {
+                        choices[i+1]=SpeedStyleCatalog.label(ids[i]);
+                        if(ids[i]==v) position=i+1;
+                    }
+                    options("style",position,choices,i->{if(i==0)change(null);else write.accept(ids[i-1]);});
+                } else options("style",v+1,target.type.kind==WidgetRegistry.Kind.MEDIA?
+                        new String[]{"Del widget","Automático","Compacto","Horizontal","Portada","Radio FM"}:
+                        new String[]{"Del widget","Con fecha","Solo hora","Espaciado"},i->{if(i==0)change(null);else write.accept(i-1);});
+                break;
+            default:
+                new VisualColorPicker(controls,v,write);
+                if(key==Key.BORDER) {
+                    Button none=new Button(row.getContext());
+                    none.setText(R.string.editor_no_border);
+                    none.setContentDescription("Sin borde");
+                    none.setPadding(0,0,0,0);
+                    none.setOnClickListener(b->{ write.accept(0); render(); });
+                    controls.addView(none,new LinearLayout.LayoutParams(dp(row,48),-1));
+                }
         }
+        if(target!=null) updateGeometry(target);
     }
 
-    private static EditText field(LinearLayout parent, String title, String tag, String value,
-                                  boolean numeric) {
-        EditText field = new EditText(parent.getContext());
-        field.setTextSize(15);
-        field.setTextColor(Color.WHITE);
-        field.setInputType(numeric ? InputType.TYPE_CLASS_NUMBER
-                : InputType.TYPE_CLASS_TEXT | InputType.TYPE_TEXT_FLAG_NO_SUGGESTIONS);
-        field.setSingleLine();
-        field.setContentDescription(title);
-        field.setText(value);
-        column(parent, title, tag, field);
-        return field;
+    private void options(String tag,int pos,String[] values,IntConsumer write) {
+        Spinner field=spinner(controls,tag,values,pos,1);
+        listen(field,pos,write);
     }
 
-    private static Spinner choices(LinearLayout parent, String title, String tag,
-                                   String[] values, int selected) {
-        Spinner spinner = new Spinner(parent.getContext());
-        spinner.setContentDescription(title);
-        ArrayAdapter<String> adapter = new ArrayAdapter<>(parent.getContext(), android.R.layout.simple_spinner_item, values);
+    static Spinner spinner(LinearLayout parent,String tag,String[] values,int pos,float weight) {
+        Spinner view=new Spinner(parent.getContext());
+        view.setTag("pilot-style:"+tag);
+        view.setContentDescription(values[pos]);
+        ArrayAdapter<String> adapter=new ArrayAdapter<String>(parent.getContext(),android.R.layout.simple_spinner_item,values) {
+            @Override public View getView(int position,View reuse,ViewGroup container) {
+                TextView label=(TextView)super.getView(position,reuse,container);
+                label.setTextColor(Color.WHITE);
+                label.setTextSize(0,17);
+                label.setPadding(6,0,0,0);
+                return label;
+            }
+        };
         adapter.setDropDownViewResource(android.R.layout.simple_spinner_dropdown_item);
-        spinner.setAdapter(adapter);
-        spinner.setSelection(selected);
-        spinner.setBackgroundTintList(android.content.res.ColorStateList.valueOf(Color.WHITE));
-        column(parent, title, tag, spinner);
-        return spinner;
+        view.setAdapter(adapter);
+        view.setSelection(pos);
+        view.setBackgroundTintList(android.content.res.ColorStateList.valueOf(0xff83edd9));
+        parent.addView(view,new LinearLayout.LayoutParams(0,-1,weight));
+        return view;
     }
-
-    private static void column(LinearLayout row, String title, String tag, View input) {
-        Context context = row.getContext();
-        float density = context.getResources().getDisplayMetrics().density;
-        LinearLayout column = new LinearLayout(context);
-        column.setOrientation(LinearLayout.VERTICAL);
-        int padding = Math.round(8 * density);
-        column.setPadding(padding, 0, padding, 0);
-        row.addView(column, new LinearLayout.LayoutParams(0, -1, 1));
-        TextView label = new TextView(context);
-        label.setText(title);
-        label.setTextSize(14);
-        label.setTextColor(0xffa2ebdf);
-        label.setSingleLine();
-        column.addView(label, new LinearLayout.LayoutParams(-1, Math.round(18 * density)));
-        input.setTag("pilot-style:" + tag);
-        column.addView(input, new LinearLayout.LayoutParams(-1, Math.round(48 * density)));
-    }
-
-    private static void watch(EditText field, IntConsumer change, boolean allowEmpty) {
-        watch(field, text -> {
-            if (text.isEmpty() && allowEmpty) change.accept(0);
-            else if (text.matches("#[0-9A-Fa-f]{6}")) change.accept(Color.parseColor(text));
-        });
-    }
-
-    private static void watch(EditText field, IntConsumer change, int min, int max) {
-        watch(field, text -> {
-            try {
-                int value = Integer.parseInt(text);
-                if (value >= min && value <= max) change.accept(value);
-            } catch (NumberFormatException ignored) {
-                // An incomplete entry keeps the last valid preview.
-            }
-        });
-    }
-
-    private static void watch(EditText field, Consumer<String> change) {
-        field.addTextChangedListener(new TextWatcher() {
-            @Override public void beforeTextChanged(CharSequence s, int start, int count, int after) {}
-            @Override public void onTextChanged(CharSequence s, int start, int before, int count) {
-                change.accept(s.toString());
-            }
-            @Override public void afterTextChanged(Editable s) {}
-        });
-    }
-
-    private static void watch(Spinner field, IntConsumer change) {
-        field.setOnItemSelectedListener(new android.widget.AdapterView.OnItemSelectedListener() {
-            @Override public void onItemSelected(android.widget.AdapterView<?> parent, View view, int position, long id) {
+    static void listen(Spinner field,int initial,IntConsumer change) {
+        field.setOnItemSelectedListener(new AdapterView.OnItemSelectedListener() {
+            int last=initial;
+            public void onItemSelected(AdapterView<?> parent,View child,int position,long id) {
+                if(last==position || field.getParent()==null) return;
+                last=position;
+                field.setContentDescription(field.getSelectedItem().toString());
                 change.accept(position);
             }
-            @Override public void onNothingSelected(android.widget.AdapterView<?> parent) {}
+            public void onNothingSelected(AdapterView<?> parent) {}
         });
     }
 
-    private static String hex(int color) {
-        return String.format(Locale.ROOT, "#%06X", color & 0xffffff);
+    static EditText input(LinearLayout row,String tag,String text,boolean numeric) {
+        EditText field=new EditText(row.getContext());
+        field.setTag("pilot-style:"+tag);
+        field.setContentDescription("Color HEX");
+        field.setTextColor(Color.WHITE);
+        field.setTextSize(0,18);
+        field.setInputType(numeric?InputType.TYPE_CLASS_NUMBER:InputType.TYPE_CLASS_TEXT|InputType.TYPE_TEXT_FLAG_NO_SUGGESTIONS);
+        field.setSingleLine();
+        field.setText(text);
+        row.addView(field,new LinearLayout.LayoutParams(0,-1,1));
+        return field;
     }
-
-    private static final class Watcher {
-        private final Consumer<WidgetAppearance> preview;
-        private WidgetAppearance last;
-        private int text, surface, opacity, border, font, size, alignment, style, overrides;
-
-        Watcher(WidgetAppearance start, Consumer<WidgetAppearance> preview) {
-            this.preview = preview;
-            last = start;
-            text = start.textColor;
-            surface = start.surfaceColor;
-            opacity = start.opacity;
-            border = start.borderColor;
-            font = start.font;
-            size = start.textPercent;
-            alignment = start.alignment;
-            style = start.style;
-            overrides = start.overrides;
+    static void watch(EditText field,Consumer<String> callback) {
+        field.addTextChangedListener(new TextWatcher() {
+            public void beforeTextChanged(CharSequence s,int start,int count,int after) {}
+            public void onTextChanged(CharSequence s,int start,int before,int count) {callback.accept(s.toString());}
+            public void afterTextChanged(Editable text) {}
+        });
+    }
+    static void slider(LinearLayout row,String id,int min,int max,int v,String suffix,IntConsumer change) {
+        SeekBar bar=new SeekBar(row.getContext());
+        bar.setTag("pilot-style:"+id);
+        bar.setMax(max-min);
+        bar.setProgress(v-min);
+        row.addView(bar,new LinearLayout.LayoutParams(0,-1,1));
+        TextView value=new TextView(row.getContext());
+        value.setTextColor(Color.WHITE);
+        value.setTextSize(0,17);
+        value.setGravity(Gravity.CENTER);
+        value.setText(row.getContext().getString(R.string.editor_value,v,suffix));
+        row.addView(value,new LinearLayout.LayoutParams(72,-1));
+        bar.setOnSeekBarChangeListener(new SeekBar.OnSeekBarChangeListener() {
+            public void onProgressChanged(SeekBar b,int progress,boolean user) {
+                value.setText(row.getContext().getString(R.string.editor_value,min+progress,suffix));
+                change.accept(min+progress);
+            }
+            public void onStartTrackingTouch(SeekBar b) {}
+            public void onStopTrackingTouch(SeekBar b) {}
+        });
+    }
+    private static int dp(View v,int size) {return Math.round(size*v.getResources().getDisplayMetrics().density);}
+    private void steps(String label,String id,int dx,int dy,int dw,int dh) {
+        for(int sign:new int[]{-1,1}) {
+            if(sign==1) {
+                TextView value=new TextView(row.getContext());
+                value.setTag("pilot-coordinate:"+id);
+                value.setGravity(Gravity.CENTER);
+                value.setTextColor(Color.WHITE);
+                value.setTextSize(0,17);
+                controls.addView(value,new LinearLayout.LayoutParams(0,-1,1));
+            }
+            Button step=new Button(row.getContext());
+            step.setText(sign>0?"+":"−");
+            step.setPadding(0,0,0,0);
+            step.setTag("pilot-step:"+id+":"+sign);
+            step.setContentDescription(label+(sign>0?" más":" menos"));
+            step.setOnClickListener(v->geometry.adjust(sign*dx,sign*dy,sign*dw,sign*dh));
+            controls.addView(step,new LinearLayout.LayoutParams(dp(row,48),-1));
         }
-
-        void emit() {
-            WidgetAppearance next = new WidgetAppearance(text, surface, opacity, border, font, size, alignment, style, overrides);
-            if (last.sameValues(next)) return;
-            last = next;
-            preview.accept(next);
+    }
+    void updateGeometry(WidgetPlacement item) {
+        if(item==null) return;
+        selected=item;
+        if(target!=null) target=item;
+        if(key!=Key.MOVE && key!=Key.RESIZE) return;
+        String[] ids={"column","row","width","height"};
+        String[] labels={"Columna","Fila","Ancho","Alto"};
+        int[] values={item.column+1,item.row+1,item.width,item.height};
+        for(int i=0;i<ids.length;i++){
+            TextView label=row.findViewWithTag("pilot-coordinate:"+ids[i]);
+            if(label!=null) NativeUi.text(label,labels[i]+" "+values[i]);
         }
     }
 }
