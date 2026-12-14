@@ -307,4 +307,71 @@ public class IntegratedEditorTest {
             for(int i=0;i<dots.getChildCount();i++)usable(dots.getChildAt(i),"C "+h);
         }
     }
+    @Test public void confirmsMigrationThenSavesIndependentInstancesAcrossRestart() throws Exception {
+        assertTrue(VisualLabState.homePreset(activity,2));
+        DashboardStore store = new DashboardStore(activity,2);
+        DashboardLayout base = DashboardLayout.sport().add("app",0,4,2,1);
+        base = base.styled(base.style.change(true,"speed",UniversalStyle.Key.OPACITY,0)
+                .link("app",java.util.Collections.singletonList("example.music")));
+        assertTrue(store.save(base,true));
+        String original = store.encode(base);
+        SharedPreferences prefs = activity.getSharedPreferences("dashboard_v1",0);
+
+        activity.editFace(2,false);
+        measure(root(),600);
+        VisualLabView lab = root().findViewWithTag("visual-lab");
+        LayoutEditor editor = (LayoutEditor)lab.getChildAt(0);
+        assertFalse(editor.draft().universal());
+        Map<String,?> before = prefs.getAll();
+        View migrate = editor.findViewWithTag("editor-grid-migration");
+        assertTrue(migrate.performClick());
+        ShadowAlertDialog.getLatestAlertDialog().getButton(-2).performClick();
+        shadowOf(Looper.getMainLooper()).idle();
+        assertEquals(before,prefs.getAll());
+        assertFalse(editor.draft().universal());
+
+        assertTrue(migrate.performClick());
+        ShadowAlertDialog.getLatestAlertDialog().getButton(-1).performClick();
+        shadowOf(Looper.getMainLooper()).idle();
+        assertTrue(editor.draft().universal());
+        assertEquals(original,prefs.getString("legacy_code38_2",null));
+        assertEquals(12,editor.draft().widget("speed").width);
+        assertNull(editor.findViewWithTag("editor-grid-migration"));
+        View tile = editor.findViewWithTag("pilot-widget:speed");
+        for (int height : new int[]{600,534}) {
+            measure(root(),height);
+            assertTrue(tile.getWidth()>0 && tile.getHeight()>0);
+            assertEquals(24,editor.draft().columns);
+            assertEquals(12,editor.draft().rows);
+        }
+
+        assertTrue(editor.add(WidgetRegistry.get("clock")));
+        String independent = editor.draft().widgets.get(editor.draft().widgets.size()-1).instanceId;
+        assertNotEquals("clock",independent);
+        editor.save();
+        shadowOf(Looper.getMainLooper()).idle();
+        assertNotNull(store.load().widget(independent));
+        activity.editFace(2,true);
+        measure(root(),534);
+        lab = root().findViewWithTag("visual-lab");
+        editor = (LayoutEditor)lab.getChildAt(0);
+        editor.select(independent);
+        editor.removeSelected();
+        editor.cancel();
+        shadowOf(Looper.getMainLooper()).idle();
+        assertNotNull(store.load().widget(independent));
+
+        controller.pause().stop().destroy();
+        launch();
+        DashboardStore reopened = new DashboardStore(activity,2);
+        DashboardLayout restored = reopened.load();
+        assertTrue(restored.universal());
+        assertEquals("clock",restored.widget(independent).typeId);
+        assertNotNull(restored.widget("clock"));
+        assertEquals(Integer.valueOf(0),restored.style.local(true,restored.widget("speed"),UniversalStyle.Key.OPACITY));
+        assertEquals(java.util.Collections.singletonList("example.music"),restored.style.links("app"));
+        assertEquals(original,prefs.getString("legacy_code38_2",null));
+        assertTrue(reopened.decode(original).widget("speed").width == 6);
+    }
+
 }

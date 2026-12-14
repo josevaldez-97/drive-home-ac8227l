@@ -68,9 +68,20 @@ final class DashboardHost implements DashboardRenderer.Host {
         },true);
     }
 
+    private boolean editingActive() {
+        return host.active() && layers.isAttachedToWindow() && activity.dashboardEditing();
+    }
+
+    DashboardStore.Migration previewMigration() {
+        return editingActive() ? store.previewMigration() : null;
+    }
+
+    boolean confirmMigration(DashboardStore.Migration migration) {
+        return editingActive() && migration.confirm();
+    }
+
     public boolean save(DashboardLayout layout) {
-        // Schemas 1/2 cannot round-trip universal coordinates or a separate type.
-        return !layout.universal() && host.active() && layers.isAttachedToWindow() && activity.dashboardEditing() && store.save(layout,true);
+        return editingActive() && store.save(layout,true);
     }
 
     public View createWidget(WidgetPlacement p) {

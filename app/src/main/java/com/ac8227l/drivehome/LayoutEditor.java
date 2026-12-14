@@ -56,7 +56,7 @@ final class LayoutEditor extends FrameLayout implements DashboardRenderer.EditCo
     private WidgetPlacement candidate;
     private GridOccupancy occupancy;
     private boolean validCandidate;
-    private Button options, undoButton;
+    private Button options, undoButton, migrateButton;
     private AlertDialog panel;
     private View inspector;
     private WidgetStylePanel stylePanel;
@@ -201,9 +201,45 @@ final class LayoutEditor extends FrameLayout implements DashboardRenderer.EditCo
             refreshToolbar();
         });
         undoButton = button("Deshacer", this::undo);
+        migrateButton = host instanceof DashboardHost && !draft.universal()
+                ? button("24×12", this::offerMigration) : null;
         button("Cancelar", this::cancel);
         button("Guardar", this::save);
+        if (migrateButton != null) migrateButton.setTag("editor-grid-migration");
         refreshToolbar();
+    }
+
+    private void offerMigration() {
+        if (draft == null || draft.universal() || draft != committed || style != savedStyle) return;
+        DashboardHost dashboard = (DashboardHost) host;
+        DashboardStore.Migration migration = dashboard.previewMigration();
+        if (migration == null) {
+            hint("No se puede actualizar este diseño. Vuelve a abrir el editor.");
+            return;
+        }
+        DashboardLayout original = draft;
+        int session = ++inspectorSession;
+        if (panel != null) panel.dismiss();
+        panel = NativeUi.dialog((android.app.Activity)getContext())
+                .setTitle("Actualizar cuadrícula a 24×12")
+                .setMessage("Se conservará una copia del diseño anterior y se mantendrán sus proporciones. "
+                        + "Una vez confirmada la actualización, Cancelar en el editor descartará únicamente las ediciones posteriores.")
+                .setNegativeButton("Cancelar", null)
+                .setPositiveButton("Actualizar", (dialog, which) -> {
+                    if (session != inspectorSession || draft != original || style != savedStyle) return;
+                    renderer.cancelTouch();
+                    if (!dashboard.confirmMigration(migration)) {
+                        hint("El diseño cambió o no se pudo actualizar. Vuelve a abrir el editor.");
+                        return;
+                    }
+                    committed = draft = migration.preview;
+                    savedStyle = style = draft.style;
+                    undo.clear();
+                    selected = null;
+                    closeInspector();
+                    updateDraft();
+                    editToolbar();
+                }).show();
     }
 
     @Override protected void onMeasure(int width, int height) {
@@ -355,6 +391,13 @@ final class LayoutEditor extends FrameLayout implements DashboardRenderer.EditCo
             undoButton.setTextColor(undo.isEmpty() ? 0xff9cabbc : 0xffffffff);
         }
         if (options != null) {
+            if (migrateButton != null) {
+                migrateButton.setVisibility(inspector == null ? VISIBLE : GONE);
+                boolean clean = draft == committed && style == savedStyle;
+                migrateButton.setEnabled(clean);
+                migrateButton.setContentDescription(clean ? "Actualizar cuadrícula a 24×12"
+                        : "Guarda o deshaz tus ediciones para actualizar la cuadrícula");
+            }
             backgrounds.setVisibility(inspector==null ? VISIBLE : GONE);
             accesses.setVisibility(inspector==null ? VISIBLE : GONE);
             options.setText(inspector != null ? "Listo" : "Apariencia");

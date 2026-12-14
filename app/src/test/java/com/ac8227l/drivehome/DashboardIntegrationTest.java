@@ -212,8 +212,9 @@ public class DashboardIntegrationTest {
             editor.select("speed");
             capture("editor",height);
             ViewGroup toolbar=(ViewGroup)editor.getChildAt(1);
-            assertEquals(8,toolbar.getChildCount());
-            assertEquals("Guardar", ((TextView)toolbar.getChildAt(7)).getText().toString());
+            assertEquals(9,toolbar.getChildCount());
+            assertEquals("24×12", ((TextView)toolbar.findViewWithTag("editor-grid-migration")).getText().toString());
+            assertEquals("Guardar", ((TextView)toolbar.getChildAt(8)).getText().toString());
             for(int i=0;i<toolbar.getChildCount();i++){
                 TextView button=(TextView)toolbar.getChildAt(i);
                 assertTrue(button.getWidth()>=48 && button.getHeight()>=48);
