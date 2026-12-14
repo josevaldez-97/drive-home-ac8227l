@@ -18,11 +18,14 @@ import java.util.function.BooleanSupplier;
 /** Responsive presentation over MediaPanel and its existing actions. */
 final class LabMediaView extends LinearLayout {
     private static final int COMPACT = 1;
+    private static final int HORIZONTAL_MODEL = 2;
+    private boolean inline;
     private static final int PREMIUM = 3;
     private static final int RADIO = 4;
-    // Automatic themes use view-only styles. Persisted editing choices still range from 0 to 4.
+    // SPORT is also selectable. MINIMAL remains the original automatic view-only variant.
     private static final int SPORT = 5;
     private static final int MINIMAL = 6;
+    private static final int TRANSPARENT = 7;
 
     private final MediaPanel media;
     private final TextView source, title, artist, times;
@@ -95,7 +98,7 @@ final class LabMediaView extends LinearLayout {
         artist = label(14, 0xffd8e7f2);
         artist.setTag("lab-secondary");
         metadata.addView(artist, new LayoutParams(-1, -2));
-        if (style == MINIMAL) {
+        if (style == MINIMAL || style == COMPACT) {
             title.setGravity(Gravity.CENTER);
             artist.setGravity(Gravity.CENTER);
         }
@@ -157,7 +160,7 @@ final class LabMediaView extends LinearLayout {
         accent = accentFor(style);
         source.setTextColor(accent);
         title.setTextSize(style == RADIO ? 26 : compact || style == COMPACT ? 20 : 24);
-        int gravity = style == MINIMAL ? Gravity.CENTER : Gravity.CENTER_VERTICAL;
+        int gravity = style == MINIMAL || style == COMPACT ? Gravity.CENTER : Gravity.CENTER_VERTICAL;
         title.setGravity(gravity);
         artist.setGravity(gravity);
         LayoutParams params = (LayoutParams) artwork.getLayoutParams();
@@ -177,15 +180,31 @@ final class LabMediaView extends LinearLayout {
         int available = Math.max(0, MeasureSpec.getSize(heightSpec) - getPaddingTop() - getPaddingBottom());
         int controlsHeight = Math.min(available, dp(48));
         int aboveControls = available - controlsHeight;
+        // Use one row only when it preserves all three 48 dp targets and no source or timeline is displaced.
+        int contentWidth = MeasureSpec.getSize(widthSpec) - getPaddingLeft() - getPaddingRight();
+        inline = style == HORIZONTAL_MODEL && contentWidth >= dp(260) && aboveControls < dp(104)
+                && available >= dp(48) && MeasureSpec.getMode(heightSpec)==MeasureSpec.EXACTLY;
+        if (inline) {
+            source.setVisibility(GONE);
+            playbackProgress.setVisibility(GONE);
+            information.setVisibility(VISIBLE);
+            artwork.setVisibility(GONE);
+            artist.setVisibility(available>=dp(63) && snapshot.artist!=null && !snapshot.artist.isEmpty()?VISIBLE:GONE);
+            int buttonsWidth = Math.min(dp(204), Math.max(dp(144),contentWidth/2));
+            information.measure(exact(contentWidth-buttonsWidth),exact(available));
+            transport.measure(exact(buttonsWidth),exact(controlsHeight));
+            setMeasuredDimension(MeasureSpec.getSize(widthSpec),MeasureSpec.getSize(heightSpec));
+            return;
+        }
+        boolean lean=style==COMPACT || style==MINIMAL;
         source.setVisibility(aboveControls >= dp(104) ? VISIBLE : GONE);
         information.setVisibility(aboveControls >= dp(48) ? VISIBLE : GONE);
         artist.setVisibility(aboveControls >= dp(63) && snapshot.artist != null &&
                 !snapshot.artist.isEmpty() ? VISIBLE : GONE);
         int artworkWidth = artwork.getLayoutParams().width + dp(10);
-        int contentWidth = MeasureSpec.getSize(widthSpec) - getPaddingLeft() - getPaddingRight();
-        artwork.setVisibility(style != RADIO && style != MINIMAL &&
+        artwork.setVisibility(style != RADIO && !lean &&
                 contentWidth - artworkWidth >= dp(48) &&
-                aboveControls >= dp(style == PREMIUM ? 152 : 124) && snapshot.artwork != null ? VISIBLE : GONE);
+                aboveControls >= dp(style == PREMIUM ? 76 : 124) && snapshot.artwork != null ? VISIBLE : GONE);
         playbackProgress.setVisibility(style != COMPACT && style != RADIO &&
                 aboveControls >= dp(130) && hasProgress() ? VISIBLE : GONE);
         LayoutParams params = (LayoutParams) transport.getLayoutParams();
@@ -194,6 +213,19 @@ final class LabMediaView extends LinearLayout {
             transport.setLayoutParams(params);
         }
         super.onMeasure(widthSpec, heightSpec);
+    }
+
+    private static int exact(int size) { return MeasureSpec.makeMeasureSpec(size,MeasureSpec.EXACTLY); }
+
+    @Override protected void onLayout(boolean changed,int left,int top,int right,int bottom) {
+        if(!inline) {
+            super.onLayout(changed,left,top,right,bottom);
+            return;
+        }
+        int split=getPaddingLeft()+information.getMeasuredWidth();
+        information.layout(getPaddingLeft(),getPaddingTop(),split,getPaddingTop()+information.getMeasuredHeight());
+        int y=(getHeight()-transport.getMeasuredHeight())/2;
+        transport.layout(split,y,split+transport.getMeasuredWidth(),y+transport.getMeasuredHeight());
     }
 
     void update() {
@@ -241,7 +273,7 @@ final class LabMediaView extends LinearLayout {
         }
         for (int i = 0; i < buttons.length; i++) {
             TextView button = buttons[i];
-            if (background == 1 || background == 0 && i != 1) {
+            if (background == 1 || background == 0 && (i != 1 || style == TRANSPARENT)) {
                 button.setBackgroundResource(android.R.drawable.list_selector_background);
             } else if (background == 2) {
                 button.setBackground(MediaControlStyle.background());

@@ -41,6 +41,94 @@ import org.robolectric.shadows.ShadowAlertDialog;
 @Config(sdk = 27, qualifiers = "mdpi")
 @GraphicsMode(GraphicsMode.Mode.NATIVE)
 public class DashboardPilotTest {
+    @Test public void longDateFitsAndRecoversFullMonthWhenWidened() {
+        Activity activity=Robolectric.buildActivity(Activity.class).setup().get();
+        LabClockView clock=new LabClockView(activity,1,0xffff784d,1,310,115,false,true);
+        clock.update(new java.util.GregorianCalendar(2026,8,23).getTime());
+        TextView date=clock.findViewWithTag("lab-clock-date");
+        for(int width:new int[]{148,340}) {
+            clock.measure(View.MeasureSpec.makeMeasureSpec(width,View.MeasureSpec.EXACTLY),
+                    View.MeasureSpec.makeMeasureSpec(112,View.MeasureSpec.EXACTLY));
+            clock.layout(0,0,width,112);
+            assertEquals(0,date.getLayout().getEllipsisCount(0));
+            assertEquals(width==340,date.getText().toString().contains("septiembre"));
+        }
+    }
+
+    @Test public void horizontalMediaKeepsTouchTargetsAndAllModelsKeepControls() {
+        Activity activity=Robolectric.buildActivity(Activity.class).setup().get();
+        try(PilotHost host=new PilotHost(activity,null)) {
+            LayoutEditor editor=new LayoutEditor(activity,host,DashboardLayout.sport());
+            activity.setContentView(editor);
+            measure(editor,534);
+            FrameLayout tile=editor.findViewWithTag("pilot-widget:media");
+            LabMediaView media=(LabMediaView)tile.getChildAt(0);
+            View center=media.findViewWithTag("lab-media:1");
+            openStyle(editor,"media");
+            property(editor,UniversalStyle.Key.STYLE);
+            for(int i=0;i<7;i++) {
+                editor.findViewWithTag("model:"+i).performClick();
+                for(int height:new int[]{534,600}) {
+                    measure(editor,height);
+                    assertSame(center,media.findViewWithTag("lab-media:1"));
+                    assertTrue(center.getWidth()>=48 && center.getHeight()>=48);
+                    if(i==1)assertTrue(((View)center.getParent()).getLeft()>=100);
+                }
+            }
+            editor.cancel();
+        }
+    }
+
+    @Test public void galleryModelsSurviveProfileRoundTrip() throws Exception {
+        for(String id:new String[]{"clock","speed","media"}) {
+            WidgetPlacement widget=DashboardLayout.sport().widget(id);
+            java.util.Set<String> presets=new java.util.HashSet<>();
+            UniversalStyle original=new UniversalStyle().change(false,id,UniversalStyle.Key.TEXT,0xff00ff00)
+                    .change(true,id,UniversalStyle.Key.SIZE,92).change(true,id,UniversalStyle.Key.OPACITY,0);
+            for(int i=0;i<(id.equals("media")?7:6);i++) {
+                UniversalStyle model=ModelGallery.model(original,widget,true,i);
+                assertTrue(id+" "+i,presets.add(model.encode().toString()));
+                assertEquals(92,model.resolve(true,widget).textPercent);
+                assertEquals(0,model.resolve(true,widget).opacity);
+                UniversalStyle restored=UniversalStyle.decode(model.encode());
+                assertTrue(restored.resolve(true,widget).sameValues(model.resolve(true,widget)));
+                assertEquals(0xff00ff00,restored.number(false,widget,UniversalStyle.Key.TEXT));
+                assertEquals(model.encode().toString(),restored.encode().toString());
+            }
+        }
+    }
+
+    @Test public void continuousHueAcceptsDragFromWhiteAndQuickBlack() {
+        Activity activity=Robolectric.buildActivity(Activity.class).setup().get();
+        LinearLayout root=new LinearLayout(activity);
+        AtomicInteger result=new AtomicInteger();
+        new VisualColorPicker(root,0xffffffff,result::set);
+        measure(root,64);
+        View bar=root.findViewWithTag("pilot-style:hsl");
+        gesture(bar,20,32,bar.getWidth()/3-20,0,MotionEvent.ACTION_UP);
+        assertTrue(android.graphics.Color.green(result.get())>230);
+        assertTrue(android.graphics.Color.red(result.get())<40);
+        root.findViewWithTag("color:0").performClick();
+        root.findViewWithTag("swatch:"+0xff000000).performClick();
+        assertEquals(0xff000000,result.get());
+        root.findViewWithTag("swatch:"+0xffffffff).performClick();
+        assertEquals(0xffffffff,result.get());
+    }
+
+    @Test public void digitalBarAndMinimalKeepRealSpeed() {
+        Activity activity=Robolectric.buildActivity(Activity.class).setup().get();
+        LabSpeedView speed=new LabSpeedView(activity,3,0xff44eeff);
+        speed.value("0 km/h");
+        for(int style:new int[]{8,3,9}) {
+            speed.style(style);
+            speed.value("0 km/h");
+            assertEquals(style==3?4:3,speed.getChildCount());
+            assertEquals("0",((TextView)speed.findViewWithTag("lab-speed")).getText().toString());
+        }
+        speed.value("—");
+        assertEquals("GPS sin datos",((TextView)speed.findViewWithTag("lab-speed-status")).getText().toString());
+    }
+
     @Test public void sparseOverridesKeepZeroAcrossProfilesAndSerialization() throws Exception {
         WidgetPlacement speed=DashboardLayout.sport().widget("speed");
         UniversalStyle style=new UniversalStyle()
@@ -86,6 +174,7 @@ public class DashboardPilotTest {
             assertEquals(0,editor.style().resolve(false,editor.draft().widget("speed")).opacity);
             assertEquals(191,editor.style().resolve(false,editor.draft().widget("clock")).opacity);
             choose(editor,"scope",1);
+            property(editor,UniversalStyle.Key.OPACITY);
             editor.findViewWithTag("pilot-reset").performClick();
             assertEquals(191,editor.style().resolve(false,editor.draft().widget("speed")).opacity);
             property(editor,UniversalStyle.Key.MODE);
@@ -121,6 +210,8 @@ public class DashboardPilotTest {
                 measure(editor,height);
                 openStyle(editor,"speed");
                 measure(editor,height);
+                property(editor,UniversalStyle.Key.SURFACE);
+                choose(editor,"picker",0);
                 editor.findViewWithTag("swatch:"+0xffff784d).performClick();
                 choose(editor,"picker",1);
                 ((android.widget.SeekBar)editor.findViewWithTag("pilot-style:hsl")).setProgress(120);
@@ -150,7 +241,7 @@ public class DashboardPilotTest {
             TextView date=editor.findViewWithTag("lab-clock-date");
             openStyle(editor,"clock");
             property(editor,UniversalStyle.Key.STYLE);
-            choose(editor,"style",2);
+            choose(editor,"model",1);
             assertEquals(View.GONE,date.getVisibility());
             editor.undo();
             assertSame(date,editor.findViewWithTag("lab-clock-date"));
@@ -393,7 +484,7 @@ public class DashboardPilotTest {
                 property(editor, UniversalStyle.Key.ALIGN);
                 choose(editor, "alignment", 1);
                 property(editor, UniversalStyle.Key.STYLE);
-                choose(editor, "style", 1);
+                choose(editor, "model", 4);
                 measure(editor, height);
                 assertNotEquals(initialTypeface, value.getTypeface());
                 assertEquals(Gravity.LEFT, value.getGravity() & Gravity.HORIZONTAL_GRAVITY_MASK);
@@ -487,7 +578,7 @@ public class DashboardPilotTest {
             int sport = media.style();
             openStyle(editor, "media");
             property(editor, UniversalStyle.Key.STYLE);
-            choose(editor, "style", 5);
+            choose(editor, "model", 6);
             assertNotEquals(sport, media.style());
             assertSame(media, tile.getChildAt(0));
             assertSame(center, media.findViewWithTag("lab-media:1"));
@@ -517,20 +608,33 @@ public class DashboardPilotTest {
     }
 
     private static void property(LayoutEditor editor,UniversalStyle.Key key) {
-        Spinner categories=editor.findViewWithTag("pilot-style:category");
-        for(int i=0;i<categories.getCount();i++) {
-            if(key.title.equals(categories.getItemAtPosition(i))) {
-                choose(editor,"category",i);
-                return;
-            }
+        menu(editor);
+        String group;
+        switch(key) {
+            case STYLE:group=null;break;
+            case TEXT:case SECONDARY:case NUMBER:case ACCENT:group="colors";break;
+            case FONT:case ALIGN:case WEIGHT:case SIZE:group="text";break;
+            case MOVE:case RESIZE:case DOCK:group="more";break;
+            default:group="surface";
         }
-        throw new AssertionError(key);
+        if(group!=null) editor.findViewWithTag("section:"+group).performClick();
+        View property=editor.findViewWithTag("key:"+key);
+        assertNotNull(key.name(),property);
+        property.performClick();
+        measure(editor,editor.getHeight());
+    }
+
+    private static void menu(LayoutEditor editor) {
+        for(int i=0;i<2 && editor.findViewWithTag("inspector-back")!=null;i++)
+            editor.findViewWithTag("inspector-back").performClick();
     }
 
     private static void choose(LayoutEditor editor, String id, int position) {
-        Spinner spinner = editor.findViewWithTag("pilot-style:" + id);
-        measure(editor,editor.getHeight());
-        spinner.setSelection(position);
+        if(id.equals("scope")) menu(editor);
+        String tag=(id.equals("picker")?"color":id)+":"+position;
+        View action=editor.findViewWithTag(tag);
+        assertNotNull(tag,action);
+        assertTrue(action.performClick());
         measure(editor,editor.getHeight());
         Shadows.shadowOf(Looper.getMainLooper()).idle();
     }

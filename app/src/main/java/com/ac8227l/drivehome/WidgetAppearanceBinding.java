@@ -49,7 +49,7 @@ final class WidgetAppearanceBinding {
             labels.clear();
             capture(content);
         }
-        surface.setColor(next.surface());
+        surface.setColor(content instanceof LabMediaView && newStyle==7 ? 0 : next.surface());
         surface.setStroke(next.borderColor == 0 ? 0 : borderWidth, next.borderColor);
         if (speed) {
             if (current == null || current.textPercent != next.textPercent || oldStyle != newStyle) {
@@ -60,7 +60,10 @@ final class WidgetAppearanceBinding {
         Integer accent = theme.get(night,widget,UniversalStyle.Key.ACCENT);
         if (speed) ((LabSpeedView)content).accent(accent);
         if (content instanceof LabMediaView) ((LabMediaView)content).accent(accent);
-        if (content instanceof LabClockView) ((LabClockView)content).style(next.style);
+        if (content instanceof LabClockView) {
+            ((LabClockView)content).style(next.style);
+            ((LabClockView)content).accent(accent);
+        }
         Integer secondary = theme.get(night,widget,UniversalStyle.Key.SECONDARY);
         Integer numbers = theme.get(night,widget,UniversalStyle.Key.NUMBER);
         int weight = theme.number(night,widget,UniversalStyle.Key.WEIGHT);
@@ -117,6 +120,10 @@ final class WidgetAppearanceBinding {
                     ? (gravity & Gravity.VERTICAL_GRAVITY_MASK) | appearance.alignment : gravity;
             if (view.getGravity() != nextGravity) view.setGravity(nextGravity);
             Typeface requested = typeface;
+            if (tag.equals("lab-clock") && !appearance.overrides(WidgetAppearance.FONT)) {
+                if (appearance.style==4) requested=Typeface.create("sans-serif-condensed",Typeface.BOLD);
+                if (appearance.style==5) requested=Typeface.create("sans-serif-light",Typeface.NORMAL);
+            }
             if (appearance.overrides(WidgetAppearance.FONT) && appearance.font != 0) {
                 boolean bold = typeface != null && typeface.isBold();
                 boolean italic = typeface != null && typeface.isItalic();

@@ -51,8 +51,9 @@ final class LabSpeedView extends FrameLayout {
    dial.setVisibility(Float.isFinite(reading) ? VISIBLE : INVISIBLE);
    addView(dial, 0, new LayoutParams(-1, -1));
   }
-  value.setTypeface(Typeface.create(style == 4 ? "sans-serif-condensed" : "sans-serif-medium",
-          Typeface.NORMAL));
+  String face=style==8?"monospace":style==9?"sans-serif-light":
+          style==4?"sans-serif-condensed":"sans-serif-medium";
+  value.setTypeface(Typeface.create(face,style==8?Typeface.BOLD:Typeface.NORMAL));
   value.setAutoSizeTextTypeUniformWithConfiguration(12, style == 3 ? 72 : 84, 2,
           TypedValue.COMPLEX_UNIT_PX);
   fontScale(Math.round(fontFactor * 100));
@@ -79,6 +80,7 @@ final class LabSpeedView extends FrameLayout {
     value.setAutoSizeTextTypeUniformWithConfiguration(8, max, 1, TypedValue.COMPLEX_UNIT_PX);
    }
   }
+  if(style==9 && !missing) caption=0;
   status.measure(exact(width), exact(caption));
   unit.measure(exact(width), exact(footer));
   value.measure(exact(valueWidth), exact(height - caption - footer));
@@ -162,7 +164,7 @@ final class LabSpeedView extends FrameLayout {
   return MeasureSpec.makeMeasureSpec(size, MeasureSpec.EXACTLY);
  }
  private static final class CircularDial extends View {private final Paint p=new Paint(Paint.ANTI_ALIAS_FLAG);private int accent;CircularDial(Context c,int color){super(c);accent=color;setImportantForAccessibility(IMPORTANT_FOR_ACCESSIBILITY_NO);}@Override protected void onDraw(Canvas canvas){float r=Math.max(0,Math.min(getWidth()*.45f,getHeight()*.31f));p.setStyle(Paint.Style.STROKE);p.setStrokeWidth(Math.max(1,r*.025f));p.setColor(accent);canvas.drawCircle(getWidth()/2f,getHeight()/2f,r,p);}}
- void fontScale(int percent){fontFactor=Math.max(.75f,Math.min(1.25f,percent/100f));if(style!=1&&style!=2&&style!=4&&style!=7){int max=Math.max(13,Math.round((style==3?72:84)*fontFactor));value.setAutoSizeTextTypeUniformWithConfiguration(12,max,2,TypedValue.COMPLEX_UNIT_PX);}requestLayout();}
+ void fontScale(int percent){fontFactor=Math.max(.75f,Math.min(1.25f,percent/100f));if(style!=1&&style!=2&&style!=4&&style!=7){int max=Math.max(13,Math.round((style==3?72:style==8?128:84)*fontFactor));value.setAutoSizeTextTypeUniformWithConfiguration(12,max,2,TypedValue.COMPLEX_UNIT_PX);}requestLayout();}
  void value(String text) {
   String raw = text == null ? "" : text.trim();
   boolean hadReading = Float.isFinite(reading);

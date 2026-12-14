@@ -102,6 +102,41 @@ public class DashboardIntegrationTest {
         bitmap.recycle();
     }
 
+    @Test public void offlineShelfKeepsLegacyIdsAndOnlyEnablesAvailableImages() throws Exception {
+        java.util.Set<String> seen=new java.util.HashSet<>();
+        assertEquals(6,WallpaperShelf.IDS.length);
+        for(String[] category:WallpaperShelf.IDS) {
+            assertEquals(6,category.length);
+            for(String id:category) if(id!=null) {
+                assertEquals(id,ConfigStore.validWallpaper(id));
+                assertTrue(seen.add(id));
+            }
+        }
+        assertEquals(29,seen.size());
+        for(GradientWallpapers.Entry e:GradientWallpapers.ENTRIES)
+            assertTrue(seen.contains(e.id)||e.id.equals("dh35_negro_puro"));
+        for(int height:new int[]{534,600}) {
+            java.util.concurrent.atomic.AtomicReference<android.app.AlertDialog> dialog=new java.util.concurrent.atomic.AtomicReference<>();
+            java.util.concurrent.atomic.AtomicReference<String> chosen=new java.util.concurrent.atomic.AtomicReference<>();
+            new WallpaperShelf(activity,"theme",chosen::set,dialog::set);
+            View shelf=dialog.get().getWindow().getDecorView().findViewWithTag("wallpaper-shelf");
+            for(int i=0;i<6;i++) {
+                shelf.findViewWithTag("category:"+i).performClick();
+                measure(shelf,height);
+                for(String id:WallpaperShelf.IDS[i])if(id!=null)
+                    assertTrue(shelf.findViewWithTag("wall:"+id).isClickable());
+            }
+            shelf.findViewWithTag("category:4").performClick();
+            shadowOf(Looper.getMainLooper()).idle();
+            capture(shelf,"shelf",height);
+            shelf.findViewWithTag("solid-wall").performClick();
+            assertNotNull(shelf.findViewWithTag("wall:plain"));
+            shelf.findViewWithTag("wall:dh35_negro_puro").performClick();
+            assertEquals("dh35_negro_puro",chosen.get());
+            assertFalse(dialog.get().isShowing());
+        }
+    }
+
     @Test public void optInBothSizesOneBackgroundAndBack() throws Exception {
         VisualLabView lab=home(2,600);
         assertFalse(store.enabled());
@@ -346,6 +381,13 @@ public class DashboardIntegrationTest {
             ((ViewGroup)editor.getChildAt(1)).getChildAt(1).performClick();
             assertNotNull(editor.findViewWithTag("pilot-appearance"));
             capture("inspector",height);
+            editor.findViewWithTag("key:STYLE").performClick();
+            capture("models",height);
+            editor.findViewWithTag("inspector-back").performClick();
+            editor.findViewWithTag("section:colors").performClick();
+            editor.findViewWithTag("key:SURFACE").performClick();
+            capture("hue",height);
+            editor.findViewWithTag("color:0").performClick();
             editor.findViewWithTag("swatch:"+0xff164663).performClick();
             capture("preview",height);
             editor.cancel();
@@ -355,6 +397,12 @@ public class DashboardIntegrationTest {
         }
     }
 
+    private static void palette(LayoutEditor editor) {
+        editor.findViewWithTag("section:surface").performClick();
+        editor.findViewWithTag("key:SURFACE").performClick();
+        editor.findViewWithTag("color:0").performClick();
+    }
+
     @Test public void universalStyleSurvivesReopeningAndCancelLeavesStorageAlone() throws Exception {
         assertTrue(store.enable(true));
         LayoutEditor editor=(LayoutEditor)home(2,534).getChildAt(0);
@@ -362,6 +410,7 @@ public class DashboardIntegrationTest {
         editor.select("speed");
         ((ViewGroup)editor.getChildAt(1)).getChildAt(1).performClick();
         measure(root(),534);
+        palette(editor);
         editor.findViewWithTag("swatch:"+0xff46d8bd).performClick();
         assertEquals(0xff46d8bd,editor.style().resolve(false,editor.draft().widget("speed")).surfaceColor);
         editor.save();
@@ -376,6 +425,7 @@ public class DashboardIntegrationTest {
         editor.beginEditing();
         editor.select("speed");
         ((ViewGroup)editor.getChildAt(1)).getChildAt(1).performClick();
+        palette(editor);
         editor.findViewWithTag("swatch:"+0xffff784d).performClick();
         editor.cancel();
         assertEquals(before,ext.getAll());

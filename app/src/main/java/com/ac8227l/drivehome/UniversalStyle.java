@@ -178,10 +178,10 @@ final class UniversalStyle {
                 if(type==null) return false;
                 if(type.kind==WidgetRegistry.Kind.SPEED) {
                     for(int n:SpeedStyleCatalog.ACTIVE) if(n==v) return true;
-                    return false;
+                    return v==8 || v==9;
                 }
-                return v>=0 && (type.kind==WidgetRegistry.Kind.MEDIA && v<=4 ||
-                        type.kind==WidgetRegistry.Kind.CLOCK && v<=2);
+                return v>=0 && (type.kind==WidgetRegistry.Kind.MEDIA && (v<=5 || v==7) ||
+                        type.kind==WidgetRegistry.Kind.CLOCK && v<=5);
             case MOVE: case RESIZE: return false;
             default: return true;
         }

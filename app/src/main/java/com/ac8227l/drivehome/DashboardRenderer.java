@@ -119,6 +119,7 @@ final class DashboardRenderer extends ViewGroup {
                 }
             }
         }
+        indicateMissing(dock);
         addView(dock);
     }
 
@@ -159,6 +160,7 @@ final class DashboardRenderer extends ViewGroup {
             View content = bridge == null ? host.createWidget(widget) : bridge.create(widget,theme.links(widget.id));
             if (content instanceof TextView && widget.type.kind == WidgetRegistry.Kind.ACCESS)
                 content.setBackgroundResource(android.R.drawable.list_selector_background);
+            if(widget.type.kind==WidgetRegistry.Kind.ACCESS) indicateMissing(content);
             frame.addView(content, new FrameLayout.LayoutParams(-1, -1));
             Tile tile = new Tile(frame, content, surface, dp(1));
             tile.appearance.apply(appearance,theme,night,widget);
@@ -224,6 +226,18 @@ final class DashboardRenderer extends ViewGroup {
 
     Rect headerBounds() {
         return new Rect(heading);
+    }
+
+    private void indicateMissing(View view) {
+        if ("No disponible".equals(view.getContentDescription())) {
+            View icon=view.findViewById(R.id.dash_icon);
+            if(icon!=null) icon.setAlpha(.45f);
+            return;
+        }
+        if(view instanceof ViewGroup) {
+            ViewGroup group=(ViewGroup)view;
+            for(int i=0;i<group.getChildCount();i++) indicateMissing(group.getChildAt(i));
+        }
     }
 
     Rect dockBounds() { return new Rect(dockArea); }

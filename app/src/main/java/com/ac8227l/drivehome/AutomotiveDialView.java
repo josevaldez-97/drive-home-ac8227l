@@ -22,7 +22,7 @@ final class AutomotiveDialView extends View {
 
  private void drawMinimal(Canvas canvas, float width, float height) {
   float inset = width * .16f;
-  float y = height * .78f;
+  float y = height * .80f;
   paint.setStrokeWidth(Math.max(2, height * .025f));
   paint.setColor(0xff2b3947);
   canvas.drawLine(inset, y, width - inset, y, paint);
@@ -43,6 +43,13 @@ final class AutomotiveDialView extends View {
   paint.setStrokeWidth(stroke);
   paint.setColor(style == 7 ? color : 0xff2b3947);
   canvas.drawArc(bounds, 135, 270, false, paint);
+  if (style == 1) {
+   float gap = radius*.07f;
+   paint.setStrokeWidth(Math.max(1,radius*.024f));
+   paint.setColor(color);
+   canvas.drawArc(bounds.left-gap,bounds.top-gap,bounds.right+gap,bounds.bottom+gap,135,270,false,paint);
+   paint.setStrokeWidth(stroke);
+  }
   if (style != 7 && Float.isFinite(speed)) {
    paint.setColor(color);
    canvas.drawArc(bounds, 135, 270 * fraction(160), false, paint);
