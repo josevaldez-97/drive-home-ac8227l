@@ -1,3 +1,7 @@
+## Code37 R2 · próximo paso tras el cierre visual
+
+Recibir el ZIP de siete fondos con manifest.json y SHA256SUMS.txt. Verificar el paquete antes de registrar IDs y activar recursos privados. Panorama C30 es visualmente distinto de los tres fondos del ZIP parcial. La geometría del dock oculto y la prueba en una fuente OEM real siguen separadas.
+
 ## Code37 · correcciones funcionales
 
 Fuente `cb7b299840fc4c02965f2f46905ddd284f8c0349` en experimental/code37-functional-refinement. Compilar en Windows con recursos privados y firma original. En el emulador y AC8227L probar la barra oculta y pulsación larga, la aplicación de música ausente, pausada y activa, C30 real y PNG en día/noche, Sport → G con Cancelar, Adaptar y Deshacer. Pendiente confirmar el caso físico de solapamiento con las preferencias originales. CI sintética aprobada, sin instalar ni distribuir. [Contratos](docs/CODE37_CONTRACTS.md)

@@ -102,6 +102,28 @@ public class DashboardIntegrationTest {
         bitmap.recycle();
     }
 
+    @Test public void shelfWindowDistributesAvailableHeightToBothRows() {
+        for(int height:new int[]{534,600}) {
+            java.util.concurrent.atomic.AtomicReference<android.app.AlertDialog> dialog=
+                    new java.util.concurrent.atomic.AtomicReference<>();
+            new WallpaperShelf(activity,"theme",id->{},dialog::set);
+            View decor=dialog.get().getWindow().getDecorView();
+            measure(decor,height);
+            View shelf=decor.findViewWithTag("wallpaper-shelf");
+            View tile=shelf.findViewWithTag("wall:theme");
+            android.view.ViewGroup first=(android.view.ViewGroup)tile.getParent();
+            android.view.ViewGroup grid=(android.view.ViewGroup)first.getParent();
+            assertEquals(2,grid.getChildCount());
+            assertEquals(3,first.getChildCount());
+            assertEquals(3,((android.view.ViewGroup)grid.getChildAt(1)).getChildCount());
+            assertTrue("Grid must use most of the window",grid.getHeight()>height/2);
+            assertTrue(tile.getHeight()>height/4);
+            assertEquals(first.getHeight(),grid.getChildAt(1).getHeight(),1);
+            assertTrue(shelf.findViewWithTag("close-wall").getHeight()>=48);
+            dialog.get().dismiss();
+        }
+    }
+
     @Test public void offlineShelfKeepsLegacyIdsAndOnlyEnablesAvailableImages() throws Exception {
         java.util.Set<String> seen=new java.util.HashSet<>();
         assertEquals(6,WallpaperShelf.IDS.length);

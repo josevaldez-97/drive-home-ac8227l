@@ -2,6 +2,7 @@ package com.ac8227l.drivehome;
 
 import android.app.AlertDialog;
 import android.view.Gravity;
+import android.view.ViewGroup;
 import android.widget.*;
 import java.util.function.Consumer;
 
@@ -30,7 +31,7 @@ final class WallpaperShelf {
         root.setOrientation(LinearLayout.VERTICAL);
         root.setBackgroundColor(0xff0c1928);
         root.setPadding(12,10,12,10);
-        dialog=new AlertDialog.Builder(owner).setView(root).create();
+        dialog=new AlertDialog.Builder(owner).create();
         pick=id->{dialog.dismiss();choose.accept(id);};
         tabs=new LinearLayout(owner);
         root.addView(tabs,-1,58);
@@ -58,7 +59,12 @@ final class WallpaperShelf {
         InspectorUI.cell(footer,"close-wall","Cerrar",.7f,dialog::dismiss);
         page(initial);
         dialog.show();
-        dialog.getWindow().setLayout(-1,-1);
+        // AlertDialog's custom panel wraps its contents on API 27. Attach the
+        // shelf directly to the window so weighted rows get an exact height.
+        dialog.getWindow().setContentView(root, new ViewGroup.LayoutParams(
+                ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT));
+        dialog.getWindow().setLayout(ViewGroup.LayoutParams.MATCH_PARENT,
+                ViewGroup.LayoutParams.MATCH_PARENT);
         track.accept(dialog);
     }
 

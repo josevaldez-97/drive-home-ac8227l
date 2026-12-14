@@ -101,17 +101,9 @@ final class ImageControls {
                 }).setNegativeButton("Cancelar",null).show());
     }
     private void background(String id){
-        if(id.equals(draft.wallpaper)||draft.vehicleAlpha==0||
-                (draft.vehiclePhoto==0&&draft.vehicleImage.isEmpty())){
-            draft.wallpaper=id;
-            emit();
-            return;
-        }
-        dialog.accept(new AlertDialog.Builder(owner).setTitle("Fondo completo")
-                .setMessage("Hay una capa del vehículo visible. Ocultarla conserva la imagen en este perfil.")
-                .setPositiveButton("Solo fondo",(d,i)->{draft.vehicleAlpha=0;draft.wallpaper=id;emit();})
-                .setNeutralButton("Mantener capa",(d,i)->{draft.wallpaper=id;emit();})
-                .setNegativeButton("Cancelar",null).show());
+        draft.wallpaper=id;
+        emit();
     }
+
     private void emit(){ preview.accept(DashboardStore.image(draft)); }
 }
