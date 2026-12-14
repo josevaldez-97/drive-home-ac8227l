@@ -9,7 +9,8 @@ import java.util.*;
 /** Per-face shortcuts. Absence preserves the previous layout, an empty list hides the bar. */
 final class DockChoices {
     static final List<String> IDS=Arrays.asList("strip","media","apps","vehicle","settings");
-    static final String[] LABELS={"Mis accesos","Multimedia","Aplicaciones","Mi vehículo","Ajustes"};
+    private static final List<String> VISIBLE_IDS=Arrays.asList("strip","apps","vehicle","settings");
+    static final String[] LABELS={"Mis accesos","Aplicaciones","Mi vehículo","Ajustes"};
     private final SharedPreferences prefs;
     private final int face;
     private final String key;
@@ -30,22 +31,28 @@ final class DockChoices {
         Object raw=prefs.getAll().get(key);
         if(raw instanceof String&&valid((String)raw))
             return ((String)raw).isEmpty()?new ArrayList<>():new ArrayList<>(Arrays.asList(((String)raw).split(",")));
-        List<String> result=new ArrayList<>(IDS);
+        List<String> result=new ArrayList<>(VISIBLE_IDS);
         if(face==4||face>=100&&face<=105||face==107||face==109)result.remove("strip");
         return result;
     }
+    List<String> visibleOrder(){
+        List<String> result=order();
+        result.retainAll(VISIBLE_IDS);
+        return result;
+    }
+
     boolean save(List<String> ids){
         String raw=String.join(",",ids);
         return DashboardTemplates.supports(face)&&IDS.containsAll(ids)&&valid(raw)&&prefs.edit().putString(key,raw).commit();
     }
     AlertDialog edit(NativeDriveActivity owner){
         List<String> selected=order();
-        boolean[] checks=new boolean[IDS.size()];
-        for(int i=0;i<checks.length;i++)checks[i]=selected.contains(IDS.get(i));
+        boolean[] checks=new boolean[VISIBLE_IDS.size()];
+        for(int i=0;i<checks.length;i++)checks[i]=selected.contains(VISIBLE_IDS.get(i));
         AlertDialog dialog=NativeUi.dialog(owner).setTitle("Barra inferior · desmarca y marca en el orden deseado")
             .setMultiChoiceItems(LABELS,checks,(d,i,on)->{
-                selected.remove(IDS.get(i));
-                if(on)selected.add(IDS.get(i));
+                selected.remove(VISIBLE_IDS.get(i));
+                if(on)selected.add(VISIBLE_IDS.get(i));
                 ((AlertDialog)d).setTitle(summary(selected));
             }).setPositiveButton("Guardar",(d,i)->persist(owner,selected))
             .setNeutralButton("Ocultar barra",(d,i)->persist(owner,Collections.emptyList()))
@@ -54,7 +61,7 @@ final class DockChoices {
     }
     private static String summary(List<String> selected){
         List<String> names=new ArrayList<>();
-        for(String id:selected)names.add(LABELS[IDS.indexOf(id)]);
+        for(String id:selected)if(VISIBLE_IDS.contains(id))names.add(LABELS[VISIBLE_IDS.indexOf(id)]);
         return names.isEmpty()?"Sin barra · mantén pulsado HOME para Ajustes":String.join(" → ",names);
     }
     private void persist(Context owner,List<String> selected){

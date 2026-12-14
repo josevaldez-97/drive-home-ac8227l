@@ -32,6 +32,33 @@ final class AppRepository {
    ui.post(()->{loading=false;if(closed)return;if(ticket!=generation){load(latestLoad);return;}queryCount++;if(latestLoad!=null)latestLoad.accept(result);});
   });
  }
+ // The inventory supplies labels and discovery. A saved component can be
+ // public and launchable even when it has no CATEGORY_LAUNCHER filter.
+ static Entry homeEntry(Context context,String id,List<Entry> catalog){
+  if(id==null||id.isEmpty()||"hidden".equals(id))return null;
+  PackageManager manager=context.getPackageManager();
+  try {
+   android.content.ComponentName component=android.content.ComponentName.unflattenFromString(id);
+   if(component==null){
+    Intent launch=manager.getLaunchIntentForPackage(id);
+    component=launch==null?null:launch.getComponent();
+   }
+   if(component==null)return null;
+   android.content.pm.ActivityInfo info=manager.getActivityInfo(component,0);
+   if(!info.exported||!info.enabled||!info.applicationInfo.enabled)return null;
+   if(manager.getComponentEnabledSetting(component)==PackageManager.COMPONENT_ENABLED_STATE_DISABLED
+     ||manager.getComponentEnabledSetting(component)==PackageManager.COMPONENT_ENABLED_STATE_DISABLED_USER
+     ||manager.getComponentEnabledSetting(component)==PackageManager.COMPONENT_ENABLED_STATE_DISABLED_UNTIL_USED)return null;
+   if(info.permission!=null&&!info.permission.isEmpty()
+     &&manager.checkPermission(info.permission,context.getPackageName())!=PackageManager.PERMISSION_GRANTED)return null;
+   Entry known=HomeApps.entry(id,catalog);
+   if(!"No disponible".equals(known.label))return known;
+   CharSequence caption=info.loadLabel(manager);
+   String label=displayLabel(caption==null?component.getShortClassName():caption.toString(),info.packageName);
+   return new Entry(label,component.getPackageName(),component.getClassName());
+  } catch(PackageManager.NameNotFoundException|RuntimeException unavailable){return null;}
+ }
+
  void icon(String pkg,ImageView target){icon(new Entry("",pkg),target);}
  void icon(Entry entry,ImageView target){
   icon(entry,target,null);

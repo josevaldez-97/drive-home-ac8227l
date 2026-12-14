@@ -132,17 +132,17 @@ final class DashboardHost implements DashboardRenderer.Host {
     static View dock(NativeDriveActivity activity,VisualLabView.Host host,int face){
         LinearLayout dock = new LinearLayout(activity);
         dock.setTag("dashboard-dock");
-        for(String id:new DockChoices(activity,face).order()){
+        for(String id:new DockChoices(activity,face).visibleOrder()){
             View entry;
             switch(id){
                 case "strip":entry=DashboardTemplates.historical(face)?activity.templateShortcuts(face-100,"dock"):host.shortcuts(face);break;
-                case "media":entry=action(activity,host,"Multimedia","lab-media-area",activity::multimedia);break;
                 case "apps":entry=action(activity,host,"Aplicaciones","lab-apps",host::apps);break;
                 case "vehicle":entry=action(activity,host,"Mi vehículo","lab-vehicle",host::vehicle);break;
                 case "settings":entry=action(activity,host,"Ajustes","lab-settings",host::settings);break;
                 default:continue;
             }
-            dock.addView(entry,new LinearLayout.LayoutParams(0,-1,"strip".equals(id)?4:"media".equals(id)?1.25f:1));
+            if(entry instanceof HomeAppStrip && !((HomeAppStrip)entry).hasAvailableApps()) continue;
+            dock.addView(entry,new LinearLayout.LayoutParams(0,-1,"strip".equals(id)?4:1));
         }
         if(dock.getChildCount()==0)dock.setVisibility(View.GONE);
         return dock;

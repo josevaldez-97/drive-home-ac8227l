@@ -67,8 +67,9 @@ public class IntegratedEditorTest {
         LayoutEditor editor=(LayoutEditor)lab.getChildAt(0);
         assertEquals(View.INVISIBLE,editor.getChildAt(1).getVisibility());
         assertNull(root().findViewWithTag("lab-design"));
-        for(String tag:new String[]{"lab-settings","lab-apps","lab-media-area","lab-vehicle"})
+        for(String tag:new String[]{"lab-settings","lab-apps","lab-vehicle"})
             assertNotNull(tag,root().findViewWithTag(tag));
+        assertNull(root().findViewWithTag("lab-media-area"));
         assertEquals(height,root().findViewWithTag("lab-wallpaper").getHeight());
         return editor;
     }

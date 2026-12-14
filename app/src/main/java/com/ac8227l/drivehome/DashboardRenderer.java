@@ -187,6 +187,7 @@ final class DashboardRenderer extends ViewGroup {
     }
 
     private void setWidgetAccessibility(Tile tile) {
+        showMissingForEditing(tile.content);
         tile.content.setImportantForAccessibility(editor == null ? tile.accessibility
                 : IMPORTANT_FOR_ACCESSIBILITY_NO_HIDE_DESCENDANTS);
     }
@@ -226,6 +227,19 @@ final class DashboardRenderer extends ViewGroup {
 
     Rect headerBounds() {
         return new Rect(heading);
+    }
+
+    private void showMissingForEditing(View view) {
+        Object tag=view.getTag();
+        if(tag instanceof String && ((String)tag).startsWith("home-app:")
+                && "No disponible".contentEquals(view.getContentDescription()==null?"":view.getContentDescription())){
+            view.setVisibility(editor==null?GONE:VISIBLE);
+            return;
+        }
+        if(view instanceof ViewGroup){
+            ViewGroup group=(ViewGroup)view;
+            for(int i=0;i<group.getChildCount();i++)showMissingForEditing(group.getChildAt(i));
+        }
     }
 
     private void indicateMissing(View view) {

@@ -2,6 +2,8 @@
 
 Base f8cf705. WallpaperShelf ocupa la altura útil de la ventana y conserva tres columnas por dos filas. La elección de fondo solo modifica el fondo del perfil en edición. El ZIP local contiene tres fondos y tres miniaturas con hashes en manifest.json. No contiene SHA256SUMS.txt ni los otros cuatro fondos. Las siete reservas permanecen deshabilitadas hasta recibir el paquete completo.
 
+El HOME omite la configuración Multimedia y oculta accesos no resolubles sin escribir sus preferencias. Reasignar desde Accesos y ajustar Multimedia en Ajustes.
+
 ## Code37 · correcciones funcionales
 
 Fuente `cb7b299840fc4c02965f2f46905ddd284f8c0349` desde `058e4e5`. API 27 con Robolectric, 1024×534 y 1024×600. 48 suites, 426 pruebas correctas, 420 originales cotejadas por nombre y seis de FunctionalRefinementTest. Cero omitidas. Cinco salvaguardas correctas. assembleCi y lintCi correctos, 137 advertencias. Sin validación física ni recursos privados. Mantener versionCode 37.

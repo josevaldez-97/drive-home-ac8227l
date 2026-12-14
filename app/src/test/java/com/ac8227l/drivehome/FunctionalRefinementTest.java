@@ -118,6 +118,47 @@ public class FunctionalRefinementTest {
         assertEquals(broken,grid().getAll());
     }
 
+    @Test public void legacyMediaDockKeyRoundTripsWithoutAnAction() throws Exception {
+        for (int face : new int[]{100,106}) {
+            DockChoices dock=new DockChoices(activity,face);
+            assertFalse(dock.visibleOrder().contains("media"));
+            assertTrue(dock.save(java.util.Arrays.asList("vehicle","media","settings","apps")));
+            assertEquals(java.util.Arrays.asList("vehicle","settings","apps"),dock.visibleOrder());
+            assertEquals("vehicle,media,settings,apps",DashboardBackup.export(activity)
+                    .getJSONObject(String.valueOf(face)).getString("dock"));
+            assertEquals("vehicle,media,settings,apps",grid().getString("dock_"+face,""));
+        }
+    }
+
+    @Test public void homeResolvesExplicitActivitiesWithoutWaitingForLauncherInventory() {
+        android.content.ComponentName component=new android.content.ComponentName(
+                "org.example.explicit","org.example.explicit.Player");
+        android.content.pm.PackageManager pm=activity.getPackageManager();
+        android.content.pm.ActivityInfo info=shadowOf(pm).addActivityIfNotPresent(component);
+        info.exported=true;
+        info.enabled=true;
+        info.applicationInfo.enabled=true;
+        String available=component.flattenToString();
+        String missing="org.example.missing/.Player";
+        List<AppRepository.Entry> empty=java.util.Collections.emptyList();
+        assertNotNull(AppRepository.homeEntry(activity,available,empty));
+        assertNull(AppRepository.homeEntry(activity,missing,empty));
+        AppRepository repository=new AppRepository(activity);
+        try {
+            List<String> assigned=java.util.Arrays.asList(missing,available);
+            HomeAppStrip strip=new HomeAppStrip(activity,repository,empty,id->{},()->{},1,
+                    assigned,java.util.Collections.singletonList(missing));
+            assertTrue(strip.hasAvailableApps());
+            assertEquals(View.GONE,strip.findViewWithTag("home-app:"+missing).getVisibility());
+            assertEquals(View.VISIBLE,strip.findViewWithTag("home-app:"+available).getVisibility());
+            assertEquals(java.util.Arrays.asList(missing,available),assigned);
+            pm.setComponentEnabledSetting(component,android.content.pm.PackageManager.COMPONENT_ENABLED_STATE_DISABLED,0);
+            assertNull(AppRepository.homeEntry(activity,available,empty));
+        } finally {
+            repository.close();
+        }
+    }
+
     @Test public void dockCanDisappearWithoutLosingSettingsOrOrder() throws Exception {
         VisualLabState.homePreset(activity,2);
         assertTrue(store(2).enable(true));

@@ -64,7 +64,9 @@ test('La Activity conserva permisos, rutas OEM, persistencia y orden del ciclo d
  const code36 = '7f31ba8d1d453c474ffa7248e4242abda9cc3d9a';
  const current = execFileSync('git', ['show', code36 + ':' + file], {cwd: root, encoding: 'utf8'});
  const candidate = local(file);
- assert.equal(digest(candidate), '5b757434d392289ba4d818ef0750974b72f318a4b58f81a897535ee722dd56be');
+ const withoutHomeVisibilityFilter = candidate.replace(
+  'if(AppRepository.homeEntry(this,target,inventory)==null)continue;', '');
+ assert.equal(digest(withoutHomeVisibilityFilter), '5b757434d392289ba4d818ef0750974b72f318a4b58f81a897535ee722dd56be');
  const block = (source, from, to) => {
   const start = source.indexOf(from), end = source.indexOf(to, start);
   assert.ok(start >= 0 && end > start, from);
