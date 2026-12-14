@@ -1,3 +1,9 @@
+## Code37 · Refinamiento visual experimental · CODEX 2
+
+Inspector visual por ámbito y categoría, barra cromática táctil, seis modelos por instrumento y multimedia con Radio FM adicional, fecha adaptable y reasignación de apps. Galería de 36 plazas con 29 fondos, dos sólidos aparte y siete reservas sin imagen. Versión intacta.
+
+Fuente `ba3dd6819dc7fc2e805b9cf8e7031b33b3e37b1c`. [Capturas y contratos](docs/code37-visual/README.md)
+
 ## Code37 · candidata para emulador
 
 Se integran arquitectura y editor con ambos historiales. La candidata cambia únicamente los dos identificadores de versión frente a la integración. Se añade documentación de pruebas y transferencia privada.

@@ -1,3 +1,9 @@
+## Code37 · Refinamiento visual experimental · CODEX 2
+
+Coordinar con CODEX 1 la integración de los IDs autorizados en UniversalStyle.valid y conservar un respaldo anterior. Probar en equipo real las dos alturas, la reasignación de apps y los modelos con multimedia y GPS disponibles y ausentes. Faltan cinco fondos Automotriz y dos Deportivo y texturas.
+
+Fuente `ba3dd6819dc7fc2e805b9cf8e7031b33b3e37b1c`. [Capturas y contratos](docs/code37-visual/README.md)
+
 ## Code37 · candidata para emulador
 
 Compilar exactamente la fuente indicada abajo en la PC siguiendo la transferencia. Probar en el emulador API 27 con recursos privados y validar instalación y recuperación con copias aisladas. No instalar CI.
