@@ -271,7 +271,7 @@ final class LayoutEditor extends FrameLayout implements DashboardRenderer.EditCo
 
     private boolean fits(DashboardGrid grid,WidgetPlacement item){
         return grid.fitsTouchTargets(item) && (!(host instanceof DashboardHost)
-                || DashboardTemplates.fitsPanel(((DashboardHost)host).face(),item));
+                || DashboardTemplates.fitsPanel(((DashboardHost)host).face(),item,draft.universal()));
     }
 
     private boolean adjust(WidgetPlacement next) {
@@ -283,13 +283,20 @@ final class LayoutEditor extends FrameLayout implements DashboardRenderer.EditCo
 
     boolean add(WidgetRegistry type) {
         DashboardGrid grid = renderer.grid();
-        if (draft.widget(type.id) != null || grid == null) return false;
+        if (grid == null || (!draft.universal() && draft.widget(type.id) != null)) return false;
+        // G uses one native media panel with a single set of view callbacks.
+        if (draft.universal() && host instanceof DashboardHost && ((DashboardHost)host).face()==106
+                && "media".equals(type.id)) {
+            for (WidgetPlacement item : draft.widgets) if (item.type == type) return false;
+        }
+        String id = draft.universal() ? java.util.UUID.randomUUID().toString() : type.id;
+        int scale = draft.universal() ? 2 : 1;
         GridOccupancy used = new GridOccupancy(draft, null);
-        for (int row = 0; row < DashboardGrid.ROWS; row++) {
-            for (int col = 0; col < DashboardGrid.COLUMNS; col++) {
-                for (int height = type.minRows; height <= DashboardGrid.ROWS - row; height++) {
-                    for (int width = type.minColumns; width <= DashboardGrid.COLUMNS - col; width++) {
-                        WidgetPlacement placement = new WidgetPlacement(type.id, type, col, row, width, height);
+        for (int row = 0; row < draft.rows; row++) {
+            for (int col = 0; col < draft.columns; col++) {
+                for (int height = type.minRows * scale; height <= draft.rows - row; height++) {
+                    for (int width = type.minColumns * scale; width <= draft.columns - col; width++) {
+                        WidgetPlacement placement = new WidgetPlacement(id, type, col, row, width, height);
                         if (!used.fits(placement) || !fits(grid,placement)) continue;
                         apply(draft.with(placement));
                         select(placement.id);
@@ -374,9 +381,9 @@ final class LayoutEditor extends FrameLayout implements DashboardRenderer.EditCo
             if (linked) {
                 panel = bridge.edit(type.id,style,ids -> {
                     if (session!=inspectorSession || draft==null || draft!=original) return;
-                    if (draft.widget(type.id)==null) {
+                    if (draft.universal() || draft.widget(type.id)==null) {
                         if(!add(type)) { hint("Sin espacio disponible"); return; }
-                        style=style.link(type.id,ids);
+                        style=style.link(selected,ids);
                         updateDraft();
                     } else {
                         apply(draft,style.link(type.id,ids));
@@ -385,7 +392,7 @@ final class LayoutEditor extends FrameLayout implements DashboardRenderer.EditCo
                 });
                 if (panel!=null) return;
             }
-            if (draft.widget(type.id)!=null) select(type.id);
+            if (!draft.universal() && draft.widget(type.id)!=null) select(type.id);
             else if (!add(type)) hint("Sin espacio disponible");
         });
     }
@@ -395,7 +402,7 @@ final class LayoutEditor extends FrameLayout implements DashboardRenderer.EditCo
         closeInspector();
         refreshToolbar();
         int session=++inspectorSession;
-        panel=bridge.edit(item.id,style,ids->{
+        panel=bridge.edit(item.instanceId,item.typeId,style,ids->{
             if(session==inspectorSession && draft!=null && draft.widget(item.id)!=null)
                 apply(draft,style.link(item.id,ids));
         });

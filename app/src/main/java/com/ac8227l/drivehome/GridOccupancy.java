@@ -1,10 +1,14 @@
 package com.ac8227l.drivehome;
 
-/** A 12-bit occupancy mask per row. Placement never displaces neighbors. */
+/** Occupancy mask per row, up to 24 columns. Placement never displaces neighbors. */
 final class GridOccupancy {
-    private final int[] rows = new int[DashboardGrid.ROWS];
+    private final int[] rows;
+    private final int columns, scale;
 
     GridOccupancy(DashboardLayout layout, String excluded) {
+        rows = new int[layout.rows];
+        columns = layout.columns;
+        scale = layout.universal() ? 2 : 1;
         for (WidgetPlacement item : layout.widgets) {
             if (item.id.equals(excluded)) continue;
             int mask = mask(item);
@@ -18,10 +22,10 @@ final class GridOccupancy {
 
     boolean fits(WidgetPlacement widget) {
         if (widget.column < 0 || widget.row < 0
-                || widget.width < widget.type.minColumns || widget.height < widget.type.minRows
-                || widget.column >= DashboardGrid.COLUMNS || widget.row >= DashboardGrid.ROWS
-                || widget.width > DashboardGrid.COLUMNS - widget.column
-                || widget.height > DashboardGrid.ROWS - widget.row) return false;
+                || widget.width < widget.type.minColumns * scale || widget.height < widget.type.minRows * scale
+                || widget.column >= columns || widget.row >= rows.length
+                || widget.width > columns - widget.column
+                || widget.height > rows.length - widget.row) return false;
         int mask = mask(widget);
         for (int row = widget.row; row < widget.row + widget.height; row++) {
             if ((rows[row] & mask) != 0) return false;

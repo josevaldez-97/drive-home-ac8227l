@@ -136,6 +136,7 @@ final class DashboardRenderer extends ViewGroup {
         if (this.layout == null || this.night != night) host.showProfile(night);
         host.showImages(layout, night);
         this.layout = layout;
+        grid.dimensions(layout);
         this.night = night;
         NativeUi.text(title, layout.title);
         int dockAlpha = Math.round(theme.number(night,null,UniversalStyle.Key.DOCK)*255f/100);
@@ -297,11 +298,11 @@ final class DashboardRenderer extends ViewGroup {
         if (editor == null || gridArea.isEmpty() || layout == null) return;
         overlay.setColor(0x4082e5da);
         overlay.setStrokeWidth(dp(1));
-        for (int column = 1; column < DashboardGrid.COLUMNS; column++) {
+        for (int column = 1; column < layout.columns; column++) {
             float x = grid.columnEdge(column) - dp(4);
             canvas.drawLine(x, gridArea.top, x, gridArea.bottom, overlay);
         }
-        for (int row = 1; row < DashboardGrid.ROWS; row++) {
+        for (int row = 1; row < layout.rows; row++) {
             float y = grid.rowEdge(row) - dp(4);
             canvas.drawLine(gridArea.left, y, gridArea.right, y, overlay);
         }

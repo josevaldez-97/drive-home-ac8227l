@@ -44,8 +44,15 @@ final class DashboardTemplates {
 
     // Budget for the real child controls at the smaller supported viewport.
     static boolean fitsPanel(int face, WidgetPlacement item){
-        if(face==106 && "media".equals(item.id))return item.width>=8 && item.height>=6;
-        if(!"apps".equals(item.id))return true;
+        return fitsPanel(face, item, false);
+    }
+
+    static boolean fitsPanel(int face, WidgetPlacement item, boolean universal) {
+        if (universal) {
+            return fitsPanel(face, item.position(0, 0, item.width / 2, item.height / 2), false);
+        }
+        if(face==106 && "media".equals(item.typeId))return item.width>=8 && item.height>=6;
+        if(!"apps".equals(item.typeId))return true;
         switch(face){
             case 109:return item.width>=10 && item.height>=6;
             case 113:return item.width>=3 && item.height>=6;

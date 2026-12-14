@@ -69,11 +69,12 @@ final class DashboardHost implements DashboardRenderer.Host {
     }
 
     public boolean save(DashboardLayout layout) {
-        return host.active() && layers.isAttachedToWindow() && activity.dashboardEditing() && store.save(layout,true);
+        // Schemas 1/2 cannot round-trip universal coordinates or a separate type.
+        return !layout.universal() && host.active() && layers.isAttachedToWindow() && activity.dashboardEditing() && store.save(layout,true);
     }
 
     public View createWidget(WidgetPlacement p) {
-        String id = p.id;
+        String id = p.typeId;
         switch (p.type.kind) {
             case CLOCK:
                 LabClockView clock = new LabClockView(activity,base.preset,base.widgetAccent(id),

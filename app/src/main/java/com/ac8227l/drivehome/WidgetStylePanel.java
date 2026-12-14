@@ -88,7 +88,7 @@ final class WidgetStylePanel {
         InspectorUI.icon(row,"section:colors","Colores",android.R.drawable.ic_menu_edit,()->section("colors"));
         InspectorUI.icon(row,"section:surface","Fondo",android.R.drawable.ic_menu_slideshow,()->section("surface"));
         InspectorUI.icon(row,"section:text","Texto",android.R.drawable.ic_menu_sort_alphabetically,()->section("text"));
-        if(target!=null && target.id.matches("app|favorites|group"))
+        if(target!=null && target.typeId.matches("app|favorites|group"))
             InspectorUI.icon(row,"assign","Reasignar",android.R.drawable.ic_menu_set_as,assign);
         InspectorUI.icon(row,"section:more","Avanzado",android.R.drawable.ic_menu_manage,()->section("more"));
     }

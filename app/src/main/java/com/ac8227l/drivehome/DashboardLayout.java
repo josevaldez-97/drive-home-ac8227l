@@ -7,20 +7,24 @@ import java.util.List;
 /** Immutable snapshot shared by HOME and the editor. */
 final class DashboardLayout {
     final String title;
+    final int columns, rows;
+    boolean universal() { return columns == DashboardGrid.COLUMNS; }
     final List<WidgetPlacement> widgets;
 
     final String dayImage, nightImage;
     final UniversalStyle style;
 
     DashboardLayout styled(UniversalStyle next) {
-        return new DashboardLayout(title,widgets,dayImage,nightImage,next);
+        return new DashboardLayout(columns, rows, title,widgets,dayImage,nightImage,next);
     }
 
     DashboardLayout images(boolean night, String image) {
-        return new DashboardLayout(title, widgets, night ? dayImage : image, night ? image : nightImage,style);
+        return new DashboardLayout(columns, rows, title, widgets, night ? dayImage : image, night ? image : nightImage,style);
     }
 
-    private DashboardLayout(String title, List<WidgetPlacement> widgets, String dayImage, String nightImage, UniversalStyle style) {
+    private DashboardLayout(int columns, int rows, String title, List<WidgetPlacement> widgets, String dayImage, String nightImage, UniversalStyle style) {
+        this.columns = columns;
+        this.rows = rows;
         this.style = style;
         this.dayImage = dayImage;
         this.nightImage = nightImage;
@@ -41,7 +45,24 @@ final class DashboardLayout {
     }
 
     static DashboardLayout empty(String title) {
-        return new DashboardLayout(title, new ArrayList<>(), null, null,new UniversalStyle());
+        return new DashboardLayout(DashboardGrid.LEGACY_COLUMNS, DashboardGrid.LEGACY_ROWS, title, new ArrayList<>(), null, null,new UniversalStyle());
+    }
+
+    static DashboardLayout universal(String title) {
+        return new DashboardLayout(DashboardGrid.COLUMNS, DashboardGrid.ROWS, title,
+                new ArrayList<>(), null, null, new UniversalStyle());
+    }
+
+    DashboardLayout duplicateInstances() {
+        if (!universal()) throw new IllegalStateException("La copia por instancia requiere cuadrícula universal");
+        java.util.Map<String,String> remap = new java.util.HashMap<>();
+        List<WidgetPlacement> result = new ArrayList<>();
+        for (WidgetPlacement widget : widgets) {
+            String id = java.util.UUID.randomUUID().toString();
+            remap.put(widget.instanceId, id);
+            result.add(widget.withInstanceId(id));
+        }
+        return new DashboardLayout(columns, rows, title, result, dayImage, nightImage, style.remap(remap));
     }
 
     DashboardLayout add(String id, int column, int row, int width, int height) {
@@ -58,17 +79,21 @@ final class DashboardLayout {
     }
 
     DashboardLayout with(WidgetPlacement placement) {
+        if (!universal() && !placement.instanceId.equals(placement.typeId))
+            throw new IllegalArgumentException("El formato anterior identifica widgets por tipo");
         if (!GridOccupancy.accepts(this, placement)) throw new IllegalArgumentException("Zona inválida");
         List<WidgetPlacement> result = new ArrayList<>(widgets);
         WidgetPlacement old = widget(placement.id);
+        if (old != null && !old.typeId.equals(placement.typeId))
+            throw new IllegalArgumentException("La instancia ya pertenece a otro tipo");
         if (old == null) result.add(placement);
         else result.set(result.indexOf(old), placement);
-        return new DashboardLayout(title, result, dayImage, nightImage,style);
+        return new DashboardLayout(columns, rows, title, result, dayImage, nightImage,style);
     }
 
     DashboardLayout without(String id) {
         List<WidgetPlacement> result = new ArrayList<>(widgets);
         result.remove(widget(id));
-        return new DashboardLayout(title, result, dayImage, nightImage,style);
+        return new DashboardLayout(columns, rows, title, result, dayImage, nightImage,style);
     }
 }

@@ -22,8 +22,11 @@ final class EditorBridge {
         return new ImageControls(owner,dashboard.profile(layout,night),dialog,apply).view();
     }
     AlertDialog edit(String id, UniversalStyle style, Consumer<List<String>> save) {
+        return edit(id, id, style, save);
+    }
+    AlertDialog edit(String instanceId, String id, UniversalStyle style, Consumer<List<String>> save) {
         if (owner==null) return null;
-        List<String> ids=style.links(id);
+        List<String> ids=style.links(instanceId);
         if (ids==null) {
             VisualLabState base=dashboard.base();
             int index=DashboardTemplates.historical(dashboard.face())?dashboard.face()-100:owner.selectedTheme();
@@ -39,7 +42,7 @@ final class EditorBridge {
     View create(WidgetPlacement item,List<String> ids) {
         if(owner==null || ids==null) return host.createWidget(item);
         // Use the host strip and its original navigation/session guards for both custom lists.
-        return owner.visualAppTile(dashboard.face(),"app".equals(item.id) ? "app" : "group",
+        return owner.visualAppTile(dashboard.face(),"app".equals(item.typeId) ? "app" : "group",
                 ids.isEmpty() ? "" : ids.get(0),ids);
     }
 }

@@ -37,7 +37,9 @@ final class UniversalStyle {
         PATHS.put(id,names);
     }
     private static String path(boolean night, String id, Key key) {
-        return PATHS.get(id)[night?1:0][key.ordinal()];
+        String[][] cached = PATHS.get(id);
+        return cached == null ? (night ? "n/" : "d/") + id + "/" + key.name()
+                : cached[night ? 1 : 0][key.ordinal()];
     }
     UniversalStyle change(boolean night, String id, Key key, Integer value) {
         Map<String,Integer> map = new HashMap<>(values);
@@ -53,6 +55,21 @@ final class UniversalStyle {
         if (ids == null) map.remove(id);
         else map.put(id,Collections.unmodifiableList(new ArrayList<>(ids)));
         return new UniversalStyle(values,map);
+    }
+
+    UniversalStyle remap(Map<String,String> ids) {
+        Map<String,Integer> nextValues = new HashMap<>();
+        for (Map.Entry<String,Integer> entry : values.entrySet()) {
+            String[] parts = entry.getKey().split("/", 3);
+            String target = ALL.equals(parts[1]) ? ALL : ids.get(parts[1]);
+            if (target != null) nextValues.put(parts[0] + "/" + target + "/" + parts[2], entry.getValue());
+        }
+        Map<String,List<String>> nextLinks = new HashMap<>();
+        for (Map.Entry<String,List<String>> entry : links.entrySet()) {
+            String target = ids.get(entry.getKey());
+            if (target != null) nextLinks.put(target, entry.getValue());
+        }
+        return new UniversalStyle(nextValues, nextLinks);
     }
 
     private static Integer legacy(WidgetAppearance a,Key key) {
