@@ -73,6 +73,14 @@ final class DashboardRenderer extends ViewGroup {
     private final Paint overlay = new Paint(Paint.ANTI_ALIAS_FLAG);
     private final Map<String, Tile> tiles = new HashMap<>();
     private final Rect heading = new Rect();
+    private boolean inspectorVisible;
+
+    void reserveInspectorSpace(boolean visible){
+        if(inspectorVisible==visible)return;
+        inspectorVisible=visible;
+        requestLayout();
+    }
+
     private final Rect dockArea = new Rect();
     private final Rect gridArea = new Rect();
     private final int slop;
@@ -263,7 +271,9 @@ final class DashboardRenderer extends ViewGroup {
         heading.set(margin, dp(8), Math.max(margin, width - margin), dp(60));
         dockArea.set(margin, Math.max(heading.bottom, height - dp(80)),
                 Math.max(margin, width - margin), Math.max(heading.bottom, height - dp(12)));
-        gridArea.set(margin, dp(64), dockArea.right, Math.max(dp(64), dockArea.top - dp(12)));
+        int gridBottom=dock.getVisibility()==GONE && !inspectorVisible
+                ? height-margin : dockArea.top-dp(12);
+        gridArea.set(margin,dp(64),dockArea.right,Math.max(dp(64),gridBottom));
         grid.update(gridArea, dp(8), getResources().getDisplayMetrics().density);
         if (backdrop != null) backdrop.measure(exact(width), exact(height));
         measure(title, heading);

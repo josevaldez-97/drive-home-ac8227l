@@ -30,6 +30,7 @@ jobs:
           import json, pathlib
           files = json.loads(pathlib.Path('EXCLUSIONES.json').read_text())['files']
           assert not any(pathlib.Path(f['path']).exists() for f in files), 'Private resource in CI checkout'
+          assert not list(pathlib.Path('app/src/main/res/drawable-nodpi').glob('dh37_*.webp')), 'Private Code37 wallpaper in CI checkout'
           PY
       - name: Compile, test and lint (unsigned .ci, synthetic assets)
         run: ./gradlew assembleCi testCiUnitTest lintCi --no-daemon --console=plain

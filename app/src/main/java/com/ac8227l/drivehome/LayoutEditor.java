@@ -207,6 +207,7 @@ final class LayoutEditor extends FrameLayout implements DashboardRenderer.EditCo
     }
 
     @Override protected void onMeasure(int width, int height) {
+        renderer.reserveInspectorSpace(inspector != null && !docking);
         super.onMeasure(width, height);
         Rect header = renderer.headerBounds();
         measureAt(toolbar, header);

@@ -1,3 +1,7 @@
+## Code37 R3
+
+Code37 R3 integra los siete fondos internos verificados y recupera el área del dock oculto conservando la cuadrícula guardada.
+
 ## Code37 R2 · cierre visual
 
 Base f8cf705. WallpaperShelf ocupa la altura útil de la ventana y conserva tres columnas por dos filas. La elección de fondo solo modifica el fondo del perfil en edición. El ZIP local contiene tres fondos y tres miniaturas con hashes en manifest.json. No contiene SHA256SUMS.txt ni los otros cuatro fondos. Las siete reservas permanecen deshabilitadas hasta recibir el paquete completo.

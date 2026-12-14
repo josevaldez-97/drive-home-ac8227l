@@ -104,6 +104,10 @@ final class WallpaperRenderer extends ImageView {
             File file = id.startsWith("wall_") ? store.file(id) : null;
             int resource = id.startsWith("wall_") ? 0 : context.getResources()
                     .getIdentifier("d_car".equals(id) || "f_car".equals(id) ? id : WallpaperStore.resourceName(id), "drawable", context.getPackageName());
+            if(BundledWallpapers.contains(id)){
+                int thumb=small?BundledWallpapers.resource(context,id,true):0;
+                resource=thumb!=0?thumb:BundledWallpapers.resource(context,id,false);
+            }
             if (file == null && resource == 0) return null;
             BitmapFactory.Options options = new BitmapFactory.Options();
             options.inScaled = false;

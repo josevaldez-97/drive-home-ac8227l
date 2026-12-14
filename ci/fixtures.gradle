@@ -4,11 +4,16 @@ def fixtureRoot = layout.buildDirectory.dir('generated/ci-res')
 def fixtureTests = layout.buildDirectory.dir('generated/ci-test-res')
 def prepareCiResources = tasks.register('prepareCiResources') {
     inputs.file(rootProject.file('EXCLUSIONES.json'))
+    inputs.file(rootProject.file('ci/fixtures.gradle'))
     outputs.dir(fixtureRoot)
     outputs.dir(fixtureTests)
     doLast {
         def inventory = new groovy.json.JsonSlurper().parse(rootProject.file('EXCLUSIONES.json'))
-        inventory.files.eachWithIndex { entry, index ->
+        def r3 = (2..6).collect { "dh37_auto_0${it}" } + (5..6).collect { "dh37_sport_0${it}" }
+        def wallpapers = r3.collectMany { [it, it + '_thumb'] }.collect {
+            [path: 'app/src/main/res/drawable-nodpi/' + it + '.webp']
+        }
+        (inventory.files + wallpapers).eachWithIndex { entry, index ->
             boolean app = entry.path.startsWith('app/src/main/res/')
             def name = new File(entry.path).name.replaceAll(/\.[^.]+$/, '') + '.png'
             def target = app ? new File(fixtureRoot.get().asFile, 'drawable-nodpi/' + name) : new File(fixtureTests.get().asFile, 'icons/' + name)

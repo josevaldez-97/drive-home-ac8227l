@@ -124,6 +124,38 @@ public class DashboardIntegrationTest {
         }
     }
 
+    @Test public void newWallpaperIdentifiersRoundTripThroughTheImageProfile() throws Exception {
+        for(String[] category:WallpaperShelf.IDS)for(String id:category){
+            if(id==null||!id.startsWith("dh37_"))continue;
+            VisualLabState state=new VisualLabState(2);
+            state.wallpaper=id;
+            assertEquals(id,ConfigStore.validWallpaper(id));
+            assertEquals(id,new org.json.JSONObject(DashboardStore.image(state)).getString("wallpaper"));
+            int full=BundledWallpapers.resource(activity,id,false);
+            if(full!=0)assertNotEquals(0,BundledWallpapers.resource(activity,id,true));
+        }
+    }
+
+    @Test public void hiddenDockExpandsGridWithoutChangingSavedPlacements() throws Exception {
+        for(int height:new int[]{534,600}){
+            VisualLabState.homePreset(activity,2);
+            assertTrue(store.enable(true));
+            DockChoices dock=new DockChoices(activity,2);
+            assertTrue(dock.save(java.util.Collections.singletonList("settings")));
+            activity.home();
+            View visible=activity.findViewById(android.R.id.content);
+            measure(visible,height);
+            int before=visible.findViewWithTag("pilot-widget:media").getBottom();
+            assertTrue(dock.save(java.util.Collections.emptyList()));
+            activity.home();
+            View hidden=activity.findViewById(android.R.id.content);
+            measure(hidden,height);
+            assertTrue(hidden.findViewWithTag("pilot-widget:media").getBottom()>before);
+            assertTrue(hidden.findViewWithTag("visual-lab").performLongClick());
+            org.robolectric.shadows.ShadowAlertDialog.getLatestAlertDialog().dismiss();
+        }
+    }
+
     @Test public void offlineShelfKeepsLegacyIdsAndOnlyEnablesAvailableImages() throws Exception {
         java.util.Set<String> seen=new java.util.HashSet<>();
         assertEquals(6,WallpaperShelf.IDS.length);
@@ -134,7 +166,7 @@ public class DashboardIntegrationTest {
                 assertTrue(seen.add(id));
             }
         }
-        assertEquals(29,seen.size());
+        assertEquals(36,seen.size());
         for(GradientWallpapers.Entry e:GradientWallpapers.ENTRIES)
             assertTrue(seen.contains(e.id)||e.id.equals("dh35_negro_puro"));
         for(int height:new int[]{534,600}) {
@@ -145,7 +177,7 @@ public class DashboardIntegrationTest {
             for(int i=0;i<6;i++) {
                 shelf.findViewWithTag("category:"+i).performClick();
                 measure(shelf,height);
-                for(String id:WallpaperShelf.IDS[i])if(id!=null)
+                for(String id:WallpaperShelf.IDS[i])if(id!=null && (!BundledWallpapers.contains(id) || BundledWallpapers.resource(activity,id,false)!=0))
                     assertTrue(shelf.findViewWithTag("wall:"+id).isClickable());
             }
             shelf.findViewWithTag("category:4").performClick();

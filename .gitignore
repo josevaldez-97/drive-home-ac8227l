@@ -100,3 +100,19 @@ adbkey*
 *.bundle
 PRIVADO*/
 /app/src/main/assets/private-layout-previews/
+
+# Private Code37 backgrounds
+/app/src/main/res/drawable-nodpi/dh37_auto_02.webp
+/app/src/main/res/drawable-nodpi/dh37_auto_02_thumb.webp
+/app/src/main/res/drawable-nodpi/dh37_auto_03.webp
+/app/src/main/res/drawable-nodpi/dh37_auto_03_thumb.webp
+/app/src/main/res/drawable-nodpi/dh37_auto_04.webp
+/app/src/main/res/drawable-nodpi/dh37_auto_04_thumb.webp
+/app/src/main/res/drawable-nodpi/dh37_auto_05.webp
+/app/src/main/res/drawable-nodpi/dh37_auto_05_thumb.webp
+/app/src/main/res/drawable-nodpi/dh37_auto_06.webp
+/app/src/main/res/drawable-nodpi/dh37_auto_06_thumb.webp
+/app/src/main/res/drawable-nodpi/dh37_sport_05.webp
+/app/src/main/res/drawable-nodpi/dh37_sport_05_thumb.webp
+/app/src/main/res/drawable-nodpi/dh37_sport_06.webp
+/app/src/main/res/drawable-nodpi/dh37_sport_06_thumb.webp

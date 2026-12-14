@@ -10,8 +10,8 @@ import java.util.function.Consumer;
 final class WallpaperShelf {
     static final String[] NAMES={"Automotriz","Deportivo y texturas","Naturaleza","Premium","Tecnología","Minimalista"};
     static final String[][] IDS={
-        {"theme",null,null,null,null,null},
-        {"dh35_grafito_rojo","dh35_asfalto_azul","dh35_titanio_sport","dh35_racing_ambar",null,null},
+        {"theme","dh37_auto_02","dh37_auto_03","dh37_auto_04","dh37_auto_05","dh37_auto_06"},
+        {"dh35_grafito_rojo","dh35_asfalto_azul","dh35_titanio_sport","dh35_racing_ambar","dh37_sport_05","dh37_sport_06"},
         {"a_landscape","b_landscape","c_landscape","d_landscape","e_landscape","night"},
         {"dh35_champagne","dh35_titanio_oscuro","dh35_bronce","dh35_cobre","dh35_esmeralda","dh35_oceano"},
         {"dh35_menta","dh35_neon_indigo","dh35_cian_profundo","dh35_purpura_digital","dh35_azul_electrico","dh35_verde_digital"},
@@ -88,7 +88,7 @@ final class WallpaperShelf {
                 TextView name=new TextView(owner);
                 name.setGravity(Gravity.CENTER);
                 name.setTextSize(0,17);
-                if(id==null) {
+                if(id==null || BundledWallpapers.contains(id) && BundledWallpapers.resource(owner,id,false)==0) {
                     name.setText(R.string.shelf_pending);
                     name.setTextColor(0xffadc1d1);
                     tile.addView(name);
@@ -109,6 +109,7 @@ final class WallpaperShelf {
 
     private static String label(String id) {
         for(GradientWallpapers.Entry e:GradientWallpapers.ENTRIES)if(e.id.equals(id))return e.name;
+        if(BundledWallpapers.contains(id))return BundledWallpapers.label(id);
         if(id.equals("theme"))return "Panorama C30";
         return id.equals("night")?"Paisaje nocturno":"Paisaje "+Character.toUpperCase(id.charAt(0));
     }

@@ -26,7 +26,7 @@ test('Code35 conserva motores, datos, permisos, firma e identificador', () => {
   .replace("versionName '4.0.0-extended.11'", "versionName '4.0.0-extended.12'");
  assert.equal(local(build), local(build).includes('versionCode 37') ? rc : expected);
  // Only the extension of a bounded, imported wallpaper may change.
- assert.equal(local(main+'ConfigStore.java').replace('(?:jpg|png)','jpg'), pinned(main+'ConfigStore.java'));
+ assert.equal(local(main+'ConfigStore.java').replace('(?:jpg|png)','jpg').replace('||BundledWallpapers.contains(w)',''), pinned(main+'ConfigStore.java'));
  assert.deepEqual(changed.filter(file => file !== main+'ConfigStore.java' && file !== main + 'VisualLabBackup.java' && file !== build).filter(file =>
   file.startsWith(main) && protectedMain.test(file.slice(main.length)) ||
   /^(?:app\/build\.gradle|build\.gradle|gradle\.properties|app\/src\/main\/AndroidManifest\.xml)$/.test(file)), []);

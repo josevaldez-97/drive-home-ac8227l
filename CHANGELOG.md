@@ -1,3 +1,7 @@
+## Code37 R3
+
+Code37 R3 agrega siete fondos offline, miniaturas y un área de cuadrícula adaptable al ocultar el dock.
+
 ## Code37 · correcciones funcionales
 
 Barra opcional y ordenable por carátula con respaldo. Apertura de música sin enviar controles. Importación independiente y conservación de transparencia PNG. C37-001 resuelto con adaptación confirmada del panel multimedia de 4×2 a 8×6, comprobación del estado y deshacer.

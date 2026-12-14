@@ -1,3 +1,7 @@
+## Code37 R3
+
+Validar en la unidad física las fuentes OEM, legibilidad y tacto de los paneles especiales. Conservar la APK anterior y sus datos de recuperación.
+
 ## Code37 R2 · próximo paso tras el cierre visual
 
 Recibir el ZIP de siete fondos con manifest.json y SHA256SUMS.txt. Verificar el paquete antes de registrar IDs y activar recursos privados. Panorama C30 es visualmente distinto de los tres fondos del ZIP parcial. La geometría del dock oculto y la prueba en una fuente OEM real siguen separadas.
