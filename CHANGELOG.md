@@ -1,3 +1,9 @@
+## Code37 · candidata para emulador
+
+Se integran arquitectura y editor con ambos historiales. La candidata cambia únicamente los dos identificadores de versión frente a la integración. Se añade documentación de pruebas y transferencia privada.
+
+Fuente `1946b9fe9f4b8f9d1e0a1476c6a9f806ed3fe021`. [Transferencia](docs/CODE37_HANDOFF.md) · [Inventario y capturas](docs/code37-integration/README.md)
+
 ## Code37 · integración universal
 
 Fuente `d78c77bc67d76228c5050e4ddb28ec0cd87da524`. El editor de las 19 plantillas guarda estilo, enlaces, perfiles y geometría en una sola instantánea. Se conserva el lector de Code36 y se añade recuperación de importación, edición HEX sin perder el borrador y medidas táctiles para controles especiales.

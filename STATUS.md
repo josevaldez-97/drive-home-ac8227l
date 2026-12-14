@@ -1,3 +1,9 @@
+## Code37 · candidata para emulador
+
+Candidata para prueba local, 37 / 4.0.0-extended.12. Las dos ejecuciones de CI pasaron 420 pruebas y cinco salvaguardas, assembleCi y lintCi sin errores. Pendiente validación en el emulador y la radio.
+
+Fuente `1946b9fe9f4b8f9d1e0a1476c6a9f806ed3fe021`. [Transferencia](docs/CODE37_HANDOFF.md) · [Inventario y capturas](docs/code37-integration/README.md)
+
 ## Code37 · integración universal
 
 Fuente `d78c77bc67d76228c5050e4ddb28ec0cd87da524`. Integración validada en CI con recursos sintéticos. Pasaron 420 pruebas, cinco salvaguardas, assembleCi y lintCi. Hay 137 advertencias de lint y ningún error. Falta probar el teclado del sistema, los recursos privados y el hardware.

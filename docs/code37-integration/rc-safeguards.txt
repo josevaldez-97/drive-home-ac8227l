@@ -1,0 +1,13 @@
+✔ Los motores, el selector y los servicios protegidos conservan code33 (9.332383ms)
+✔ La interfaz visual conserva el contrato Host y el puente existente (1.679625ms)
+✔ Code35 conserva motores, datos, permisos, firma e identificador (23.180473ms)
+✔ La Activity conserva permisos, rutas OEM, persistencia y orden del ciclo de vida (32.443444ms)
+✔ El importador conserva formato, validación y persistencia (3.578344ms)
+ℹ tests 5
+ℹ suites 0
+ℹ pass 5
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 144.996702

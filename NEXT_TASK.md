@@ -1,3 +1,9 @@
+## Code37 · candidata para emulador
+
+Compilar exactamente la fuente indicada abajo en la PC siguiendo la transferencia. Probar en el emulador API 27 con recursos privados y validar instalación y recuperación con copias aisladas. No instalar CI.
+
+Fuente `1946b9fe9f4b8f9d1e0a1476c6a9f806ed3fe021`. [Transferencia](docs/CODE37_HANDOFF.md) · [Inventario y capturas](docs/code37-integration/README.md)
+
 ## Code37 · integración universal
 
 Fuente `d78c77bc67d76228c5050e4ddb28ec0cd87da524`. Preparar la candidata 37 / 4.0.0-extended.12 y repetir CI. Compilar en Windows desde la fuente indicada en la transferencia de la candidata. No instalar ni distribuir CI.
