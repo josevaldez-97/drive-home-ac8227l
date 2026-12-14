@@ -7,6 +7,19 @@ import org.json.*;
 
 /** Read-only projection. The source remains available even after a dashboard is saved. */
 final class LegacyDashboardAdapter {
+    static DashboardLayout toUniversal(DashboardLayout original) {
+        if (original.universal()) return original;
+        if (original.columns != DashboardGrid.LEGACY_COLUMNS || original.rows != DashboardGrid.LEGACY_ROWS)
+            throw new IllegalArgumentException("Cuadrícula de origen desconocida");
+        DashboardLayout next = DashboardLayout.universal(original.title).styled(original.style)
+                .images(false, original.dayImage).images(true, original.nightImage);
+        for (WidgetPlacement widget : original.widgets) {
+            next = next.with(widget.position(widget.column * 2, widget.row * 2,
+                    widget.width * 2, widget.height * 2));
+        }
+        return next;
+    }
+
     static DashboardLayout project(Context context,int face) {
         DashboardLayout original=DashboardTemplates.initial(face);
         if(DashboardTemplates.historical(face))return historical(context,face-100,original);

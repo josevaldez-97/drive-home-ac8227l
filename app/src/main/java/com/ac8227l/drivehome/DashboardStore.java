@@ -9,6 +9,7 @@ import org.json.JSONObject;
 
 /** Opt-in per face. Legacy data stays in ConfigStore and VisualLabState. */
 final class DashboardStore {
+    private static final int INSTANCE_SCHEMA = 3;
     private static final String[] IMAGE_FIELDS = {
         "wallpaper","wallpaperFit","wallpaperShade","wallpaperAlpha","wallpaperZoom","wallpaperX","wallpaperY",
         "vehiclePhoto","vehicleImage","vehicleScale","vehicleX","vehicleY","vehicleAlpha","vehicleCrop"
@@ -77,14 +78,23 @@ final class DashboardStore {
     String encode(DashboardLayout layout) throws JSONException {
         JSONArray widgets = new JSONArray();
         for (WidgetPlacement p : layout.widgets) {
-            widgets.put(new JSONArray().put(p.id).put(p.column).put(p.row).put(p.width).put(p.height)
+            JSONArray row = new JSONArray().put(p.instanceId).put(p.column).put(p.row).put(p.width).put(p.height)
                     .put(p.day == WidgetAppearance.DAY ? JSONObject.NULL : style(p.day))
-                    .put(p.night == null ? JSONObject.NULL : style(p.night)));
+                    .put(p.night == null ? JSONObject.NULL : style(p.night));
+            if (layout.universal()) row.put(p.typeId);
+            widgets.put(row);
         }
         boolean extended = !layout.style.isEmpty();
-        JSONObject data = new JSONObject().put("schema",extended ? 2 : 1).put("preset",preset).put("widgets",widgets)
+        JSONObject data = new JSONObject().put("schema",layout.universal() ? INSTANCE_SCHEMA : extended ? 2 : 1).put("preset",preset).put("widgets",widgets)
                 .put("day",layout.dayImage).put("night",layout.nightImage);
-        if (extended) data.put("style",new JSONObject(layout.style.encode()));
+        if (layout.universal()) data.put("columns",layout.columns).put("rows",layout.rows);
+        UniversalStyle storedStyle = layout.style;
+        if (layout.universal()) {
+            java.util.Map<String,String> live = new java.util.HashMap<>();
+            for (WidgetPlacement widget : layout.widgets) live.put(widget.instanceId,widget.instanceId);
+            storedStyle = storedStyle.remap(live);
+        }
+        if (extended || layout.universal()) data.put("style",new JSONObject(storedStyle.encode()));
         return data.toString();
     }
 
@@ -92,17 +102,23 @@ final class DashboardStore {
         if (!supported() || raw.length() > 98304) throw new JSONException("Tamaño");
         JSONObject data = new JSONObject(raw);
         int schema=data.getInt("schema");
-        if ((schema!=1 && schema!=2) || (schema==1 && raw.length()>32768) || data.getInt("preset") != preset) throw new JSONException("Versión");
-        DashboardLayout result = DashboardLayout.empty(DashboardTemplates.name(preset));
+        boolean universal = schema == INSTANCE_SCHEMA;
+        if ((schema!=1 && schema!=2 && !universal) || (schema==1 && raw.length()>32768) || data.getInt("preset") != preset) throw new JSONException("Versión");
+        if (universal && (data.getInt("columns") != DashboardGrid.COLUMNS
+                || data.getInt("rows") != DashboardGrid.ROWS)) throw new JSONException("Cuadrícula inválida");
+        String title = DashboardTemplates.name(preset);
+        DashboardLayout result = universal ? DashboardLayout.universal(title) : DashboardLayout.empty(title);
         JSONArray widgets = data.getJSONArray("widgets");
         for (int i = 0; i < widgets.length(); i++) {
             JSONArray row = widgets.getJSONArray(i);
             String id = row.getString(0);
-            WidgetRegistry type = WidgetRegistry.get(id);
+            WidgetRegistry type = WidgetRegistry.get(universal ? row.getString(7) : id);
             if (result.widget(id) != null) throw new JSONException("Duplicado");
             WidgetPlacement p = new WidgetPlacement(id,type,row.getInt(1),row.getInt(2),row.getInt(3),row.getInt(4));
             if (!row.isNull(5)) p = p.appearance(false, style(row.getJSONArray(5),type));
             if (!row.isNull(6)) p = p.appearance(true, style(row.getJSONArray(6),type));
+            if (universal && !DashboardTemplates.fitsPanel(preset,p,true))
+                throw new JSONException("Tamaño mínimo");
             result = result.with(p);
         }
         for (String key : new String[]{"day","night"}) if (data.has(key)) {
@@ -111,9 +127,79 @@ final class DashboardStore {
             result = result.images(key.equals("night"),image);
         }
         if (schema==2) result=result.styled(UniversalStyle.decode(data.getJSONObject("style").toString()));
+        if (universal) result=result.styled(decodeInstanceStyle(data.getJSONObject("style"),result));
         // Compare canonical bytes, including numeric types, application order and explicit nulls.
         if (!encode(result).equals(raw)) throw new JSONException("Formato inválido");
         return result;
+    }
+
+    /** Validate instance-scoped values with the existing type-scoped codec. */
+    private static UniversalStyle decodeInstanceStyle(JSONObject root, DashboardLayout layout) throws JSONException {
+        JSONObject fields = root.getJSONObject("fields"), links = root.getJSONObject("links");
+        java.util.Map<String,JSONObject> byInstance = new java.util.HashMap<>();
+        for (java.util.Iterator<String> it = fields.keys(); it.hasNext();) {
+            String key = it.next();
+            String[] parts = key.split("/", -1);
+            if (parts.length != 3) throw new JSONException("Propiedad inválida");
+            String id = parts[1];
+            WidgetPlacement widget = layout.widget(id);
+            if (widget == null && !UniversalStyle.ALL.equals(id)) throw new JSONException("Instancia desconocida");
+            JSONObject group = byInstance.computeIfAbsent(id, unused -> new JSONObject());
+            group.put(parts[0] + "/" + (widget == null ? id : widget.typeId) + "/" + parts[2], fields.get(key));
+        }
+        UniversalStyle result = new UniversalStyle();
+        for (java.util.Map.Entry<String,JSONObject> entry : byInstance.entrySet()) {
+            JSONObject group = entry.getValue();
+            UniversalStyle.decode(new JSONObject().put("fields", group).put("links", new JSONObject()).toString());
+            for (java.util.Iterator<String> it = group.keys(); it.hasNext();) {
+                String key = it.next();
+                String[] parts = key.split("/", -1);
+                result = result.change("n".equals(parts[0]), entry.getKey(), UniversalStyle.Key.valueOf(parts[2]),
+                        group.isNull(key) ? null : group.getInt(key));
+            }
+        }
+        for (java.util.Iterator<String> it = links.keys(); it.hasNext();) {
+            String id = it.next();
+            WidgetPlacement widget = layout.widget(id);
+            if (widget == null) throw new JSONException("Instancia desconocida");
+            JSONObject group = new JSONObject().put(widget.typeId, links.getJSONArray(id));
+            UniversalStyle validated = UniversalStyle.decode(new JSONObject()
+                    .put("fields", new JSONObject()).put("links", group).toString());
+            result = result.link(id, validated.links(widget.typeId));
+        }
+        return result;
+    }
+
+    /** Preview without persisting. Confirmation rejects a layout changed since review. */
+    final class Migration {
+        final DashboardLayout preview;
+        private final String source;
+        private final boolean active;
+
+        Migration(DashboardLayout original, DashboardLayout preview) throws JSONException {
+            this.preview = preview;
+            source = encode(original);
+            active = enabled();
+        }
+
+        boolean confirm() {
+            Migration current = previewMigration();
+            return current != null && active == current.active && source.equals(current.source)
+                    && replace(preview, source);
+        }
+    }
+
+    Migration previewMigration() {
+        if (!supported()) return null;
+        try {
+            DashboardLayout original = forBackup();
+            if (original.universal()) return null;
+            DashboardLayout preview = LegacyDashboardAdapter.toUniversal(original);
+            decode(encode(preview));
+            return new Migration(original,preview);
+        } catch (JSONException | IllegalArgumentException | ClassCastException invalid) {
+            return null;
+        }
     }
 
     private enum State { MISSING, VALID, DAMAGED }
@@ -145,7 +231,7 @@ final class DashboardStore {
         if (prefs.contains(DashboardBackup.PENDING)) return false;
         SharedPreferences.Editor rollback=prefs.edit();
         java.util.Map<String,?> before=prefs.getAll();
-        for(String key:new String[]{layoutKey(),historyKey(),"enabled_"+preset,"integrated_"+preset}){
+        for(String key:new String[]{layoutKey(),historyKey(),"enabled_"+preset,"integrated_"+preset,"legacy_code38_"+preset}){
             Object value=before.get(key);
             if(value==null)rollback.remove(key);
             else if(value instanceof Boolean)rollback.putBoolean(key,(Boolean)value);
@@ -202,8 +288,8 @@ final class DashboardStore {
         if (source.state==State.DAMAGED) return false;
         DashboardLayout copy=enabled()?source.layout:LegacyDashboardAdapter.project(context,preset);
         for(WidgetPlacement item:copy.widgets)
-            if(!DashboardTemplates.fitsPanel(target.face(),item))return false;
-        return target.replace(copy);
+            if(!DashboardTemplates.fitsPanel(target.face(),item,copy.universal()))return false;
+        return target.replace(copy.universal() ? copy.duplicateInstances() : copy);
     }
 
     // A proposal holds the exact reviewed states. A late confirmation cannot replace a newer edit.
@@ -266,7 +352,9 @@ final class DashboardStore {
         return enabled() && replace(defaults());
     }
 
-    private boolean replace(DashboardLayout layout) {
+    private boolean replace(DashboardLayout layout) { return replace(layout,null); }
+
+    private boolean replace(DashboardLayout layout, String legacy) {
         Snapshot current = read();
         if (current.state == State.DAMAGED) return false;
         try {
@@ -280,8 +368,11 @@ final class DashboardStore {
             history.put(new JSONObject().put("enabled",active)
                     .put("layout",current.state == State.MISSING ? JSONObject.NULL : before)
                     .put("after",raw));
-            return commit(prefs.edit().putString(historyKey(),history.toString())
-                    .putBoolean("enabled_" + preset,true).putString(layoutKey(),raw));
+            SharedPreferences.Editor editor = prefs.edit().putString(historyKey(),history.toString())
+                    .putBoolean("enabled_" + preset,true).putString(layoutKey(),raw);
+            String legacyKey = "legacy_code38_" + preset;
+            if (legacy != null && !prefs.contains(legacyKey)) editor.putString(legacyKey,legacy);
+            return commit(editor);
         } catch (JSONException | IllegalArgumentException | ClassCastException e) { return false; }
     }
 
