@@ -227,19 +227,23 @@ public class NativeDriveActivity extends Activity {
  }
  private void grid(float x,float y,float w,float h,int columns){
   if(config.layoutSettings(theme).has("apps")){float height=Math.min(h,136);place(root,homeApps(),x,y+(h-height)/2,w,height);return;}
-  List<Integer> visible=new ArrayList<>();int limit=(theme==0||theme==3||theme==4||theme==5)?5:6;for(int i=0;i<limit;i++)if(i==5||!"hidden".equals(config.layoutTarget(theme,KEYS[i])))visible.add(i);int count=visible.size();if(count==0)return;columns=Math.min(columns,count);int rows=(count+columns-1)/columns;float gap=10,ch=(h-gap*(rows-1))/rows;for(int i=0;i<count;i++){int row=i/columns,inRow=Math.min(columns,count-row*columns);float cw=(w-gap*(inRow-1))/inRow;tile(visible.get(i),x+(i%columns)*(cw+gap),y+row*(ch+gap),cw,ch);}
+  List<Integer> visible=new ArrayList<>();int limit=(theme==0||theme==3||theme==4||theme==5)?5:6;for(int i=0;i<limit;i++)if(i==5||classicTargetAvailable(KEYS[i]))visible.add(i);int count=visible.size();if(count==0)return;columns=Math.min(columns,count);int rows=(count+columns-1)/columns;float gap=10,ch=(h-gap*(rows-1))/rows;for(int i=0;i<count;i++){int row=i/columns,inRow=Math.min(columns,count-row*columns);float cw=(w-gap*(inRow-1))/inRow;tile(visible.get(i),x+(i%columns)*(cw+gap),y+row*(ch+gap),cw,ch);}
 
+ }
+ private boolean classicTargetAvailable(String key){
+  try {oem.resolve(key,config.layoutTarget(theme,key));return true;}
+  catch(Exception unavailable){return false;}
  }
  private void tile(int i,float x,float y,float w,float h){
   final String key=KEYS[i];FrameLayout box=new FrameLayout(this);box.setTag("target:"+key);box.setContentDescription(LABELS[i]);box.setFocusable(true);box.setClickable(true);
   box.setBackground(panel(0x98102235,0x003a607b,17));box.setClipToOutline(true);
   String target=config.layoutTarget(theme,key);if(target.isEmpty())target=OemIntegration.defaultTarget(key);
-  AppRepository.Entry installed=HomeApps.entry(target,inventory);
-  String caption="apps".equals(key)?"Aplicaciones":!installed.label.equals("No disponible")?installed.label:target.equals(OemIntegration.defaultTarget(key))?LABELS[i]:"No disponible";
+  AppRepository.Entry installed=AppRepository.homeEntry(this,target,inventory);
+  String caption="apps".equals(key)?"Aplicaciones":installed!=null?installed.label:LABELS[i];
   box.setContentDescription(caption);
   int iconSize=Math.round(Math.min(72*unit(),h*sy()*.55f));FrameLayout.LayoutParams iconParams=new FrameLayout.LayoutParams(iconSize,iconSize,Gravity.TOP|Gravity.CENTER_HORIZONTAL);iconParams.topMargin=Math.round(8*sy());
   if("apps".equals(key)){box.addView(new HomeNavigationIcon(this,false),iconParams);}
-  else {ImageView icon=new ImageView(this);apps.icon(installed,icon);box.addView(icon,iconParams);}
+  else {ImageView icon=new ImageView(this);if(installed!=null)apps.icon(installed,icon);box.addView(icon,iconParams);}
   TextView label=label(caption,theme==0?20:18,Color.WHITE);label.setGravity(Gravity.CENTER);label.setTypeface(Typeface.DEFAULT,Typeface.BOLD);
   FrameLayout.LayoutParams lp=new FrameLayout.LayoutParams(-1,Math.round(h*.30f*sy()),Gravity.BOTTOM);box.addView(label,lp);
   bindClick(box,"target:"+key,()->{if(screen==0){if("apps".equals(key))showApps();else openTarget(key);}});place(root,box,x,y,w,h);

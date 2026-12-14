@@ -538,6 +538,26 @@ final class VisualLabView extends FrameLayout {
    try{backup=VisualLabBackup.exportData(activity);}
    catch(IllegalStateException invalid){Toast.makeText(activity,"No se pudo validar el respaldo. Se conservan los originales.",Toast.LENGTH_LONG).show();return;}
    if(backup.length()>VisualLabBackup.MAX_LENGTH){Toast.makeText(activity,"El respaldo supera el límite del portapapeles",Toast.LENGTH_LONG).show();return;}
-   clipboard.setPrimaryClip(android.content.ClipData.newPlainText("Drive Home visual lab",backup));Toast.makeText(activity,"Respaldo copiado",Toast.LENGTH_SHORT).show();}else{EditText input=new EditText(activity);input.setHint("Pega aquí el respaldo JSON");input.setFilters(new android.text.InputFilter[]{new android.text.InputFilter.LengthFilter(VisualLabBackup.MAX_LENGTH+1)});auxiliary=new AlertDialog.Builder(activity).setTitle("Restaurar distribuciones").setView(input).setNegativeButton("Cancelar",null).setPositiveButton("Restaurar",null).create();auxiliary.show();auxiliary.getButton(-1).setOnClickListener(v->{if(VisualLabBackup.restore(activity,input.getText().toString())){auxiliary.dismiss();preset(state.preset);}else input.setError("Respaldo inválido; no se modificó nada");});}}).show();}
+   clipboard.setPrimaryClip(android.content.ClipData.newPlainText("Drive Home visual lab",backup));Toast.makeText(activity,"Respaldo copiado",Toast.LENGTH_SHORT).show();}else{restoreBackupDialog();}}).show();}
+
+ private void restoreBackupDialog(){
+  EditText input=new EditText(activity);input.setHint("Pega aquí el respaldo JSON");input.setFilters(new android.text.InputFilter[]{new android.text.InputFilter.LengthFilter(VisualLabBackup.MAX_LENGTH+1)});auxiliary=new AlertDialog.Builder(activity).setTitle("Restaurar distribuciones").setView(input).setNegativeButton("Cancelar",null).setNeutralButton("Pegar respaldo",null).setPositiveButton("Restaurar",null).create();
+  auxiliary.getWindow().setSoftInputMode(android.view.WindowManager.LayoutParams.SOFT_INPUT_STATE_ALWAYS_HIDDEN|android.view.WindowManager.LayoutParams.SOFT_INPUT_ADJUST_RESIZE);
+  auxiliary.show();
+  auxiliary.getButton(AlertDialog.BUTTON_NEUTRAL).setOnClickListener(v->{
+   android.content.ClipboardManager clipboard=activity.getSystemService(android.content.ClipboardManager.class);
+   android.content.ClipData clip=clipboard==null?null:clipboard.getPrimaryClip();
+   CharSequence text=clip==null||clip.getItemCount()==0?null:clip.getItemAt(0).getText();
+   if(text==null||text.length()>VisualLabBackup.MAX_LENGTH){
+    input.setError("Copia un respaldo de texto válido antes de pegar.");
+    return;
+   }
+   input.setText(text);
+   input.setError(null);
+   android.view.inputmethod.InputMethodManager keyboard=activity.getSystemService(android.view.inputmethod.InputMethodManager.class);
+   if(keyboard!=null)keyboard.hideSoftInputFromWindow(input.getWindowToken(),0);
+  });
+  auxiliary.getButton(-1).setOnClickListener(v->{if(VisualLabBackup.restore(activity,input.getText().toString())){auxiliary.dismiss();preset(state.preset);}else input.setError("Respaldo inválido. Vuelve a copiar el original y usa Pegar respaldo.");});
+ }
  void close(){cancelDashboard();if(auxiliary!=null)auxiliary.dismiss();if(editor!=null)editor.dismiss();}
 }

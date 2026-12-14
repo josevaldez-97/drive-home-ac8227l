@@ -30,6 +30,8 @@ import java.lang.reflect.Field;
 @Config(sdk=27,qualifiers="w1024dp-h600dp-land-mdpi")
 @GraphicsMode(GraphicsMode.Mode.NATIVE)
 public class VisualAndBehaviorTest {
+ @org.junit.Before public void installClassicDestinations(){ClassicTargetFixture.install();}
+
  public static class RecordingActivity extends NativeDriveActivity {
   @Override protected boolean isDefaultHome(){return false;}
   final List<String> calls=new ArrayList<>();

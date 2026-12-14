@@ -16,6 +16,8 @@ import static org.junit.Assert.*;
 import static org.robolectric.Shadows.shadowOf;
 @RunWith(RobolectricTestRunner.class) @Config(sdk=27,qualifiers="w1024dp-h600dp-land-mdpi")
 public class HomeNativeV3Test {
+ @org.junit.Before public void installClassicDestinations(){ClassicTargetFixture.install();}
+
  public static class Recording extends NativeDriveActivity {
   boolean defaultHome;final List<String> calls=new ArrayList<>();
   @Override protected boolean isDefaultHome(){return defaultHome;}

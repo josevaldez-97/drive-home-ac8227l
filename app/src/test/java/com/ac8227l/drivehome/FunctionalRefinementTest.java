@@ -66,6 +66,40 @@ public class FunctionalRefinementTest {
                 .link("group",java.util.Arrays.asList("org.example.maps","org.example.music"));
     }
 
+    @Test public void auditBackupRejectsAlteredTokenAndRestoresOriginalValues() throws Exception {
+        java.io.InputStream input=getClass().getResourceAsStream("/code37-r3-backup-observed.json");
+        assertNotNull(input);
+        String damaged;
+        try(java.io.InputStream closeable=input;
+                java.io.ByteArrayOutputStream bytes=new java.io.ByteArrayOutputStream()){
+            byte[] buffer=new byte[4096];
+            int read;
+            while((read=closeable.read(buffer))!=-1)bytes.write(buffer,0,read);
+            damaged=bytes.toString("UTF-8");
+        }
+        Map<String,?> before=grid().getAll();
+        assertFalse(VisualLabBackup.restore(activity,damaged));
+        assertEquals(before,grid().getAll());
+        assertTrue(VisualLabBackup.restore(activity,damaged.replace("npull","null")));
+        assertEquals(2,VisualLabState.homePreset(activity));
+        assertEquals("",grid().getString("dock_2","missing"));
+        assertEquals(9,store(2).load().style.number(false,store(2).load().widget("speed"),UniversalStyle.Key.STYLE));
+        assertTrue(VisualLabBackup.restore(activity,VisualLabBackup.exportData(activity)));
+    }
+
+    @Test public void classicHomeHidesMissingDestinationsWithoutWritingAssociations(){
+        ConfigStore config=new ConfigStore(activity);
+        String initial=config.layoutTarget(0,"radio");
+        for(int theme=0;theme<6;theme++){
+            activity.applyTheme(theme);
+            measure(root(),534);
+            assertNull(root().findViewWithTag("target:radio"));
+            assertNull(root().findViewWithTag("target:music"));
+            assertNotNull(root().findViewWithTag("admin"));
+        }
+        assertEquals(initial,config.layoutTarget(0,"radio"));
+    }
+
     @Test public void sportToGRequiresConfirmation() throws Exception {
         DashboardStore sport=store(2),g=store(106);
         VisualLabState draft=new VisualLabState(2);

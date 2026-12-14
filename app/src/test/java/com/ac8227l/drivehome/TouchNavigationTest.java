@@ -17,6 +17,8 @@ import static org.junit.Assert.*;
 @RunWith(RobolectricTestRunner.class)
 @Config(sdk=27,qualifiers="w1024dp-h600dp-land-mdpi")
 public class TouchNavigationTest {
+ @org.junit.Before public void installClassicDestinations(){ClassicTargetFixture.install();}
+
  public static class Recording extends NativeDriveActivity {
   final List<String> calls=new ArrayList<>();
   @Override protected void openTarget(String key){calls.add(key);}
