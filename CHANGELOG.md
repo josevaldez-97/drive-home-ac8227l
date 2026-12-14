@@ -1,3 +1,9 @@
+## Code37 · integración universal
+
+Fuente `d78c77bc67d76228c5050e4ddb28ec0cd87da524`. El editor de las 19 plantillas guarda estilo, enlaces, perfiles y geometría en una sola instantánea. Se conserva el lector de Code36 y se añade recuperación de importación, edición HEX sin perder el borrador y medidas táctiles para controles especiales.
+
+[Inventario](docs/code37-integration/tests.json) · [Contrato](docs/CODE37_CONTRACTS.md)
+
 ## Code37 · arquitectura universal
 
 Fuente `72c3519ffdbccc15ba5fc898386c9ac9b7ead71b`. Se unificaron galería y acceso al editor activo. Se ampliaron la cuadrícula, perfiles, copia y respaldo. Se conservaron los controles nativos de G, J y N y los lectores anteriores. Se corrigió el retorno de la edición nocturna al cambiar de tamaño.

@@ -1,3 +1,9 @@
+## Code37 · integración universal
+
+Fuente `d78c77bc67d76228c5050e4ddb28ec0cd87da524`. Preparar la candidata 37 / 4.0.0-extended.12 y repetir CI. Compilar en Windows desde la fuente indicada en la transferencia de la candidata. No instalar ni distribuir CI.
+
+[Inventario](docs/code37-integration/tests.json) · [Contrato](docs/CODE37_CONTRACTS.md)
+
 ## Code37 · arquitectura universal
 
 Fuente `72c3519ffdbccc15ba5fc898386c9ac9b7ead71b`. Coordinar con Codex 2 la visibilidad de título y barra, y los mínimos táctiles de G, J y N. Validar en Windows con los recursos privados y después en AC8227L con autorización. Conservar los editores originales hasta verificar equivalencia.

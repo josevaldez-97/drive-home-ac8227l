@@ -1,3 +1,9 @@
+## Code37 · integración universal
+
+Fuente `d78c77bc67d76228c5050e4ddb28ec0cd87da524`. Integración validada en CI con recursos sintéticos. Pasaron 420 pruebas, cinco salvaguardas, assembleCi y lintCi. Hay 137 advertencias de lint y ningún error. Falta probar el teclado del sistema, los recursos privados y el hardware.
+
+[Inventario](docs/code37-integration/tests.json) · [Contrato](docs/CODE37_CONTRACTS.md)
+
 ## Code37 · arquitectura universal
 
 Fuente `72c3519ffdbccc15ba5fc898386c9ac9b7ead71b`. Galería de 19 carátulas y compositor universal optativo. API 27 local, 403/403 pruebas, cinco salvaguardas, assembleCi y lintCi correctos con 137 advertencias. Falta validación física. No instalar CI.
