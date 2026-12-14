@@ -1,0 +1,4 @@
+<resources>
+    <string name="shelf_pending">Pendiente</string>
+    <string name="shelf_selected">✓ %1$s</string>
+</resources>

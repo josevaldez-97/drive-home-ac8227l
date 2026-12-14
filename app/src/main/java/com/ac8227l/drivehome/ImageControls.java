@@ -84,8 +84,7 @@ final class ImageControls {
     }
     private void choose() {
         if(!photo) {
-            dialog.accept(WallpaperAppearance.gallery(owner,owner.visualWallpapers(),true,
-                    owner::wallpaperThumbnailId,this::background));
+            new WallpaperShelf(owner,draft.wallpaper,this::background,dialog);
             return;
         }
         List<String> images=owner.visualVehicleImages();

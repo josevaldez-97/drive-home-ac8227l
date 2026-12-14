@@ -96,6 +96,44 @@ public class IntegratedEditorTest {
                 .link("group",java.util.Arrays.asList("org.example.maps","org.example.music"));
     }
 
+    @Test public void newModelIdsSurviveBackupWithoutChangingLegacyPlacementFields() throws Exception {
+        DashboardStore target=store(2);
+        DashboardLayout source=target.load();
+        UniversalStyle style=source.style;
+        for(String id:new String[]{"speed","clock","media"}) {
+            WidgetPlacement widget=source.widget(id);
+            style=ModelGallery.model(style,widget,false,5);
+            style=ModelGallery.model(style,widget,true,0);
+        }
+        assertTrue(target.save(source.styled(style),true));
+        String backup=VisualLabBackup.exportData(activity);
+        assertTrue(target.reset());
+        assertTrue(VisualLabBackup.restore(activity,backup));
+        DashboardLayout restored=target.load();
+        assertEquals(style.encode(),restored.style.encode());
+        for(WidgetPlacement item:source.widgets)
+            assertTrue(item.day.sameValues(restored.widget(item.id).day));
+    }
+
+    @Test public void missingAppCanOpenReassignmentWithoutDeletingItsReference() throws Exception {
+        DashboardStore target=store(2);
+        DashboardLayout layout=target.load().styled(sample()).add("app",0,4,2,1);
+        assertTrue(target.save(layout,true));
+        LayoutEditor editor=open(2,534);
+        View tile=editor.findViewWithTag("home-app:org.example.music/.Player");
+        assertNotNull(tile);
+        assertEquals(.45f,tile.findViewById(R.id.dash_icon).getAlpha(),.001f);
+        editor.beginEditing();
+        editor.select("app");
+        ((ViewGroup)editor.getChildAt(1)).getChildAt(1).performClick();
+        editor.findViewWithTag("assign").performClick();
+        android.app.AlertDialog picker=org.robolectric.shadows.ShadowAlertDialog.getLatestAlertDialog();
+        assertTrue(picker.isShowing());
+        picker.cancel();
+        editor.cancel();
+        assertEquals(sample().links("app"),target.load().style.links("app"));
+    }
+
     @Test public void everyFaceUsesStableKeyAndItsOwnCombinedSnapshot() throws Exception {
         for(int key:DashboardTemplates.FACES){
             DashboardStore target=store(key);
@@ -216,8 +254,9 @@ public class IntegratedEditorTest {
         editor.select("speed");
         ((ViewGroup)editor.getChildAt(1)).getChildAt(1).performClick();
         measure(root(),600);
-        android.widget.Spinner picker=editor.findViewWithTag("pilot-style:picker");
-        picker.setSelection(4);
+        editor.findViewWithTag("section:surface").performClick();
+        editor.findViewWithTag("key:SURFACE").performClick();
+        editor.findViewWithTag("color:4").performClick();
         measure(root(),600);
         shadowOf(Looper.getMainLooper()).idle();
         android.widget.EditText hex=editor.findViewWithTag("pilot-style:hex");

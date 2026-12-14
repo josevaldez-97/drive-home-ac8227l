@@ -1,6 +1,11 @@
 ## Code37 · correcciones funcionales
 
 Fuente `cb7b299840fc4c02965f2f46905ddd284f8c0349` en experimental/code37-functional-refinement. Compilar en Windows con recursos privados y firma original. En el emulador y AC8227L probar la barra oculta y pulsación larga, la aplicación de música ausente, pausada y activa, C30 real y PNG en día/noche, Sport → G con Cancelar, Adaptar y Deshacer. Pendiente confirmar el caso físico de solapamiento con las preferencias originales. CI sintética aprobada, sin instalar ni distribuir. [Contratos](docs/CODE37_CONTRACTS.md)
+## Code37 · Refinamiento visual experimental · CODEX 2
+
+Coordinar con CODEX 1 la integración de los IDs autorizados en UniversalStyle.valid y conservar un respaldo anterior. Probar en equipo real las dos alturas, la reasignación de apps y los modelos con multimedia y GPS disponibles y ausentes. Faltan cinco fondos Automotriz y dos Deportivo y texturas.
+
+Fuente `ba3dd6819dc7fc2e805b9cf8e7031b33b3e37b1c`. [Capturas y contratos](docs/code37-visual/README.md)
 
 ## Code37 · candidata para emulador
 

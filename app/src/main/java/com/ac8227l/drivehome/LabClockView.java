@@ -25,6 +25,11 @@ final class LabClockView extends LinearLayout {
     private final SimpleDateFormat timeFormat = new SimpleDateFormat("HH:mm", Locale.getDefault());
     private final SimpleDateFormat dateFormat;
     private final boolean sport;
+    private final boolean originalDial;
+    private boolean showDial;
+    private final int dialSize;
+    private String fullDate="", shortDate="";
+    private final SimpleDateFormat compactDate=new SimpleDateFormat("EEE d MMM", SPANISH);
 
     LabClockView(Context context, int preset, int accent, float scale, int width, int height,
                  boolean compact, boolean scaleText) {
@@ -37,13 +42,13 @@ final class LabClockView extends LinearLayout {
         int inset = Math.round(14 * scale);
         setPadding(inset, 0, inset, 0);
 
-        dial = analog ? new Dial(context, accent) : null;
-        if (dial != null) {
-            int size = Math.round(Math.min(height - 16, width * .37f) * scale);
-            LayoutParams dialParams = new LayoutParams(size, size);
-            dialParams.rightMargin = inset;
-            addView(dial, dialParams);
-        }
+        originalDial=showDial=analog;
+        dialSize=Math.round(Math.min(height-16,width*.37f)*scale);
+        dial=new Dial(context,accent);
+        LayoutParams dialParams=new LayoutParams(dialSize,dialSize);
+        dialParams.rightMargin=inset;
+        addView(dial,dialParams);
+        dial.setVisibility(analog?VISIBLE:GONE);
 
         LinearLayout readings = new LinearLayout(context);
         readings.setOrientation(VERTICAL);
@@ -68,6 +73,8 @@ final class LabClockView extends LinearLayout {
                 "EEE / d MMM" : "EEEE, d MMMM", SPANISH);
 
         if (scaleText) {
+            date.setHorizontallyScrolling(false);
+            date.setAutoSizeTextTypeUniformWithConfiguration(11,Math.max(13,Math.round(18*scale)),1,TypedValue.COMPLEX_UNIT_PX);
             readings.addView(time, new LayoutParams(-1, 0, 1));
             int captionHeight = Math.round(Math.max(16, Math.min(30, height / 3)) * scale);
             readings.addView(date, new LayoutParams(-1, captionHeight));
@@ -89,29 +96,61 @@ final class LabClockView extends LinearLayout {
         return label;
     }
 
+    void accent(Integer color) { dial.accent(color); }
+
+    @Override protected void onMeasure(int widthSpec,int heightSpec) {
+        int width=MeasureSpec.getSize(widthSpec)-getPaddingLeft()-getPaddingRight();
+        int height=MeasureSpec.getSize(heightSpec);
+        int size=Math.min(dialSize,Math.min(width/3,height-8));
+        boolean visible=showDial && size>=36;
+        dial.setVisibility(visible?VISIBLE:GONE);
+        LayoutParams lp=(LayoutParams)dial.getLayoutParams();
+        if(visible) lp.width=lp.height=size;
+        int space=width-(visible?size+lp.rightMargin:0);
+        if(!fullDate.isEmpty() && date.getAutoSizeMinTextSize()>0) {
+            float minimum=date.getAutoSizeMinTextSize();
+            float need=date.getPaint().measureText(fullDate)*minimum/Math.max(1,date.getTextSize());
+            NativeUi.text(date,need>space?shortDate:fullDate);
+        }
+        super.onMeasure(widthSpec,heightSpec);
+    }
+
     void style(int value) {
-        date.setVisibility(value == 1 ? GONE : VISIBLE);
-        float spacing = value == 2 ? .11f : sport ? .015f : 0f;
+        boolean next=value==3 || (value<0 && originalDial);
+        if(next!=showDial){showDial=next;requestLayout();}
+        date.setVisibility(value == 1 || value == 5 ? GONE : VISIBLE);
+        float spacing = value == 2 ? .11f : value==4 ? .045f : value==5 ? -.025f : sport ? .015f : 0f;
         if (time.getLetterSpacing() != spacing) time.setLetterSpacing(spacing);
     }
 
     void update(Date now) {
         String hoursAndMinutes = timeFormat.format(now);
         NativeUi.text(time, hoursAndMinutes);
-        NativeUi.text(date, dateFormat.format(now));
-        if (dial != null) dial.update(now);
+        String formatted=dateFormat.format(now);
+        if(!formatted.equals(fullDate) || date.length()==0) {
+            fullDate=formatted;
+            shortDate=compactDate.format(now);
+            NativeUi.text(date,fullDate);
+        }
+        dial.update(now);
     }
 
     private static final class Dial extends View {
         private final Paint paint = new Paint(Paint.ANTI_ALIAS_FLAG);
         private final Calendar calendar = Calendar.getInstance();
-        private final int accent;
+        private final int originalAccent;
+        private int accent;
         private int minute = -1;
 
         Dial(Context context, int accent) {
             super(context);
-            this.accent = accent;
+            this.originalAccent=this.accent=accent;
             setImportantForAccessibility(IMPORTANT_FOR_ACCESSIBILITY_NO);
+        }
+
+        void accent(Integer value) {
+            int next=value==null?originalAccent:value;
+            if(next!=accent){accent=next;invalidate();}
         }
 
         void update(Date now) {

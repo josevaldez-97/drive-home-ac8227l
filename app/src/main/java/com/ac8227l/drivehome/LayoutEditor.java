@@ -389,6 +389,17 @@ final class LayoutEditor extends FrameLayout implements DashboardRenderer.EditCo
         });
     }
 
+    private void reassign(WidgetPlacement item) {
+        if(item==null || draft==null)return;
+        closeInspector();
+        refreshToolbar();
+        int session=++inspectorSession;
+        panel=bridge.edit(item.id,style,ids->{
+            if(session==inspectorSession && draft!=null && draft.widget(item.id)!=null)
+                apply(draft,style.link(item.id,ids));
+        });
+    }
+
     private void openInspector(WidgetPlacement item) {
         int session = ++inspectorSession;
         stylePanel = new WidgetStylePanel(getContext(), item,night,()->style,
@@ -406,7 +417,9 @@ final class LayoutEditor extends FrameLayout implements DashboardRenderer.EditCo
                     docking = showDock;
                     toolbar.setVisibility(showDock ? INVISIBLE : VISIBLE);
                     requestLayout();
-                });
+                },host instanceof DashboardHost && ((DashboardHost)host).face()==106
+                        && item!=null && item.type.kind==WidgetRegistry.Kind.MEDIA,
+                ()->reassign(item));
         inspector=stylePanel.view();
         addView(inspector, new LayoutParams(0, 0));
         refreshToolbar();

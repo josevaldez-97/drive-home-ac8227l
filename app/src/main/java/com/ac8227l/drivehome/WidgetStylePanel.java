@@ -23,13 +23,17 @@ final class WidgetStylePanel {
     private final Button reset;
     private WidgetPlacement target;
     private Key key = Key.SURFACE;
-    private Spinner property;
+    private final boolean special;
+    private String page="";
+    private final Runnable assign;
     private int generation;
     private final Consumer<Boolean> showDock;
 
     WidgetStylePanel(Context context, WidgetPlacement selected, boolean night,
                      Supplier<UniversalStyle> current, Consumer<UniversalStyle> preview,
-                     GeometryChange geometry,Consumer<Boolean> showDock) {
+                     GeometryChange geometry,Consumer<Boolean> showDock,boolean special,Runnable assign) {
+        this.special=special;
+        this.assign=assign;
         this.showDock=showDock;
         this.selected=selected;
         target=selected;
@@ -42,8 +46,6 @@ final class WidgetStylePanel {
         row.setGravity(Gravity.CENTER_VERTICAL);
         row.setBackgroundColor(0xff142334);
         row.setClickable(true);
-        Spinner scope=spinner(row,"scope",selected==null ? new String[]{"General"} :
-                new String[]{"General","Individual"},selected==null?0:1,.47f);
         controls=new LinearLayout(context);
         controls.setGravity(Gravity.CENTER_VERTICAL);
         reset=new Button(context);
@@ -52,30 +54,99 @@ final class WidgetStylePanel {
         reset.setPadding(0,0,0,0);
         reset.setTextSize(0,16);
         reset.setOnClickListener(v->{ change(null); render(); });
-        row.addView(controls,new LinearLayout.LayoutParams(0,-1,1.6f));
-        row.addView(reset,new LinearLayout.LayoutParams(0,-1,.37f));
-        listen(scope,selected==null?0:1,i->{target=i==0?null:this.selected; properties();});
-        properties();
+        menu();
     }
 
     View view() { return row; }
 
-    private void properties() {
-        if(property!=null) row.removeView(property);
-        List<Key> keys=new ArrayList<>(Arrays.asList(Key.values()));
-        if(target==null) keys.removeAll(Arrays.asList(Key.MOVE,Key.RESIZE,Key.STYLE));
-        else {
-            keys.remove(Key.DOCK);
-            if(target.type.kind==WidgetRegistry.Kind.ACCESS || target.type.kind==WidgetRegistry.Kind.INSTRUMENT)
-                keys.remove(Key.STYLE);
+    private void clear() {
+        generation++;
+        showDock.accept(false);
+        row.removeAllViews();
+        controls.removeAllViews();
+        row.setPadding(3,1,3,1);
+    }
+    private void scope() {
+        if(selected!=null)
+            InspectorUI.style(InspectorUI.cell(row,"scope:1","Este widget",1,()->{
+                target=selected;
+                menu();
+            }),target!=null);
+        InspectorUI.style(InspectorUI.cell(row,"scope:0","Todo el HOME",1.12f,()->{
+            target=null;
+            menu();
+        }),target==null);
+    }
+    private void menu() {
+        clear();
+        page="";
+        key=null;
+        scope();
+        if(target!=null && !special && (target.type.kind==WidgetRegistry.Kind.CLOCK ||
+                target.type.kind==WidgetRegistry.Kind.SPEED || target.type.kind==WidgetRegistry.Kind.MEDIA))
+            InspectorUI.icon(row,"key:STYLE","Modelos",android.R.drawable.ic_menu_gallery,()->open(Key.STYLE));
+        InspectorUI.icon(row,"section:colors","Colores",android.R.drawable.ic_menu_edit,()->section("colors"));
+        InspectorUI.icon(row,"section:surface","Fondo",android.R.drawable.ic_menu_slideshow,()->section("surface"));
+        InspectorUI.icon(row,"section:text","Texto",android.R.drawable.ic_menu_sort_alphabetically,()->section("text"));
+        if(target!=null && target.id.matches("app|favorites|group"))
+            InspectorUI.icon(row,"assign","Reasignar",android.R.drawable.ic_menu_set_as,assign);
+        InspectorUI.icon(row,"section:more","Avanzado",android.R.drawable.ic_menu_manage,()->section("more"));
+    }
+    private void option(Key property,String title) {
+        TextView v=InspectorUI.cell(row,"key:"+property,title,1,()->open(property));
+        if(page.equals("colors") || property==Key.SURFACE || property==Key.BORDER) {
+            android.graphics.drawable.GradientDrawable color=new android.graphics.drawable.GradientDrawable();
+            color.setColor(current.get().number(night,target,property));
+            color.setStroke(1,0xff7690a8);
+            color.setCornerRadius(7);
+            color.setBounds(0,0,36,14);
+            v.setCompoundDrawables(null,color,null,null);
+            v.setCompoundDrawablePadding(5);
         }
-        if(!keys.contains(key)) key=Key.SURFACE;
-        String[] labels=new String[keys.size()];
-        for(int i=0;i<labels.length;i++) labels[i]=keys.get(i).title;
-        property=spinner(row,"category",labels,keys.indexOf(key),.59f);
-        row.removeView(property);
-        row.addView(property,1);
-        listen(property,keys.indexOf(key),i->{ key=keys.get(i); render(); });
+    }
+    private void section(String name) {
+        clear();
+        key=null;
+        page=name;
+        InspectorUI.cell(row,"inspector-back","‹  Menú",.74f,this::menu);
+        if(name.equals("colors")) {
+            option(Key.TEXT,"Texto");
+            if(target==null || target.type.kind!=WidgetRegistry.Kind.ACCESS) option(Key.SECONDARY,"Texto auxiliar");
+            if(target==null || target.type.kind!=WidgetRegistry.Kind.ACCESS &&
+                    target.type.kind!=WidgetRegistry.Kind.MEDIA) option(Key.NUMBER,"Números");
+            if(target==null || target.type.kind==WidgetRegistry.Kind.SPEED ||
+                    target.type.kind==WidgetRegistry.Kind.MEDIA && !special ||
+                    target.type.kind==WidgetRegistry.Kind.CLOCK) option(Key.ACCENT,"Detalles");
+            option(Key.SURFACE,"Fondo");
+            option(Key.BORDER,"Borde");
+        } else if(name.equals("surface")) {
+            option(Key.MODE,"Acabado");
+            option(Key.SURFACE,"Color");
+            option(Key.OPACITY,"Opacidad");
+            option(Key.BORDER,"Borde");
+            option(Key.RADIUS,"Esquinas");
+        } else if(name.equals("text")) {
+            option(Key.FONT,"Fuente");
+            option(Key.WEIGHT,"Grosor");
+            option(Key.SIZE,"Tamaño");
+            option(Key.ALIGN,"Alineación");
+        } else if(target==null) option(Key.DOCK,"Opacidad de la barra inferior");
+        else {
+            option(Key.MOVE,"Posición");
+            option(Key.RESIZE,"Dimensiones");
+        }
+    }
+    private void open(Key next) {
+        clear();
+        key=next;
+        String title=next==Key.STYLE?"Modelos":next==Key.DOCK?"Barra":next==Key.SURFACE?"Fondo":
+                next==Key.ACCENT?"Detalles":next==Key.RESIZE?"Tamaño":next.title;
+        TextView back=InspectorUI.cell(row,"inspector-back","‹  "+title,1.08f,()->{
+            if(page.isEmpty())menu();else section(page);
+        });
+        back.setContentDescription("Volver · "+title);
+        row.addView(controls,new LinearLayout.LayoutParams(0,-1,6.2f));
+        row.addView(reset,new LinearLayout.LayoutParams(0,-1,.94f));
         render();
     }
 
@@ -92,7 +163,7 @@ final class WidgetStylePanel {
     private void resetLabel() {
         boolean local=current.get().local(night,target,key)!=null;
         reset.setEnabled(local);
-        reset.setText(target==null ? local?"Restablecer":"Original" : local?"Heredar":"Heredado");
+        reset.setText(target==null ? local?"Restaurar":"Original" : local?"Heredar":"Heredado");
     }
     private void render() {
         showDock.accept(key==Key.DOCK);
@@ -112,32 +183,24 @@ final class WidgetStylePanel {
                 slider(controls,"dock",0,100,v,"%",write);
                 Button done=new Button(row.getContext());
                 done.setText(R.string.editor_return);
-                done.setOnClickListener(b->property.setSelection(0));
+                done.setOnClickListener(b->menu());
                 controls.addView(done,new LinearLayout.LayoutParams(-2,-1));
                 break;
             case SIZE: slider(controls,"size",75,125,v,"%",write); break;
             case RADIUS: slider(controls,"radius",0,40,v," dp",write); break;
-            case MODE: options("mode",v,new String[]{"Opacidad ajustable","Sin superficie","Transparente","Sólida"},write); break;
-            case FONT: options("font",v,new String[]{"Del widget","Sans","Condensada","Monoespaciada"},write); break;
-            case WEIGHT: options("weight",v,new String[]{"Del widget","Normal","Negrita"},write); break;
+            case MODE: options("mode",v,new String[]{"Ajustable","Sin superficie","Transparente","Sólida"},write); break;
+            case FONT: options("font",v,new String[]{"Original","Sans","Condensada","Monoespaciada"},write); break;
+            case WEIGHT: options("weight",v,new String[]{"Original","Normal","Negrita"},write); break;
             case ALIGN:
                 int[] gravity={Gravity.CENTER_HORIZONTAL,Gravity.LEFT,Gravity.RIGHT};
                 options("alignment",v==Gravity.LEFT?1:v==Gravity.RIGHT?2:0,new String[]{"Centro","Izquierda","Derecha"},i->write.accept(gravity[i]));
                 break;
             case STYLE:
-                if(target.type.kind==WidgetRegistry.Kind.SPEED) {
-                    int[] ids=SpeedStyleCatalog.ACTIVE;
-                    String[] choices=new String[ids.length+1];
-                    choices[0]="Del widget";
-                    int position=0;
-                    for(int i=0;i<ids.length;i++) {
-                        choices[i+1]=SpeedStyleCatalog.label(ids[i]);
-                        if(ids[i]==v) position=i+1;
-                    }
-                    options("style",position,choices,i->{if(i==0)change(null);else write.accept(ids[i-1]);});
-                } else options("style",v+1,target.type.kind==WidgetRegistry.Kind.MEDIA?
-                        new String[]{"Del widget","Automático","Compacto","Horizontal","Portada","Radio FM"}:
-                        new String[]{"Del widget","Con fecha","Solo hora","Espaciado"},i->{if(i==0)change(null);else write.accept(i-1);});
+                ModelGallery.show(controls,target,current.get(),night,next->{
+                    if(token!=generation)return;
+                    preview.accept(next);
+                    resetLabel();
+                });
                 break;
             default:
                 new VisualColorPicker(controls,v,write);
@@ -154,8 +217,18 @@ final class WidgetStylePanel {
     }
 
     private void options(String tag,int pos,String[] values,IntConsumer write) {
-        Spinner field=spinner(controls,tag,values,pos,1);
-        listen(field,pos,write);
+        for(int i=0;i<values.length;i++) {
+            int index=i;
+            TextView cell=InspectorUI.cell(controls,tag+":"+i,values[i],1,()->{
+                write.accept(index);
+                for(int n=0;n<controls.getChildCount();n++)
+                    InspectorUI.style((TextView)controls.getChildAt(n),index==n);
+            });
+            if(tag.equals("font") && i>0) cell.setTypeface(android.graphics.Typeface.create(
+                    new String[]{"","sans-serif","sans-serif-condensed","monospace"}[i],android.graphics.Typeface.NORMAL));
+            if(tag.equals("weight"))cell.setTypeface(i==2?android.graphics.Typeface.DEFAULT_BOLD:android.graphics.Typeface.DEFAULT);
+            InspectorUI.style(cell,i==pos);
+        }
     }
 
     static Spinner spinner(LinearLayout parent,String tag,String[] values,int pos,float weight) {

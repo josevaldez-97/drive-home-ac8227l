@@ -1,6 +1,11 @@
 ## Code37 · correcciones funcionales
 
 Barra opcional y ordenable por carátula con respaldo. Apertura de música sin enviar controles. Importación independiente y conservación de transparencia PNG. C37-001 resuelto con adaptación confirmada del panel multimedia de 4×2 a 8×6, comprobación del estado y deshacer.
+## Code37 · Refinamiento visual experimental · CODEX 2
+
+Inspector visual por ámbito y categoría, barra cromática táctil, seis modelos por instrumento y multimedia con Radio FM adicional, fecha adaptable y reasignación de apps. Galería de 36 plazas con 29 fondos, dos sólidos aparte y siete reservas sin imagen. Versión intacta.
+
+Fuente `ba3dd6819dc7fc2e805b9cf8e7031b33b3e37b1c`. [Capturas y contratos](docs/code37-visual/README.md)
 
 ## Code37 · candidata para emulador
 
