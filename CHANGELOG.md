@@ -1,3 +1,9 @@
+## Code37 · arquitectura universal
+
+Fuente `72c3519ffdbccc15ba5fc898386c9ac9b7ead71b`. Se unificaron galería y acceso al editor activo. Se ampliaron la cuadrícula, perfiles, copia y respaldo. Se conservaron los controles nativos de G, J y N y los lectores anteriores. Se corrigió el retorno de la edición nocturna al cambiar de tamaño.
+
+[Contrato](docs/CODE37_CONTRACTS.md) · [Pruebas, archivos y capturas](docs/code37/README.md)
+
 ## Code36 · Release Candidate
 
 Se integraron A1–A4, M1–M5, B1 y B2 con los historiales de ambos agentes. El compositor sigue limitado a Sport Dashboard y Composición libre. Versión 36 / 4.0.0-extended.11. [Validación, capturas y transferencia Windows](docs/CODE36_HANDOFF.md).

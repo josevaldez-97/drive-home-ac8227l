@@ -1,3 +1,9 @@
+## Code37 · arquitectura universal
+
+Fuente `72c3519ffdbccc15ba5fc898386c9ac9b7ead71b`. Coordinar con Codex 2 la visibilidad de título y barra, y los mínimos táctiles de G, J y N. Validar en Windows con los recursos privados y después en AC8227L con autorización. Conservar los editores originales hasta verificar equivalencia.
+
+[Contrato](docs/CODE37_CONTRACTS.md) · [Pruebas, archivos y capturas](docs/code37/README.md)
+
 ## Code36 · Release Candidate
 
 En Windows preparar un worktree de `23248f8ba30893e806f4946f7e28a5b0d090d6bd` siguiendo [la guía Code36](docs/CODE36_HANDOFF.md). Verificar los 71 recursos inventariados, las 14 miniaturas y el certificado histórico antes de compilar. Conservar la APK y respaldos Code35. La instalación en la radio requiere autorización específica. No instalar ni distribuir la variante CI.

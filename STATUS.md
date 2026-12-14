@@ -1,3 +1,9 @@
+## Code37 · arquitectura universal
+
+Fuente `72c3519ffdbccc15ba5fc898386c9ac9b7ead71b`. Galería de 19 carátulas y compositor universal optativo. API 27 local, 403/403 pruebas, cinco salvaguardas, assembleCi y lintCi correctos con 137 advertencias. Falta validación física. No instalar CI.
+
+[Contrato](docs/CODE37_CONTRACTS.md) · [Pruebas, archivos y capturas](docs/code37/README.md)
+
 ## Code36 · Release Candidate
 
 Candidata 36 / 4.0.0-extended.11. Fuente exacta para Windows `23248f8ba30893e806f4946f7e28a5b0d090d6bd`. Merge `7c7a494` de estabilidad y UX. Pasaron 395 pruebas de 45 suites, sin fallos ni omisiones, las cinco salvaguardas, assembleCi y lintCi con 0 errores y 135 advertencias. Las diez capturas de Robolectric API 27 son sintéticas. Quedan la compilación privada Windows y la prueba física. [Guía de transferencia](docs/CODE36_HANDOFF.md).
