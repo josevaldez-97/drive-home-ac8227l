@@ -1,0 +1,4 @@
+# Tarea local para Codex 2
+Primero ejecutar diagnóstico de solo lectura: codex --version, codex mcp list, node --version, git status --short, git rev-parse HEAD. No mostrar tokens, config completa ni secretos. Confirmar descubrimiento de skills en rama del kit, sin instalar nada.
+Para Code37 usar fuente exacta 1946b9fe9f4b8f9d1e0a1476c6a9f806ed3fe021, no la rama del kit. Leer docs/CODE37_HANDOFF.md desde 058e4e5. Verificar 71 originales y 14 miniaturas contra inventarios, certificado histórico y cachés. Buscar candidatos locales por SHA-256 sin copiar ni sobrescribir. Informar coincidencias y faltantes. Si hay discrepancia detenerse; no cambiar inventario. Compilar solo tras verificar todos los requisitos y autorización vigente. No instalar APK.
+Entregar modelo/version, entorno, SHA, comandos ejecutados, resultados, bloqueos y siguiente acción. Medir tokens si el entorno los expone, sin inventar cifras.
