@@ -21,15 +21,16 @@ final class DashboardStore {
         this.preset = preset;
         this.context = context;
         prefs = context.getSharedPreferences("dashboard_v1", Context.MODE_PRIVATE);
+        DashboardBackup.recover(context,prefs);
     }
 
     int face() { return preset; }
     boolean supported() { return DashboardTemplates.supports(preset); }
     boolean enabled() { return supported() && Boolean.TRUE.equals(prefs.getAll().get("enabled_" + preset)); }
     boolean enable(boolean value) {
-        if (value && supported() && !enabled() && !prefs.contains(layoutKey()))
+        if (value && supported() && !enabled() && !prefs.contains(layoutKey()) && !prototype())
             return save(LegacyDashboardAdapter.project(context,preset),true);
-        return supported() && prefs.edit().putBoolean("enabled_" + preset, value).commit();
+        return supported() && commit(prefs.edit().putBoolean("enabled_" + preset, value),true);
     }
 
     static String image(VisualLabState state) {
@@ -80,14 +81,18 @@ final class DashboardStore {
                     .put(p.day == WidgetAppearance.DAY ? JSONObject.NULL : style(p.day))
                     .put(p.night == null ? JSONObject.NULL : style(p.night)));
         }
-        return new JSONObject().put("schema",1).put("preset",preset).put("widgets",widgets)
-                .put("day",layout.dayImage).put("night",layout.nightImage).toString();
+        boolean extended = !layout.style.isEmpty();
+        JSONObject data = new JSONObject().put("schema",extended ? 2 : 1).put("preset",preset).put("widgets",widgets)
+                .put("day",layout.dayImage).put("night",layout.nightImage);
+        if (extended) data.put("style",new JSONObject(layout.style.encode()));
+        return data.toString();
     }
 
     DashboardLayout decode(String raw) throws JSONException {
-        if (!supported() || raw.length() > 32768) throw new JSONException("Tamaño");
+        if (!supported() || raw.length() > 98304) throw new JSONException("Tamaño");
         JSONObject data = new JSONObject(raw);
-        if (data.getInt("schema") != 1 || data.getInt("preset") != preset) throw new JSONException("Versión");
+        int schema=data.getInt("schema");
+        if ((schema!=1 && schema!=2) || (schema==1 && raw.length()>32768) || data.getInt("preset") != preset) throw new JSONException("Versión");
         DashboardLayout result = DashboardLayout.empty(DashboardTemplates.name(preset));
         JSONArray widgets = data.getJSONArray("widgets");
         for (int i = 0; i < widgets.length(); i++) {
@@ -105,7 +110,8 @@ final class DashboardStore {
             profile(new VisualLabState(preset),image);
             result = result.images(key.equals("night"),image);
         }
-        // Only accept the complete canonical v1 representation, including numeric types and bounds.
+        if (schema==2) result=result.styled(UniversalStyle.decode(data.getJSONObject("style").toString()));
+        // Compare canonical bytes, including numeric types, application order and explicit nulls.
         if (!encode(result).equals(raw)) throw new JSONException("Formato inválido");
         return result;
     }
@@ -128,14 +134,52 @@ final class DashboardStore {
         return DashboardTemplates.initial(preset);
     }
 
+    // Only the editor prototype used a second preferences file. Never update that file.
+    private boolean prototype() {
+        return (preset==2 || preset==5) && !prefs.contains("integrated_"+preset)
+                && context.getSharedPreferences("editor_visual_v1",0).contains("face_"+preset);
+    }
+
+    private boolean commit(SharedPreferences.Editor next) { return commit(next,false); }
+    private boolean commit(SharedPreferences.Editor next,boolean nextIsActivation) {
+        if (prefs.contains(DashboardBackup.PENDING)) return false;
+        SharedPreferences.Editor rollback=prefs.edit();
+        java.util.Map<String,?> before=prefs.getAll();
+        for(String key:new String[]{layoutKey(),historyKey(),"enabled_"+preset,"integrated_"+preset}){
+            Object value=before.get(key);
+            if(value==null)rollback.remove(key);
+            else if(value instanceof Boolean)rollback.putBoolean(key,(Boolean)value);
+            else if(value instanceof String)rollback.putString(key,(String)value);
+            else return false;
+        }
+        if(prototype() && !nextIsActivation)next.putBoolean("integrated_"+preset,true);
+        if(next.commit())return true;
+        // SharedPreferences changes its in-memory map even on a failed disk write.
+        rollback.commit();
+        return false;
+    }
+
     private Snapshot read() {
         try {
             String raw = prefs.getString(layoutKey(), null);
-            if (raw == null) return new Snapshot(State.MISSING, defaults());
-            return new Snapshot(State.VALID, decode(raw));
+            if(prefs.contains(DashboardBackup.PENDING))return new Snapshot(State.DAMAGED,null);
+            DashboardLayout layout=raw==null?defaults():decode(raw);
+            if(prototype() && layout.style.isEmpty()){
+                JSONObject old=new JSONObject(context.getSharedPreferences("editor_visual_v1",0).getString("face_"+preset,""));
+                if(encode(layout).equals(old.getString("source")))
+                    return new Snapshot(State.VALID,layout.styled(UniversalStyle.decode(old.getString("style"))));
+            }
+            return new Snapshot(raw==null?State.MISSING:State.VALID,layout);
         } catch (JSONException | IllegalArgumentException | ClassCastException invalid) {
             return new Snapshot(State.DAMAGED, null);
         }
+    }
+
+    DashboardLayout forBackup() throws JSONException {
+        Snapshot current=read();
+        if(current.state==State.DAMAGED)throw new JSONException("Configuración dañada");
+        return current.state==State.MISSING && !enabled()?
+                LegacyDashboardAdapter.project(context,preset):current.layout;
     }
 
     DashboardLayout load() {
@@ -145,7 +189,7 @@ final class DashboardStore {
     }
 
     DashboardLayout editable() {
-        return !enabled() && !prefs.contains(layoutKey()) ? LegacyDashboardAdapter.project(context,preset) : load();
+        return !enabled() && !prefs.contains(layoutKey()) && !prototype() ? LegacyDashboardAdapter.project(context,preset) : load();
     }
 
     boolean copyTo(DashboardStore target) {
@@ -155,7 +199,11 @@ final class DashboardStore {
     boolean copyTemplateTo(DashboardStore target) {
         if (!supported() || !target.supported() || target.preset == preset) return false;
         Snapshot source = read();
-        return source.state != State.DAMAGED && target.replace(enabled() ? source.layout : LegacyDashboardAdapter.project(context,preset));
+        if (source.state==State.DAMAGED) return false;
+        DashboardLayout copy=enabled()?source.layout:LegacyDashboardAdapter.project(context,preset);
+        for(WidgetPlacement item:copy.widgets)
+            if(!DashboardTemplates.fitsPanel(target.face(),item))return false;
+        return target.replace(copy);
     }
 
     boolean reset() {
@@ -176,8 +224,8 @@ final class DashboardStore {
             history.put(new JSONObject().put("enabled",active)
                     .put("layout",current.state == State.MISSING ? JSONObject.NULL : before)
                     .put("after",raw));
-            return prefs.edit().putString(historyKey(),history.toString())
-                    .putBoolean("enabled_" + preset,true).putString(layoutKey(),raw).commit();
+            return commit(prefs.edit().putString(historyKey(),history.toString())
+                    .putBoolean("enabled_" + preset,true).putString(layoutKey(),raw));
         } catch (JSONException | IllegalArgumentException | ClassCastException e) { return false; }
     }
 
@@ -190,15 +238,16 @@ final class DashboardStore {
             // A legacy entry without the result cannot prove it is safe to undo.
             String current = prefs.getString(layoutKey(),null);
             if (current == null || !current.equals(last.opt("after"))) return false;
-            decode(current);
+            Snapshot live=read();
+            if(live.state!=State.VALID || !current.equals(encode(live.layout)))return false;
             if (!(last.get("enabled") instanceof Boolean)) return false;
             Object previous = last.get("layout");
             String raw = previous == JSONObject.NULL ? null : last.getString("layout");
             if (raw != null) decode(raw);
             history.remove(history.length()-1);
-            return prefs.edit().putString(historyKey(),history.toString())
+            return commit(prefs.edit().putString(historyKey(),history.toString())
                     .putBoolean("enabled_" + preset,last.getBoolean("enabled"))
-                    .putString(layoutKey(),raw).commit();
+                    .putString(layoutKey(),raw));
         } catch (JSONException | IllegalArgumentException | ClassCastException e) { return false; }
     }
 
@@ -216,7 +265,7 @@ final class DashboardStore {
             SharedPreferences.Editor editor = prefs.edit();
             if (changed) editor.putString(layoutKey(),raw).remove(historyKey());
             if (activate) editor.putBoolean("enabled_" + preset,true);
-            return editor.commit();
+            return commit(editor,!changed);
         } catch (JSONException | IllegalArgumentException e) { return false; }
     }
 }

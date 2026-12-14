@@ -118,17 +118,18 @@ final class UniversalStyle {
 
     String encode() throws JSONException {
         JSONObject root = new JSONObject(), fields = new JSONObject(), refs = new JSONObject();
-        for (String name : values.keySet()) {
+        for (String name : new TreeSet<>(values.keySet())) {
             Integer value = values.get(name);
             fields.put(name,value == null ? JSONObject.NULL : value);
         }
-        for (String name : links.keySet()) refs.put(name,new JSONArray(links.get(name)));
+        for (String name : new TreeSet<>(links.keySet())) refs.put(name,new JSONArray(links.get(name)));
         return root.put("fields",fields).put("links",refs).toString();
     }
 
     static UniversalStyle decode(String raw) throws JSONException {
         if (raw.length() > 65536) throw new JSONException("Tamaño");
         JSONObject root = new JSONObject(raw), fields = root.getJSONObject("fields"), refs = root.getJSONObject("links");
+        if (root.length()!=2) throw new JSONException("Campos desconocidos");
         Map<String,Integer> map = new HashMap<>();
         for (Iterator<String> it=fields.keys();it.hasNext();) {
             String name = it.next();
@@ -136,7 +137,10 @@ final class UniversalStyle {
             if (parts.length!=3 || !parts[0].matches("[dn]")) throw new JSONException("Perfil");
             WidgetRegistry type = ALL.equals(parts[1]) ? null : WidgetRegistry.get(parts[1]);
             Key key = Key.valueOf(parts[2]);
+            if (key==Key.MOVE || key==Key.RESIZE || (type==null && fields.isNull(name))
+                    || (key==Key.DOCK && type!=null)) throw new JSONException("Propiedad inválida");
             if (!fields.isNull(name)) {
+                if (!(fields.get(name) instanceof Integer)) throw new JSONException("Número inválido");
                 int v = fields.getInt(name);
                 if (!valid(key,v,type)) throw new JSONException("Valor");
                 map.put(name,v);
@@ -151,6 +155,7 @@ final class UniversalStyle {
             HomeApps.validate(a);
             List<String> ids=new ArrayList<>();
             for(int i=0;i<a.length();i++) {
+                if (!(a.get(i) instanceof String)) throw new JSONException("Referencia inválida");
                 String item=a.getString(i);
                 if(item.isEmpty() || item.length()>512) throw new JSONException("Aplicación");
                 ids.add(item);

@@ -72,8 +72,8 @@ final class LayoutEditor extends FrameLayout implements DashboardRenderer.EditCo
         homeNight = night;
         committed = initial;
         renderer = new DashboardRenderer(context, host);
-        bridge = new EditorBridge(context,host,initial);
-        savedStyle = style = bridge.load(initial);
+        bridge = new EditorBridge(context,host);
+        savedStyle = style = initial.style;
         addView(renderer, new LayoutParams(-1, -1));
         toolbar = new LinearLayout(context);
         toolbar.setGravity(Gravity.CENTER_VERTICAL | Gravity.END);
@@ -107,12 +107,13 @@ final class LayoutEditor extends FrameLayout implements DashboardRenderer.EditCo
     void save() {
         if (draft == null) return;
         renderer.cancelTouch();
-        if (!bridge.save(draft,style)) {
+        DashboardLayout snapshot=draft.styled(style);
+        if (!host.save(snapshot)) {
             hint("No se pudo guardar la composición");
             return;
         }
         savedStyle = style;
-        committed = draft;
+        committed = snapshot;
         closeEditor();
     }
 
@@ -131,7 +132,15 @@ final class LayoutEditor extends FrameLayout implements DashboardRenderer.EditCo
         renderHome();
     }
 
+    private boolean homeControls=true;
+    void homeControls(boolean visible) {
+        homeControls=visible;
+        renderer.homeTitle(visible);
+        if(draft==null)toolbar.setVisibility(visible?VISIBLE:INVISIBLE);
+    }
+
     private void renderHome() {
+        toolbar.setVisibility(homeControls?VISIBLE:INVISIBLE);
         style = savedStyle;
         renderer.theme(style,bridge);
         renderer.show(committed, homeNight);
@@ -173,6 +182,7 @@ final class LayoutEditor extends FrameLayout implements DashboardRenderer.EditCo
     }
 
     private void editToolbar() {
+        toolbar.setVisibility(VISIBLE);
         toolbar.removeAllViews();
         widgets = button("Widgets", () -> {
             if (inspector!=null && selected!=null) removeSelected();
@@ -231,7 +241,7 @@ final class LayoutEditor extends FrameLayout implements DashboardRenderer.EditCo
         if (candidate != null && candidate.column == next.column && candidate.row == next.row
                 && candidate.width == next.width && candidate.height == next.height) return;
         candidate = next;
-        validCandidate = grid != null && occupancy.fits(next) && grid.fitsTouchTargets(next);
+        validCandidate = grid != null && occupancy.fits(next) && fits(grid,next);
         renderer.preview(next, validCandidate);
     }
 
@@ -258,9 +268,14 @@ final class LayoutEditor extends FrameLayout implements DashboardRenderer.EditCo
         return adjust(item.position(item.column + dx, item.row + dy, item.width, item.height));
     }
 
+    private boolean fits(DashboardGrid grid,WidgetPlacement item){
+        return grid.fitsTouchTargets(item) && (!(host instanceof DashboardHost)
+                || DashboardTemplates.fitsPanel(((DashboardHost)host).face(),item));
+    }
+
     private boolean adjust(WidgetPlacement next) {
         DashboardGrid grid = renderer.grid();
-        if (grid == null || !GridOccupancy.accepts(draft, next) || !grid.fitsTouchTargets(next)) return false;
+        if (grid == null || !GridOccupancy.accepts(draft, next) || !fits(grid,next)) return false;
         apply(draft.with(next));
         return true;
     }
@@ -274,7 +289,7 @@ final class LayoutEditor extends FrameLayout implements DashboardRenderer.EditCo
                 for (int height = type.minRows; height <= DashboardGrid.ROWS - row; height++) {
                     for (int width = type.minColumns; width <= DashboardGrid.COLUMNS - col; width++) {
                         WidgetPlacement placement = new WidgetPlacement(type.id, type, col, row, width, height);
-                        if (!used.fits(placement) || !grid.fitsTouchTargets(placement)) continue;
+                        if (!used.fits(placement) || !fits(grid,placement)) continue;
                         apply(draft.with(placement));
                         select(placement.id);
                         return true;

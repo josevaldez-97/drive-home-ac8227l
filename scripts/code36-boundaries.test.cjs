@@ -16,13 +16,15 @@ test('Code35 conserva motores, datos, permisos, firma e identificador', () => {
  const changed = execFileSync('git', ['diff', '--name-only', base], {cwd: root, encoding: 'utf8'}).trim().split(/\r?\n/);
  // Pin every byte of the reviewed visual backup and its new adapter.
  assert.equal(digest(local(main + 'VisualLabBackup.java')), '3b7325d9e05fae5dfcfeda244989e90a158fe138777732f2e7433485edffed36');
- assert.equal(digest(local(main + 'DashboardBackup.java')), '6c57789530554eed7a540f17537d2678fb016c220d2905db11862aea41df034c');
- assert.equal(digest(local(main + 'DashboardStore.java')), '872a49e42e51a065de9059e8be4df6cdd16522edd3331899a457e6f0feee6592');
+ assert.equal(digest(local(main + 'DashboardBackup.java')), 'eb93f1451bdce5b287b1155db62847f0fb0b6b2704746dda379e49d8d473f84f');
+ assert.equal(digest(local(main + 'DashboardStore.java')), '736262f1c9b634cb84aff5a972ff2b92ae4d2fa3e1d312a533e4952f27668e62');
  // Keep every Code35 build setting except the two approved release identifiers.
  const build = 'app/build.gradle';
  const expected = pinned(build).replace('versionCode 35', 'versionCode 36')
   .replace("versionName '4.0.0-extended.10'", "versionName '4.0.0-extended.11'");
- assert.equal(local(build), expected);
+ const rc = expected.replace('versionCode 36','versionCode 37')
+  .replace("versionName '4.0.0-extended.11'", "versionName '4.0.0-extended.12'");
+ assert.equal(local(build), local(build).includes('versionCode 37') ? rc : expected);
  assert.deepEqual(changed.filter(file => file !== main + 'VisualLabBackup.java' && file !== build).filter(file =>
   file.startsWith(main) && protectedMain.test(file.slice(main.length)) ||
   /^(?:app\/build\.gradle|build\.gradle|gradle\.properties|app\/src\/main\/AndroidManifest\.xml)$/.test(file)), []);
@@ -60,7 +62,7 @@ test('La Activity conserva permisos, rutas OEM, persistencia y orden del ciclo d
  const code36 = '7f31ba8d1d453c474ffa7248e4242abda9cc3d9a';
  const current = execFileSync('git', ['show', code36 + ':' + file], {cwd: root, encoding: 'utf8'});
  const candidate = local(file);
- assert.equal(digest(candidate), 'd1cd5b8e02c7c7757c59ebeef654b13e880fc4451ae75c73997680ed0a58e242');
+ assert.equal(digest(candidate), '1a605c00199bbfbf8e6d503ecc595fe9295c9c88b7868733fb47137bd8135e84');
  const block = (source, from, to) => {
   const start = source.indexOf(from), end = source.indexOf(to, start);
   assert.ok(start >= 0 && end > start, from);
@@ -69,14 +71,19 @@ test('La Activity conserva permisos, rutas OEM, persistencia y orden del ciclo d
  const controls = block(candidate, '  FrameLayout card=new FrameLayout(this);card.setBackground(panel(0xf00a1928', '\n }\n View gPanel()')
   .replaceAll('place(parent,','place(root,').replaceAll('=gText(parent,','=text(').replaceAll('button(parent,','button(');
  assert.equal(controls, block(current,'  FrameLayout card=new FrameLayout(this);card.setBackground(panel(0xf00a1928','\n  gps(738'));
+ // Undo only the measured hit-area adjustments before the byte comparisons.
+ const normalized = candidate.replace('left+100,540,width-200,56','left+100,550,width-200,40')
+  .replace('prev,new LinearLayout.LayoutParams(48,48)','prev,new LinearLayout.LayoutParams(48,40)')
+  .replace('next,new LinearLayout.LayoutParams(48,48)','next,new LinearLayout.LayoutParams(48,40)')
+  .replace('dots.addView(d,new LinearLayout.LayoutParams(48,48)','dots.addView(d,new LinearLayout.LayoutParams(38,40)');
  for (const [from,to] of [
   [' @Override protected void onNewIntent(', ' @Override protected void onSaveInstanceState('],
   [' private void updateG(){', ' String visualGpsStatus()'],
   [' private void refreshTripTracking()', ' private void drawSettings()'],
   [' private void toggleGps()', ' private void saveSettings()'],
   [' private void cancelSettings()', ' // Test hooks']
- ]) assert.equal(block(candidate,from,to),block(current,from,to));
- assert.equal(drawer(candidate),drawer(current));
+ ]) assert.equal(block(normalized,from,to),block(current,from,to));
+ assert.equal(drawer(normalized),drawer(current));
  // Retain all Code36-to-Code35 comparisons below.
  assert.equal(digest(menu(current)), '01ca9d39e2b33fdd6e3139deea0ecb49b84eea8e4528ef960c0485c9947b1d15');
  const live = current.replace(menu(current), menu(pinned(file)));

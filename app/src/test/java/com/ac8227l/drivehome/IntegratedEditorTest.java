@@ -1,0 +1,270 @@
+package com.ac8227l.drivehome;
+
+import android.content.SharedPreferences;
+import android.graphics.Bitmap;
+import android.graphics.Canvas;
+import android.os.Looper;
+import android.view.View;
+import android.view.ViewGroup;
+
+import java.io.File;
+import java.io.FileOutputStream;
+import java.util.Map;
+import java.util.List;
+import java.util.ArrayList;
+import org.junit.*;
+import org.junit.runner.RunWith;
+import org.robolectric.*;
+import org.robolectric.annotation.*;
+import org.robolectric.android.controller.ActivityController;
+import org.robolectric.shadows.ShadowAlertDialog;
+import static org.junit.Assert.*;
+import static org.robolectric.Shadows.shadowOf;
+
+@RunWith(RobolectricTestRunner.class)
+@Config(sdk=27, qualifiers="w1024dp-h600dp-land-mdpi")
+@GraphicsMode(GraphicsMode.Mode.NATIVE)
+public class IntegratedEditorTest {
+    private NativeDriveActivity activity;
+    private ActivityController<NativeDriveActivity> controller;
+
+    @Before public void start() {
+        new ConfigStore(RuntimeEnvironment.getApplication()).gpsEnabled(false);
+        launch();
+    }
+
+    private void launch() {
+        controller = Robolectric.buildActivity(NativeDriveActivity.class).setup().visible();
+        activity = controller.get();
+        measure(root(),600);
+        shadowOf(Looper.getMainLooper()).idle();
+    }
+
+    @After public void stop() {
+        controller.pause().stop().destroy();
+        GpsWorker.awaitIdle();
+        shadowOf(Looper.getMainLooper()).idle();
+        assertTrue(OemSessionAccessService.observers.isEmpty());
+    }
+
+    private View root() { return ((ViewGroup)activity.findViewById(android.R.id.content)).getChildAt(0); }
+
+    private void measure(View v,int height) {
+        v.measure(View.MeasureSpec.makeMeasureSpec(1024,View.MeasureSpec.EXACTLY),
+                View.MeasureSpec.makeMeasureSpec(height,View.MeasureSpec.EXACTLY));
+        v.layout(0,0,1024,height);
+    }
+
+    private LayoutEditor open(int key,int height) {
+        assertTrue(VisualLabState.homePreset(activity,key>=100?-1:key));
+        if(key>=100)activity.applyTheme(key-100);
+        assertTrue(new DashboardStore(activity,key).enable(true));
+        measure(root(),height);
+        activity.home();
+        measure(root(),height);
+        VisualLabView lab=root().findViewWithTag("visual-lab");
+        assertEquals(key,lab.faceKey());
+        LayoutEditor editor=(LayoutEditor)lab.getChildAt(0);
+        assertEquals(View.INVISIBLE,editor.getChildAt(1).getVisibility());
+        assertNull(root().findViewWithTag("lab-design"));
+        for(String tag:new String[]{"lab-settings","lab-apps","lab-media-area","lab-vehicle"})
+            assertNotNull(tag,root().findViewWithTag(tag));
+        assertEquals(height,root().findViewWithTag("lab-wallpaper").getHeight());
+        return editor;
+    }
+
+    private void capture(String name,int height) throws Exception {
+        measure(root(),height);
+        Bitmap bitmap=Bitmap.createBitmap(1024,height,Bitmap.Config.ARGB_8888);
+        root().draw(new Canvas(bitmap));
+        File dir=new File(System.getProperty("drivehome.output"),"code37-integrated");
+        assertTrue(dir.isDirectory()||dir.mkdirs());
+        try(FileOutputStream out=new FileOutputStream(new File(dir,name+"-"+height+".png"))){
+            assertTrue(bitmap.compress(Bitmap.CompressFormat.PNG,100,out));
+        }
+        bitmap.recycle();
+    }
+
+    private SharedPreferences grid(){return activity.getSharedPreferences("dashboard_v1",0);}
+    private DashboardStore store(int key){return new DashboardStore(activity,key);}
+    private UniversalStyle sample(){
+        return new UniversalStyle().change(false,"*",UniversalStyle.Key.OPACITY,173)
+                .change(false,"speed",UniversalStyle.Key.OPACITY,null)
+                .change(true,"speed",UniversalStyle.Key.OPACITY,0)
+                .link("app",java.util.Collections.singletonList("org.example.music/.Player"))
+                .link("favorites",java.util.Collections.singletonList("org.example.maps"))
+                .link("group",java.util.Arrays.asList("org.example.maps","org.example.music"));
+    }
+
+    @Test public void everyFaceUsesStableKeyAndItsOwnCombinedSnapshot() throws Exception {
+        for(int key:DashboardTemplates.FACES){
+            DashboardStore target=store(key);
+            UniversalStyle style=sample().change(false,"*",UniversalStyle.Key.RADIUS,key%40);
+            assertTrue(target.save(target.load().styled(style),true));
+            assertEquals(key,new org.json.JSONObject(grid().getString("layout_"+key,"")).getInt("preset"));
+        }
+        for(int key:DashboardTemplates.FACES){
+            LayoutEditor editor=open(key,534);
+            assertEquals(key%40,editor.style().number(false,null,UniversalStyle.Key.RADIUS));
+            assertEquals(sample().links("app"),editor.style().links("app"));
+            assertEquals(sample().links("group"),editor.style().links("group"));
+            assertEquals(sample().links("favorites"),editor.style().links("favorites"));
+        }
+        assertTrue(activity.getSharedPreferences("editor_visual_v1",0).getAll().isEmpty());
+        assertFalse(store(1).supported());
+    }
+
+    @Test public void oldSnapshotInheritanceAndZeroRoundTrip() throws Exception {
+        DashboardStore source=store(2);
+        WidgetPlacement speed=source.load().widget("speed").appearance(false,
+                new WidgetAppearance(0xffffffff,0xff000000,88,0,1,100,3,4));
+        DashboardLayout inherited=source.load().with(speed);
+        String raw=source.encode(inherited);
+        assertTrue(raw.startsWith("{\"schema\":1,"));
+        grid().edit().putString("layout_2",raw).commit();
+        assertEquals(88,source.load().style.resolve(false,speed).opacity);
+        assertTrue(source.save(inherited.styled(sample()),true));
+        DashboardLayout result=source.load();
+        assertEquals(173,result.style.resolve(false,result.widget("speed")).opacity);
+        assertEquals(0,result.style.resolve(true,result.widget("speed")).opacity);
+        assertEquals(88,result.widget("speed").day.opacity);
+    }
+
+    @Test public void duplicateResetUndoAndBackupIncludeLinksAndBothProfiles() throws Exception {
+        DashboardStore source=store(2),target=store(5);
+        DashboardLayout layout=source.load().styled(sample()).add("app",0,4,2,1);
+        assertTrue(source.save(layout,true));
+        assertTrue(source.copyTo(target));
+        String expected=target.encode(target.load());
+        assertEquals(sample().encode(),target.load().style.encode());
+        assertTrue(target.reset());
+        assertTrue(target.load().style.isEmpty());
+        assertTrue(target.undo());
+        assertEquals(expected,target.encode(target.load()));
+        String backup=VisualLabBackup.exportData(activity);
+        assertTrue(target.undo());
+        assertFalse(target.enabled());
+        assertTrue(VisualLabBackup.restore(activity,backup));
+        assertTrue(target.enabled());
+        assertEquals(expected,target.encode(target.load()));
+        assertFalse(target.undo());
+    }
+
+    @Test public void onlyEffectiveStyleEditInvalidatesUndo() throws Exception {
+        DashboardStore source=store(2),target=store(5);
+        assertTrue(source.save(source.load().styled(sample()),true));
+        assertTrue(source.copyTo(target));
+        Map<String,?> before=grid().getAll();
+        assertTrue(target.save(target.load().styled(UniversalStyle.decode(sample().encode())),true));
+        assertEquals(before,grid().getAll());
+        assertTrue(target.save(target.load().styled(sample().change(true,"*",UniversalStyle.Key.DOCK,0)),true));
+        assertFalse(target.undo());
+        assertEquals(0,target.load().style.number(true,null,UniversalStyle.Key.DOCK));
+    }
+
+    @Test public void malformedStyleCannotReplaceSourceOrDestination() throws Exception {
+        DashboardStore source=store(2),target=store(5);
+        assertTrue(source.save(source.load().styled(sample()),true));
+        assertTrue(source.copyTo(target));
+        String raw=grid().getString("layout_2","");
+        for(String broken:new String[]{raw.substring(0,raw.length()-1),raw.replace("173","300"),
+                raw.replace("org.example.maps","!bad"),raw.replace("OPACITY","UNKNOWN")}){
+            assertNotEquals(raw,broken);
+            grid().edit().putString("layout_2",broken).commit();
+            Map<String,?> before=grid().getAll();
+            assertFalse(source.copyTo(target));
+            assertFalse(target.copyTo(source));
+            assertFalse(source.save(DashboardLayout.free()));
+            assertFalse(source.reset());
+            assertEquals(before,grid().getAll());
+        }
+    }
+
+    @Test public void interruptedImportUsesLegacyReceiptToCommitOrRollback() throws Exception {
+        DashboardStore target=store(5);
+        String old=target.encode(target.load());
+        String next=target.encode(DashboardLayout.sport().styled(sample()));
+        for(boolean accepted:new boolean[]{false,true}){
+            grid().edit().putString(DashboardBackup.PENDING,"restore-1").putString("before_layout_5","s"+old)
+                    .putString("layout_5",next).commit();
+            if(accepted)activity.getSharedPreferences("visual_lab_v1",0).edit().putString("dashboard_receipt_v2","restore-1").commit();
+            assertEquals(accepted?next:old,target.encode(store(5).load()));
+            assertFalse(grid().contains("before_layout_5"));
+            assertFalse(grid().contains(DashboardBackup.PENDING));
+        }
+    }
+
+    @Test public void stalePrototypeCannotReappearAfterReset() throws Exception {
+        DashboardStore target=store(2);
+        assertTrue(target.enable(true));
+        SharedPreferences prototype=activity.getSharedPreferences("editor_visual_v1",0);
+        String old=new org.json.JSONObject().put("source",target.encode(target.load())).put("style",sample().encode()).toString();
+        prototype.edit().putString("face_2",old).commit();
+        assertEquals(sample().encode(),target.load().style.encode());
+        assertTrue(target.reset());
+        assertTrue(store(2).load().style.isEmpty());
+        assertTrue(target.undo());
+        assertEquals(sample().encode(),target.load().style.encode());
+        assertEquals(old,prototype.getString("face_2",null));
+    }
+
+    @Test public void hexAndResizingKeepSameDraftAndCancelWritesNothing() throws Exception {
+        LayoutEditor editor=open(2,600);
+        shadowOf(Looper.getMainLooper()).idle();
+        Map<String,?> before=grid().getAll();
+        editor.beginEditing();
+        editor.select("speed");
+        ((ViewGroup)editor.getChildAt(1)).getChildAt(1).performClick();
+        measure(root(),600);
+        android.widget.Spinner picker=editor.findViewWithTag("pilot-style:picker");
+        picker.setSelection(4);
+        measure(root(),600);
+        shadowOf(Looper.getMainLooper()).idle();
+        android.widget.EditText hex=editor.findViewWithTag("pilot-style:hex");
+        hex.requestFocus();
+        hex.setText("#012345");
+        for(int height:new int[]{534,600}){
+            measure(root(),height);
+            shadowOf(Looper.getMainLooper()).idle();
+            assertSame(hex,root().findViewWithTag("pilot-style:hex"));
+            assertEquals(height,editor.getHeight());
+            assertEquals(0xff012345,editor.style().resolve(false,editor.draft().widget("speed")).surfaceColor);
+            capture("hex",height);
+        }
+        editor.cancel();
+        assertEquals(before,grid().getAll());
+    }
+
+    private void usable(View control,String label){
+        assertNotNull(label,control);
+        android.graphics.Rect actual=new android.graphics.Rect();
+        assertTrue(label,control.getGlobalVisibleRect(actual));
+        assertTrue(label+" "+actual,actual.width()>=48&&actual.height()>=48);
+    }
+
+    @Test public void specialControlsMeetActualMinimumOnBothScreens() throws Exception {
+        for(int h:new int[]{534,600}){
+            for(int key:new int[]{106,109,113}){
+                LayoutEditor editor=open(key,h);
+                String[] controls=key==106?new String[]{"g-source-picker","g-play","g-previous","g-next"}:
+                        key==109?new String[]{"smart-prev","smart-next","smart-trip","smart-custom"}:
+                        new String[]{"video-center","widget-prev","widget-next","widget-open"};
+                for(String id:controls)usable(root().findViewWithTag(id),id+" "+h);
+                capture("home-"+key,h);
+                editor.beginEditing();
+                String id=key==106?"media":"apps";
+                editor.select(id);
+                WidgetPlacement panel=editor.draft().widget(id);
+                editor.propose(panel.position(panel.column,panel.row,panel.width,2));
+                editor.finishGesture();
+                assertEquals(panel.height,editor.draft().widget(id).height);
+                editor.cancel();
+            }
+            open(102,h);
+            root().findViewWithTag("lab-apps").performClick();
+            measure(root(),h);
+            ViewGroup dots=org.robolectric.util.ReflectionHelpers.getField(activity,"dots");
+            for(int i=0;i<dots.getChildCount();i++)usable(dots.getChildAt(i),"C "+h);
+        }
+    }
+}

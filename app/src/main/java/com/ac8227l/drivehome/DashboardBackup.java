@@ -9,11 +9,38 @@ import org.json.JSONObject;
 final class DashboardBackup {
     private static final int[] FACES = DashboardTemplates.FACES;
 
+    static final String PENDING="restore_pending_v2";
+    private static final String RECEIPT="dashboard_receipt_v2";
+    private static final String[] PREFIXES={"layout_","enabled_","history_","integrated_"};
+
+    // One journal and one receipt, both committed with their respective preferences.
+    // A process death before the receipt restores the exact previous dashboard keys.
+    static boolean recover(Context context,SharedPreferences grid){
+        if(!grid.contains(PENDING))return true;
+        String transaction=grid.getString(PENDING,null);
+        boolean accepted=transaction!=null && transaction.equals(
+                context.getSharedPreferences("visual_lab_v1",0).getString(RECEIPT,null));
+        SharedPreferences.Editor finish=grid.edit();
+        java.util.Map<String,?> snapshot=grid.getAll();
+        for(int face:FACES)for(String prefix:PREFIXES){
+            String key=prefix+face, backup="before_"+key;
+            if(!snapshot.containsKey(backup))continue;
+            if(!accepted){
+                String encoded=(String)snapshot.get(backup);
+                if(encoded.equals("-"))finish.remove(key);
+                else if(encoded.startsWith("s"))finish.putString(key,encoded.substring(1));
+                else finish.putBoolean(key,encoded.equals("1"));
+            }
+            finish.remove(backup);
+        }
+        return finish.remove(PENDING).commit();
+    }
+
     static JSONObject export(Context context) throws JSONException {
         JSONObject result = new JSONObject();
         for (int face : FACES) {
             DashboardStore store = new DashboardStore(context,face);
-            DashboardLayout snapshot=store.enabled()?store.load():store.editable();
+            DashboardLayout snapshot=store.forBackup();
             JSONObject entry=new JSONObject().put("enabled",store.enabled()).put("layout",store.encode(snapshot));
             if (DashboardTemplates.historical(face)) entry.put("favorite",context.getSharedPreferences("visual_lab_v1",0)
                     .getBoolean("favorite_composition_"+face,false));
@@ -27,8 +54,11 @@ final class DashboardBackup {
         int[] faces = data.length() == 2 ? new int[]{2,5} : FACES;
         if (data.length() != faces.length) return false;
         SharedPreferences prefs = context.getSharedPreferences("dashboard_v1",0);
-        SharedPreferences.Editor staged = prefs.edit();
-        SharedPreferences.Editor rollback = prefs.edit();
+        if(!recover(context,prefs))return false;
+        String transaction=java.util.UUID.randomUUID().toString();
+        SharedPreferences.Editor staged = prefs.edit().putString(PENDING,transaction);
+        java.util.Map<String,?> snapshot=prefs.getAll();
+
         for (int face : faces) {
             JSONObject entry = data.getJSONObject(String.valueOf(face));
             boolean historical=DashboardTemplates.historical(face);
@@ -46,9 +76,13 @@ final class DashboardBackup {
             }
             String enabled = "enabled_" + face, key = "layout_" + face, history = "history_" + face;
             staged.putBoolean(enabled,entry.getBoolean("enabled")).putString(key,raw).remove(history);
-            if (prefs.contains(enabled)) rollback.putBoolean(enabled,prefs.getBoolean(enabled,false));
-            else rollback.remove(enabled);
-            rollback.putString(key,prefs.getString(key,null)).putString(history,prefs.getString(history,null));
+            for(String prefix:PREFIXES){
+                Object value=snapshot.get(prefix+face);
+                if(value!=null && !(value instanceof Boolean) && !(value instanceof String))return false;
+                staged.putString("before_"+prefix+face,value==null?"-":value instanceof String?
+                        "s"+value:Boolean.TRUE.equals(value)?"1":"0");
+            }
+            staged.putBoolean("integrated_"+face,true);
         }
         // Separate SharedPreferences files cannot be committed as a single transaction.
         SharedPreferences old = context.getSharedPreferences("visual_lab_v1",0);
@@ -66,11 +100,15 @@ final class DashboardBackup {
         }
         if (old.contains("home_preset")) previous.putInt("home_preset",old.getInt("home_preset",-1));
         else previous.remove("home_preset");
+        previous.putString(RECEIPT,old.getString(RECEIPT,null));
         if (staged.commit()) {
-            if (legacy.commit()) return true;
+            if (legacy.putString(RECEIPT,transaction).commit()) {
+                recover(context,prefs);
+                return true;
+            }
             previous.commit();
         }
-        rollback.commit();
+        recover(context,prefs);
         return false;
     }
 }

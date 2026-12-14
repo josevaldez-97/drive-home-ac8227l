@@ -149,8 +149,9 @@ public class NativeDriveActivity extends Activity {
    if(!dashboardEditing()&&labView==owner&&mediaSourceActive(epoch,labDialog)&&SystemClock.uptimeMillis()>=transitionUntil)openHomeApp(id);
   },()->{if(!dashboardEditing()&&labView==owner&&mediaSourceActive(epoch,labDialog))editLabApps(preset);},unit(),ids,favorites);}
  View visualAppTile(int preset,String type,String shortcut,List<String> group){
-  VisualLabState layout=VisualLabState.load(this,preset);
-  List<String> favorites=layout.dock==null?HomeApps.favorites(config,theme):layout.favorites==null?Collections.emptyList():layout.favorites;
+  VisualLabState layout=DashboardTemplates.appearance(this,preset);
+  int index=DashboardTemplates.historical(preset)?preset-100:theme;
+  List<String> favorites=layout.dock==null?HomeApps.favorites(config,index):layout.favorites==null?Collections.emptyList():layout.favorites;
   List<String> items="favorites".equals(type)?favorites:"group".equals(type)?group:shortcut.isEmpty()?Collections.emptyList():Collections.singletonList(shortcut);
   if(items==null||items.isEmpty()){
    Button empty=new Button(this);
@@ -163,7 +164,7 @@ public class NativeDriveActivity extends Activity {
   HomeAppStrip[] strip=new HomeAppStrip[1];
   strip[0]=new HomeAppStrip(this,apps,inventory,id->{
    if(strip[0].isAttachedToWindow()&&!dashboardEditing()&&labView==owner&&mediaSourceActive(epoch,labDialog)&&SystemClock.uptimeMillis()>=transitionUntil)openHomeApp(id);
-  },()->{if(strip[0].isAttachedToWindow()&&!dashboardEditing()&&labView==owner&&mediaSourceActive(epoch,labDialog)&&owner!=null)owner.edit();},unit(),items,favorites);
+  },()->{if(strip[0].isAttachedToWindow()&&!dashboardEditing()&&labView==owner&&mediaSourceActive(epoch,labDialog)&&owner!=null){if(labDialog!=null)owner.edit();else editActive();}},unit(),items,favorites);
   return strip[0];
  }
  AlertDialog editVisualAppTile(boolean group,List<String> ids,java.util.function.Consumer<List<String>> save){
@@ -419,7 +420,7 @@ public class NativeDriveActivity extends Activity {
   owner.addOnLayoutChangeListener(new View.OnLayoutChangeListener(){
    public void onLayoutChange(View view,int l,int t,int r,int b,int ol,int ot,int or,int ob){
     view.removeOnLayoutChangeListener(this);
-    owner.post(()->{if(owner==labView&&dashboardEditing())((LayoutEditor)owner.getChildAt(0)).editImages();});
+    owner.post(()->{if(owner==labView&&dashboardEditing())owner.editDashboardImages();});
    }
   });
  }
@@ -464,7 +465,7 @@ public class NativeDriveActivity extends Activity {
  void multimedia(){mediaPanel.open();}
  private void homeVisualComposition(int face,boolean edit,boolean night){
   final int epoch=navigationEpoch;labPresenter=new VisualLabPresenter(this,mediaPanel,vehicles,this::labApps,this::showApps,this::openUniversalTools,()->{admin();settingsTab=1;drawSettings();},this::chooseGSource,()->resumed&&screen==0&&navigationEpoch==epoch&&labView!=null);
-  labView=new VisualLabView(this,labPresenter);labView.face(face,edit,night);place(root,labView,0,0,1024,600);mediaPanel.setHomeVisible(true,()->{if(labPresenter!=null)labPresenter.mediaChanged();if(face==106)updateG();});labPresenter.update();updateClock();applyGLight();
+  labView=new VisualLabView(this,labPresenter);labView.face(face,edit,night);root.addView(labView,new FrameLayout.LayoutParams(-1,-1));mediaPanel.setHomeVisible(true,()->{if(labPresenter!=null)labPresenter.mediaChanged();if(face==106)updateG();});labPresenter.update();updateClock();applyGLight();
  }
  private int pendingFace=-1;
  private void chooseVisualHome(){settingsTab=0;galleryFilter=0;drawSettings();}
@@ -826,7 +827,7 @@ public class NativeDriveActivity extends Activity {
   if(theme==4){String[] filters={"Todas","Multimedia","Navegación","Sistema"};for(int i=0;i<4;i++){final int f=i;TextView tab=button(filters[i],"filter:"+i,550+i*113,55,108,40,()->{appFilter=f;filterApps();});if(i==0)tab.setBackground(panel(0xff075984,accent(),14));}}
   if(theme==3||theme==5){FrameLayout panel=new FrameLayout(this);panel.setBackground(panel(0xe0081421,0xff31516c,24));place(root,panel,left,112,width,426);}
   pageHost=place(root,new FrameLayout(this),left+8,117,width-16,414);
-  dots=place(root,new LinearLayout(this),left+100,550,width-200,40);dots.setGravity(Gravity.CENTER);dots.setOrientation(LinearLayout.HORIZONTAL);
+  dots=place(root,new LinearLayout(this),left+100,540,width-200,56);dots.setGravity(Gravity.CENTER);dots.setOrientation(LinearLayout.HORIZONTAL);
   search.addTextChangedListener(new TextWatcher(){public void beforeTextChanged(CharSequence s,int st,int c,int a){}public void onTextChanged(CharSequence s,int st,int before,int count){appQuery=s.toString().trim().toLowerCase(Locale.getDefault());filterApps();}public void afterTextChanged(Editable e){}});
   if(theme==5){button("‹","drawer-prev",7,278,52,70,()->showAppPage(appPage-1));button("›","drawer-next",965,278,52,70,()->showAppPage(appPage+1));}
   TextView favoriteButton=button(favoritesOnly?"★ Todas":"☆ Favoritos","favorites-filter",left,550,98,40,()->{favoritesOnly=!favoritesOnly;showApps();});favoriteButton.setContentDescription(favoritesOnly?"Mostrar todas las aplicaciones":"Mostrar favoritos");
@@ -855,9 +856,9 @@ public class NativeDriveActivity extends Activity {
  private int columns(){return theme==2?10:theme==3||theme==4||theme==5?8:7;}
  void showAppPage(int requested){if(drawer!=null){drawer.setCurrentPage(requested,false);appPage=drawer.currentPage();renderPageDots();}}
  private void renderPageDots(){if(dots==null||drawer==null)return;int total=drawer.pageCount();
-  dots.removeAllViews();TextView prev=label("‹",28,accent());prev.setGravity(Gravity.CENTER);prev.setContentDescription("Página anterior");bindClick(prev,"page-prev",()->showAppPage(appPage-1));dots.addView(prev,new LinearLayout.LayoutParams(48,40));
-  for(int i:PageIndicators.window(appPage,total)){if(i<0){TextView gap=label("…",18,accent());gap.setGravity(Gravity.CENTER);gap.setContentDescription("Páginas intermedias");dots.addView(gap,new LinearLayout.LayoutParams(28,40));continue;}final int ix=i;TextView d=label(i==appPage?"●":"○",22,accent());d.setGravity(Gravity.CENTER);d.setContentDescription("Página "+(i+1));bindClick(d,"page-index",()->showAppPage(ix));dots.addView(d,new LinearLayout.LayoutParams(38,40));}
-  TextView next=label("›",28,accent());next.setGravity(Gravity.CENTER);next.setContentDescription("Página siguiente");bindClick(next,"page-next",()->showAppPage(appPage+1));dots.addView(next,new LinearLayout.LayoutParams(48,40));
+  dots.removeAllViews();TextView prev=label("‹",28,accent());prev.setGravity(Gravity.CENTER);prev.setContentDescription("Página anterior");bindClick(prev,"page-prev",()->showAppPage(appPage-1));dots.addView(prev,new LinearLayout.LayoutParams(48,48));
+  for(int i:PageIndicators.window(appPage,total)){if(i<0){TextView gap=label("…",18,accent());gap.setGravity(Gravity.CENTER);gap.setContentDescription("Páginas intermedias");dots.addView(gap,new LinearLayout.LayoutParams(28,40));continue;}final int ix=i;TextView d=label(i==appPage?"●":"○",22,accent());d.setGravity(Gravity.CENTER);d.setContentDescription("Página "+(i+1));bindClick(d,"page-index",()->showAppPage(ix));dots.addView(d,new LinearLayout.LayoutParams(48,48));}
+  TextView next=label("›",28,accent());next.setGravity(Gravity.CENTER);next.setContentDescription("Página siguiente");bindClick(next,"page-next",()->showAppPage(appPage+1));dots.addView(next,new LinearLayout.LayoutParams(48,48));
  }
  @Override public boolean dispatchTouchEvent(android.view.MotionEvent e){
   int action=e.getActionMasked();

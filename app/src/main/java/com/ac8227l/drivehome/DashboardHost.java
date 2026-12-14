@@ -38,7 +38,10 @@ final class DashboardHost implements DashboardRenderer.Host {
 
     public View background() { return layers; }
 
-    private VisualLabState profile(DashboardLayout layout, boolean night) {
+    int face(){return store.face();}
+    VisualLabState base(){return base;}
+
+    VisualLabState profile(DashboardLayout layout, boolean night) {
         String image = night ? layout.nightImage : layout.dayImage;
         boolean inherit = night && image == null && !base.hasNightProfile();
         VisualLabState result = DashboardStore.profile(base.appearance(night), inherit ? layout.dayImage : image);

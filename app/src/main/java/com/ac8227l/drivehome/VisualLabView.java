@@ -72,20 +72,8 @@ final class VisualLabView extends FrameLayout {
    post(()->((NativeDriveActivity)activity).finishFace(this));
   }
  }
- @Override protected void onLayout(boolean changed,int left,int top,int right,int bottom){
-  super.onLayout(changed,left,top,right,bottom);
-  if(dashboard==null)return;
-  DashboardRenderer renderer=dashboard.renderer();
-  for(int i=0;i<dashboard.getChildCount();i++){
-   View child=dashboard.getChildAt(i);
-   if(child!=renderer)child.setVisibility(dashboardEditing()?VISIBLE:INVISIBLE);
-  }
-  for(int i=0;i<renderer.getChildCount();i++){
-   View child=renderer.getChildAt(i);
-   if(child instanceof TextView)child.setVisibility(INVISIBLE);
-  }
- }
  boolean dashboardEditing(){return dashboard!=null&&dashboard.renderer().isEditing();}
+ void editDashboardImages(){if(dashboardEditing())dashboard.editImages();}
  void cancelDashboard(){if(dashboard!=null)dashboard.cancel();}
  private int renderedWidth,renderedHeight;
  @Override protected void onMeasure(int widthSpec,int heightSpec){
@@ -117,6 +105,7 @@ final class VisualLabView extends FrameLayout {
    clocks.clear();
    DashboardHost bridge=new DashboardHost((NativeDriveActivity)activity,host,state,store,clocks,this::finishDraft);
    dashboard=new LayoutEditor(activity,bridge,store.editable(),night);
+   dashboard.homeControls(false);
    addView(dashboard,new LayoutParams(-1,-1));
    if(transientEdit)dashboard.beginEditing();
    return;
@@ -223,7 +212,7 @@ final class VisualLabView extends FrameLayout {
        d.dismiss();
        if(d!=auxiliary||state.preset!=preset||dashboardEditing()||!host.active())return;
        if(homeFace>=0&&store.supported()&&i<4){
-        ((NativeDriveActivity)activity).editFace(homeFace,i==3||i==0&&host.nightMode());
+        ((NativeDriveActivity)activity).editFace(homeFace,i==3||host.nightMode());
         if(i==2)((NativeDriveActivity)activity).editFaceImages();
        }
        else if(i==4)host.settings();
@@ -536,6 +525,10 @@ final class VisualLabView extends FrameLayout {
    return;
   }
   int[] targets={2,3,4,0,5};String[] names=new String[targets.length];for(int i=0;i<targets.length;i++)names[i]=VisualLabState.NAMES[targets[i]];auxiliary=new AlertDialog.Builder(activity).setTitle("Duplicar en otra composición").setItems(names,(d,n)->{int target=targets[n];if(new DashboardStore(activity,target).enabled()){Toast.makeText(activity,"El destino usa Code36. Cambia primero al diseño anterior.",Toast.LENGTH_LONG).show();return;}if(target==draft.preset){Toast.makeText(activity,"Elige otra composición",Toast.LENGTH_SHORT).show();return;}auxiliary=new AlertDialog.Builder(activity).setMessage("Se reemplazará la composición de destino; podrás deshacer la copia desde su editor.").setNegativeButton("Cancelar",null).setPositiveButton("Duplicar",(dialog,which)->{if(!source.enabled()&&!new DashboardStore(activity,target).enabled()&&draft.duplicateTo(activity,target))Toast.makeText(activity,"Composición duplicada",Toast.LENGTH_SHORT).show();else Toast.makeText(activity,"No se pudo duplicar",Toast.LENGTH_LONG).show();}).show();}).setNegativeButton("Cancelar",null).show();}
- void backup(){auxiliary=new AlertDialog.Builder(activity).setTitle("Distribuciones del laboratorio").setItems(new String[]{"Copiar respaldo de las composiciones","Restaurar un respaldo"},(d,n)->{if(n==0){android.content.ClipboardManager clipboard=(android.content.ClipboardManager)activity.getSystemService(android.content.Context.CLIPBOARD_SERVICE);clipboard.setPrimaryClip(android.content.ClipData.newPlainText("Drive Home visual lab",VisualLabBackup.exportData(activity)));Toast.makeText(activity,"Respaldo copiado",Toast.LENGTH_SHORT).show();}else{EditText input=new EditText(activity);input.setHint("Pega aquí el respaldo JSON");input.setFilters(new android.text.InputFilter[]{new android.text.InputFilter.LengthFilter(VisualLabBackup.MAX_LENGTH+1)});auxiliary=new AlertDialog.Builder(activity).setTitle("Restaurar distribuciones").setView(input).setNegativeButton("Cancelar",null).setPositiveButton("Restaurar",null).create();auxiliary.show();auxiliary.getButton(-1).setOnClickListener(v->{if(VisualLabBackup.restore(activity,input.getText().toString())){auxiliary.dismiss();preset(state.preset);}else input.setError("Respaldo inválido; no se modificó nada");});}}).show();}
+ void backup(){auxiliary=new AlertDialog.Builder(activity).setTitle("Distribuciones del laboratorio").setItems(new String[]{"Copiar respaldo de las composiciones","Restaurar un respaldo"},(d,n)->{if(n==0){android.content.ClipboardManager clipboard=(android.content.ClipboardManager)activity.getSystemService(android.content.Context.CLIPBOARD_SERVICE);String backup;
+   try{backup=VisualLabBackup.exportData(activity);}
+   catch(IllegalStateException invalid){Toast.makeText(activity,"No se pudo validar el respaldo. Se conservan los originales.",Toast.LENGTH_LONG).show();return;}
+   if(backup.length()>VisualLabBackup.MAX_LENGTH){Toast.makeText(activity,"El respaldo supera el límite del portapapeles",Toast.LENGTH_LONG).show();return;}
+   clipboard.setPrimaryClip(android.content.ClipData.newPlainText("Drive Home visual lab",backup));Toast.makeText(activity,"Respaldo copiado",Toast.LENGTH_SHORT).show();}else{EditText input=new EditText(activity);input.setHint("Pega aquí el respaldo JSON");input.setFilters(new android.text.InputFilter[]{new android.text.InputFilter.LengthFilter(VisualLabBackup.MAX_LENGTH+1)});auxiliary=new AlertDialog.Builder(activity).setTitle("Restaurar distribuciones").setView(input).setNegativeButton("Cancelar",null).setPositiveButton("Restaurar",null).create();auxiliary.show();auxiliary.getButton(-1).setOnClickListener(v->{if(VisualLabBackup.restore(activity,input.getText().toString())){auxiliary.dismiss();preset(state.preset);}else input.setError("Respaldo inválido; no se modificó nada");});}}).show();}
  void close(){cancelDashboard();if(auxiliary!=null)auxiliary.dismiss();if(editor!=null)editor.dismiss();}
 }

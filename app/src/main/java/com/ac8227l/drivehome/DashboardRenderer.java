@@ -65,6 +65,11 @@ final class DashboardRenderer extends ViewGroup {
     }
     private final View backdrop, dock;
     private final TextView title;
+    private boolean homeTitle=true;
+    void homeTitle(boolean visible){
+        homeTitle=visible;
+        title.setVisibility(visible && editor==null ? VISIBLE : INVISIBLE);
+    }
     private final Paint overlay = new Paint(Paint.ANTI_ALIAS_FLAG);
     private final Map<String, Tile> tiles = new HashMap<>();
     private final Rect heading = new Rect();
@@ -172,7 +177,7 @@ final class DashboardRenderer extends ViewGroup {
         setDescendantFocusability(controller == null ? FOCUS_BEFORE_DESCENDANTS : FOCUS_BLOCK_DESCENDANTS);
         View focused = getFocusedChild();
         if (controller != null && focused != null) focused.clearFocus();
-        title.setVisibility(controller == null ? VISIBLE : INVISIBLE);
+        title.setVisibility(controller == null && homeTitle ? VISIBLE : INVISIBLE);
         dock.setImportantForAccessibility(controller == null ? IMPORTANT_FOR_ACCESSIBILITY_AUTO
                 : IMPORTANT_FOR_ACCESSIBILITY_NO_HIDE_DESCENDANTS);
         for (Tile tile : tiles.values()) setWidgetAccessibility(tile);
