@@ -56,6 +56,35 @@ final class VisualLabView extends FrameLayout {
  }
 
  private LayoutEditor dashboard;
+ private int homeFace=-1;
+ private boolean transientEdit,editNightProfile,returnQueued;
+ boolean ownsDraft(){return transientEdit||dashboardEditing();}
+ void face(int key,boolean edit,boolean night){
+  homeFace=key;
+  transientEdit=edit;
+  editNightProfile=night;
+  state=DashboardTemplates.appearance(activity,key);
+ }
+ int faceKey(){return homeFace>=0?homeFace:state.preset;}
+ private void finishDraft(){
+  if(transientEdit&&!returnQueued&&dashboard!=null&&!dashboardEditing()){
+   returnQueued=true;
+   post(()->((NativeDriveActivity)activity).finishFace(this));
+  }
+ }
+ @Override protected void onLayout(boolean changed,int left,int top,int right,int bottom){
+  super.onLayout(changed,left,top,right,bottom);
+  if(dashboard==null)return;
+  DashboardRenderer renderer=dashboard.renderer();
+  for(int i=0;i<dashboard.getChildCount();i++){
+   View child=dashboard.getChildAt(i);
+   if(child!=renderer)child.setVisibility(dashboardEditing()?VISIBLE:INVISIBLE);
+  }
+  for(int i=0;i<renderer.getChildCount();i++){
+   View child=renderer.getChildAt(i);
+   if(child instanceof TextView)child.setVisibility(INVISIBLE);
+  }
+ }
  boolean dashboardEditing(){return dashboard!=null&&dashboard.renderer().isEditing();}
  void cancelDashboard(){if(dashboard!=null)dashboard.cancel();}
  private int renderedWidth,renderedHeight;
@@ -70,7 +99,7 @@ final class VisualLabView extends FrameLayout {
   }
   super.onMeasure(widthSpec,heightSpec);
  }
- void preset(int index){state=VisualLabState.load(activity,index);if(renderedWidth>0&&renderedHeight>0)render();}
+ void preset(int index){homeFace=-1;state=VisualLabState.load(activity,index);if(renderedWidth>0&&renderedHeight>0)render();}
  VisualLabState state(){return state;}
  android.graphics.Rect viewport(){return new android.graphics.Rect(0,0,renderedWidth,renderedHeight);}
  private void place(View v,int x,int y,int w,int h){LayoutParams lp=new LayoutParams(Math.round(w*scale),Math.round(h*scale));lp.leftMargin=Math.round(x*scale)+contentLeft;lp.topMargin=Math.round(y*scale);addView(v,lp);}
@@ -78,17 +107,18 @@ final class VisualLabView extends FrameLayout {
  private void action(String label,String tag,int x,int y,int w,int height,Runnable run){TextView v=text(label,16);v.setGravity(Gravity.CENTER);v.setTag(tag);v.setContentDescription(label);v.setBackgroundResource(R.drawable.lab_control_pill);v.setOnClickListener(clicked->run.run());place(v,x,y,w,height);}
  private GradientDrawable surface(String id){GradientDrawable d=new GradientDrawable();Integer color=state.widgetSurfaces.get(id),corner=state.widgetCorners.get(id),border=state.widgetBorders.get(id);d.setColor((state.widgetOpacity(id)<<24)|((color==null?(state.themeSurface==0?0x081723:state.themeSurface):color)&0xffffff));d.setCornerRadius((corner==null?26:corner)*scale);if(border==null&&state.themeBorder!=0)border=state.themeBorder;if(border!=null&&border!=0)d.setStroke(Math.max(1,Math.round(2*scale)),border|0xff000000);return d;}
  void render(){
-  boolean night=host.nightMode();
+  boolean night=transientEdit?editNightProfile:host.nightMode();
   cancelDashboard();
   dashboard=null;
-  DashboardStore store=new DashboardStore(activity,state.preset);
-  if(store.enabled()){
+  DashboardStore store=new DashboardStore(activity,faceKey());
+  if(transientEdit||store.enabled()){
    host.begin();
    removeAllViews();
    clocks.clear();
-   DashboardHost bridge=new DashboardHost((NativeDriveActivity)activity,host,state,store,clocks,this::quickMenu);
-   dashboard=new LayoutEditor(activity,bridge,store.load(),night);
+   DashboardHost bridge=new DashboardHost((NativeDriveActivity)activity,host,state,store,clocks,this::finishDraft);
+   dashboard=new LayoutEditor(activity,bridge,store.editable(),night);
    addView(dashboard,new LayoutParams(-1,-1));
+   if(transientEdit)dashboard.beginEditing();
    return;
   }
   VisualLabState saved=state;
@@ -176,19 +206,27 @@ final class VisualLabView extends FrameLayout {
  void editNight(){edit(true);}
  private void quickMenu(){
   if(editing||dashboardEditing())return;
+  if(DashboardTemplates.historical(homeFace)){
+   ((NativeDriveActivity)activity).editFace(homeFace,host.nightMode());
+   return;
+  }
   int preset=state.preset;
   DashboardStore store=new DashboardStore(activity,preset);
   AlertDialog.Builder menu=NativeUi.dialog(activity).setTitle("Personalizar HOME");
-  if(store.supported())menu.setNeutralButton(dashboard==null?"Usar compositor Code36":"Volver al diseño anterior",(d,i)->{
+  if(store.supported())menu.setNeutralButton(dashboard==null?"Usar compositor universal":"Volver al diseño anterior",(d,i)->{
    if(d!=auxiliary||!host.active()||dashboardEditing()||state.preset!=preset)return;
    if(store.enable(dashboard==null))render();
    else Toast.makeText(activity,"No se pudo cambiar el diseño",Toast.LENGTH_SHORT).show();
   });
-  String studioLabel=dashboard==null?"Estudio de personalización":"Accesos y diseño anterior";
+  String studioLabel=homeFace>=0?"Personalizar HOME":dashboard==null?"Estudio de personalización":"Accesos y diseño anterior";
   auxiliary=menu.setItems(new String[]{studioLabel,"Añadir o editar widgets","Fondos","Perfil nocturno","Ajustes generales"},(d,i)->{
        d.dismiss();
        if(d!=auxiliary||state.preset!=preset||dashboardEditing()||!host.active())return;
-       if(i==4)host.settings();
+       if(homeFace>=0&&store.supported()&&i<4){
+        ((NativeDriveActivity)activity).editFace(homeFace,i==3||i==0&&host.nightMode());
+        if(i==2)((NativeDriveActivity)activity).editFaceImages();
+       }
+       else if(i==4)host.settings();
        else if(dashboard!=null&&i==0)edit(false,CustomizationStudio.APPS);
        else if(dashboard!=null){
         dashboard.beginEditing();

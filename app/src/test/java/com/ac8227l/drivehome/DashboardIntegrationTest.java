@@ -140,7 +140,8 @@ public class DashboardIntegrationTest {
         lab=toggle(lab);
         assertFalse(store.enabled());
         assertNotNull(lab.findViewWithTag("lab-slot:0"));
-        assertFalse(new DashboardStore(activity,3).enable(true));
+        assertTrue(new DashboardStore(activity,3).enable(true));
+        assertFalse(new DashboardStore(activity,1).enable(true));
         lab.findViewWithTag("lab-settings").performClick();
         assertNull(root().findViewWithTag("visual-lab"));
     }
@@ -291,7 +292,7 @@ public class DashboardIntegrationTest {
         assertTrue(store.save(DashboardLayout.sport().without("clock")));
         String before=VisualLabState.load(activity,2).json().toString();
         AlertDialog menu=options(2);
-        assertEquals("Usar compositor Code36",menu.getButton(-3).getText().toString());
+        assertEquals("Usar compositor universal",menu.getButton(-3).getText().toString());
         menu.getButton(-3).performClick();
         shadowOf(Looper.getMainLooper()).idle();
         assertTrue(store.enabled());
@@ -307,7 +308,8 @@ public class DashboardIntegrationTest {
         assertEquals(3,store.load().widgets.size());
         assertEquals(before,VisualLabState.load(activity,2).json().toString());
         assertEquals("Volver al diseño anterior",options(2).getButton(-3).getText().toString());
-        assertNotEquals(View.VISIBLE,options(3).getButton(-3).getVisibility());
+        assertEquals(View.VISIBLE,options(3).getButton(-3).getVisibility());
+        assertNotEquals(View.VISIBLE,options(1).getButton(-3).getVisibility());
     }
 
     @Test public void cancellingAndSavingAnUnchangedDraftKeepResetUndo() {

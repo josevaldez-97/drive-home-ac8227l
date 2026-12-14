@@ -23,12 +23,6 @@ final class ModularHome {
  private void media(float x,float y,float w,float h){UniversalMediaTile tile=new UniversalMediaTile(activity,media,host::source,active,unit);tile.setBackground(panel());place(tile,x,y,w,h);mediaTiles.add(tile);}
  private void apps(float y){place(((NativeDriveActivity)activity).homeApps(),24,y,640,78);button("Mi vehículo","modular-vehicle",680,y,154,78,()->host.vehicle(0));button("Aplicaciones","modular-apps",844,y,156,78,host::apps);}
  private void build(){button("Herramientas","modular-tools",24,8,148,44,host::tools);button("Volumen","modular-volume",790,8,130,44,host::volume);button("⚙","admin",952,8,48,44,host::settings);
-  int titleX = theme == 13 ? 480 : 190;
-  TextView title = text(ConfigStore.NAMES[theme], 19, titleX, 8, 770 - titleX, 48);
-  title.setTypeface(Typeface.DEFAULT, Typeface.BOLD);
-  title.setTextColor(config.layoutAccent(theme));
-  title.setSingleLine(true);
-
   if(theme==7){boolean widgets=config.layoutSettings(theme).has("widgets")&&!config.layoutWidgets(theme).isEmpty();place(((NativeDriveActivity)activity).homeAppsGrid(),20,76,510,widgets?330:420);if(widgets){card("today",20,440,242,136);card("fuel",278,440,242,136);}media(542,76,462,500);}
 
   else if(theme==8&&config.layoutSettings(theme).has("widgets")&&config.layoutWidgets(theme).isEmpty()){clock(24,110,340,250,86);media(388,70,612,416);apps(510);}
@@ -40,8 +34,19 @@ final class ModularHome {
 
   else if(theme==12&&config.layoutSettings(theme).has("widgets")&&config.layoutWidgets(theme).isEmpty()){clock(24,110,420,300,108);media(470,80,530,395);apps(510);}
   else if(theme==12){View shade=new View(activity);shade.setBackgroundColor(0xbb02070c);place(shade,0,66,1024,430);clock(24,80,420,202,108);card("today",24,311,420,164);media(470,80,530,395);apps(510);}
-  else {button("Video Center","video-center",250,8,210,44,()->((NativeDriveActivity)activity).videoCenter());if(config.layoutWidgets(theme).isEmpty()){media(24,80,976,407);apps(510);update();clockChanged();return;}media(24,80,670,407);FrameLayout instrumentCard=new FrameLayout(activity);instrumentCard.setBackground(panel());place(instrumentCard,722,80,278,258);carouselTitle=text("",18,732,95,246,50);carouselValue=text("",34,732,164,246,160);carouselValue.setTextColor(config.layoutAccent(theme));if(config.layoutSettings(theme).has("gpsStyle")){carouselGauge=new LabSpeedView(activity,config.layoutSettings(theme).optInt("gpsStyle",1),config.layoutAccent(theme));place(carouselGauge,732,95,246,220);carouselGauge.setVisibility(View.GONE);}button("‹","widget-prev",722,355,120,64,()->{instrument--;update();});button("›","widget-next",856,355,120,64,()->{instrument++;update();});button("Abrir instrumento","widget-open",722,435,254,52,()->host.vehicle(DrivingWidgetRegistry.section(currentWidget())));apps(510);}
+  else {button("Video Center","video-center",250,8,210,44,()->((NativeDriveActivity)activity).videoCenter());if(config.layoutWidgets(theme).isEmpty()){media(24,80,976,407);apps(510);update();clockChanged();return;}media(24,80,670,407);carousel();apps(510);}
   update();clockChanged();
+ }
+ private void carousel(){FrameLayout instrumentCard=new FrameLayout(activity);instrumentCard.setBackground(panel());place(instrumentCard,722,80,278,258);carouselTitle=text("",18,732,95,246,50);carouselValue=text("",34,732,164,246,160);carouselValue.setTextColor(config.layoutAccent(theme));if(config.layoutSettings(theme).has("gpsStyle")){carouselGauge=new LabSpeedView(activity,config.layoutSettings(theme).optInt("gpsStyle",1),config.layoutAccent(theme));place(carouselGauge,732,95,246,220);carouselGauge.setVisibility(View.GONE);}button("‹","widget-prev",722,355,120,64,()->{instrument--;update();});button("›","widget-next",856,355,120,64,()->{instrument++;update();});button("Abrir instrumento","widget-open",722,435,254,52,()->host.vehicle(DrivingWidgetRegistry.section(currentWidget())));}
+ ModularHome(Activity a,TemplatePanel panel,ConfigStore config,MediaPanel media,VehicleRepository vehicles,Host host,BooleanSupplier active,int theme){
+  activity=a;root=panel.plane;this.config=config;this.media=media;this.vehicles=vehicles;
+  this.host=host;this.active=active;this.theme=theme;sx=sy=unit=1;
+  if(theme==9)buildPage();
+  else if(theme==13){
+   button("Video Center","video-center",722,10,278,54,()->((NativeDriveActivity)activity).videoCenter());
+   carousel();
+  }else throw new IllegalArgumentException();
+  update();
  }
  private void buildPage(){widgetSlot=0;Set<View> before=new HashSet<>();for(int i=0;i<root.getChildCount();i++)before.add(root.getChildAt(i));List<String> pages=config.layoutPages(theme);String current=pages.get(Math.floorMod(page,pages.size()));text("Smart Pages · "+(current.equals("apps")?"Aplicaciones":current.equals("driving")?"Conducción":current.equals("fuel")?"Combustible":"Herramientas"),20,190,70,644,52).setGravity(Gravity.CENTER);button("‹","smart-prev",24,70,140,52,()->{page--;replacePage();});button("›","smart-next",860,70,140,52,()->{page++;replacePage();});if(current.equals("apps")){apps(180);button("Instrumentos","smart-trip",24,290,476,110,()->host.vehicle(4));button("Personalizar páginas","smart-custom",524,290,476,110,host::settings);}else if(current.equals("driving")){String[] ids={"speed","odometer","today","duration","compass","altitude"};for(int i=0;i<ids.length;i++)card(ids[i],24+(i%3)*332,150+(i/3)*180,312,160);}else if(current.equals("fuel")){card("fuel",24,150,476,150);card("maintenance",524,150,476,150);button("Historial de combustible","smart-fuel",24,330,476,110,()->host.vehicle(1));button("Mi vehículo","smart-vehicle",524,330,476,110,()->host.vehicle(3));}else{button("Volumen multimedia","smart-volume",24,160,476,110,host::volume);button("Herramientas rápidas","smart-tools",524,160,476,110,host::tools);button("Instrumentos","smart-instruments",24,300,476,110,()->host.vehicle(4));button("Mi vehículo","smart-profile",524,300,476,110,()->host.vehicle(3));}for(int i=0;i<root.getChildCount();i++)if(!before.contains(root.getChildAt(i)))pageViews.add(root.getChildAt(i));}
  private void replacePage(){for(View v:pageViews){configuredGpsViews.remove(v);instruments.remove(v);root.removeView(v);}pageViews.clear();buildPage();update();}

@@ -5,29 +5,38 @@ import android.content.SharedPreferences;
 import org.json.JSONException;
 import org.json.JSONObject;
 
-/** Only the two approved faces can enter the backup. Never import arbitrary preference keys. */
+/** Only registered faces can enter the backup. Never import arbitrary preference keys. */
 final class DashboardBackup {
-    private static final int[] FACES = {2, 5};
+    private static final int[] FACES = DashboardTemplates.FACES;
 
     static JSONObject export(Context context) throws JSONException {
         JSONObject result = new JSONObject();
         for (int face : FACES) {
             DashboardStore store = new DashboardStore(context,face);
-            result.put(String.valueOf(face), new JSONObject()
-                    .put("enabled",store.enabled()).put("layout",store.encode(store.load())));
+            DashboardLayout snapshot=store.enabled()?store.load():store.editable();
+            JSONObject entry=new JSONObject().put("enabled",store.enabled()).put("layout",store.encode(snapshot));
+            if (DashboardTemplates.historical(face)) entry.put("favorite",context.getSharedPreferences("visual_lab_v1",0)
+                    .getBoolean("favorite_composition_"+face,false));
+            result.put(String.valueOf(face),entry);
         }
         return result;
     }
 
     static boolean restore(Context context, JSONObject data, SharedPreferences.Editor legacy)
             throws JSONException {
-        if (data.length() != FACES.length) return false;
+        int[] faces = data.length() == 2 ? new int[]{2,5} : FACES;
+        if (data.length() != faces.length) return false;
         SharedPreferences prefs = context.getSharedPreferences("dashboard_v1",0);
         SharedPreferences.Editor staged = prefs.edit();
         SharedPreferences.Editor rollback = prefs.edit();
-        for (int face : FACES) {
+        for (int face : faces) {
             JSONObject entry = data.getJSONObject(String.valueOf(face));
-            if (entry.length() != 2 || !(entry.get("enabled") instanceof Boolean)
+            boolean historical=DashboardTemplates.historical(face);
+            if (historical) {
+                if (!(entry.get("favorite") instanceof Boolean)) return false;
+                legacy.putBoolean("favorite_composition_"+face,entry.getBoolean("favorite"));
+            }
+            if (entry.length() != (historical?3:2) || !(entry.get("enabled") instanceof Boolean)
                     || !(entry.get("layout") instanceof String)) return false;
             String raw = entry.getString("layout");
             DashboardLayout layout = new DashboardStore(context,face).decode(raw);
@@ -48,6 +57,11 @@ final class DashboardBackup {
             String key = "preset_" + i, favorite = "favorite_composition_" + i;
             previous.putString(key,old.getString(key,null));
             if (old.contains(favorite)) previous.putBoolean(favorite,old.getBoolean(favorite,false));
+            else previous.remove(favorite);
+        }
+        for (int face:faces) if (DashboardTemplates.historical(face)) {
+            String favorite="favorite_composition_"+face;
+            if(old.contains(favorite))previous.putBoolean(favorite,old.getBoolean(favorite,false));
             else previous.remove(favorite);
         }
         if (old.contains("home_preset")) previous.putInt("home_preset",old.getInt("home_preset",-1));

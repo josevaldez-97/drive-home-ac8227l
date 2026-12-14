@@ -38,6 +38,10 @@ final class DashboardLayout {
         return new DashboardLayout(title, new ArrayList<>(), null, null);
     }
 
+    DashboardLayout add(String id, int column, int row, int width, int height) {
+        return with(placement(id,column,row,width,height));
+    }
+
     private static WidgetPlacement placement(String id, int column, int row, int width, int height) {
         return new WidgetPlacement(id, WidgetRegistry.get(id), column, row, width, height);
     }

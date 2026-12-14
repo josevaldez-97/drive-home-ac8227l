@@ -7,7 +7,7 @@ import org.json.JSONArray;
 import org.json.JSONException;
 import org.json.JSONObject;
 
-/** Opt-in per face. The legacy layout and app lists remain owned by VisualLabState. */
+/** Opt-in per face. Legacy data stays in ConfigStore and VisualLabState. */
 final class DashboardStore {
     private static final String[] IMAGE_FIELDS = {
         "wallpaper","wallpaperFit","wallpaperShade","wallpaperAlpha","wallpaperZoom","wallpaperX","wallpaperY",
@@ -15,15 +15,20 @@ final class DashboardStore {
     };
     private final SharedPreferences prefs;
     private final int preset;
+    private final Context context;
 
     DashboardStore(Context context, int preset) {
         this.preset = preset;
+        this.context = context;
         prefs = context.getSharedPreferences("dashboard_v1", Context.MODE_PRIVATE);
     }
 
-    boolean supported() { return preset == 2 || preset == 5; }
+    int face() { return preset; }
+    boolean supported() { return DashboardTemplates.supports(preset); }
     boolean enabled() { return supported() && Boolean.TRUE.equals(prefs.getAll().get("enabled_" + preset)); }
     boolean enable(boolean value) {
+        if (value && supported() && !enabled() && !prefs.contains(layoutKey()))
+            return save(LegacyDashboardAdapter.project(context,preset),true);
         return supported() && prefs.edit().putBoolean("enabled_" + preset, value).commit();
     }
 
@@ -83,7 +88,7 @@ final class DashboardStore {
         if (!supported() || raw.length() > 32768) throw new JSONException("Tamaño");
         JSONObject data = new JSONObject(raw);
         if (data.getInt("schema") != 1 || data.getInt("preset") != preset) throw new JSONException("Versión");
-        DashboardLayout result = DashboardLayout.empty(VisualLabState.NAMES[preset]);
+        DashboardLayout result = DashboardLayout.empty(DashboardTemplates.name(preset));
         JSONArray widgets = data.getJSONArray("widgets");
         for (int i = 0; i < widgets.length(); i++) {
             JSONArray row = widgets.getJSONArray(i);
@@ -120,7 +125,7 @@ final class DashboardStore {
     private String layoutKey() { return "layout_" + preset; }
     private String historyKey() { return "history_" + preset; }
     private DashboardLayout defaults() {
-        return preset == 2 ? DashboardLayout.sport() : DashboardLayout.free();
+        return DashboardTemplates.initial(preset);
     }
 
     private Snapshot read() {
@@ -139,10 +144,18 @@ final class DashboardStore {
         return current.state == State.DAMAGED ? defaults() : current.layout;
     }
 
+    DashboardLayout editable() {
+        return !enabled() && !prefs.contains(layoutKey()) ? LegacyDashboardAdapter.project(context,preset) : load();
+    }
+
     boolean copyTo(DashboardStore target) {
-        if (!enabled() || !target.supported() || target.preset == preset) return false;
+        return enabled() && copyTemplateTo(target);
+    }
+
+    boolean copyTemplateTo(DashboardStore target) {
+        if (!supported() || !target.supported() || target.preset == preset) return false;
         Snapshot source = read();
-        return source.state != State.DAMAGED && target.replace(source.layout);
+        return source.state != State.DAMAGED && target.replace(enabled() ? source.layout : LegacyDashboardAdapter.project(context,preset));
     }
 
     boolean reset() {
@@ -189,15 +202,21 @@ final class DashboardStore {
         } catch (JSONException | IllegalArgumentException | ClassCastException e) { return false; }
     }
 
-    boolean save(DashboardLayout layout) {
+    boolean save(DashboardLayout layout) { return save(layout,false); }
+
+    boolean save(DashboardLayout layout, boolean activate) {
         if (!supported()) return false;
         Snapshot current = read();
         if (current.state == State.DAMAGED) return false;
         try {
             String raw = encode(layout);
             decode(raw);
-            if (raw.equals(encode(current.layout))) return true;
-            return prefs.edit().putString(layoutKey(),raw).remove(historyKey()).commit();
+            boolean changed = !raw.equals(encode(current.layout));
+            if (!changed && (!activate || enabled())) return true;
+            SharedPreferences.Editor editor = prefs.edit();
+            if (changed) editor.putString(layoutKey(),raw).remove(historyKey());
+            if (activate) editor.putBoolean("enabled_" + preset,true);
+            return editor.commit();
         } catch (JSONException | IllegalArgumentException e) { return false; }
     }
 }

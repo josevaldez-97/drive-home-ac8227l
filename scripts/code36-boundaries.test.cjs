@@ -16,8 +16,8 @@ test('Code35 conserva motores, datos, permisos, firma e identificador', () => {
  const changed = execFileSync('git', ['diff', '--name-only', base], {cwd: root, encoding: 'utf8'}).trim().split(/\r?\n/);
  // Pin every byte of the reviewed visual backup and its new adapter.
  assert.equal(digest(local(main + 'VisualLabBackup.java')), '3b7325d9e05fae5dfcfeda244989e90a158fe138777732f2e7433485edffed36');
- assert.equal(digest(local(main + 'DashboardBackup.java')), 'b154f1224ceed6fb6ca5c15ad39242df3f6b4591626476a588409fb8eb34195f');
- assert.equal(digest(local(main + 'DashboardStore.java')), 'c1f48ff9f8abff6263908b8ef149c43aa4628185ee81d956d573e8250d0acb9a');
+ assert.equal(digest(local(main + 'DashboardBackup.java')), '6c57789530554eed7a540f17537d2678fb016c220d2905db11862aea41df034c');
+ assert.equal(digest(local(main + 'DashboardStore.java')), '872a49e42e51a065de9059e8be4df6cdd16522edd3331899a457e6f0feee6592');
  // Keep every Code35 build setting except the two approved release identifiers.
  const build = 'app/build.gradle';
  const expected = pinned(build).replace('versionCode 35', 'versionCode 36')
@@ -56,7 +56,28 @@ test('La Activity conserva permisos, rutas OEM, persistencia y orden del ciclo d
  // Only the reviewed gallery menu differs. The rest of the Activity still compares to Code35.
  const menu = source => source.slice(source.indexOf(' private void compositionOptions('),
                                      source.indexOf(' private void previewComposition('));
- const current = local(file);
+ // Code37 moves the G panel into a second parent. Keep its commands and engine callbacks identical.
+ const code36 = '7f31ba8d1d453c474ffa7248e4242abda9cc3d9a';
+ const current = execFileSync('git', ['show', code36 + ':' + file], {cwd: root, encoding: 'utf8'});
+ const candidate = local(file);
+ assert.equal(digest(candidate), 'd1cd5b8e02c7c7757c59ebeef654b13e880fc4451ae75c73997680ed0a58e242');
+ const block = (source, from, to) => {
+  const start = source.indexOf(from), end = source.indexOf(to, start);
+  assert.ok(start >= 0 && end > start, from);
+  return source.slice(start, end);
+ };
+ const controls = block(candidate, '  FrameLayout card=new FrameLayout(this);card.setBackground(panel(0xf00a1928', '\n }\n View gPanel()')
+  .replaceAll('place(parent,','place(root,').replaceAll('=gText(parent,','=text(').replaceAll('button(parent,','button(');
+ assert.equal(controls, block(current,'  FrameLayout card=new FrameLayout(this);card.setBackground(panel(0xf00a1928','\n  gps(738'));
+ for (const [from,to] of [
+  [' @Override protected void onNewIntent(', ' @Override protected void onSaveInstanceState('],
+  [' private void updateG(){', ' String visualGpsStatus()'],
+  [' private void refreshTripTracking()', ' private void drawSettings()'],
+  [' private void toggleGps()', ' private void saveSettings()'],
+  [' private void cancelSettings()', ' // Test hooks']
+ ]) assert.equal(block(candidate,from,to),block(current,from,to));
+ assert.equal(drawer(candidate),drawer(current));
+ // Retain all Code36-to-Code35 comparisons below.
  assert.equal(digest(menu(current)), '01ca9d39e2b33fdd6e3139deea0ecb49b84eea8e4528ef960c0485c9947b1d15');
  const live = current.replace(menu(current), menu(pinned(file)));
  const gates = [

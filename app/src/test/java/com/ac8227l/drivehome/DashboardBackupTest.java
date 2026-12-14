@@ -113,7 +113,8 @@ public class DashboardBackupTest {
         assertTrue(sport.save(custom()));
         assertFalse(free.reset());
         assertFalse(sport.copyTo(sport));
-        assertFalse(sport.copyTo(new DashboardStore(context,3)));
+        assertTrue(sport.copyTo(new DashboardStore(context,3)));
+        assertFalse(sport.copyTo(new DashboardStore(context,1)));
         assertTrue(sport.copyTo(free));
         assertTrue(free.enabled());
         assertEquals(free.encode(custom()),free.encode(free.load()));

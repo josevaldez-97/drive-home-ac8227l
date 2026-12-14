@@ -18,21 +18,23 @@ final class DashboardHost implements DashboardRenderer.Host {
     private final DashboardStore store;
     private final AppearancePreview layers;
     private final List<LabClockView> clocks;
-    private final Runnable menu;
+    private final Runnable finishDraft;
     private boolean night, bound;
     private String currentImage;
 
     DashboardHost(NativeDriveActivity activity, VisualLabView.Host host, VisualLabState base,
-                  DashboardStore store, List<LabClockView> clocks, Runnable menu) {
+                  DashboardStore store, List<LabClockView> clocks, Runnable finishDraft) {
         this.activity = activity;
         this.host = host;
         this.base = base;
         this.store = store;
         this.clocks = clocks;
-        this.menu = menu;
+        this.finishDraft = finishDraft;
         layers = new AppearancePreview(activity, false);
         layers.findViewWithTag("preview-wallpaper").setTag("lab-wallpaper");
     }
+
+    private boolean historical() { return DashboardTemplates.historical(store.face()); }
 
     public View background() { return layers; }
 
@@ -40,11 +42,12 @@ final class DashboardHost implements DashboardRenderer.Host {
         String image = night ? layout.nightImage : layout.dayImage;
         boolean inherit = night && image == null && !base.hasNightProfile();
         VisualLabState result = DashboardStore.profile(base.appearance(night), inherit ? layout.dayImage : image);
-        if (inherit) result.wallpaper = activity.savedNightWallpaper(result.wallpaper, base.preset, activity.selectedTheme());
+        if (inherit) result.wallpaper = activity.savedNightWallpaper(result.wallpaper, historical() ? -1 : store.face(), historical() ? store.face()-100 : activity.selectedTheme());
         return result;
     }
 
     public void showImages(DashboardLayout layout, boolean night) {
+        finishDraft.run();
         String image = night && (layout.nightImage != null || base.hasNightProfile()) ? layout.nightImage : layout.dayImage;
         if (bound && this.night == night && Objects.equals(image, currentImage)) return;
         layers.bind(profile(layout,night), night, true);
@@ -63,7 +66,7 @@ final class DashboardHost implements DashboardRenderer.Host {
     }
 
     public boolean save(DashboardLayout layout) {
-        return host.active() && layers.isAttachedToWindow() && activity.dashboardEditing() && store.save(layout);
+        return host.active() && layers.isAttachedToWindow() && activity.dashboardEditing() && store.save(layout,true);
     }
 
     public View createWidget(WidgetPlacement p) {
@@ -76,13 +79,20 @@ final class DashboardHost implements DashboardRenderer.Host {
                 clock.update(new Date());
                 return clock;
             case MEDIA:
+                if (store.face()==106) return activity.gPanel();
                 int style = base.mediaStyle == 0 ? LabMediaView.automaticStyle(base.preset) : base.mediaStyle;
                 LabMediaView media = (LabMediaView)host.media(true,style);
                 media.appearance(base.mediaGlyphSize,base.mediaControlColor,base.mediaControlStyle,base.mediaReverse);
                 return media;
             case ACCESS:
                 if ("quick".equals(id)) return action("Accesos rápidos","lab-quick",host::controls);
-                if ("apps".equals(id)) return action("Aplicaciones","lab-apps-grid",host::apps);
+                if ("apps".equals(id)) {
+                    if (store.face()==109 || store.face()==113) return activity.pagesPanel(store.face()-100);
+                    if (store.face()==4) return ((HomeAppStrip)host.shortcuts(4)).verticalDock();
+                    if (historical()) return activity.templateApps(store.face()-100);
+                    return action("Aplicaciones","lab-apps-grid",host::apps);
+                }
+                if (historical()) return activity.templateShortcuts(store.face()-100,id);
                 return host.appTile(base.preset,id,base.appShortcut,base.appGroup);
             default:
                 return host.instrument(id,base.speedStyle,base.widgetAccent(id));
@@ -90,6 +100,7 @@ final class DashboardHost implements DashboardRenderer.Host {
     }
 
     public void releaseWidget(View widget) {
+        activity.releasePanel(widget);
         clocks.remove(widget);
         host.releaseWidget(widget);
     }
@@ -109,11 +120,14 @@ final class DashboardHost implements DashboardRenderer.Host {
 
     public View createDock() {
         LinearLayout dock = new LinearLayout(activity);
-        dock.addView(host.shortcuts(base.preset),new LinearLayout.LayoutParams(0,-1,5));
-        dock.addView(action("Apps","lab-apps",host::apps),new LinearLayout.LayoutParams(0,-1,1));
-        if (base.showVehicle) dock.addView(action("Vehículo","lab-vehicle",host::vehicle),new LinearLayout.LayoutParams(0,-1,1));
+        int key=store.face();
+        boolean integrated=key==4||key>=100&&key<=105||key==107||key==109;
+        if (!integrated) dock.addView(historical()?activity.templateShortcuts(store.face()-100,"dock"):
+                host.shortcuts(base.preset),new LinearLayout.LayoutParams(0,-1,4));
+        dock.addView(action("Multimedia","lab-media-area",activity::multimedia),new LinearLayout.LayoutParams(0,-1,1.25f));
+        dock.addView(action("Aplicaciones","lab-apps",host::apps),new LinearLayout.LayoutParams(0,-1,1));
+        dock.addView(action("Mi vehículo","lab-vehicle",host::vehicle),new LinearLayout.LayoutParams(0,-1,1));
         dock.addView(action("Ajustes","lab-settings",host::settings),new LinearLayout.LayoutParams(0,-1,1));
-        dock.addView(action("Diseño","lab-design",menu),new LinearLayout.LayoutParams(0,-1,1));
         return dock;
     }
 }
