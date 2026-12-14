@@ -139,6 +139,16 @@ final class LabMediaView extends LinearLayout {
         appearance(26, 0, 0, false);
     }
 
+    boolean isSource(TextView label) { return source == label; }
+
+    void accent(Integer override) {
+        int next = override == null ? accentFor(style) : override;
+        if (accent == next) return;
+        accent = next;
+        progress.setProgressTintList(ColorStateList.valueOf(accent));
+        if (controlColor == 0) buttons[1].setCompoundDrawableTintList(ColorStateList.valueOf(accent));
+    }
+
     int style() { return style; }
 
     void style(int next) {

@@ -1,0 +1,8 @@
+<resources>
+    <string name="editor_choose">Elegir</string>
+    <string name="editor_zoom_first">Amplía el zoom para desplazar</string>
+    <string name="editor_return">Volver</string>
+    <string name="editor_no_border">Sin</string>
+    <string name="editor_value">%1$d%2$s</string>
+    <string name="editor_card">%1$s%2$s\n%3$s</string>
+</resources>

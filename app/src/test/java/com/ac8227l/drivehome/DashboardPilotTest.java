@@ -41,6 +41,124 @@ import org.robolectric.shadows.ShadowAlertDialog;
 @Config(sdk = 27, qualifiers = "mdpi")
 @GraphicsMode(GraphicsMode.Mode.NATIVE)
 public class DashboardPilotTest {
+    @Test public void sparseOverridesKeepZeroAcrossProfilesAndSerialization() throws Exception {
+        WidgetPlacement speed=DashboardLayout.sport().widget("speed");
+        UniversalStyle style=new UniversalStyle()
+                .change(false,"speed",UniversalStyle.Key.OPACITY,0)
+                .change(false,"*",UniversalStyle.Key.OPACITY,192)
+                .change(true,"*",UniversalStyle.Key.OPACITY,125)
+                .change(false,"*",UniversalStyle.Key.SURFACE,0xff662277)
+                .link("favorites",Arrays.asList("org.test/.Player","org.map/.Main"));
+        UniversalStyle restored=UniversalStyle.decode(style.encode());
+        assertEquals(0,restored.resolve(false,speed).opacity);
+        assertEquals(125,restored.resolve(true,speed).opacity);
+        assertEquals(0,restored.change(false,"*",UniversalStyle.Key.MODE,3).resolve(false,speed).opacity);
+        assertEquals(0xff662277,restored.resolve(false,speed).surfaceColor);
+        assertEquals(style.links("favorites"),restored.links("favorites"));
+        assertEquals(192,restored.change(false,"speed",UniversalStyle.Key.OPACITY,null).resolve(false,speed).opacity);
+        assertEquals(0,restored.resolve(false,speed).opacity);
+        assertEquals(0xff00ff00,VisualColorPicker.rgb(120,100,50));
+        assertEquals(0xffffffff,VisualColorPicker.rgb(320,0,100));
+    }
+
+    @Test public void surfaceModesAndTypographyDoNotFadeLabelsOrReplaceViews() throws Exception {
+        Activity activity=Robolectric.buildActivity(Activity.class).setup().get();
+        try(PilotHost host=new PilotHost(activity,null)) {
+            LayoutEditor editor=new LayoutEditor(activity,host,DashboardLayout.sport());
+            activity.setContentView(editor);
+            measure(editor,534);
+            openStyle(editor,"speed");
+            TextView value=editor.findViewWithTag("lab-speed");
+            TextView status=editor.findViewWithTag("lab-speed-status");
+            View tile=editor.findViewWithTag("pilot-widget:speed");
+            field(editor,"number").setText("#FFCC00");
+            field(editor,"secondary").setText("#88EEFF");
+            property(editor,UniversalStyle.Key.WEIGHT);
+            choose(editor,"weight",2);
+            assertTrue(value.getTypeface().isBold());
+            slide(editor,UniversalStyle.Key.OPACITY,"opacity",0);
+            assertEquals(0xffFFCC00,value.getCurrentTextColor());
+            assertEquals(0xff88EEFF,status.getCurrentTextColor());
+            assertEquals(1f,value.getAlpha(),0);
+            assertEquals(0,editor.style().resolve(false,editor.draft().widget("speed")).opacity);
+            choose(editor,"scope",0);
+            slide(editor,UniversalStyle.Key.OPACITY,"opacity",75);
+            assertEquals(0,editor.style().resolve(false,editor.draft().widget("speed")).opacity);
+            assertEquals(191,editor.style().resolve(false,editor.draft().widget("clock")).opacity);
+            choose(editor,"scope",1);
+            editor.findViewWithTag("pilot-reset").performClick();
+            assertEquals(191,editor.style().resolve(false,editor.draft().widget("speed")).opacity);
+            property(editor,UniversalStyle.Key.MODE);
+            for(int mode:new int[]{1,2,3}) {
+                choose(editor,"mode",mode);
+                assertEquals(mode==3?255:0,editor.style().resolve(false,editor.draft().widget("speed")).opacity);
+            }
+            assertSame(tile,editor.findViewWithTag("pilot-widget:speed"));
+            assertSame(value,editor.findViewWithTag("lab-speed"));
+            editor.cancel();
+        }
+    }
+
+    @Test public void catalogIncludesEveryWidgetAndDistinctAccessRoles() {
+        Activity activity=Robolectric.buildActivity(Activity.class).setup().get();
+        AlertDialog dialog=WidgetCatalog.show(activity,DashboardLayout.free(),false,item->{});
+        View root=dialog.getWindow().getDecorView();
+        int[] groups=new int[5];
+        for(WidgetRegistry item:WidgetRegistry.CATALOG) {
+            assertNotNull(root.findViewWithTag("catalog:"+item.id));
+            groups[WidgetCatalog.group(item.id)]++;
+        }
+        assertArrayEquals(new int[]{5,6,4,1,5},groups);
+        dialog.dismiss();
+    }
+
+    @Test public void paletteHslAndDockPreviewReuseViews() throws Exception {
+        Activity activity=Robolectric.buildActivity(Activity.class).setup().get();
+        try(PilotHost host=new PilotHost(activity,null)) {
+            LayoutEditor editor=new LayoutEditor(activity,host,DashboardLayout.sport());
+            activity.setContentView(editor);
+            for (int height:new int[]{600,534}) {
+                measure(editor,height);
+                openStyle(editor,"speed");
+                measure(editor,height);
+                editor.findViewWithTag("swatch:"+0xffff784d).performClick();
+                choose(editor,"picker",1);
+                ((android.widget.SeekBar)editor.findViewWithTag("pilot-style:hsl")).setProgress(120);
+                choose(editor,"picker",2);
+                ((android.widget.SeekBar)editor.findViewWithTag("pilot-style:hsl")).setProgress(100);
+                choose(editor,"picker",3);
+                ((android.widget.SeekBar)editor.findViewWithTag("pilot-style:hsl")).setProgress(50);
+                assertEquals(0xff00ff00,editor.style().resolve(false,editor.draft().widget("speed")).surfaceColor);
+                choose(editor,"scope",0);
+                slide(editor,UniversalStyle.Key.DOCK,"dock",0);
+                View dock=editor.findViewWithTag("home-app-strip");
+                assertEquals(0,android.graphics.Color.alpha(((GradientDrawable)dock.getBackground()).getColor().getDefaultColor()));
+                assertEquals(1f,dock.getAlpha(),0);
+                editor.undo();
+                assertNotNull(editor.draft());
+                editor.cancel();
+            }
+        }
+    }
+
+    @Test public void clockStyleIsReversibleOnTheSameClock() {
+        Activity activity=Robolectric.buildActivity(Activity.class).setup().get();
+        try(PilotHost host=new PilotHost(activity,null)) {
+            LayoutEditor editor=new LayoutEditor(activity,host,DashboardLayout.sport());
+            activity.setContentView(editor);
+            measure(editor,534);
+            TextView date=editor.findViewWithTag("lab-clock-date");
+            openStyle(editor,"clock");
+            property(editor,UniversalStyle.Key.STYLE);
+            choose(editor,"style",2);
+            assertEquals(View.GONE,date.getVisibility());
+            editor.undo();
+            assertSame(date,editor.findViewWithTag("lab-clock-date"));
+            assertEquals(View.VISIBLE,date.getVisibility());
+            editor.cancel();
+        }
+    }
+
     @Test public void occupancyRejectsOverlapOutsideMinimumAndOverflow() {
         DashboardLayout empty = DashboardLayout.free();
         assertTrue(empty.widgets.isEmpty());
@@ -150,8 +268,7 @@ public class DashboardPilotTest {
         assertTrue(editor.add(WidgetRegistry.get("speed")));
         assertTrue(editor.nudge(1, 0));
         WidgetAppearance day = editor.draft().widget("speed").day;
-        ((LinearLayout)editor.getChildAt(1)).getChildAt(1).performClick();
-        ShadowAlertDialog.getLatestAlertDialog().getListView().performItemClick(null, 1, 1);
+        ((LinearLayout)editor.getChildAt(1)).getChildAt(4).performClick();
         WidgetAppearance night = new WidgetAppearance(0xffeeeeee, 0xff001122, 210, 0, 0, 100, Gravity.LEFT, 4);
         editor.setAppearance(night);
         editor.save();
@@ -208,9 +325,10 @@ public class DashboardPilotTest {
                 LinearLayout toolbar = (LinearLayout) editor.getChildAt(1);
                 for (int i = 0; i < toolbar.getChildCount(); i++) {
                     View button = toolbar.getChildAt(i);
+                    if(button.getVisibility()==View.GONE) continue;
                     assertTrue(button.getWidth() >= 72 && button.getHeight() >= 72);
                 }
-                choose(editor, "category", 5);
+                property(editor, UniversalStyle.Key.RESIZE);
                 measure(editor, height);
                 View shrink = editor.findViewWithTag("pilot-step:width:-1");
                 assertTrue(shrink.isShown());
@@ -218,7 +336,7 @@ public class DashboardPilotTest {
                 shrink.performClick();
                 measure(editor, height);
                 assertTrue(tile.getWidth() < home.width());
-                choose(editor, "category", 4);
+                property(editor, UniversalStyle.Key.MOVE);
                 measure(editor, height);
                 View right = editor.findViewWithTag("pilot-step:column:1");
                 assertTrue(right.isShown());
@@ -257,7 +375,7 @@ public class DashboardPilotTest {
                 openStyle(editor, "speed");
                 measure(editor, height);
                 assertEquals(homeBounds, bounds(tile));
-                field(editor, "opacity").setText("160");
+                slide(editor,UniversalStyle.Key.OPACITY,"opacity",63);
                 assertEquals(initialColor, value.getCurrentTextColor());
                 assertEquals(initialTypeface, value.getTypeface());
                 field(editor, "text").setText("#66FFCC");
@@ -265,15 +383,16 @@ public class DashboardPilotTest {
                 field(editor, "text").setText("#66");
                 assertEquals(0xff66ffcc, value.getCurrentTextColor());
                 field(editor, "surface").setText("#224466");
-                field(editor, "opacity").setText("128");
+                slide(editor,UniversalStyle.Key.OPACITY,"opacity",50);
                 assertEquals(0x80224466, ((GradientDrawable) tile.getBackground()).getColor().getDefaultColor());
                 field(editor, "border").setText("#FFAA00");
-                assertEquals(0xffffaa00, editor.draft().widget("speed").day.borderColor);
-                field(editor, "size").setText("75");
-                choose(editor, "category", 1);
+                assertEquals(0xffffaa00, editor.style().resolve(false,editor.draft().widget("speed")).borderColor);
+                slide(editor,UniversalStyle.Key.SIZE,"size",0);
+                property(editor, UniversalStyle.Key.FONT);
                 choose(editor, "font", 3);
+                property(editor, UniversalStyle.Key.ALIGN);
                 choose(editor, "alignment", 1);
-                choose(editor, "category", 3);
+                property(editor, UniversalStyle.Key.STYLE);
                 choose(editor, "style", 1);
                 measure(editor, height);
                 assertNotEquals(initialTypeface, value.getTypeface());
@@ -305,7 +424,9 @@ public class DashboardPilotTest {
                 // Restore the original appearance for the next independent viewport.
                 editor.beginEditing();
                 editor.select("speed");
-                editor.setAppearance(WidgetAppearance.DAY);
+                ((LinearLayout)editor.getChildAt(1)).getChildAt(1).performClick();
+                property(editor, UniversalStyle.Key.TEXT);
+                editor.findViewWithTag("pilot-reset").performClick();
                 editor.save();
             }
         }
@@ -365,7 +486,7 @@ public class DashboardPilotTest {
             View center = media.findViewWithTag("lab-media:1");
             int sport = media.style();
             openStyle(editor, "media");
-            choose(editor, "category", 3);
+            property(editor, UniversalStyle.Key.STYLE);
             choose(editor, "style", 5);
             assertNotEquals(sport, media.style());
             assertSame(media, tile.getChildAt(0));
@@ -380,18 +501,37 @@ public class DashboardPilotTest {
         editor.beginEditing();
         editor.select(id);
         ((LinearLayout) editor.getChildAt(1)).getChildAt(1).performClick();
-        AlertDialog menu = ShadowAlertDialog.getLatestAlertDialog();
-        menu.getListView().performItemClick(null, 0, 0);
+
         assertNotNull(editor.findViewWithTag("pilot-appearance"));
     }
 
     private static EditText field(LayoutEditor editor, String id) {
-        return editor.findViewWithTag("pilot-style:" + id);
+        property(editor,UniversalStyle.Key.valueOf(id.toUpperCase(java.util.Locale.ROOT)));
+        choose(editor,"picker",4);
+        return editor.findViewWithTag("pilot-style:hex");
+    }
+
+    private static void slide(LayoutEditor editor,UniversalStyle.Key key,String tag,int progress) {
+        property(editor,key);
+        ((android.widget.SeekBar)editor.findViewWithTag("pilot-style:"+tag)).setProgress(progress);
+    }
+
+    private static void property(LayoutEditor editor,UniversalStyle.Key key) {
+        Spinner categories=editor.findViewWithTag("pilot-style:category");
+        for(int i=0;i<categories.getCount();i++) {
+            if(key.title.equals(categories.getItemAtPosition(i))) {
+                choose(editor,"category",i);
+                return;
+            }
+        }
+        throw new AssertionError(key);
     }
 
     private static void choose(LayoutEditor editor, String id, int position) {
         Spinner spinner = editor.findViewWithTag("pilot-style:" + id);
+        measure(editor,editor.getHeight());
         spinner.setSelection(position);
+        measure(editor,editor.getHeight());
         Shadows.shadowOf(Looper.getMainLooper()).idle();
     }
 
@@ -407,8 +547,8 @@ public class DashboardPilotTest {
             openStyle(editor, "speed");
             field(editor, "text").setText("#82E5DA");
             field(editor, "border").setText("#82E5DA");
-            field(editor, "opacity").setText("170");
-            field(editor, "size").setText("85");
+            slide(editor,UniversalStyle.Key.OPACITY,"opacity",67);
+            slide(editor,UniversalStyle.Key.SIZE,"size",10);
             editor.propose(editor.draft().widget("speed").position(3, 0, 6, 3));
             measure(editor, 534);
             capture(editor, new File(out, "sport-editor-1024x534.png"));
@@ -520,6 +660,7 @@ public class DashboardPilotTest {
 
         @Override public void close() {
             if (media != null) media.close();
+            apps.close();
         }
     }
 }

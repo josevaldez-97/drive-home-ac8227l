@@ -89,6 +89,12 @@ final class LabClockView extends LinearLayout {
         return label;
     }
 
+    void style(int value) {
+        date.setVisibility(value == 1 ? GONE : VISIBLE);
+        float spacing = value == 2 ? .11f : sport ? .015f : 0f;
+        if (time.getLetterSpacing() != spacing) time.setLetterSpacing(spacing);
+    }
+
     void update(Date now) {
         String hoursAndMinutes = timeFormat.format(now);
         NativeUi.text(time, hoursAndMinutes);

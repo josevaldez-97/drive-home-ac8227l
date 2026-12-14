@@ -14,9 +14,7 @@ import android.widget.LinearLayout;
 import android.widget.Toast;
 
 import java.util.ArrayDeque;
-import java.util.ArrayList;
 import java.util.Deque;
-import java.util.List;
 import java.util.Objects;
 
 /** Only Guardar commits the immutable draft through the host. */
@@ -26,7 +24,32 @@ final class LayoutEditor extends FrameLayout implements DashboardRenderer.EditCo
     private final DashboardRenderer.Host host;
     private final DashboardRenderer renderer;
     private final LinearLayout toolbar;
-    private final Deque<DashboardLayout> undo = new ArrayDeque<>();
+    private static final class Snapshot {
+        final DashboardLayout layout;
+        final UniversalStyle style;
+        Snapshot(DashboardLayout layout,UniversalStyle style) {
+            this.layout=layout;
+            this.style=style;
+        }
+    }
+    private final Deque<Snapshot> undo = new ArrayDeque<>();
+    private final EditorBridge bridge;
+    private UniversalStyle savedStyle, style;
+    private Button widgets, profile, backgrounds, accesses;
+    private GradientDrawable widgetFill;
+    private boolean docking, sliding, recorded;
+
+    @Override public boolean dispatchTouchEvent(android.view.MotionEvent event) {
+        int action=event.getActionMasked();
+        if(action==android.view.MotionEvent.ACTION_DOWN) {
+            sliding=inspector!=null && event.getY()>=inspector.getTop() && event.getY()<inspector.getBottom();
+            recorded=false;
+        }
+        boolean handled=super.dispatchTouchEvent(event);
+        if(action==android.view.MotionEvent.ACTION_UP || action==android.view.MotionEvent.ACTION_CANCEL)
+            sliding=false;
+        return handled;
+    }
     private DashboardLayout committed, draft;
     private boolean homeNight, night;
     private String selected;
@@ -36,6 +59,7 @@ final class LayoutEditor extends FrameLayout implements DashboardRenderer.EditCo
     private Button options, undoButton;
     private AlertDialog panel;
     private View inspector;
+    private WidgetStylePanel stylePanel;
     private int inspectorSession;
 
     LayoutEditor(Context context, DashboardRenderer.Host host, DashboardLayout initial) {
@@ -48,6 +72,8 @@ final class LayoutEditor extends FrameLayout implements DashboardRenderer.EditCo
         homeNight = night;
         committed = initial;
         renderer = new DashboardRenderer(context, host);
+        bridge = new EditorBridge(context,host,initial);
+        savedStyle = style = bridge.load(initial);
         addView(renderer, new LayoutParams(-1, -1));
         toolbar = new LinearLayout(context);
         toolbar.setGravity(Gravity.CENTER_VERTICAL | Gravity.END);
@@ -81,10 +107,11 @@ final class LayoutEditor extends FrameLayout implements DashboardRenderer.EditCo
     void save() {
         if (draft == null) return;
         renderer.cancelTouch();
-        if (!host.save(draft)) {
+        if (!bridge.save(draft,style)) {
             hint("No se pudo guardar la composición");
             return;
         }
+        savedStyle = style;
         committed = draft;
         closeEditor();
     }
@@ -92,15 +119,21 @@ final class LayoutEditor extends FrameLayout implements DashboardRenderer.EditCo
     private void closeEditor() {
         if (draft == null) return;
         closeInspector();
+        inspectorSession++;
         if (panel != null) panel.dismiss();
+        panel=null;
         renderer.editWith(null);
         renderer.selection(null);
         draft = null;
         undo.clear();
+        widgets=profile=backgrounds=accesses=null;
+        widgetFill=null;
         renderHome();
     }
 
     private void renderHome() {
+        style = savedStyle;
+        renderer.theme(style,bridge);
         renderer.show(committed, homeNight);
         toolbar.removeAllViews();
         if (committed.widgets.isEmpty()) {
@@ -113,6 +146,7 @@ final class LayoutEditor extends FrameLayout implements DashboardRenderer.EditCo
 
     void editNight() {
         if (!night) {
+            closeInspector();
             night = true;
             renderer.show(draft,true);
             editToolbar();
@@ -123,6 +157,16 @@ final class LayoutEditor extends FrameLayout implements DashboardRenderer.EditCo
         closeInspector();
         refreshToolbar();
         DashboardLayout original = draft;
+        int session=++inspectorSession;
+        inspector=bridge.images(original,night,d->panel=d,image->{
+            if(session==inspectorSession && draft!=null && inspector!=null)
+                apply(draft.images(night,image));
+        });
+        if (inspector!=null) {
+            addView(inspector,new LayoutParams(0,0));
+            refreshToolbar();
+            return;
+        }
         panel = host.editImages(original, night, image -> {
             if (draft == original) apply(original.images(night, image));
         });
@@ -130,10 +174,23 @@ final class LayoutEditor extends FrameLayout implements DashboardRenderer.EditCo
 
     private void editToolbar() {
         toolbar.removeAllViews();
-        button("Añadir", this::chooseWidget);
-        options = button("Más", this::widgetActions);
+        widgets = button("Widgets", () -> {
+            if (inspector!=null && selected!=null) removeSelected();
+            else chooseWidget();
+        });
+        options = button("Apariencia", () -> {
+            if (inspector!=null) { closeInspector(); refreshToolbar(); }
+            else openInspector(draft.widget(selected));
+        });
+        backgrounds = button("Fondos", this::editImages);
+        accesses = button("Accesos", () -> catalog(true));
+        profile = button("Día", () -> {
+            closeInspector();
+            night = !night;
+            renderer.show(draft,night);
+            refreshToolbar();
+        });
         undoButton = button("Deshacer", this::undo);
-        button("Fondo", this::editImages);
         button("Cancelar", this::cancel);
         button("Guardar", this::save);
         refreshToolbar();
@@ -143,7 +200,7 @@ final class LayoutEditor extends FrameLayout implements DashboardRenderer.EditCo
         super.onMeasure(width, height);
         Rect header = renderer.headerBounds();
         measureAt(toolbar, header);
-        if (inspector != null) measureAt(inspector, renderer.dockBounds());
+        if (inspector != null) measureAt(inspector, docking ? header : renderer.dockBounds());
     }
 
     @Override protected void onLayout(boolean changed, int l, int t, int r, int b) {
@@ -151,7 +208,7 @@ final class LayoutEditor extends FrameLayout implements DashboardRenderer.EditCo
         Rect header = renderer.headerBounds();
         toolbar.layout(header.left, header.top, header.right, header.bottom);
         if (inspector != null) {
-            Rect dock = renderer.dockBounds();
+            Rect dock = docking ? header : renderer.dockBounds();
             inspector.layout(dock.left, dock.top, dock.right, dock.bottom);
         }
     }
@@ -242,18 +299,29 @@ final class LayoutEditor extends FrameLayout implements DashboardRenderer.EditCo
         if (undo.isEmpty()) return;
         closeInspector();
         renderer.cancelTouch();
-        draft = undo.pop();
+        Snapshot previous = undo.pop();
+        draft = previous.layout;
+        style = previous.style;
         updateDraft();
     }
 
-    private void apply(DashboardLayout next) {
-        if (undo.size() == MAX_UNDO) undo.removeLast();
-        undo.push(draft);
+    UniversalStyle style() { return style; }
+
+    private void apply(DashboardLayout next) { apply(next,style); }
+
+    private void apply(DashboardLayout next,UniversalStyle nextStyle) {
+        if (!sliding || !recorded) {
+            if (undo.size() == MAX_UNDO) undo.removeLast();
+            undo.push(new Snapshot(draft,style));
+            recorded=true;
+        }
+        style = nextStyle;
         draft = next;
         updateDraft();
     }
 
     private void updateDraft() {
+        renderer.theme(style,bridge);
         renderer.show(draft, night);
         select(draft.widget(selected) == null ? null : selected);
     }
@@ -264,66 +332,53 @@ final class LayoutEditor extends FrameLayout implements DashboardRenderer.EditCo
             undoButton.setTextColor(undo.isEmpty() ? 0xff9cabbc : 0xffffffff);
         }
         if (options != null) {
-            options.setText(inspector != null ? "Listo" : night ? "Más · Noche" : "Más · Día");
-            if (inspector != null) WidgetStylePanel.updateGeometry(inspector, draft.widget(selected));
+            backgrounds.setVisibility(inspector==null ? VISIBLE : GONE);
+            accesses.setVisibility(inspector==null ? VISIBLE : GONE);
+            options.setText(inspector != null ? "Listo" : "Apariencia");
+            boolean remove=inspector != null && selected!=null && !"image-controls".equals(inspector.getTag());
+            widgets.setText(remove ? "Quitar" : "Widgets");
+            widgets.setVisibility(inspector==null || remove ? VISIBLE : GONE);
+            widgets.setTextColor(remove ? 0xffffb5a6 : 0xff08252b);
+            widgetFill.setColor(remove ? 0xff482c35 : 0xff84efdb);
+            profile.setText(night ? "Noche" : "Día");
+            if (stylePanel!=null) stylePanel.updateGeometry(draft.widget(selected));
         }
     }
 
-    private void chooseWidget() {
-        List<WidgetRegistry> candidates = new ArrayList<>();
-        for (WidgetRegistry item : WidgetRegistry.CATALOG) {
-            if (draft.widget(item.id) == null) candidates.add(item);
-        }
-        if (candidates.isEmpty()) {
-            hint("Todos los widgets ya están añadidos");
-            return;
-        }
-        String[] labels = new String[candidates.size()];
-        for (int i = 0; i < labels.length; i++) labels[i] = candidates.get(i).title;
-        panel = new AlertDialog.Builder(getContext()).setTitle("Añadir widget")
-                .setItems(labels, (d, i) -> {
-                    if (!add(candidates.get(i))) hint("No hay un espacio del tamaño necesario");
-                }).setNegativeButton("Cerrar", null).show();
-    }
+    private void chooseWidget() { catalog(false); }
 
-    private void widgetActions() {
-        if (inspector != null) {
-            closeInspector();
-            refreshToolbar();
-            return;
-        }
-        WidgetPlacement item = draft.widget(selected);
-        String profile = night ? "Ver perfil de día" : "Ver perfil de noche";
-        String[] actions = item != null ? new String[]{"Ajustar widget", profile, "Quitar widget"}
-                : draft.widgets.isEmpty() ? new String[]{profile} : new String[]{"Seleccionar widget", profile};
-        panel = new AlertDialog.Builder(getContext())
-                .setTitle(item == null ? "Edición" : item.type.title)
-                .setItems(actions, (dialog, index) -> {
-                    if (index == 1 || draft.widgets.isEmpty()) {
-                        night = !night;
-                        renderer.show(draft, night);
-                        refreshToolbar();
-                    } else if (index == 2) removeSelected();
-                    else if (item != null) openInspector(item);
-                    else chooseSelection();
-                }).setNegativeButton("Cerrar", null).show();
-    }
-
-    private void chooseSelection() {
-        String[] names = new String[draft.widgets.size()];
-        for (int i = 0; i < names.length; i++) names[i] = draft.widgets.get(i).type.title;
-        panel = new AlertDialog.Builder(getContext()).setTitle("Seleccionar widget")
-                .setItems(names, (dialog, index) -> {
-                    select(draft.widgets.get(index).id);
-                    widgetActions();
-                }).setNegativeButton("Cerrar", null).show();
+    private void catalog(boolean access) {
+        closeInspector();
+        refreshToolbar();
+        DashboardLayout original = draft;
+        int session=++inspectorSession;
+        panel = WidgetCatalog.show(getContext(),draft,access,type -> {
+            if (session!=inspectorSession || draft==null || draft!=original) return;
+            boolean linked = type.id.equals("app") || type.id.equals("group") || type.id.equals("favorites");
+            if (linked) {
+                panel = bridge.edit(type.id,style,ids -> {
+                    if (session!=inspectorSession || draft==null || draft!=original) return;
+                    if (draft.widget(type.id)==null) {
+                        if(!add(type)) { hint("Sin espacio disponible"); return; }
+                        style=style.link(type.id,ids);
+                        updateDraft();
+                    } else {
+                        apply(draft,style.link(type.id,ids));
+                        select(type.id);
+                    }
+                });
+                if (panel!=null) return;
+            }
+            if (draft.widget(type.id)!=null) select(type.id);
+            else if (!add(type)) hint("Sin espacio disponible");
+        });
     }
 
     private void openInspector(WidgetPlacement item) {
         int session = ++inspectorSession;
-        inspector = WidgetStylePanel.create(getContext(), item.type, item.appearance(night),
-                appearance -> {
-                    if (session == inspectorSession && inspector != null) setAppearance(appearance);
+        stylePanel = new WidgetStylePanel(getContext(), item,night,()->style,
+                next -> {
+                    if (session == inspectorSession && inspector != null) apply(draft,next);
                 }, (dx, dy, dw, dh) -> {
                     if (session != inspectorSession || inspector == null) return;
                     WidgetPlacement current = draft.widget(selected);
@@ -331,7 +386,13 @@ final class LayoutEditor extends FrameLayout implements DashboardRenderer.EditCo
                             current.width + dw, current.height + dh))) {
                         hint("Sin espacio o tamaño mínimo alcanzado");
                     }
+                }, showDock -> {
+                    if (session!=inspectorSession) return;
+                    docking = showDock;
+                    toolbar.setVisibility(showDock ? INVISIBLE : VISIBLE);
+                    requestLayout();
                 });
+        inspector=stylePanel.view();
         addView(inspector, new LayoutParams(0, 0));
         refreshToolbar();
     }
@@ -340,7 +401,10 @@ final class LayoutEditor extends FrameLayout implements DashboardRenderer.EditCo
         if (inspector == null) return;
         View closing = inspector;
         inspector = null;
+        stylePanel = null;
         inspectorSession++;
+        docking=false;
+        toolbar.setVisibility(VISIBLE);
         android.view.inputmethod.InputMethodManager keyboard =
                 getContext().getSystemService(android.view.inputmethod.InputMethodManager.class);
         if (keyboard != null) keyboard.hideSoftInputFromWindow(closing.getWindowToken(), 0);
@@ -358,17 +422,18 @@ final class LayoutEditor extends FrameLayout implements DashboardRenderer.EditCo
         button.setOnClickListener(v -> {
             if (v.getParent() == toolbar && getParent() != null) action.run();
         });
-        boolean primary = label.equals("Guardar") || label.startsWith("Añadir");
+        boolean primary = label.equals("Guardar") || label.startsWith("Añadir") || label.equals("Widgets");
         GradientDrawable background = new GradientDrawable();
+        if (label.equals("Widgets")) widgetFill=background;
         background.setColor(primary ? 0xff84efdb : 0xff21354a);
         background.setCornerRadius(dp(12));
         button.setBackground(new android.graphics.drawable.RippleDrawable(
                 android.content.res.ColorStateList.valueOf(0x44ffffff), background, null));
         button.setTextColor(primary ? 0xff08252b : 0xfff7fbff);
         button.setTypeface(Typeface.DEFAULT_BOLD);
-        button.setPadding(dp(8), 0, dp(8), 0);
+        button.setPadding(3, 0, 3, 0);
         button.setMaxLines(1);
-        button.setTextSize(android.util.TypedValue.COMPLEX_UNIT_PX, Math.min(dp(17), 20));
+        button.setTextSize(android.util.TypedValue.COMPLEX_UNIT_PX, Math.min(dp(17), 17));
         LinearLayout.LayoutParams params = draft == null
                 ? new LinearLayout.LayoutParams(dp(label.equals("Editar") ? 96 : 160), dp(48))
                 : new LinearLayout.LayoutParams(0, dp(48), 1);

@@ -54,6 +54,15 @@ final class DashboardRenderer extends ViewGroup {
     }
 
     private final Host host;
+    private final GradientDrawable dockSurface = new GradientDrawable();
+    private UniversalStyle theme = new UniversalStyle();
+    private UniversalStyle rendered = theme;
+    private EditorBridge bridge;
+
+    void theme(UniversalStyle style, EditorBridge adapter) {
+        theme = style;
+        bridge = adapter;
+    }
     private final View backdrop, dock;
     private final TextView title;
     private final Paint overlay = new Paint(Paint.ANTI_ALIAS_FLAG);
@@ -88,7 +97,7 @@ final class DashboardRenderer extends ViewGroup {
         title.setGravity(android.view.Gravity.CENTER_VERTICAL);
         addView(title);
         dock = host.createDock();
-        GradientDrawable dockSurface = new GradientDrawable();
+
         dockSurface.setColor(0xf00c1928);
         dockSurface.setCornerRadius(dp(16));
         dock.setBackground(dockSurface);
@@ -109,16 +118,20 @@ final class DashboardRenderer extends ViewGroup {
     }
 
     void show(DashboardLayout layout, boolean night) {
+        boolean geometryChanged=this.layout!=layout && (this.layout==null || this.layout.widgets!=layout.widgets);
         if (this.layout == null || this.night != night) host.showProfile(night);
         host.showImages(layout, night);
         this.layout = layout;
         this.night = night;
         NativeUi.text(title, layout.title);
+        int dockAlpha = Math.round(theme.number(night,null,UniversalStyle.Key.DOCK)*255f/100);
+        dockSurface.setColor((dockAlpha << 24) | 0x0c1928);
+        title.setTextColor(theme.number(night,null,UniversalStyle.Key.ACCENT));
         Iterator<Map.Entry<String, Tile>> existing = tiles.entrySet().iterator();
         while (existing.hasNext()) {
             Map.Entry<String, Tile> entry = existing.next();
             WidgetPlacement widget = layout.widget(entry.getKey());
-            if (widget == null) {
+            if (widget == null || !java.util.Objects.equals(rendered.links(widget.id),theme.links(widget.id))) {
                 Tile tile = entry.getValue();
                 host.releaseWidget(tile.content);
                 removeView(tile.frame);
@@ -126,10 +139,10 @@ final class DashboardRenderer extends ViewGroup {
             }
         }
         for (WidgetPlacement widget : layout.widgets) {
-            WidgetAppearance appearance = widget.appearance(night);
+            WidgetAppearance appearance = theme.resolve(night,widget);
             Tile existingTile = tiles.get(widget.id);
             if (existingTile != null) {
-                existingTile.appearance.apply(appearance);
+                existingTile.appearance.apply(appearance,theme,night,widget);
                 continue;
             }
             FrameLayout frame = new FrameLayout(getContext());
@@ -138,15 +151,18 @@ final class DashboardRenderer extends ViewGroup {
             GradientDrawable surface = new GradientDrawable();
             surface.setCornerRadius(dp(14));
             frame.setBackground(surface);
-            View content = host.createWidget(widget);
+            View content = bridge == null ? host.createWidget(widget) : bridge.create(widget,theme.links(widget.id));
+            if (content instanceof TextView && widget.type.kind == WidgetRegistry.Kind.ACCESS)
+                content.setBackgroundResource(android.R.drawable.list_selector_background);
             frame.addView(content, new FrameLayout.LayoutParams(-1, -1));
             Tile tile = new Tile(frame, content, surface, dp(1));
-            tile.appearance.apply(appearance);
+            tile.appearance.apply(appearance,theme,night,widget);
             setWidgetAccessibility(tile);
             tiles.put(widget.id, tile);
             addView(frame);
         }
-        requestLayout();
+        rendered = theme;
+        if(geometryChanged) requestLayout();
         invalidate();
     }
 

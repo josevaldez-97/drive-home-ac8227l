@@ -6,7 +6,8 @@ import android.graphics.RectF;
 import android.view.View;
 /** Original decorative vectors; no numbers, readings, sensor access or animation. */
 final class AutomotiveDialView extends View {
- private final Paint paint=new Paint(Paint.ANTI_ALIAS_FLAG);private final RectF bounds=new RectF();private final int style,color;private float speed=Float.NaN;
+ private final Paint paint=new Paint(Paint.ANTI_ALIAS_FLAG);private final RectF bounds=new RectF();private final int style;private int color;private float speed=Float.NaN;
+ void accent(int next){if(color!=next){color=next;invalidate();}}
  void speed(float value){if(Float.compare(speed,value)!=0){speed=value;invalidate();}}
  AutomotiveDialView(Context c,int style,int color){super(c);this.style=style;this.color=color;setImportantForAccessibility(IMPORTANT_FOR_ACCESSIBILITY_NO);}
  @Override protected void onDraw(Canvas canvas){float w=getWidth(),h=getHeight(),cx=w/2f,cy=h/2f;float r=Math.max(0,Math.min(w*.42f,h*.31f));float stroke=Math.max(1,r*.025f);paint.setColor(color);paint.setStyle(Paint.Style.STROKE);paint.setStrokeCap(Paint.Cap.ROUND);paint.setStrokeWidth(stroke);bounds.set(cx-r,cy-r,cx+r,cy+r);

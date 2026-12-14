@@ -30,8 +30,15 @@ final class WidgetAppearanceBinding {
         capture(content);
     }
 
-    void apply(WidgetAppearance next) {
-        if (current == next) return;
+    private UniversalStyle previous;
+    private boolean previousNight;
+
+    void apply(WidgetAppearance next,UniversalStyle theme,boolean night,WidgetPlacement widget) {
+        if (current == next && previous == theme && previousNight == night) return;
+        previous = theme;
+        previousNight = night;
+        surface.setCornerRadius(theme.number(night,widget,UniversalStyle.Key.RADIUS)
+                * content.getResources().getDisplayMetrics().density);
         int oldStyle = current == null || current.style < 0 ? defaultStyle : current.style;
         int newStyle = next.style < 0 ? defaultStyle : next.style;
         boolean speed = content instanceof LabSpeedView;
@@ -50,7 +57,15 @@ final class WidgetAppearanceBinding {
             }
             content.invalidate();
         }
-        for (Label label : labels) label.apply(next, !speed);
+        Integer accent = theme.get(night,widget,UniversalStyle.Key.ACCENT);
+        if (speed) ((LabSpeedView)content).accent(accent);
+        if (content instanceof LabMediaView) ((LabMediaView)content).accent(accent);
+        if (content instanceof LabClockView) ((LabClockView)content).style(next.style);
+        Integer secondary = theme.get(night,widget,UniversalStyle.Key.SECONDARY);
+        Integer numbers = theme.get(night,widget,UniversalStyle.Key.NUMBER);
+        int weight = theme.number(night,widget,UniversalStyle.Key.WEIGHT);
+        for (Label label : labels) label.apply(next,!speed,secondary,numbers,accent,weight,
+                content instanceof LabMediaView && ((LabMediaView)content).isSource(label.view));
         current = next;
     }
 
@@ -82,8 +97,16 @@ final class WidgetAppearanceBinding {
             presets = step == -1 ? view.getAutoSizeTextAvailableSizes() : null;
         }
 
-        void apply(WidgetAppearance appearance, boolean scale) {
-            if (appearance.overrides(WidgetAppearance.TEXT)) {
+        void apply(WidgetAppearance appearance, boolean scale, Integer secondary,
+                   Integer numbers, Integer accent, int weight, boolean source) {
+            String tag = String.valueOf(view.getTag());
+            boolean numeric = tag.startsWith("metric:") || tag.equals("lab-speed") || tag.equals("lab-clock");
+            boolean caption = tag.equals("lab-clock-date") || tag.equals("lab-secondary") ||
+                    tag.equals("lab-instrument-caption") || tag.equals("lab-media-progress") ||
+                    tag.equals("lab-speed-unit") || tag.equals("lab-speed-status");
+            Integer role = source && accent!=null ? accent : numeric ? numbers : caption ? secondary : null;
+            if (role != null) view.setTextColor(role);
+            else if (appearance.overrides(WidgetAppearance.TEXT)) {
                 if (view.getCurrentTextColor() != appearance.textColor || view.getTextColors().isStateful()) {
                     view.setTextColor(appearance.textColor);
                 }
@@ -101,6 +124,7 @@ final class WidgetAppearanceBinding {
                         bold ? (italic ? Typeface.BOLD_ITALIC : Typeface.BOLD)
                                 : (italic ? Typeface.ITALIC : Typeface.NORMAL));
             }
+            if (weight != 0) requested = Typeface.create(requested,weight == 2 ? Typeface.BOLD : Typeface.NORMAL);
             if (!java.util.Objects.equals(view.getTypeface(), requested)) view.setTypeface(requested);
             if (scale) size(appearance.textPercent);
         }
