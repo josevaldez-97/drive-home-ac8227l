@@ -77,7 +77,7 @@ test('La Activity conserva permisos, rutas OEM, persistencia y orden del ciclo d
   .replaceAll('place(parent,','place(root,').replaceAll('=gText(parent,','=text(').replaceAll('button(parent,','button(');
  assert.equal(controls, block(current,'  FrameLayout card=new FrameLayout(this);card.setBackground(panel(0xf00a1928','\n  gps(738'));
  // Undo only the measured hit-area adjustments before the byte comparisons.
- const normalized = candidate
+ const normalized = withoutHomeVisibilityFilter
   .replace('state.oemType>=0?HomeMedia.heading(state.source)','state.oemType>=0?state.source')
   .replace('private void pickWallpaper(){pickImage(64);}\n private void pickImage(int request){','private void pickWallpaper(){')
   .replace('startActivityForResult(intent,request)','startActivityForResult(intent,64)')
