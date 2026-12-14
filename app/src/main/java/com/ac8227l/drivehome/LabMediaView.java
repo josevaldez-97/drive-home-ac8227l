@@ -84,12 +84,12 @@ final class LabMediaView extends LinearLayout {
         information.addView(metadata, new LayoutParams(0, -1, 1));
         title = label(style == RADIO ? 26 : compact || style == COMPACT ? 20 : 24, 0xfff4f8fc);
         title.setTypeface(Typeface.DEFAULT, Typeface.BOLD);
-        metadata.setOnClickListener(v -> {
-            if (active.getAsBoolean()) {
-                if (snapshot.hasSource()) media.openCurrent(snapshot);
-                else select.run();
-            }
-        });
+        OnClickListener open = v -> {
+            if (active.getAsBoolean()) HomeMedia.open(getContext(),media,snapshot);
+        };
+        information.setOnClickListener(open);
+        metadata.setOnClickListener(open);
+        artwork.setOnClickListener(open);
         metadata.addView(title, new LayoutParams(-1, -2));
 
         artist = label(14, 0xffd8e7f2);
@@ -200,7 +200,7 @@ final class LabMediaView extends LinearLayout {
         MediaState previous = snapshot;
         boolean showedProgress = previous != null && hasProgress();
         snapshot = media.state();
-        NativeUi.text(source, snapshot.hasSource() ? snapshot.source : "Elegir fuente ▾");
+        NativeUi.text(source, snapshot.hasSource() ? HomeMedia.heading(snapshot.source) : "Elegir fuente ▾");
         NativeUi.text(title, snapshot.hasSource() ? snapshot.displayTitle() : "Sin reproducción");
         NativeUi.text(artist, snapshot.artist == null ? "" : snapshot.artist);
         NativeUi.image(artwork, snapshot.artwork);

@@ -301,7 +301,7 @@ public class NativeDriveActivity extends Activity {
   gArtwork=place(parent,new ImageView(this),42,130,216,232);gArtwork.setScaleType(ImageView.ScaleType.FIT_CENTER);gArtwork.setBackground(panel(0xff13283a,0xff25485f,18));gArtwork.setContentDescription("Carátula");gArtwork.setTag("g-artwork");
   button(parent,"Fuente  ▾","g-source-picker",42,78,216,48,this::chooseGSource);
   gSource=gText(parent,"",13,280,87,405,26);gSource.setTextColor(config.layoutSettings(theme).has("accent")?config.layoutAccent(theme):0xff66d3f5);gSource.setTag("g-source");
-  gTitle=gText(parent,"",27,280,134,405,94);gTitle.setTypeface(Typeface.DEFAULT,Typeface.BOLD);gTitle.setTag("g-title");gTitle.setOnClickListener(v->{if(resumed&&screen==0&&theme==6)mediaPanel.openCurrent(gSnapshot);});gArtwork.setOnClickListener(v->{if(resumed&&screen==0&&theme==6)mediaPanel.openCurrent(gSnapshot);});
+  gTitle=gText(parent,"",27,280,134,405,94);gTitle.setTypeface(Typeface.DEFAULT,Typeface.BOLD);gTitle.setTag("g-title");gTitle.setOnClickListener(v->{if(resumed&&screen==0&&theme==6)openWidgetMedia(gSnapshot);});gArtwork.setOnClickListener(v->{if(resumed&&screen==0&&theme==6)openWidgetMedia(gSnapshot);});
   gArtist=gText(parent,"",18,280,235,405,30);gArtist.setTextColor(0xffb0c5d5);gArtist.setTag("g-artist");
   gProgress=place(parent,new ProgressBar(this,null,android.R.attr.progressBarStyleHorizontal),280,286,405,8);gProgress.setMax(1000);gProgress.setTag("g-progress");
   gProgressText=gText(parent,"",13,280,303,405,24);gProgressText.setTag("g-progress-time");
@@ -345,7 +345,7 @@ public class NativeDriveActivity extends Activity {
  private void glyph(TextView button,int type,String description){MediaControlStyle.bindGlyph(button,type,Math.round(34*unit()),true);NativeUi.description(button,description);}
  private void updateG(){if(screen!=0||theme!=6||gTitle==null)return;MediaState state=mediaPanel.state();gSnapshot=state;boolean session=state.hasSource();
   boolean title=session&&state.title!=null&&!state.title.trim().isEmpty();NativeUi.text(gTitle,state.hasSource()?state.displayTitle():"Elige una fuente");
-  NativeUi.text(gSource,session&&state.source!=null?(state.oemType>=0?state.source:mediaSourceName(state.source)):"");NativeUi.visible(gSource,session?View.VISIBLE:View.INVISIBLE);
+  NativeUi.text(gSource,session&&state.source!=null?(state.oemType>=0?HomeMedia.heading(state.source):mediaSourceName(state.source)):"");NativeUi.visible(gSource,session?View.VISIBLE:View.INVISIBLE);
   boolean artist=session&&state.artist!=null&&!state.artist.trim().isEmpty();NativeUi.text(gArtist,artist?state.artist:"");NativeUi.visible(gArtist,artist?View.VISIBLE:View.INVISIBLE);NativeUi.image(gArtwork,session?state.artwork:null);
   NativeUi.text(gState,state.hasSource()?(state.playback==3?"Reproduciendo":state.playback==2?"Pausado":state.playback==1?"Detenido":"Estado desconocido"):"Sin fuente activa");
   boolean progress=session&&state.duration>0&&state.position>=0;NativeUi.visible(gProgress,progress?View.VISIBLE:View.INVISIBLE);NativeUi.progress(gProgress,progress?(int)Math.min(1000,Math.max(0,state.position/(double)state.duration*1000)):0);NativeUi.visible(gProgressText,progress?View.VISIBLE:View.INVISIBLE);NativeUi.text(gProgressText,progress?formatMediaTime(state.position)+" / "+formatMediaTime(state.duration):"");
@@ -406,7 +406,18 @@ public class NativeDriveActivity extends Activity {
  private int editingFace=-1;
  private int activeFace(){return DashboardTemplates.active(this,theme);}
  private boolean visualHome(){return VisualLabState.homePreset(this)>=0||new DashboardStore(this,activeFace()).enabled();}
- private void editActive(){if(screen==0&&!dashboardEditing())editFace(activeFace(),visualNight());}
+ private void editActive(){
+  if(screen!=0||dashboardEditing())return;
+  if(new DockChoices(this,activeFace()).configured())homeOptions();
+  else editFace(activeFace(),visualNight());
+ }
+ void homeOptions(){
+  int epoch=navigationEpoch;
+  activeDialog=NativeUi.dialog(this).setTitle("HOME").setItems(new String[]{"Personalizar HOME","Ajustes"},(d,i)->{
+   if(epoch!=navigationEpoch||!resumed||dashboardEditing())return;
+   if(i==1)admin();else editFace(activeFace(),visualNight());
+  }).setNegativeButton("Cerrar",null).show();
+ }
  void editFace(int face,boolean night){
   if(!DashboardTemplates.supports(face)){previewComposition(face,true);return;}
   if(screen!=2)draft=null;
@@ -493,11 +504,25 @@ public class NativeDriveActivity extends Activity {
   }
   activeDialog=NativeUi.dialog(this).setTitle("Duplicar cuadrícula en…").setItems(names.toArray(new String[0]),(d,n)->{
    int target=targets.get(n);
+   DashboardStore source=new DashboardStore(this,face),destination=new DashboardStore(this,target);
+   DashboardStore.Proposal proposal=source.proposal(destination);
+   if(proposal!=null){
+    StringBuilder list=new StringBuilder();
+    for(WidgetPlacement item:proposal.adapted.widgets)
+     list.append("\n").append(item.type.title).append(" · ").append(item.width).append("×").append(item.height);
+    activeDialog=NativeUi.dialog(this).setTitle("Adaptar a G · Media Center")
+     .setMessage("Los controles originales de G requieren 8×6. Multimedia irá a la izquierda y los demás widgets a la derecha. Se conservarán estilos y perfiles."+list)
+     .setNegativeButton("Cancelar",null).setPositiveButton("Adaptar y duplicar",(dialog,which)->{
+      if(!proposal.confirm())Toast.makeText(this,"La configuración cambió o no es válida. Revisa el destino.",Toast.LENGTH_LONG).show();
+      drawSettings();
+     }).show();
+    return;
+   }
    activeDialog=NativeUi.dialog(this).setTitle("Duplicar en "+names.get(n))
     .setMessage("Se activará la copia en el destino. Los accesos y controles propios del destino se conservan.")
     .setNegativeButton("Cancelar",null).setPositiveButton("Duplicar",(dialog,which)->{
-     if(!new DashboardStore(this,face).copyTemplateTo(new DashboardStore(this,target)))
-      Toast.makeText(this,"No se pudo duplicar",Toast.LENGTH_LONG).show();
+     if(!source.copyTemplateTo(destination))
+      Toast.makeText(this,"Revisa los datos y el espacio para los controles especiales del destino.",Toast.LENGTH_LONG).show();
      drawSettings();
     }).show();
   }).setNegativeButton("Cancelar",null).show();
@@ -563,6 +588,39 @@ public class NativeDriveActivity extends Activity {
   canvas.addView(labView,new FrameLayout.LayoutParams(-1,-1));
   final VisualLabView openedView=labView;labDialog=new AlertDialog.Builder(this).setView(canvas).create();final AlertDialog openedDialog=labDialog;labDialog.setOnDismissListener(d->{openedView.close();if(labDialog==openedDialog)labDialog=null;if(labView==openedView){labView=null;labPresenter=null;mediaPanel.setMediaHomeActive(theme>=6||VisualLabState.homePreset(this)>=0);mediaPanel.setHomeVisible(false,null);}});labDialog.show();labDialog.getWindow().setLayout(root.getWidth(),root.getHeight());labDialog.getWindow().setBackgroundDrawableResource(android.R.color.transparent);mediaPanel.setHomeVisible(true,()->{if(labPresenter!=null)labPresenter.mediaChanged();});
  }
+ void openWidgetMedia(MediaState displayed){
+  if(!resumed||screen!=0||dashboardEditing())return;
+  MediaState current=mediaPanel.state();
+  if(HomeMedia.playing(current)){
+   if(displayed==null||!displayed.hasSource()||displayed.sameRoute(current))mediaPanel.openCurrent(current);
+   return;
+  }
+  String target=getSharedPreferences("home_media_ui",0).getString("music",config.target("music"));
+  try{oem.open("music",target);}catch(Exception unavailable){chooseDefaultMusic(true);}
+ }
+ private void chooseDefaultMusic(boolean launch){
+  int epoch=navigationEpoch;
+  List<String> names=new ArrayList<>(),ids=new ArrayList<>();
+  for(AppRepository.Entry app:inventory){
+   if(getPackageName().equals(app.pkg))continue;
+   try{oem.resolve("music",app.id());}catch(Exception unavailable){continue;}
+   names.add(app.label+" · "+app.pkg);ids.add(app.id());
+  }
+  if(ids.isEmpty()){
+   Toast.makeText(this,"No hay aplicaciones disponibles. Instala una aplicación de música.",Toast.LENGTH_LONG).show();
+   return;
+  }
+  activeDialog=NativeUi.dialog(this).setTitle(launch?"Música no disponible · elegir aplicación":"Aplicación de música predeterminada")
+   .setItems(names.toArray(new String[0]),(d,i)->{
+    if(!resumed||epoch!=navigationEpoch)return;
+    String target=ids.get(i);
+    try{
+     oem.resolve("music",target);
+     if(launch)oem.open("music",target);
+     getSharedPreferences("home_media_ui",0).edit().putString("music",target).apply();
+    }catch(Exception unavailable){chooseDefaultMusic(launch);}
+   }).setNegativeButton("Cancelar",null).show();
+ }
  private void functionalSettings(){
   NativeSettingsMenu.Action[] vehicle=new NativeSettingsMenu.Action[10];
   String[] labels={"Viajes","Combustible","Mantenimiento","Resumen y perfil","Instrumentos GPS"};
@@ -580,13 +638,16 @@ public class NativeDriveActivity extends Activity {
     new NativeSettingsMenu.Action("composition","Galería · 19 carátulas",this::chooseVisualHome),
     new NativeSettingsMenu.Action("visual-editor","Estudio de personalización · Día",this::editVisualHome),
     new NativeSettingsMenu.Action("visual-night","Editar perfil nocturno",this::editNightHome),
+    new NativeSettingsMenu.Action("import-photo","Importar foto o capa transparente sin cambiar el fondo",()->pickImage(65)),
     new NativeSettingsMenu.Action("wallpaper","Fondos y apariencia",()->{settingsTab=1;drawSettings();})),
    new NativeSettingsMenu.Group("control","Aplicaciones",
     new NativeSettingsMenu.Action("apps","Aplicaciones instaladas",()->{cancelSettings();showApps();}),
     new NativeSettingsMenu.Action("navigation","Navegación",()->openTarget("navigation")),
-    new NativeSettingsMenu.Action("visual-dock","Editar dock de esta composición",this::editVisualDock),
+    new NativeSettingsMenu.Action("dock-order","Barra inferior · elegir, ordenar u ocultar",()->activeDialog=new DockChoices(this,activeFace()).edit(this)),
+    new NativeSettingsMenu.Action("visual-dock","Editar mis accesos",this::editVisualDock),
     new NativeSettingsMenu.Action("control-center","Accesos rápidos",this::openUniversalTools)),
    new NativeSettingsMenu.Group("media","Multimedia",
+    new NativeSettingsMenu.Action("default-music","Aplicación de música predeterminada",()->chooseDefaultMusic(false)),
     new NativeSettingsMenu.Action("volume","Volumen",this::openGVolume),
     new NativeSettingsMenu.Action("mute","Silenciar / restaurar",()->musicVolume.toggleMute()),
     new NativeSettingsMenu.Action("sources","Fuentes",()->{cancelSettings();chooseGSource();}),
@@ -742,17 +803,19 @@ public class NativeDriveActivity extends Activity {
  private void cancelSettings(){
   wallpapers.discard(pendingWallpaper);pendingWallpaper=null;draft=null;wallpaperBusy=false;home();
  }
- private void pickWallpaper(){
+ private void pickWallpaper(){pickImage(64);}
+ private void pickImage(int request){
   if(wallpaperBusy)return;android.content.Intent intent=new android.content.Intent(android.content.Intent.ACTION_OPEN_DOCUMENT).setType("image/*").addCategory(android.content.Intent.CATEGORY_OPENABLE);
-  try{startActivityForResult(intent,64);}catch(android.content.ActivityNotFoundException e){Toast.makeText(this,"Selector de imágenes no disponible",Toast.LENGTH_LONG).show();}
+  try{startActivityForResult(intent,request);}catch(android.content.ActivityNotFoundException e){Toast.makeText(this,"Selector de imágenes no disponible",Toast.LENGTH_LONG).show();}
  }
  @Override protected void onActivityResult(int request,int result,android.content.Intent data){
-  super.onActivityResult(request,result,data);if(vehiclePanel.activityResult(request,result,data))return;if(request!=64||result!=RESULT_OK||data==null||data.getData()==null||draft==null)return;
+  super.onActivityResult(request,result,data);if(vehiclePanel.activityResult(request,result,data))return;if((request!=64&&request!=65)||result!=RESULT_OK||data==null||data.getData()==null||draft==null)return;
   final ConfigStore.Draft selected=draft;wallpaperBusy=true;drawSettings();wallpapers.importUri(data.getData(),name->{
    if(draft!=selected){wallpapers.discard(name);return;}wallpaperBusy=false;
    if(name==null)Toast.makeText(this,"Imagen no válida o demasiado grande; fondo anterior conservado",Toast.LENGTH_LONG).show();
+   else if(request==65)Toast.makeText(this,"Disponible en Foto del vehículo · selecciona el perfil en el editor",Toast.LENGTH_LONG).show();
    else{wallpapers.discard(pendingWallpaper);pendingWallpaper=name;draft.wallpaper=name;}
-   drawSettings();if(name!=null)previewWallpaper();
+   drawSettings();if(request==64&&name!=null)previewWallpaper();
   });
  }
  private void previewWallpaper(){

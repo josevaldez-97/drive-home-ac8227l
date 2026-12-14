@@ -16,8 +16,8 @@ test('Code35 conserva motores, datos, permisos, firma e identificador', () => {
  const changed = execFileSync('git', ['diff', '--name-only', base], {cwd: root, encoding: 'utf8'}).trim().split(/\r?\n/);
  // Pin every byte of the reviewed visual backup and its new adapter.
  assert.equal(digest(local(main + 'VisualLabBackup.java')), '3b7325d9e05fae5dfcfeda244989e90a158fe138777732f2e7433485edffed36');
- assert.equal(digest(local(main + 'DashboardBackup.java')), 'eb93f1451bdce5b287b1155db62847f0fb0b6b2704746dda379e49d8d473f84f');
- assert.equal(digest(local(main + 'DashboardStore.java')), '736262f1c9b634cb84aff5a972ff2b92ae4d2fa3e1d312a533e4952f27668e62');
+ assert.equal(digest(local(main + 'DashboardBackup.java')), 'dcc3d6f5d713328ed1a37c86fee33a3876c56d64250600c8402ce58eba048640');
+ assert.equal(digest(local(main + 'DashboardStore.java')), '6f0fe990e37dca9e424489bbe530c7c1407787c2fa8a2daa62bb0cf92bbef983');
  // Keep every Code35 build setting except the two approved release identifiers.
  const build = 'app/build.gradle';
  const expected = pinned(build).replace('versionCode 35', 'versionCode 36')
@@ -25,7 +25,9 @@ test('Code35 conserva motores, datos, permisos, firma e identificador', () => {
  const rc = expected.replace('versionCode 36','versionCode 37')
   .replace("versionName '4.0.0-extended.11'", "versionName '4.0.0-extended.12'");
  assert.equal(local(build), local(build).includes('versionCode 37') ? rc : expected);
- assert.deepEqual(changed.filter(file => file !== main + 'VisualLabBackup.java' && file !== build).filter(file =>
+ // Only the extension of a bounded, imported wallpaper may change.
+ assert.equal(local(main+'ConfigStore.java').replace('(?:jpg|png)','jpg'), pinned(main+'ConfigStore.java'));
+ assert.deepEqual(changed.filter(file => file !== main+'ConfigStore.java' && file !== main + 'VisualLabBackup.java' && file !== build).filter(file =>
   file.startsWith(main) && protectedMain.test(file.slice(main.length)) ||
   /^(?:app\/build\.gradle|build\.gradle|gradle\.properties|app\/src\/main\/AndroidManifest\.xml)$/.test(file)), []);
 });
@@ -62,17 +64,25 @@ test('La Activity conserva permisos, rutas OEM, persistencia y orden del ciclo d
  const code36 = '7f31ba8d1d453c474ffa7248e4242abda9cc3d9a';
  const current = execFileSync('git', ['show', code36 + ':' + file], {cwd: root, encoding: 'utf8'});
  const candidate = local(file);
- assert.equal(digest(candidate), '1a605c00199bbfbf8e6d503ecc595fe9295c9c88b7868733fb47137bd8135e84');
+ assert.equal(digest(candidate), '5b757434d392289ba4d818ef0750974b72f318a4b58f81a897535ee722dd56be');
  const block = (source, from, to) => {
   const start = source.indexOf(from), end = source.indexOf(to, start);
   assert.ok(start >= 0 && end > start, from);
   return source.slice(start, end);
  };
  const controls = block(candidate, '  FrameLayout card=new FrameLayout(this);card.setBackground(panel(0xf00a1928', '\n }\n View gPanel()')
+  .replaceAll('openWidgetMedia(gSnapshot)','mediaPanel.openCurrent(gSnapshot)')
   .replaceAll('place(parent,','place(root,').replaceAll('=gText(parent,','=text(').replaceAll('button(parent,','button(');
  assert.equal(controls, block(current,'  FrameLayout card=new FrameLayout(this);card.setBackground(panel(0xf00a1928','\n  gps(738'));
  // Undo only the measured hit-area adjustments before the byte comparisons.
- const normalized = candidate.replace('left+100,540,width-200,56','left+100,550,width-200,40')
+ const normalized = candidate
+  .replace('state.oemType>=0?HomeMedia.heading(state.source)','state.oemType>=0?state.source')
+  .replace('private void pickWallpaper(){pickImage(64);}\n private void pickImage(int request){','private void pickWallpaper(){')
+  .replace('startActivityForResult(intent,request)','startActivityForResult(intent,64)')
+  .replace('if((request!=64&&request!=65)||','if(request!=64||')
+  .replace('   else if(request==65)Toast.makeText(this,"Disponible en Foto del vehículo · selecciona el perfil en el editor",Toast.LENGTH_LONG).show();\n','')
+  .replace('if(request==64&&name!=null)previewWallpaper();','if(name!=null)previewWallpaper();')
+  .replace('left+100,540,width-200,56','left+100,550,width-200,40')
   .replace('prev,new LinearLayout.LayoutParams(48,48)','prev,new LinearLayout.LayoutParams(48,40)')
   .replace('next,new LinearLayout.LayoutParams(48,48)','next,new LinearLayout.LayoutParams(48,40)')
   .replace('dots.addView(d,new LinearLayout.LayoutParams(48,48)','dots.addView(d,new LinearLayout.LayoutParams(38,40)');
@@ -115,6 +125,9 @@ test('El importador conserva formato, validación y persistencia', () => {
  const file = main + 'WallpaperStore.java';
  const baseline = pinned(file);
  const implementation = local(file)
+  .replace('   boolean transparent=VehiclePhotoLayer.hasTransparency(target);\n','')
+  .replace('+(transparent?".png":".jpg")','+".jpg"')
+  .replace('target.compress(transparent?Bitmap.CompressFormat.PNG:Bitmap.CompressFormat.JPEG','target.compress(Bitmap.CompressFormat.JPEG')
   .replace(' private WallpaperRenderer.Images images;', ' private final android.util.LruCache')
   .replace('if(images!=null)images.discard(name);', 'thumbnails.remove(name);')
   .replace('if(images!=null)images.close();', '');

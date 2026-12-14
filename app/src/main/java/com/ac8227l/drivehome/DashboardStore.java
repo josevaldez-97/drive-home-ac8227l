@@ -206,6 +206,62 @@ final class DashboardStore {
         return target.replace(copy);
     }
 
+    // A proposal holds the exact reviewed states. A late confirmation cannot replace a newer edit.
+    final class Proposal {
+        final DashboardStore destination;
+        final DashboardLayout adapted;
+        private final String source, before;
+        private final boolean active, destinationActive;
+        private final Object history;
+        Proposal(DashboardStore target,DashboardLayout original,DashboardLayout adapted,DashboardLayout previous) throws JSONException {
+            destination=target;
+            this.adapted=adapted;
+            source=encode(original);
+            before=target.encode(previous);
+            active=enabled();
+            destinationActive=target.enabled();
+            history=prefs.getAll().get(target.historyKey());
+        }
+        boolean confirm(){
+            Proposal live=proposal(destination);
+            return live!=null && source.equals(live.source) && before.equals(live.before)
+                    && active==live.active && destinationActive==live.destinationActive
+                    && java.util.Objects.equals(history,live.history) && destination.replace(adapted);
+        }
+    }
+
+    Proposal proposal(DashboardStore target){
+        if(!supported()||preset==106||target.face()!=106)return null;
+        try{return checkedProposal(target);}
+        catch(JSONException|IllegalArgumentException|ClassCastException invalid){return null;}
+    }
+
+    private Proposal checkedProposal(DashboardStore target) throws JSONException {
+        Snapshot current=read(), previous=target.read();
+        if(current.state==State.DAMAGED||previous.state==State.DAMAGED)return null;
+        DashboardLayout original=enabled()?current.layout:LegacyDashboardAdapter.project(context,preset);
+        // Destination G has different fallback images. Carry the source's saved overrides.
+        VisualLabState base=DashboardTemplates.appearance(context,preset);
+        if(original.dayImage==null)original=original.images(false,image(base));
+        if(original.nightImage==null){
+            if(base.hasNightProfile())original=original.images(true,image(base.appearance(true)));
+            else{
+                String key=DashboardTemplates.historical(preset)?"layout-night-"+(preset-100):"visual-night-"+preset;
+                SharedPreferences gallery=context.getSharedPreferences("wallpaper_gallery",0);
+                if(gallery.contains(key)){
+                    VisualLabState night=profile(base,original.dayImage);
+                    night.wallpaper=gallery.getString(key,night.wallpaper);
+                    original=original.images(true,image(night));
+                }
+            }
+        }
+        DashboardLayout adapted=DashboardTemplates.adaptMediaCenter(original);
+        if(adapted==null)return null;
+        for(WidgetPlacement item:adapted.widgets)if(!DashboardTemplates.fitsPanel(106,item))return null;
+        target.decode(target.encode(adapted));
+        return new Proposal(target,original,adapted,previous.layout);
+    }
+
     boolean reset() {
         return enabled() && replace(defaults());
     }

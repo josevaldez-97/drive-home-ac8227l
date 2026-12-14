@@ -23,7 +23,7 @@ final class VehiclePhotoLayer extends FrameLayout {
 
     void bind(VisualLabState draft) {
         boolean custom = !draft.vehicleImage.isEmpty();
-        if (!custom && draft.vehiclePhoto == 0) {
+        if (draft.vehicleAlpha==0 || (!custom && draft.vehiclePhoto == 0)) {
             if (visiblePhoto != null) removeView(visiblePhoto);
             visiblePhoto = null;
             renderer.bind(photoSpec(null, false));
@@ -46,6 +46,17 @@ final class VehiclePhotoLayer extends FrameLayout {
             y = draft.vehicleY;
             requestLayout();
         }
+    }
+
+    // Called by the import worker on the bounded output, never on each render.
+    static boolean hasTransparency(android.graphics.Bitmap bitmap){
+        if(!bitmap.hasAlpha())return false;
+        int[] row=new int[bitmap.getWidth()];
+        for(int y=0;y<bitmap.getHeight();y++){
+            bitmap.getPixels(row,0,row.length,0,y,row.length,1);
+            for(int pixel:row)if((pixel>>>24)!=255)return true;
+        }
+        return false;
     }
 
     private static WallpaperRenderer.Spec photoSpec(String id, boolean crop) {

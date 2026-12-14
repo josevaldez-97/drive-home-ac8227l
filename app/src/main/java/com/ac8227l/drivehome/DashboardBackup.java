@@ -11,7 +11,7 @@ final class DashboardBackup {
 
     static final String PENDING="restore_pending_v2";
     private static final String RECEIPT="dashboard_receipt_v2";
-    private static final String[] PREFIXES={"layout_","enabled_","history_","integrated_"};
+    private static final String[] PREFIXES={"layout_","enabled_","history_","integrated_","dock_"};
 
     // One journal and one receipt, both committed with their respective preferences.
     // A process death before the receipt restores the exact previous dashboard keys.
@@ -44,6 +44,8 @@ final class DashboardBackup {
             JSONObject entry=new JSONObject().put("enabled",store.enabled()).put("layout",store.encode(snapshot));
             if (DashboardTemplates.historical(face)) entry.put("favorite",context.getSharedPreferences("visual_lab_v1",0)
                     .getBoolean("favorite_composition_"+face,false));
+            DockChoices dock=new DockChoices(context,face);
+            if(dock.configured())entry.put("dock",String.join(",",dock.order()));
             result.put(String.valueOf(face),entry);
         }
         return result;
@@ -66,7 +68,11 @@ final class DashboardBackup {
                 if (!(entry.get("favorite") instanceof Boolean)) return false;
                 legacy.putBoolean("favorite_composition_"+face,entry.getBoolean("favorite"));
             }
-            if (entry.length() != (historical?3:2) || !(entry.get("enabled") instanceof Boolean)
+            if(entry.has("dock")){
+                if(!(entry.get("dock") instanceof String)||!DockChoices.valid(entry.getString("dock")))return false;
+                staged.putString("dock_"+face,entry.getString("dock"));
+            }
+            if (entry.length() != (historical?3:2)+(entry.has("dock")?1:0) || !(entry.get("enabled") instanceof Boolean)
                     || !(entry.get("layout") instanceof String)) return false;
             String raw = entry.getString("layout");
             DashboardLayout layout = new DashboardStore(context,face).decode(raw);

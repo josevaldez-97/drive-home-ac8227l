@@ -44,8 +44,9 @@ final class WallpaperStore {
    int width=Math.max(1,Math.round(oriented.getWidth()*scale));
    int height=Math.max(1,Math.round(oriented.getHeight()*scale));
    target=Bitmap.createScaledBitmap(oriented,width,height,true);
-   File dir=new File(context.getFilesDir(),"wallpapers");if(!dir.isDirectory()&&!dir.mkdirs())throw new IOException("Sin espacio");String name="wall_"+UUID.randomUUID().toString().replace("-","")+".jpg";output=new File(dir,name);
-   try(OutputStream out=new FileOutputStream(output)){if(!target.compress(Bitmap.CompressFormat.JPEG,90,out))throw new IOException();}markDuplicate(output);success=true;return name;
+   boolean transparent=VehiclePhotoLayer.hasTransparency(target);
+   File dir=new File(context.getFilesDir(),"wallpapers");if(!dir.isDirectory()&&!dir.mkdirs())throw new IOException("Sin espacio");String name="wall_"+UUID.randomUUID().toString().replace("-","")+(transparent?".png":".jpg");output=new File(dir,name);
+   try(OutputStream out=new FileOutputStream(output)){if(!target.compress(transparent?Bitmap.CompressFormat.PNG:Bitmap.CompressFormat.JPEG,90,out))throw new IOException();}markDuplicate(output);success=true;return name;
   }finally{if(target!=null&&target!=oriented)target.recycle();if(oriented!=source)oriented.recycle();source.recycle();if(!success&&output!=null)output.delete();}
  }
  private void markDuplicate(File output){

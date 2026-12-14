@@ -161,6 +161,11 @@ final class VisualLabView extends FrameLayout {
   tick();
  }
  private void renderDock() {
+  if(homeFace>=0&&new DockChoices(activity,homeFace).configured()){
+   View selected=DashboardHost.dock((NativeDriveActivity)activity,host,homeFace);
+   if(selected.getVisibility()!=GONE)place(selected,24,520,976,60);
+   return;
+  }
   View dock=host.shortcuts(state.preset);
   boolean sidebar=state.preset==4&&!state.sharedGrid&&dock instanceof HomeAppStrip;
   if(sidebar){
@@ -195,6 +200,10 @@ final class VisualLabView extends FrameLayout {
  void editNight(){edit(true);}
  private void quickMenu(){
   if(editing||dashboardEditing())return;
+  if(homeFace>=0&&new DockChoices(activity,homeFace).configured()){
+   ((NativeDriveActivity)activity).homeOptions();
+   return;
+  }
   if(DashboardTemplates.historical(homeFace)){
    ((NativeDriveActivity)activity).editFace(homeFace,host.nightMode());
    return;

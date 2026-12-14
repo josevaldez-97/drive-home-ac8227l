@@ -109,6 +109,10 @@ final class DashboardHost implements DashboardRenderer.Host {
     }
 
     private View action(String label, String tag, Runnable action) {
+        return action(activity,host,label,tag,action);
+    }
+
+    private static View action(NativeDriveActivity activity,VisualLabView.Host host,String label,String tag,Runnable action){
         TextView button = new TextView(activity);
         button.setText(label);
         button.setTag(tag);
@@ -122,15 +126,25 @@ final class DashboardHost implements DashboardRenderer.Host {
     }
 
     public View createDock() {
+        return dock(activity,host,store.face());
+    }
+
+    static View dock(NativeDriveActivity activity,VisualLabView.Host host,int face){
         LinearLayout dock = new LinearLayout(activity);
-        int key=store.face();
-        boolean integrated=key==4||key>=100&&key<=105||key==107||key==109;
-        if (!integrated) dock.addView(historical()?activity.templateShortcuts(store.face()-100,"dock"):
-                host.shortcuts(base.preset),new LinearLayout.LayoutParams(0,-1,4));
-        dock.addView(action("Multimedia","lab-media-area",activity::multimedia),new LinearLayout.LayoutParams(0,-1,1.25f));
-        dock.addView(action("Aplicaciones","lab-apps",host::apps),new LinearLayout.LayoutParams(0,-1,1));
-        dock.addView(action("Mi vehículo","lab-vehicle",host::vehicle),new LinearLayout.LayoutParams(0,-1,1));
-        dock.addView(action("Ajustes","lab-settings",host::settings),new LinearLayout.LayoutParams(0,-1,1));
+        dock.setTag("dashboard-dock");
+        for(String id:new DockChoices(activity,face).order()){
+            View entry;
+            switch(id){
+                case "strip":entry=DashboardTemplates.historical(face)?activity.templateShortcuts(face-100,"dock"):host.shortcuts(face);break;
+                case "media":entry=action(activity,host,"Multimedia","lab-media-area",activity::multimedia);break;
+                case "apps":entry=action(activity,host,"Aplicaciones","lab-apps",host::apps);break;
+                case "vehicle":entry=action(activity,host,"Mi vehículo","lab-vehicle",host::vehicle);break;
+                case "settings":entry=action(activity,host,"Ajustes","lab-settings",host::settings);break;
+                default:continue;
+            }
+            dock.addView(entry,new LinearLayout.LayoutParams(0,-1,"strip".equals(id)?4:"media".equals(id)?1.25f:1));
+        }
+        if(dock.getChildCount()==0)dock.setVisibility(View.GONE);
         return dock;
     }
 }

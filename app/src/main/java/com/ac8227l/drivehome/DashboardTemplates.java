@@ -55,6 +55,30 @@ final class DashboardTemplates {
         }
     }
 
+    // G owns eight columns. Pack the remaining original widgets in the right rail.
+    static DashboardLayout adaptMediaCenter(DashboardLayout source){
+        WidgetPlacement media=source.widget("media");
+        if(media==null||fitsPanel(106,media))return null;
+        DashboardLayout result=DashboardLayout.empty(name(106)).styled(source.style)
+                .images(false,source.dayImage).images(true,source.nightImage)
+                .with(media.position(0,0,8,6));
+        int row=0;
+        for(WidgetPlacement item:source.widgets)if(item!=media){
+            if(row+item.type.minRows>6)return null;
+            row+=item.type.minRows;
+        }
+        int spare=6-row;
+        row=0;
+        for(WidgetPlacement item:source.widgets)if(item!=media){
+            int extra=Math.min(spare,2-item.type.minRows);
+            int height=item.type.minRows+extra;
+            result=result.with(item.position(8,row,4,height));
+            spare-=extra;
+            row+=height;
+        }
+        return result;
+    }
+
     static DashboardLayout initial(int face) {
         if (face == 2) return DashboardLayout.sport();
         if (face == 5) return DashboardLayout.free();

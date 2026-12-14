@@ -85,21 +85,34 @@ final class ImageControls {
     private void choose() {
         if(!photo) {
             dialog.accept(WallpaperAppearance.gallery(owner,owner.visualWallpapers(),true,
-                    owner::wallpaperThumbnailId,id->{draft.wallpaper=id;emit();}));
+                    owner::wallpaperThumbnailId,this::background));
             return;
         }
         List<String> images=owner.visualVehicleImages();
         String[] labels=new String[3+images.size()];
-        labels[0]="Sin foto";
-        labels[1]="C30 frontal";
-        labels[2]="C30 trasero";
-        for(int i=0;i<images.size();i++)labels[i+3]="Imagen importada "+(i+1);
-        dialog.accept(new AlertDialog.Builder(owner).setTitle("Foto del vehículo")
+        labels[0]="Quitar capa independiente";
+        labels[1]="Foto rectangular · C30 frontal";
+        labels[2]="Foto rectangular · C30 trasero";
+        for(int i=0;i<images.size();i++)labels[i+3]=(images.get(i).endsWith(".png")?"Capa transparente ":"Foto rectangular ")+(i+1);
+        dialog.accept(new AlertDialog.Builder(owner).setTitle("Foto del vehículo · opacidad 0 para ocultar")
                 .setItems(labels,(d,index)->{
                     draft.vehiclePhoto=index<3?index:0;
                     draft.vehicleImage=index<3?"":images.get(index-3);
                     emit();
                 }).setNegativeButton("Cancelar",null).show());
+    }
+    private void background(String id){
+        if(id.equals(draft.wallpaper)||draft.vehicleAlpha==0||
+                (draft.vehiclePhoto==0&&draft.vehicleImage.isEmpty())){
+            draft.wallpaper=id;
+            emit();
+            return;
+        }
+        dialog.accept(new AlertDialog.Builder(owner).setTitle("Fondo completo")
+                .setMessage("Hay una capa del vehículo visible. Ocultarla conserva la imagen en este perfil.")
+                .setPositiveButton("Solo fondo",(d,i)->{draft.vehicleAlpha=0;draft.wallpaper=id;emit();})
+                .setNeutralButton("Mantener capa",(d,i)->{draft.wallpaper=id;emit();})
+                .setNegativeButton("Cancelar",null).show());
     }
     private void emit(){ preview.accept(DashboardStore.image(draft)); }
 }
