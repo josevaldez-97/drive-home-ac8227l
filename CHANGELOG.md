@@ -1,3 +1,7 @@
+## Code37 · correcciones funcionales
+
+Barra opcional y ordenable por carátula con respaldo. Apertura de música sin enviar controles. Importación independiente y conservación de transparencia PNG. C37-001 resuelto con adaptación confirmada del panel multimedia de 4×2 a 8×6, comprobación del estado y deshacer.
+
 ## Code37 · candidata para emulador
 
 Se integran arquitectura y editor con ambos historiales. La candidata cambia únicamente los dos identificadores de versión frente a la integración. Se añade documentación de pruebas y transferencia privada.

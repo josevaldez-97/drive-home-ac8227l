@@ -1,3 +1,7 @@
+## Code37 · correcciones funcionales
+
+Fuente `cb7b299840fc4c02965f2f46905ddd284f8c0349` desde `058e4e5`. API 27 con Robolectric, 1024×534 y 1024×600. 48 suites, 426 pruebas correctas, 420 originales cotejadas por nombre y seis de FunctionalRefinementTest. Cero omitidas. Cinco salvaguardas correctas. assembleCi y lintCi correctos, 137 advertencias. Sin validación física ni recursos privados. Mantener versionCode 37.
+
 ## Code37 · candidata para emulador
 
 Candidata para prueba local, 37 / 4.0.0-extended.12. Las dos ejecuciones de CI pasaron 420 pruebas y cinco salvaguardas, assembleCi y lintCi sin errores. Pendiente validación en el emulador y la radio.

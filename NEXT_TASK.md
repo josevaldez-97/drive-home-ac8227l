@@ -1,3 +1,7 @@
+## Code37 · correcciones funcionales
+
+Fuente `cb7b299840fc4c02965f2f46905ddd284f8c0349` en experimental/code37-functional-refinement. Compilar en Windows con recursos privados y firma original. En el emulador y AC8227L probar la barra oculta y pulsación larga, la aplicación de música ausente, pausada y activa, C30 real y PNG en día/noche, Sport → G con Cancelar, Adaptar y Deshacer. Pendiente confirmar el caso físico de solapamiento con las preferencias originales. CI sintética aprobada, sin instalar ni distribuir. [Contratos](docs/CODE37_CONTRACTS.md)
+
 ## Code37 · candidata para emulador
 
 Compilar exactamente la fuente indicada abajo en la PC siguiendo la transferencia. Probar en el emulador API 27 con recursos privados y validar instalación y recuperación con copias aisladas. No instalar CI.
