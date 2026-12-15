@@ -32,6 +32,9 @@ final class LabSpeedView extends FrameLayout {
    if (dial.accent != color) { dial.accent=color; dial.invalidate(); }
   }
  }
+ void dialOptions(Integer scale, Integer needle) {
+  if (automotive != null) automotive.options(scale, needle);
+ }
  int style() { return style; }
 
  void style(int next) {

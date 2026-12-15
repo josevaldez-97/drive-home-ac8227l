@@ -58,7 +58,12 @@ final class WidgetAppearanceBinding {
             content.invalidate();
         }
         Integer accent = theme.get(night,widget,UniversalStyle.Key.ACCENT);
-        if (speed) ((LabSpeedView)content).accent(accent);
+        if (speed) {
+            LabSpeedView dial = (LabSpeedView)content;
+            dial.accent(accent);
+            dial.dialOptions(theme.get(night,widget,UniversalStyle.Key.SPEED_SCALE),
+                    theme.get(night,widget,UniversalStyle.Key.SPEED_NEEDLE));
+        }
         if (content instanceof LabMediaView) ((LabMediaView)content).accent(accent);
         if (content instanceof LabClockView) {
             ((LabClockView)content).style(next.style);

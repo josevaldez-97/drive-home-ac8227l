@@ -11,6 +11,7 @@ final class UniversalStyle {
         SURFACE("Superficie"), OPACITY("Opacidad"), MODE("Acabado"), BORDER("Borde"), RADIUS("Esquinas"),
         TEXT("Texto principal"), SECONDARY("Secundario"), NUMBER("Números"), ACCENT("Acento"),
         FONT("Fuente"), WEIGHT("Grosor"), SIZE("Tamaño"), ALIGN("Alineación"),
+        SPEED_SCALE("Escala km/h"), SPEED_NEEDLE("Color de aguja"),
         DOCK("Opacidad dock"), STYLE("Estilo"), MOVE("Posición"), RESIZE("Dimensiones");
         final String title;
         Key(String title) { this.title = title; }

@@ -7,6 +7,18 @@ import android.view.View;
 /** Original decorative vectors; no numbers, readings, sensor access or animation. */
 final class AutomotiveDialView extends View {
  private final Paint paint=new Paint(Paint.ANTI_ALIAS_FLAG);private final RectF bounds=new RectF();private final int style;private int color;private float speed=Float.NaN;
+ private int maximum=160;
+ private Integer needleColor;
+
+ void options(Integer scale,Integer needle) {
+  int next=scale!=null&&(scale==120||scale==180||scale==240)?scale:160;
+  if(maximum!=next || !java.util.Objects.equals(needleColor,needle)){
+   maximum=next;
+   needleColor=needle;
+   invalidate();
+  }
+ }
+
  void accent(int next){if(color!=next){color=next;invalidate();}}
  void speed(float value){if(Float.compare(speed,value)!=0){speed=value;invalidate();}}
  AutomotiveDialView(Context c,int style,int color){super(c);this.style=style;this.color=color;setImportantForAccessibility(IMPORTANT_FOR_ACCESSIBILITY_NO);}
@@ -20,7 +32,7 @@ final class AutomotiveDialView extends View {
    canvas.drawArc(bounds,198,144,false,paint);
    ticks(canvas,cx,cy,r,198,144,12);
    paint.setStrokeWidth(Math.max(2,r*.07f));
-   canvas.drawArc(bounds,198,144*fraction(160),false,paint);
+   canvas.drawArc(bounds,198,144*fraction(maximum),false,paint);
   }
   else if(style==6){
    canvas.drawArc(bounds,200,140,false,paint);
@@ -33,7 +45,7 @@ final class AutomotiveDialView extends View {
    paint.setColor(0xff2b3947);
    canvas.drawLine(x,top,x,bottom,paint);
    paint.setColor(color);
-   canvas.drawLine(x,bottom,x,bottom-(bottom-top)*fraction(160),paint);
+   canvas.drawLine(x,bottom,x,bottom-(bottom-top)*fraction(maximum),paint);
   } else if(style==11) {
    paint.setAlpha(132);
    canvas.drawLine(w*.12f,h*.83f,w*.43f,h*.29f,paint);
@@ -54,7 +66,7 @@ final class AutomotiveDialView extends View {
   canvas.drawLine(inset, y, width - inset, y, paint);
   if (Float.isFinite(speed)) {
    paint.setColor(color);
-   canvas.drawLine(inset, y, inset + (width - 2 * inset) * fraction(160), y, paint);
+   canvas.drawLine(inset, y, inset + (width - 2 * inset) * fraction(maximum), y, paint);
   }
  }
 
@@ -78,7 +90,7 @@ final class AutomotiveDialView extends View {
   }
   if (style != 7 && Float.isFinite(speed)) {
    paint.setColor(color);
-   canvas.drawArc(bounds, 135, 270 * fraction(160), false, paint);
+   canvas.drawArc(bounds, 135, 270 * fraction(maximum), false, paint);
   }
 
   for (int mark = 0; mark <= 32; mark++) {
@@ -95,18 +107,18 @@ final class AutomotiveDialView extends View {
     paint.setStyle(Paint.Style.FILL);
     paint.setTextAlign(Paint.Align.CENTER);
     paint.setTextSize(radius * .115f);
-    canvas.drawText(Integer.toString(mark * 5), centerX + dx * radius * .68f,
+    canvas.drawText(Integer.toString(Math.round(mark * maximum / 32f)), centerX + dx * radius * .68f,
             centerY + dy * radius * .68f + paint.getTextSize() * .32f, paint);
     paint.setStyle(Paint.Style.STROKE);
    }
   }
 
-  if (style == 7 && Float.isFinite(speed)) {
-   double angle = Math.toRadians(135 + 270 * fraction(160));
+  if ((style == 7 || needleColor != null) && Float.isFinite(speed)) {
+   double angle = Math.toRadians(135 + 270 * fraction(maximum));
    float dx = (float) Math.cos(angle);
    float dy = (float) Math.sin(angle);
    paint.setStrokeWidth(Math.max(2, radius * .035f));
-   paint.setColor(color);
+   paint.setColor(needleColor==null?color:needleColor);
    canvas.drawLine(centerX + dx * radius * .51f, centerY + dy * radius * .51f,
            centerX + dx * radius * .83f, centerY + dy * radius * .83f, paint);
   }

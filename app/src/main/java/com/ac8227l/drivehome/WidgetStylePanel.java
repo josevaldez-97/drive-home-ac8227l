@@ -119,6 +119,7 @@ final class WidgetStylePanel {
                     target.type.kind==WidgetRegistry.Kind.CLOCK) option(Key.ACCENT,"Detalles");
             option(Key.SURFACE,"Fondo");
             option(Key.BORDER,"Borde");
+            if(target!=null && target.type.kind==WidgetRegistry.Kind.SPEED) option(Key.SPEED_NEEDLE,"Aguja");
         } else if(name.equals("surface")) {
             option(Key.MODE,"Acabado");
             option(Key.SURFACE,"Color");
@@ -134,6 +135,7 @@ final class WidgetStylePanel {
         else {
             option(Key.MOVE,"Posición");
             option(Key.RESIZE,"Dimensiones");
+            if(target.type.kind==WidgetRegistry.Kind.SPEED) option(Key.SPEED_SCALE,"Escala GPS");
         }
     }
     private void open(Key next) {
@@ -174,6 +176,8 @@ final class WidgetStylePanel {
         resetLabel();
         reset.setVisibility(key==Key.MOVE || key==Key.RESIZE ? View.GONE : View.VISIBLE);
         int v=current.get().number(night,target,key);
+        if(key==Key.SPEED_NEEDLE && current.get().get(night,target,key)==null)
+            v=current.get().number(night,target,Key.ACCENT);
         if(key==Key.MODE && target!=null && current.get().local(night,target,key)==null
                 && current.get().local(night,target,Key.OPACITY)!=null) v=0;
         IntConsumer write=value->{ if(token==generation) change(value); };
@@ -187,6 +191,12 @@ final class WidgetStylePanel {
                 done.setText(R.string.editor_return);
                 done.setOnClickListener(b->menu());
                 controls.addView(done,new LinearLayout.LayoutParams(-2,-1));
+                break;
+            case SPEED_SCALE:
+                Integer scale=current.get().get(night,target,key);
+                options("speed-scale",scale==null?0:scale==120?1:scale==180?2:scale==240?3:0,
+                        new String[]{"Original","120 km/h","180 km/h","240 km/h"},
+                        i->change(i==0?null:new int[]{0,120,180,240}[i]));
                 break;
             case SIZE: slider(controls,"size",75,125,v,"%",write); break;
             case RADIUS: slider(controls,"radius",0,40,v," dp",write); break;

@@ -65,6 +65,10 @@ final class WallpaperShelf {
             dialog.dismiss();
             importDocument.run();
         });
+        if(importDocument!=null)InspectorUI.cell(footer,"link-wall","Desde enlace",1,()->{
+            dialog.dismiss();
+            WallpaperLinkImport.show(owner,importDocument,track);
+        });
         InspectorUI.cell(footer,"close-wall","Cerrar",.7f,dialog::dismiss);
         page(initial);
         dialog.show();
