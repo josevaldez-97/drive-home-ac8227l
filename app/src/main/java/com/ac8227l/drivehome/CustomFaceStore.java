@@ -75,13 +75,21 @@ final class CustomFaceStore {
     }
 
     Face createCopy(int origin,String name,DashboardLayout source) throws JSONException, IOException {
+        return createCopy(origin,name,source,false);
+    }
+
+    Face createAndActivate(int origin,String name,DashboardLayout source) throws JSONException, IOException {
+        return createCopy(origin,name,source,true);
+    }
+
+    private Face createCopy(int origin,String name,DashboardLayout source,boolean activate) throws JSONException, IOException {
         synchronized (LOCK) {
             Catalog catalog = read();
             if (!DashboardTemplates.supports(origin)) throw new JSONException("Origen inválido");
             VisualLabState base = DashboardTemplates.appearance(context,origin);
             DashboardLayout materialized = snapshotImages(origin,base,source);
             return add(catalog,origin,name,LegacyDashboardAdapter.toUniversal(materialized).duplicateInstances(),
-                    withImages(base,materialized));
+                    withImages(base,materialized),activate);
         }
     }
 
@@ -89,7 +97,7 @@ final class CustomFaceStore {
         synchronized (LOCK) {
             Catalog catalog = read();
             Face original = require(catalog.live,id);
-            return add(catalog,original.origin,name,original.layout.duplicateInstances(),original.baseAppearance);
+            return add(catalog,original.origin,name,original.layout.duplicateInstances(),original.baseAppearance,false);
         }
     }
 
@@ -194,12 +202,13 @@ final class CustomFaceStore {
         }
     }
 
-    private Face add(Catalog catalog,int origin,String name,DashboardLayout layout,String baseline) throws JSONException, IOException {
+    private Face add(Catalog catalog,int origin,String name,DashboardLayout layout,String baseline,boolean activate) throws JSONException, IOException {
         if (catalog.live.size() >= MAX_LIVE) throw new IOException("Catálogo lleno");
         DashboardLayout checked = checkedLayout(origin,layout);
         checkImages(origin,checked);
         Face copy = new Face(token(),validName(name),token(),origin,checked,baseline);
         catalog.live.put(copy.id,copy);
+        if (activate) catalog.active=copy.id;
         write(catalog);
         return copy;
     }

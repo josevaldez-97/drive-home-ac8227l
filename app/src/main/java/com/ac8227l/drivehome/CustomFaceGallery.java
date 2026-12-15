@@ -15,9 +15,13 @@ final class CustomFaceGallery {
 
     private final NativeDriveActivity owner;
     private final CustomFaceStore store;
+    private final Runnable previous;
 
-    CustomFaceGallery(NativeDriveActivity owner) {
+    CustomFaceGallery(NativeDriveActivity owner) { this(owner,null); }
+
+    CustomFaceGallery(NativeDriveActivity owner,Runnable previous) {
         this.owner=owner;
+        this.previous=previous;
         store=new CustomFaceStore(owner);
     }
 
@@ -31,24 +35,27 @@ final class CustomFaceGallery {
             names.add(face.name+(active!=null&&active.id.equals(face.id)?" · Activa":""));
         names.add("Recuperar carátula eliminada");
         if(active!=null)names.add("Volver a la carátula anterior");
-        track(NativeUi.dialog(owner).setTitle("Carátulas personalizadas")
+        AlertDialog catalog=NativeUi.dialog(owner).setTitle("Carátulas personalizadas")
                 .setItems(names.toArray(new String[0]),(d,index)->attempt(()->{
                     if(index<faces.size()) options(store.open(faces.get(index).id));
                     else if(index==faces.size()) trash();
                     else {
-                        store.activate(null);
-                        owner.home();
+                        owner.selectCustomFace(null);
                     }
-                })).setNegativeButton("Cerrar",null).show());
+                })).setNegativeButton(previous==null?"Cerrar":"Volver",(d,n)->{
+                    if(previous!=null)previous.run();
+                }).show();
+        if(previous!=null)catalog.setOnCancelListener(d->previous.run());
+        track(catalog);
     }
 
     private void options(CustomFaceStore.Face face) {
         if(face==null){error("La copia ya no está disponible");return;}
-        track(NativeUi.dialog(owner).setTitle(face.name)
+        AlertDialog panel=NativeUi.dialog(owner).setTitle(face.name)
                 .setItems(new String[]{"Abrir en el editor","Activar","Duplicar","Renombrar","Eliminar copia"},(d,index)->attempt(()->{
                     switch(index) {
-                        case 0: owner.openCustomFace(face); break;
-                        case 1: store.activate(face.id); owner.home(); break;
+                        case 0: owner.openCustomFaceFromGallery(face,this::show); break;
+                        case 1: owner.selectCustomFace(face.id); break;
                         case 2: name(owner,"Duplicar carátula",face.name+" · copia",value->{
                             store.duplicate(face.id,value); show();
                         }); break;
@@ -65,7 +72,9 @@ final class CustomFaceGallery {
                                 })).show()); break;
                         default: break;
                     }
-                })).setNegativeButton("Volver",(d,i)->show()).show());
+                })).setNegativeButton("Volver",(d,i)->show()).show();
+        panel.setOnCancelListener(d->show());
+        track(panel);
     }
 
     private void trash() throws JSONException {
@@ -81,7 +90,9 @@ final class CustomFaceGallery {
                 .setNegativeButton("Cancelar",null).setPositiveButton("Recuperar",(confirmed,button)->attempt(()->{
                     store.recover(deleted.get(index).id);show();
                 })).show()));
-        track(dialog.show());
+        AlertDialog panel=dialog.show();
+        panel.setOnCancelListener(d->show());
+        track(panel);
     }
 
     static AlertDialog name(NativeDriveActivity owner,String title,String initial,NameCommand action) {

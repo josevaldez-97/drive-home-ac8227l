@@ -71,7 +71,7 @@ test('La Activity conserva permisos, rutas OEM, persistencia y orden del ciclo d
  const candidate = local(file);
  const withoutHomeVisibilityFilter = candidate.replace(
   'if(AppRepository.homeEntry(this,target,inventory)==null)continue;', '');
- assert.equal(digest(withoutHomeVisibilityFilter), 'c9a0c8a4f588335aaca5125ccd60d0a9e1db744488a2a257f5257bf2e3eb74e4');
+ assert.equal(digest(withoutHomeVisibilityFilter), '24f46ad992417190e44f100aec742ef4931e9986cdec2b47d8661e6dd8df0132');
  const block = (source, from, to) => {
   const start = source.indexOf(from), end = source.indexOf(to, start);
   assert.ok(start >= 0 && end > start, from);
@@ -81,8 +81,22 @@ test('La Activity conserva permisos, rutas OEM, persistencia y orden del ciclo d
   .replaceAll('openWidgetMedia(gSnapshot)','mediaPanel.openCurrent(gSnapshot)')
   .replaceAll('place(parent,','place(root,').replaceAll('=gText(parent,','=text(').replaceAll('button(parent,','button(');
  assert.equal(controls, block(current,'  FrameLayout card=new FrameLayout(this);card.setBackground(panel(0xf00a1928','\n  gps(738'));
+ // RC3 changes only the audited navigation entry points. The full pin above
+ // still protects the current Activity. Keep comparing untouched engines to Code36.
+ const rc2 = execFileSync('git', ['show', 'cd5f5c5dcf08d1bc66bb039e4bdc844e62afd43f:' + file],
+  {cwd: root, encoding: 'utf8'});
+ const beforeNavigation = [
+  [' @Override protected void onNewIntent(', ' @Override protected void onResume('],
+  [' @Override public void onBackPressed()', ' @Override protected void onSaveInstanceState('],
+  [' private void cancelSettings()', ' private void pickWallpaper()']
+ ].reduce((source, [from, to]) => source.replace(block(source,from,to),block(rc2,from,to)), withoutHomeVisibilityFilter)
+  .replace('else if(labView!=null&&!hasUnsavedDashboard())labView.close();', 'else if(labView!=null)labView.close();')
+  .replace('if(key==KeyEvent.KEYCODE_ESCAPE&&!event.isCanceled()){onBackPressed();return true;}', '')
+  .replace('favoritesOnly=!favoritesOnly;selectedGroup="";showApps();', 'favoritesOnly=!favoritesOnly;showApps();')
+  .replace('selectedGroup=n==0?"":names.get(n-1);favoritesOnly=false;showApps();',
+   'selectedGroup=n==0?"":names.get(n-1);showApps();');
  // Undo only the measured hit-area adjustments before the byte comparisons.
- const normalized = withoutHomeVisibilityFilter
+ const normalized = beforeNavigation
   .replace('state.oemType>=0?HomeMedia.heading(state.source)','state.oemType>=0?state.source')
   .replace('private void pickWallpaper(){pickImage(64);}\n private void pickImage(int request){','private void pickWallpaper(){')
   .replace('startActivityForResult(intent,request)','startActivityForResult(intent,64)')

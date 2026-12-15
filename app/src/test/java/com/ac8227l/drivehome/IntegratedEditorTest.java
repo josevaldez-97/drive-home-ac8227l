@@ -641,6 +641,8 @@ public class IntegratedEditorTest {
         editor.cancel();
         shadowOf(Looper.getMainLooper()).idle();
         assertEquals(face.revision,custom.open(face.id).revision);
+        assertEquals("Viaje · Activa",ShadowAlertDialog.getLatestAlertDialog().getListView().getItemAtPosition(0));
+        ShadowAlertDialog.getLatestAlertDialog().dismiss();
         activity.openCustomFace(custom.open(face.id));
         measure(root(),534);
         editor=mountedEditor();
@@ -768,9 +770,67 @@ public class IntegratedEditorTest {
         opacity.setProgress(23);
         assertEquals(59,editor.style().number(false,null,UniversalStyle.Key.OPACITY));
         activity.onBackPressed();
+        assertNotNull(editor.draft());
+        cancelCustomDialog();
+        assertEquals(59,editor.style().number(false,null,UniversalStyle.Key.OPACITY));
+        activity.onKeyUp(android.view.KeyEvent.KEYCODE_ESCAPE,
+                new android.view.KeyEvent(android.view.KeyEvent.ACTION_UP,android.view.KeyEvent.KEYCODE_ESCAPE));
+        ShadowAlertDialog.getLatestAlertDialog().getButton(-1).performClick();
         shadowOf(Looper.getMainLooper()).idle();
         assertEquals(before,store.encode(store.load()));
         assertNotNull(root().findViewWithTag("lab-settings-permanent"));
+    }
+
+    @Test public void settingsApplyTemplateImmediatelyAndReactivateTheSameCopy() throws Exception {
+        activity.fixtureApps(java.util.Collections.emptyList());
+        assertTrue(VisualLabState.homePreset(activity,5));
+        DashboardStore builtIn=new DashboardStore(activity,5);
+        assertTrue(builtIn.save(DashboardLayout.universal("Libre"),true));
+        String legacy=builtIn.encode(builtIn.load());
+        activity.home();
+        measure(root(),534);
+        activity.functionalSettings();
+        View settings=ShadowAlertDialog.getLatestAlertDialog().getWindow().getDecorView();
+        assertTrue(settings.findViewWithTag("settings:action:composition").performClick());
+        chooseCustom(0);
+        cancelCustomDialog();
+        CustomFaceStore custom=new CustomFaceStore(activity);
+        assertNull(custom.active());
+        assertTrue(custom.list().isEmpty());
+        chooseCustom(0);
+        ShadowAlertDialog.getLatestAlertDialog().getButton(-1).performClick();
+        shadowOf(Looper.getMainLooper()).idle();
+        measure(root(),534);
+        CustomFaceStore.Face face=custom.active();
+        assertNotNull(face);
+        assertEquals("Natural",face.name);
+        assertNull(mountedEditor().draft());
+        assertEquals(legacy,builtIn.encode(builtIn.load()));
+        new CustomFaceGallery(activity).show();
+        chooseCustom(2); // One copy, then recovery and return to the previous HOME.
+        assertNull(custom.active());
+        measure(root(),534);
+        assertTrue(mountedEditor().home().widgets.isEmpty());
+        new CustomFaceGallery(activity).show();
+        chooseCustom(0);
+        chooseCustom(1);
+        measure(root(),534);
+        assertEquals(face.id,custom.active().id);
+        assertNull(mountedEditor().draft());
+    }
+
+    @Test public void escapeReturnsFromAppsToSettingsAndPreservesSettingsScreen() {
+        activity.admin();
+        measure(root(),534);
+        activity.functionalSettings();
+        View settings=ShadowAlertDialog.getLatestAlertDialog().getWindow().getDecorView();
+        assertTrue(settings.findViewWithTag("settings:category:control").performClick());
+        assertTrue(settings.findViewWithTag("settings:action:apps").performClick());
+        assertEquals(1,activity.currentScreen());
+        activity.onKeyUp(android.view.KeyEvent.KEYCODE_ESCAPE,
+                new android.view.KeyEvent(android.view.KeyEvent.ACTION_UP,android.view.KeyEvent.KEYCODE_ESCAPE));
+        assertEquals(2,activity.currentScreen());
+        assertNotNull(ShadowAlertDialog.getLatestAlertDialog().getWindow().getDecorView().findViewWithTag("settings:search"));
     }
 
     @Test public void settingsBackupSearchRoutesToSelectiveZipFlow() {
