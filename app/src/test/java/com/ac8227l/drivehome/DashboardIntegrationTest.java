@@ -237,6 +237,9 @@ public class DashboardIntegrationTest {
         assertTrue(new DashboardStore(activity,3).enable(true));
         assertFalse(new DashboardStore(activity,1).enable(true));
         lab.findViewWithTag("lab-settings").performClick();
+        assertSame(lab,root().findViewWithTag("visual-lab"));
+        android.app.AlertDialog settings=org.robolectric.shadows.ShadowAlertDialog.getLatestAlertDialog();
+        assertTrue(settings.getWindow().getDecorView().findViewWithTag("settings:action:legacy-faces").performClick());
         assertNull(root().findViewWithTag("visual-lab"));
     }
 
