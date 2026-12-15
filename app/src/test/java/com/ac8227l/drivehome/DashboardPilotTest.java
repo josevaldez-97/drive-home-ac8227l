@@ -359,7 +359,7 @@ public class DashboardPilotTest {
         assertTrue(editor.add(WidgetRegistry.get("speed")));
         assertTrue(editor.nudge(1, 0));
         WidgetAppearance day = editor.draft().widget("speed").day;
-        ((LinearLayout)editor.getChildAt(1)).getChildAt(4).performClick();
+        editor.editNight();
         WidgetAppearance night = new WidgetAppearance(0xffeeeeee, 0xff001122, 210, 0, 0, 100, Gravity.LEFT, 4);
         editor.setAppearance(night);
         editor.save();
@@ -611,7 +611,7 @@ public class DashboardPilotTest {
         menu(editor);
         String group;
         switch(key) {
-            case STYLE:group=null;break;
+            case STYLE:case OPACITY:case MODE:case BORDER:group=null;break;
             case TEXT:case SECONDARY:case NUMBER:case ACCENT:group="colors";break;
             case FONT:case ALIGN:case WEIGHT:case SIZE:group="text";break;
             case MOVE:case RESIZE:case DOCK:group="more";break;
