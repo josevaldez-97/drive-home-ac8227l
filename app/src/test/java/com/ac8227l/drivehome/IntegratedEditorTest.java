@@ -793,4 +793,47 @@ public class IntegratedEditorTest {
         backup.dismiss();
     }
 
+    @Test public void allTenGalleryTemplatesFitMigratedClassicOriginsAtBothResolutions() throws Exception {
+        activity.fixtureApps(java.util.Collections.emptyList());
+        assertTrue(VisualLabState.homePreset(activity,-1));
+        java.util.List<String> rejected=new java.util.ArrayList<>();
+        for(int face:new int[]{100,107}) {
+            activity.applyTheme(face-100);
+            DashboardStore store=new DashboardStore(activity,face);
+            assertTrue(store.save(DashboardLayout.universal("Base de prueba"),true));
+            String original=store.encode(store.load());
+            activity.home();
+            for(int height:new int[]{600,534}) {
+                measure(root(),height);
+                LayoutEditor editor=mountedEditor();
+                for(int index=0;index<10;index++) {
+                    editor.openCode38Gallery();
+                    android.app.AlertDialog gallery=ShadowAlertDialog.getLatestAlertDialog();
+                    View decor=gallery.getWindow().getDecorView();
+                    for(int page=0;page<index/3;page++)
+                        assertTrue(decor.findViewWithTag("face-next").performClick());
+                    assertTrue(decor.findViewWithTag("code38-template:"+index).performClick());
+                    gallery.getButton(android.app.AlertDialog.BUTTON_POSITIVE).performClick();
+                    DashboardLayout candidate=editor.draft();
+                    if(candidate==null) {
+                        rejected.add(face+" · "+height+" · "+Code38FaceGallery.layout(index).title);
+                        continue;
+                    }
+                    assertEquals(Code38FaceGallery.layout(index).widgets.size(),candidate.widgets.size());
+                    assertEquals(candidate.widgets.size(),store.decode(store.encode(candidate)).widgets.size());
+                    editor.cancel();
+                    assertEquals(original,store.encode(store.load()));
+                }
+            }
+        }
+        assertTrue(rejected.toString(),rejected.isEmpty());
+    }
+
+    @Test public void realMediaAndPagingPanelsKeepTheirMinimums() {
+        assertFalse(DashboardTemplates.fitsPanel(106,new WidgetPlacement("media",WidgetRegistry.get("media"),0,0,15,12),true));
+        assertFalse(DashboardTemplates.fitsPanel(109,new WidgetPlacement("apps",WidgetRegistry.get("apps"),0,0,18,12),true));
+        assertFalse(DashboardTemplates.fitsPanel(113,new WidgetPlacement("apps",WidgetRegistry.get("apps"),0,0,6,11),true));
+        assertFalse(DashboardTemplates.fitsPanel(100,new WidgetPlacement("apps",WidgetRegistry.get("apps"),0,0,4,3),false));
+    }
+
 }

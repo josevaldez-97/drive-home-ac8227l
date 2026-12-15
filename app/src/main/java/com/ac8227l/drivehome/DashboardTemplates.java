@@ -49,6 +49,9 @@ final class DashboardTemplates {
 
     static boolean fitsPanel(int face, WidgetPlacement item, boolean universal) {
         if (universal) {
+            // In A and H the universal host renders Apps as a button, not the classic app grid.
+            // Its standard cell and touch minima still apply through GridOccupancy and DashboardGrid.
+            if ((face == 100 || face == 107) && "apps".equals(item.typeId)) return true;
             return fitsPanel(face, item.position(0, 0, item.width / 2, item.height / 2), false);
         }
         if(face==106 && "media".equals(item.typeId))return item.width>=8 && item.height>=6;
