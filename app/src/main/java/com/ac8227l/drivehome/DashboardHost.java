@@ -40,6 +40,7 @@ final class DashboardHost implements DashboardRenderer.Host {
 
     int face(){return store.face();}
     VisualLabState base(){return base;}
+    boolean isUniversal(){return universal;}
 
     VisualLabState profile(DashboardLayout layout, boolean night) {
         String image = night ? layout.nightImage : layout.dayImage;

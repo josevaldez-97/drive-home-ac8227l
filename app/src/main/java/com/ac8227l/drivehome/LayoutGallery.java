@@ -89,24 +89,28 @@ final class LayoutGallery extends ScrollView {
                 if(bitmap!=null)return bitmap;
             }catch(IOException ignored){}
         }
-        DashboardLayout layout=store.editable();
+        return thumbnail(store.editable());
+    }
+
+    static Bitmap thumbnail(DashboardLayout layout) {
         Bitmap bitmap=Bitmap.createBitmap(248,144,Bitmap.Config.ARGB_8888);
         Canvas canvas=new Canvas(bitmap);
         canvas.drawColor(0xff061322);
         Paint paint=new Paint(Paint.ANTI_ALIAS_FLAG);
         for(WidgetPlacement item:layout.widgets){
             paint.setColor(item.type.kind==WidgetRegistry.Kind.MEDIA?0xff98502c:0xff206284);
-            int x=5+20*item.column,y=5+20*item.row;
-            canvas.drawRoundRect(x,y,x+item.width*20-3,y+item.height*20-3,5,5,paint);
+            float cw=238f/layout.columns,ch=(layout.universal()?134f:120f)/layout.rows;
+            float x=5+cw*item.column,y=5+ch*item.row;
+            canvas.drawRoundRect(x,y,x+item.width*cw-3,y+item.height*ch-3,5,5,paint);
             paint.setColor(Color.WHITE);
             paint.setTextSize(15);
             paint.setTextAlign(Paint.Align.CENTER);
-            String icon="clock".equals(item.id)?"12:45":"speed".equals(item.id)?"km/h":
-                "media".equals(item.id)?"▶":"apps".equals(item.id)?"▦":item.type.title.substring(0,1);
-            canvas.drawText(icon,x+10*item.width-2,y+10*item.height+4,paint);
+            String icon="clock".equals(item.typeId)?"12:45":"speed".equals(item.typeId)?"km/h":
+                "media".equals(item.typeId)?"▶":"apps".equals(item.typeId)?"▦":item.type.title.substring(0,1);
+            canvas.drawText(icon,x+cw*item.width/2-2,y+ch*item.height/2+4,paint);
         }
         paint.setColor(0xff45bbce);
-        canvas.drawRoundRect(5,128,242,140,4,4,paint);
+        if(!layout.universal())canvas.drawRoundRect(5,128,242,140,4,4,paint);
         return bitmap;
     }
 }

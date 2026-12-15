@@ -104,15 +104,42 @@ final class LayoutEditor extends FrameLayout implements DashboardRenderer.EditCo
         if (panel != null) panel.dismiss();
         panel = NativeUi.dialog((android.app.Activity)getContext()).setTitle("HOME")
                 .setItems(new String[]{"Carátulas", "Fondos", "Widgets", "Apariencia",
-                        "Editar HOME", "Aplicaciones", "Ajustes"}, (dialog, index) -> {
+                        "Editar HOME", "Aplicaciones", "Ajustes", "Duplicar en borrador"}, (dialog, index) -> {
                     if (panel != dialog || draft != null || !isAttachedToWindow()) return;
-                    if (index == 0 || index == 6) { host.openSettings(); return; }
+                    if (index == 0) { openCode38Gallery(); return; }
+                    if (index == 6) { host.openSettings(); return; }
+                    if (index == 7) {
+                        beginEditing();
+                        DashboardLayout copy=draft.styled(style).duplicateInstances();
+                        apply(copy,copy.style);
+                        return;
+                    }
                     if (index == 5) { host.openApps(); return; }
                     beginEditing();
                     if (index == 1) editImages();
                     if (index == 2) chooseWidget();
                     if (index == 3) openInspector(null);
                 }).setNegativeButton("Cerrar", null).show();
+    }
+
+    private void openCode38Gallery() {
+        DashboardLayout original=committed;
+        panel=Code38FaceGallery.show((android.app.Activity)getContext(), template -> {
+            if (draft!=null || committed!=original || !isAttachedToWindow()) return;
+            DashboardGrid grid=renderer.grid();
+            if (grid==null) return;
+            for (WidgetPlacement item : template.widgets) {
+                if (!grid.fitsTouchTargets(item) || host instanceof DashboardHost
+                        && !DashboardTemplates.fitsPanel(((DashboardHost)host).face(),item,true)) {
+                    hint("Esta carátula no cabe con los controles de la composición actual");
+                    return;
+                }
+            }
+            beginEditing();
+            DashboardLayout next=template.duplicateInstances()
+                    .images(false,draft.dayImage).images(true,draft.nightImage);
+            apply(next,next.style);
+        },host::openSettings);
     }
 
     void beginEditing() {

@@ -406,7 +406,7 @@ public class IntegratedEditorTest {
         up.recycle();
         android.app.AlertDialog menu = ShadowAlertDialog.getLatestAlertDialog();
         assertTrue(menu.isShowing());
-        assertEquals(7,menu.getListView().getCount());
+        assertEquals(8,menu.getListView().getCount());
         menu.getListView().performItemClick(null,4,4);
         assertNotNull(editor.draft());
         assertTrue(editor.add(WidgetRegistry.get("apps")));
@@ -539,6 +539,51 @@ public class IntegratedEditorTest {
         assertTrue(images.file(restored.wallpaper).isFile());
         assertTrue(images.saved().contains(id));
         images.close();
+    }
+
+    @Test public void code38GalleryOffersTenDraftsAndDuplicationDoesNotWriteUntilSave() throws Exception {
+        activity.fixtureApps(java.util.Collections.emptyList());
+        assertTrue(VisualLabState.homePreset(activity,5));
+        DashboardStore store=new DashboardStore(activity,5);
+        DashboardLayout original=DashboardLayout.universal("Libre").add("clock",0,0,10,5);
+        assertTrue(store.save(original,true));
+        String persisted=store.encode(store.load());
+        assertEquals(10,Code38FaceGallery.count());
+        java.util.Set<String> names=new java.util.HashSet<>();
+        for(int i=0;i<10;i++){
+            DashboardLayout template=Code38FaceGallery.layout(i);
+            assertTrue(names.add(template.title));
+            assertTrue(template.universal());
+            assertEquals(i==9,template.widgets.isEmpty());
+        }
+        activity.home();
+        measure(root(),534);
+        VisualLabView lab=root().findViewWithTag("visual-lab");
+        LayoutEditor editor=(LayoutEditor)lab.getChildAt(0);
+        editor.openHomeMenu(null);
+        ShadowAlertDialog.getLatestAlertDialog().getListView().performItemClick(null,0,0);
+        android.app.AlertDialog gallery=ShadowAlertDialog.getLatestAlertDialog();
+        View next=gallery.getWindow().getDecorView().findViewWithTag("face-next");
+        for(int page=0;page<3;page++){
+            next.performClick();
+            next=gallery.getWindow().getDecorView().findViewWithTag("face-next");
+        }
+        assertFalse(next.isEnabled());
+        gallery.getWindow().getDecorView().findViewWithTag("code38-template:9").performClick();
+        gallery.getButton(-1).performClick();
+        assertTrue(editor.draft().widgets.isEmpty());
+        assertEquals(persisted,store.encode(store.load()));
+        editor.undo();
+        assertNotNull(editor.draft().widget("clock"));
+        editor.cancel();
+
+        editor.openHomeMenu(null);
+        ShadowAlertDialog.getLatestAlertDialog().getListView().performItemClick(null,7,7);
+        assertEquals(1,editor.draft().widgets.size());
+        assertNull(editor.draft().widget("clock"));
+        assertEquals("clock",editor.draft().widgets.get(0).typeId);
+        editor.cancel();
+        assertEquals(persisted,store.encode(store.load()));
     }
 
 }
