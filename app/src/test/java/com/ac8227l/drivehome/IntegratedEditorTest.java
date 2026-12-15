@@ -578,7 +578,9 @@ public class IntegratedEditorTest {
         editor.cancel();
 
         editor.openHomeMenu(null);
-        ShadowAlertDialog.getLatestAlertDialog().getListView().performItemClick(null,7,7);
+        android.app.AlertDialog menu=ShadowAlertDialog.getLatestAlertDialog();
+        assertEquals("Duplicar en borrador",menu.getListView().getItemAtPosition(7));
+        menu.getListView().performItemClick(null,7,7);
         assertEquals(1,editor.draft().widgets.size());
         assertNull(editor.draft().widget("clock"));
         assertEquals("clock",editor.draft().widgets.get(0).typeId);
@@ -722,6 +724,24 @@ public class IntegratedEditorTest {
     private static void cancelCustomDialog(){
         ShadowAlertDialog.getLatestAlertDialog().getButton(-2).performClick();
         shadowOf(Looper.getMainLooper()).idle();
+    }
+
+    @Test public void legacyGridRejectsDuplicationWithoutChangingTheSavedDesign() throws Exception {
+        activity.fixtureApps(java.util.Collections.emptyList());
+        LayoutEditor editor=open(2,534);
+        DashboardStore store=new DashboardStore(activity,2);
+        String before=store.encode(store.load());
+        assertEquals(12,editor.home().columns);
+        assertEquals(6,editor.home().rows);
+
+        android.app.AlertDialog previous=ShadowAlertDialog.getLatestAlertDialog();
+        editor.openHomeMenu(null);
+        assertSame(previous,ShadowAlertDialog.getLatestAlertDialog());
+        editor.duplicateHomeDraft();
+        assertNull(editor.draft());
+        assertEquals("Migra primero la composición a 24×12 para duplicarla",
+                org.robolectric.shadows.ShadowToast.getTextOfLatestToast());
+        assertEquals(before,store.encode(store.load()));
     }
 
 }

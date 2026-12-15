@@ -21,6 +21,8 @@ import java.util.Objects;
 @SuppressLint("ViewConstructor") // The programmatic host supplies the initial composition.
 final class LayoutEditor extends FrameLayout implements DashboardRenderer.EditController {
     private static final int MAX_UNDO = 24;
+    private static final String DUPLICATION_REQUIRES_MIGRATION =
+            "Migra primero la composición a 24×12 para duplicarla";
     private final DashboardRenderer.Host host;
     private final DashboardRenderer renderer;
     private final LinearLayout toolbar;
@@ -94,7 +96,11 @@ final class LayoutEditor extends FrameLayout implements DashboardRenderer.EditCo
     }
 
     void openHomeMenu(String instanceId) {
-        if (draft != null || !committed.universal() || !isAttachedToWindow()) return;
+        if (draft != null || !isAttachedToWindow()) return;
+        if (!supportsDraftDuplication(committed)) {
+            hint(DUPLICATION_REQUIRES_MIGRATION);
+            return;
+        }
         if (instanceId != null && committed.widget(instanceId) != null) {
             beginEditing();
             select(instanceId);
@@ -108,18 +114,28 @@ final class LayoutEditor extends FrameLayout implements DashboardRenderer.EditCo
                     if (panel != dialog || draft != null || !isAttachedToWindow()) return;
                     if (index == 0) { openCode38Gallery(); return; }
                     if (index == 6) { host.openSettings(); return; }
-                    if (index == 7) {
-                        beginEditing();
-                        DashboardLayout copy=draft.styled(style).duplicateInstances();
-                        apply(copy,copy.style);
-                        return;
-                    }
+                    if (index == 7) { duplicateHomeDraft(); return; }
                     if (index == 5) { host.openApps(); return; }
                     beginEditing();
                     if (index == 1) editImages();
                     if (index == 2) chooseWidget();
                     if (index == 3) openInspector(null);
                 }).setNegativeButton("Cerrar", null).show();
+    }
+
+    private static boolean supportsDraftDuplication(DashboardLayout layout) {
+        return layout.universal() && layout.rows == DashboardGrid.ROWS;
+    }
+
+    void duplicateHomeDraft() {
+        if (draft != null || !isAttachedToWindow()) return;
+        if (!supportsDraftDuplication(committed)) {
+            hint(DUPLICATION_REQUIRES_MIGRATION);
+            return;
+        }
+        beginEditing();
+        DashboardLayout copy = draft.styled(style).duplicateInstances();
+        apply(copy,copy.style);
     }
 
     private void openCode38Gallery() {
@@ -288,7 +304,7 @@ final class LayoutEditor extends FrameLayout implements DashboardRenderer.EditCo
         if (panel != null) panel.dismiss();
         panel = NativeUi.dialog((android.app.Activity)getContext())
                 .setTitle("Actualizar cuadrícula a 24×12")
-                .setMessage("Se conservará una copia del diseño anterior y se mantendrán sus proporciones. "
+                .setMessage("Esta actualización permite duplicar la composición. Se conservará una copia del diseño anterior y se mantendrán sus proporciones. "
                         + "Una vez confirmada la actualización, Cancelar en el editor descartará únicamente las ediciones posteriores.")
                 .setNegativeButton("Cancelar", null)
                 .setPositiveButton("Actualizar", (dialog, which) -> {
@@ -476,7 +492,7 @@ final class LayoutEditor extends FrameLayout implements DashboardRenderer.EditCo
                 migrateButton.setVisibility(inspector == null ? VISIBLE : GONE);
                 boolean clean = draft == committed && style == savedStyle;
                 migrateButton.setEnabled(clean);
-                migrateButton.setContentDescription(clean ? "Actualizar cuadrícula a 24×12"
+                migrateButton.setContentDescription(clean ? "Actualizar cuadrícula a 24×12 para duplicar"
                         : "Guarda o deshaz tus ediciones para actualizar la cuadrícula");
             }
             backgrounds.setVisibility(inspector==null ? VISIBLE : GONE);
