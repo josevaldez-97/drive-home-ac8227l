@@ -57,13 +57,17 @@ final class VisualLabView extends FrameLayout {
 
  private LayoutEditor dashboard;
  private int homeFace=-1;
+ private CustomFaceStore.Face customFace;
  private boolean transientEdit,editNightProfile,returnQueued;
  boolean ownsDraft(){return transientEdit||dashboardEditing();}
- void face(int key,boolean edit,boolean night){
+ void face(int key,boolean edit,boolean night){face(key,edit,night,null);}
+ void face(int key,boolean edit,boolean night,CustomFaceStore.Face custom){
+  customFace=custom;
   homeFace=key;
   transientEdit=edit;
   editNightProfile=night;
   state=DashboardTemplates.appearance(activity,key);
+  if(custom!=null)try{state=custom.baseAppearance();}catch(org.json.JSONException invalid){customFace=null;}
  }
  int faceKey(){return homeFace>=0?homeFace:state.preset;}
  private void finishDraft(){
@@ -87,7 +91,7 @@ final class VisualLabView extends FrameLayout {
   }
   super.onMeasure(widthSpec,heightSpec);
  }
- void preset(int index){homeFace=-1;state=VisualLabState.load(activity,index);if(renderedWidth>0&&renderedHeight>0)render();}
+ void preset(int index){homeFace=-1;customFace=null;state=VisualLabState.load(activity,index);if(renderedWidth>0&&renderedHeight>0)render();}
  VisualLabState state(){return state;}
  android.graphics.Rect viewport(){return new android.graphics.Rect(0,0,renderedWidth,renderedHeight);}
  private void place(View v,int x,int y,int w,int h){LayoutParams lp=new LayoutParams(Math.round(w*scale),Math.round(h*scale));lp.leftMargin=Math.round(x*scale)+contentLeft;lp.topMargin=Math.round(y*scale);addView(v,lp);}
@@ -99,12 +103,13 @@ final class VisualLabView extends FrameLayout {
   cancelDashboard();
   dashboard=null;
   DashboardStore store=new DashboardStore(activity,faceKey());
-  if(transientEdit||store.enabled()){
+  if(transientEdit||store.enabled()||customFace!=null){
    host.begin();
    removeAllViews();
    clocks.clear();
    DashboardHost bridge=new DashboardHost((NativeDriveActivity)activity,host,state,store,clocks,this::finishDraft);
-   dashboard=new LayoutEditor(activity,bridge,store.editable(),night);
+   bridge.customFace(customFace);
+   dashboard=new LayoutEditor(activity,bridge,customFace==null?store.editable():customFace.layout,night);
    dashboard.homeControls(false);
    addView(dashboard,new LayoutParams(-1,-1));
    if(transientEdit)dashboard.beginEditing();

@@ -41,6 +41,10 @@ final class Code38FaceGallery {
         content.setOrientation(LinearLayout.VERTICAL);
         LinearLayout row=new LinearLayout(owner);
         content.addView(row,-1,dp(owner,200));
+        LinearLayout customActions=new LinearLayout(owner);
+        if(owner instanceof NativeDriveActivity) {
+            content.addView(customActions,-1,dp(owner,50));
+        }
         LinearLayout pager=new LinearLayout(owner);
         content.addView(pager,-1,dp(owner,52));
         int[] selection={-1}, page={0};
@@ -49,6 +53,11 @@ final class Code38FaceGallery {
                 .setPositiveButton("Usar como borrador",null)
                 .setNeutralButton("Carátulas anteriores",(d,n)->legacy.run())
                 .setNegativeButton("Cancelar",null).create();
+        if(owner instanceof NativeDriveActivity)
+            InspectorUI.cell(customActions,"code38-custom-faces","Carátulas personalizadas",1,()->{
+                dialog.dismiss();
+                new CustomFaceGallery((NativeDriveActivity)owner).show();
+            });
         render[0]=()->{
             row.removeAllViews();
             pager.removeAllViews();

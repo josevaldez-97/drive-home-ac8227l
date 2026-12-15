@@ -21,6 +21,7 @@ final class DashboardHost implements DashboardRenderer.Host {
     private final Runnable finishDraft;
     private boolean night, bound, universal;
     private String currentImage;
+    private CustomFaceStore.Face custom;
 
     DashboardHost(NativeDriveActivity activity, VisualLabView.Host host, VisualLabState base,
                   DashboardStore store, List<LabClockView> clocks, Runnable finishDraft) {
@@ -39,6 +40,13 @@ final class DashboardHost implements DashboardRenderer.Host {
     public View background() { return layers; }
 
     int face(){return store.face();}
+    void customFace(CustomFaceStore.Face face){custom=face;}
+    boolean isCustom(){return custom!=null;}
+    boolean canSaveCopy(){return editingActive();}
+    void createCustomCopy(String name,DashboardLayout layout) throws org.json.JSONException,java.io.IOException {
+        if (!editingActive()) throw new java.io.IOException("El editor ya no está activo");
+        new CustomFaceStore(activity).createCopy(face(),name,layout);
+    }
     VisualLabState base(){return base;}
     boolean isUniversal(){return universal;}
 
@@ -83,7 +91,14 @@ final class DashboardHost implements DashboardRenderer.Host {
     }
 
     public boolean save(DashboardLayout layout) {
-        return editingActive() && store.save(layout,true);
+        if (!editingActive()) return false;
+        if (custom==null) return store.save(layout,true);
+        try {
+            custom=new CustomFaceStore(activity).save(custom.id,custom.revision,layout);
+            return true;
+        } catch (org.json.JSONException | java.io.IOException invalid) {
+            return false;
+        }
     }
 
     public View createWidget(WidgetPlacement p) {
@@ -96,7 +111,7 @@ final class DashboardHost implements DashboardRenderer.Host {
                 clock.update(new Date());
                 return clock;
             case MEDIA:
-                if (store.face()==106 && "media".equals(id)) return activity.gPanel();
+                if (store.face()==106 && "media".equals(id) && (custom==null || activity.selectedTheme()==6)) return activity.gPanel();
                 int style = base.mediaStyle == 0 ? LabMediaView.automaticStyle(base.preset) : base.mediaStyle;
                 LabMediaView media = (LabMediaView)host.media(true,style);
                 media.sourceType(id);

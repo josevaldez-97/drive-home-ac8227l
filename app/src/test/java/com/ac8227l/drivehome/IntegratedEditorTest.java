@@ -586,4 +586,142 @@ public class IntegratedEditorTest {
         assertEquals(persisted,store.encode(store.load()));
     }
 
+    @Test public void customGalleryWritesOnlyConfirmedCommandsAndRestoresActiveHome() throws Exception {
+        activity.fixtureApps(java.util.Collections.emptyList());
+        assertTrue(VisualLabState.homePreset(activity,5));
+        DashboardStore builtIn=new DashboardStore(activity,5);
+        DashboardLayout original=DashboardLayout.universal("Libre").add("group",0,0,8,4);
+        VisualLabState background=new VisualLabState(5);
+        background.wallpaper="plain";
+        original=original.images(false,DashboardStore.image(background)).styled(original.style
+                .change(false,"group",UniversalStyle.Key.OPACITY,0)
+                .link("group",java.util.Arrays.asList("example.music","example.maps")));
+        assertTrue(builtIn.save(original,true));
+        String builtInRaw=builtIn.encode(builtIn.load());
+        CustomFaceStore custom=new CustomFaceStore(activity);
+
+        activity.editFace(5,false);
+        measure(root(),600);
+        LayoutEditor editor=mountedEditor();
+        assertTrue(editor.findViewWithTag("editor-save-custom-copy").performClick());
+        cancelCustomDialog();
+        assertTrue(custom.list().isEmpty());
+        assertTrue(editor.findViewWithTag("editor-save-custom-copy").performClick());
+        nameCopy("Viaje");
+        CustomFaceStore.Face face=custom.list().get(0);
+        assertNull(custom.active());
+        assertEquals(builtInRaw,builtIn.encode(builtIn.load()));
+        editor.cancel();
+        shadowOf(Looper.getMainLooper()).idle();
+
+        mountedEditor().openHomeMenu(null);
+        chooseCustom(0); // Open the Code38 gallery.
+        ShadowAlertDialog.getLatestAlertDialog().getWindow().getDecorView()
+                .findViewWithTag("code38-custom-faces").performClick();
+        chooseCustom(0); // Open actions without writing.
+        assertNull(custom.active());
+        chooseCustom(1); // Activate.
+        measure(root(),534);
+        assertEquals(face.id,custom.active().id);
+        editor=mountedEditor();
+        WidgetPlacement group=editor.home().widgets.get(0);
+        assertEquals("group",group.typeId);
+        assertEquals(Integer.valueOf(0),editor.home().style.local(false,group,UniversalStyle.Key.OPACITY));
+        assertEquals(java.util.Arrays.asList("example.music","example.maps"),editor.home().style.links(group.id));
+        assertEquals("plain",DashboardStore.profile(new VisualLabState(5),editor.home().dayImage).wallpaper);
+
+        new CustomFaceGallery(activity).show();
+        chooseCustom(0);
+        chooseCustom(0); // Open, without changing the active ID.
+        measure(root(),534);
+        editor=mountedEditor();
+        assertTrue(editor.add(WidgetRegistry.get("clock")));
+        editor.cancel();
+        shadowOf(Looper.getMainLooper()).idle();
+        assertEquals(face.revision,custom.open(face.id).revision);
+        activity.openCustomFace(custom.open(face.id));
+        measure(root(),534);
+        editor=mountedEditor();
+        assertTrue(editor.add(WidgetRegistry.get("clock")));
+        editor.save();
+        shadowOf(Looper.getMainLooper()).idle();
+        assertEquals(2,custom.open(face.id).layout.widgets.size());
+        assertEquals(face.id,custom.active().id);
+        assertEquals(builtInRaw,builtIn.encode(builtIn.load()));
+
+        new CustomFaceGallery(activity).show();
+        chooseCustom(0);
+        chooseCustom(2);
+        nameCopy("Copia");
+        assertEquals(2,custom.list().size());
+        CustomFaceStore.Face copy=custom.list().get(1);
+        assertNotEquals(group.id,copy.layout.widgets.get(0).id);
+        assertEquals(editor.home().style.links(group.id),copy.layout.style.links(copy.layout.widgets.get(0).id));
+        chooseCustom(1);
+        chooseCustom(3);
+        nameCopy("Trabajo");
+        assertEquals("Trabajo",custom.open(copy.id).name);
+        chooseCustom(1);
+        chooseCustom(4);
+        cancelCustomDialog();
+        assertNotNull(custom.open(copy.id));
+
+        new CustomFaceGallery(activity).show();
+        chooseCustom(1);
+        chooseCustom(4);
+        ShadowAlertDialog.getLatestAlertDialog().getButton(-1).performClick();
+        shadowOf(Looper.getMainLooper()).idle();
+        assertNull(custom.open(copy.id));
+        assertEquals(face.id,custom.active().id);
+        chooseCustom(1); // Trash entry after the only live copy.
+        chooseCustom(0);
+        ShadowAlertDialog.getLatestAlertDialog().getButton(-1).performClick();
+        shadowOf(Looper.getMainLooper()).idle();
+        assertEquals("Trabajo",custom.open(copy.id).name);
+        assertEquals(face.id,custom.active().id);
+        chooseCustom(0);
+        chooseCustom(4);
+        ShadowAlertDialog.getLatestAlertDialog().getButton(-1).performClick();
+        shadowOf(Looper.getMainLooper()).idle();
+        measure(root(),534);
+        assertNull(custom.active());
+        assertNotNull(mountedEditor().home().widget("group"));
+        assertEquals(builtInRaw,builtIn.encode(builtIn.load()));
+    }
+
+    private LayoutEditor mountedEditor() {
+        VisualLabView lab=root().findViewWithTag("visual-lab");
+        return (LayoutEditor)lab.getChildAt(0);
+    }
+
+    private static void chooseCustom(int index) {
+        android.app.AlertDialog dialog=ShadowAlertDialog.getLatestAlertDialog();
+        dialog.getListView().performItemClick(null,index,index);
+        shadowOf(Looper.getMainLooper()).idle();
+    }
+
+    private static void nameCopy(String name) {
+        android.app.AlertDialog dialog=ShadowAlertDialog.getLatestAlertDialog();
+        findInput(dialog.getWindow().getDecorView()).setText(name);
+        dialog.getButton(-1).performClick();
+        shadowOf(Looper.getMainLooper()).idle();
+    }
+
+    private static android.widget.EditText findInput(View view) {
+        if(view instanceof android.widget.EditText)return (android.widget.EditText)view;
+        if(view instanceof ViewGroup){
+            ViewGroup group=(ViewGroup)view;
+            for(int i=0;i<group.getChildCount();i++){
+                android.widget.EditText found=findInput(group.getChildAt(i));
+                if(found!=null)return found;
+            }
+        }
+        return null;
+    }
+
+    private static void cancelCustomDialog(){
+        ShadowAlertDialog.getLatestAlertDialog().getButton(-2).performClick();
+        shadowOf(Looper.getMainLooper()).idle();
+    }
+
 }

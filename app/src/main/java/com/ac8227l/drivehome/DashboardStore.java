@@ -75,7 +75,9 @@ final class DashboardStore {
         return value;
     }
 
-    String encode(DashboardLayout layout) throws JSONException {
+    String encode(DashboardLayout layout) throws JSONException { return encode(preset,layout); }
+
+    static String encode(int preset,DashboardLayout layout) throws JSONException {
         JSONArray widgets = new JSONArray();
         for (WidgetPlacement p : layout.widgets) {
             JSONArray row = new JSONArray().put(p.instanceId).put(p.column).put(p.row).put(p.width).put(p.height)
@@ -98,8 +100,10 @@ final class DashboardStore {
         return data.toString();
     }
 
-    DashboardLayout decode(String raw) throws JSONException {
-        if (!supported() || raw.length() > 98304) throw new JSONException("Tamaño");
+    DashboardLayout decode(String raw) throws JSONException { return decode(preset,raw); }
+
+    static DashboardLayout decode(int preset,String raw) throws JSONException {
+        if (!DashboardTemplates.supports(preset) || raw.length() > 98304) throw new JSONException("Tamaño");
         JSONObject data = new JSONObject(raw);
         int schema=data.getInt("schema");
         boolean universal = schema == INSTANCE_SCHEMA;
@@ -129,7 +133,7 @@ final class DashboardStore {
         if (schema==2) result=result.styled(UniversalStyle.decode(data.getJSONObject("style").toString()));
         if (universal) result=result.styled(decodeInstanceStyle(data.getJSONObject("style"),result));
         // Compare canonical bytes, including numeric types, application order and explicit nulls.
-        if (!encode(result).equals(raw)) throw new JSONException("Formato inválido");
+        if (!encode(preset,result).equals(raw)) throw new JSONException("Formato inválido");
         return result;
     }
 

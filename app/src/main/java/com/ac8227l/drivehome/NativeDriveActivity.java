@@ -123,7 +123,12 @@ public class NativeDriveActivity extends Activity {
  private void render(){if(screen==1)showApps();else if(screen==2)drawSettings();else home();}
  void home(){
   begin(0);boolean visualHome=visualHome();mediaPanel.setMediaHomeActive(theme>=6||visualHome);art.keySet().removeIf(k->!k.startsWith(letter()+"_")&&!k.equals("c30_panorama")&&!k.equals(config.wallpaper()));
-  if(visualHome){homeVisualComposition(activeFace(),false,false);return;}
+  if(visualHome){
+   CustomFaceStore.Face custom=activeCustomFace();
+   if(custom!=null)homeVisualComposition(custom.origin,false,false,custom);
+   else homeVisualComposition(activeFace(),false,false);
+   return;
+  }
   if(theme>=7)homeModular();else if(theme==0)homeA();else if(theme==1)homeB();else if(theme==2)homeC();else if(theme==6)homeG();else homeCar();
   if(theme<7){
    JSONObject preferences=config.layoutSettings(theme);
@@ -409,9 +414,29 @@ public class NativeDriveActivity extends Activity {
  private VisualLabPresenter labPresenter;private VisualLabView labView;private AlertDialog labDialog;
  private int editingFace=-1;
  private int activeFace(){return DashboardTemplates.active(this,theme);}
- private boolean visualHome(){return VisualLabState.homePreset(this)>=0||new DashboardStore(this,activeFace()).enabled();}
+ private boolean visualHome(){return VisualLabState.homePreset(this)>=0||new DashboardStore(this,activeFace()).enabled()||activeCustomFace()!=null;}
+ private CustomFaceStore.Face activeCustomFace(){
+  try{return new CustomFaceStore(this).active();}
+  catch(org.json.JSONException invalid){return null;}
+ }
+ void trackCustomFaceDialog(AlertDialog dialog){activeDialog=dialog;}
+ void openCustomFace(CustomFaceStore.Face face){openCustomFace(face,visualNight());}
+ private void editCurrentHome(boolean night){
+  CustomFaceStore.Face custom=activeCustomFace();
+  if(custom==null)editFace(activeFace(),night);else openCustomFace(custom,night);
+ }
+ private void openCustomFace(CustomFaceStore.Face face,boolean night){
+  if(!resumed||dashboardEditing())return;
+  if(screen!=2)draft=null;
+  editingFace=face.origin;
+  try{begin(0);}finally{editingFace=-1;}
+  mediaPanel.setMediaHomeActive(true);
+  homeVisualComposition(face.origin,true,night,face);
+ }
  private void editActive(){
   if(screen!=0||dashboardEditing())return;
+  CustomFaceStore.Face custom=activeCustomFace();
+  if(custom!=null){openCustomFace(custom);return;}
   if(new DockChoices(this,activeFace()).configured())homeOptions();
   else editFace(activeFace(),visualNight());
  }
@@ -479,8 +504,11 @@ public class NativeDriveActivity extends Activity {
  }
  void multimedia(){mediaPanel.open();}
  private void homeVisualComposition(int face,boolean edit,boolean night){
+  homeVisualComposition(face,edit,night,null);
+ }
+ private void homeVisualComposition(int face,boolean edit,boolean night,CustomFaceStore.Face custom){
   final int epoch=navigationEpoch;labPresenter=new VisualLabPresenter(this,mediaPanel,vehicles,this::labApps,this::showApps,this::openUniversalTools,()->{admin();settingsTab=1;drawSettings();},this::chooseGSource,()->resumed&&screen==0&&navigationEpoch==epoch&&labView!=null);
-  labView=new VisualLabView(this,labPresenter);labView.face(face,edit,night);root.addView(labView,new FrameLayout.LayoutParams(-1,-1));mediaPanel.setHomeVisible(true,()->{if(labPresenter!=null)labPresenter.mediaChanged();if(face==106)updateG();});labPresenter.update();updateClock();applyGLight();
+  labView=new VisualLabView(this,labPresenter);labView.face(face,edit,night,custom);root.addView(labView,new FrameLayout.LayoutParams(-1,-1));mediaPanel.setHomeVisible(true,()->{if(labPresenter!=null)labPresenter.mediaChanged();if(face==106)updateG();});labPresenter.update();updateClock();applyGLight();
  }
  private int pendingFace=-1;
  private void chooseVisualHome(){settingsTab=0;galleryFilter=0;drawSettings();}
@@ -575,8 +603,8 @@ public class NativeDriveActivity extends Activity {
   openVisualLab();
   if(labView!=null){labView.preset(preset);if(edit)labView.edit();}
  }
- private void editVisualHome(){editFace(activeFace(),false);}
- private void editNightHome(){editFace(activeFace(),true);}
+ private void editVisualHome(){editCurrentHome(false);}
+ private void editNightHome(){editCurrentHome(true);}
  private void editVisualDock(){editDock(activeFace());}
  private void editDock(int face){
   if(DashboardTemplates.historical(face))activeDialog=new HomeEditor(this,config,apps,face-100,inventory,()->{if(screen==0)home();else drawSettings();}).show();
@@ -640,6 +668,7 @@ public class NativeDriveActivity extends Activity {
   activeDialog=NativeSettingsMenu.show(this,
    new NativeSettingsMenu.Group("appearance","Apariencia y carátulas",
     new NativeSettingsMenu.Action("composition","Galería · 19 carátulas",this::chooseVisualHome),
+    new NativeSettingsMenu.Action("custom-faces","Carátulas personalizadas",()->new CustomFaceGallery(this).show()),
     new NativeSettingsMenu.Action("visual-editor","Estudio de personalización · Día",this::editVisualHome),
     new NativeSettingsMenu.Action("visual-night","Editar perfil nocturno",this::editNightHome),
     new NativeSettingsMenu.Action("import-photo","Importar foto o capa transparente sin cambiar el fondo",()->pickImage(65)),
@@ -682,7 +711,7 @@ public class NativeDriveActivity extends Activity {
   button("Aplicaciones","area-apps",170,20,146,52,()->{cancelSettings();showApps();});
   button("Mi vehículo","area-vehicle",321,20,146,52,this::openVisualVehicle);
   button("Ajustes","functional-settings",472,20,127,52,this::functionalSettings);TextView version=text(BuildConfig.VERSION_NAME,12,842,24,158,42);version.setSingleLine(true);version.setGravity(Gravity.RIGHT|Gravity.CENTER_VERTICAL);
-  button("Personalizar HOME","home-editor",604,20,230,52,()->editFace(activeFace(),visualNight()));String[] tabs={"Diseño","Fondo","Accesos"};for(int i=0;i<3;i++){final int t=i;TextView b=button(tabs[i],"settings-tab:"+i,28+i*122,83,112,54,()->{settingsTab=t;drawSettings();});b.setSelected(settingsTab==i);if(settingsTab==i)b.setBackground(panel(0xff094d70,0xff41cbff,12));}
+  button("Personalizar HOME","home-editor",604,20,230,52,()->editCurrentHome(visualNight()));String[] tabs={"Diseño","Fondo","Accesos"};for(int i=0;i<3;i++){final int t=i;TextView b=button(tabs[i],"settings-tab:"+i,28+i*122,83,112,54,()->{settingsTab=t;drawSettings();});b.setSelected(settingsTab==i);if(settingsTab==i)b.setBackground(panel(0xff094d70,0xff41cbff,12));}
   if(settingsTab==0){
    String[] collections={"Todas","Históricas","Modernas","Favoritas"};
    for(int i=0;i<collections.length;i++){final int filter=i;button(collections[i],"gallery-filter:"+i,406+i*150,83,144,54,()->{galleryFilter=filter;drawSettings();});}

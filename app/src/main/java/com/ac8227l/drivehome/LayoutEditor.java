@@ -258,8 +258,21 @@ final class LayoutEditor extends FrameLayout implements DashboardRenderer.EditCo
                 ? button("24×12", this::offerMigration) : null;
         button("Cancelar", this::cancel);
         button("Guardar", this::save);
+        if (draft.universal() && host instanceof DashboardHost && !((DashboardHost)host).isCustom()) button("Guardar copia", this::saveCustomCopy)
+                .setTag("editor-save-custom-copy");
         if (migrateButton != null) migrateButton.setTag("editor-grid-migration");
         refreshToolbar();
+    }
+
+    private void saveCustomCopy() {
+        DashboardHost dashboard=(DashboardHost)host;
+        if (draft==null || !dashboard.canSaveCopy()) return;
+        DashboardLayout snapshot=draft.styled(style);
+        panel=CustomFaceGallery.name((NativeDriveActivity)getContext(),"Guardar copia personalizada","",name->{
+            if (draft==null) throw new java.io.IOException("El borrador ya no está abierto");
+            dashboard.createCustomCopy(name,snapshot);
+            hint("Copia guardada en Carátulas personalizadas");
+        });
     }
 
     private void offerMigration() {
