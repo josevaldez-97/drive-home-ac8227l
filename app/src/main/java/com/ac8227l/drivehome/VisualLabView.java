@@ -200,6 +200,10 @@ final class VisualLabView extends FrameLayout {
  void editNight(){edit(true);}
  private void quickMenu(){
   if(editing||dashboardEditing())return;
+  if(dashboard!=null && dashboard.home().universal()){
+   dashboard.openHomeMenu(null);
+   return;
+  }
   if(homeFace>=0&&new DockChoices(activity,homeFace).configured()){
    ((NativeDriveActivity)activity).homeOptions();
    return;

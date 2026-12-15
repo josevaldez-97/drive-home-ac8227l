@@ -19,7 +19,7 @@ final class DashboardHost implements DashboardRenderer.Host {
     private final AppearancePreview layers;
     private final List<LabClockView> clocks;
     private final Runnable finishDraft;
-    private boolean night, bound;
+    private boolean night, bound, universal;
     private String currentImage;
 
     DashboardHost(NativeDriveActivity activity, VisualLabView.Host host, VisualLabState base,
@@ -51,6 +51,7 @@ final class DashboardHost implements DashboardRenderer.Host {
 
     public void showImages(DashboardLayout layout, boolean night) {
         finishDraft.run();
+        universal = layout.universal();
         String image = night && (layout.nightImage != null || base.hasNightProfile()) ? layout.nightImage : layout.dayImage;
         if (bound && this.night == night && Objects.equals(image, currentImage)) return;
         layers.bind(profile(layout,night), night, true);
@@ -104,7 +105,7 @@ final class DashboardHost implements DashboardRenderer.Host {
                 if ("apps".equals(id)) {
                     if (store.face()==109 || store.face()==113) return activity.pagesPanel(store.face()-100);
                     if (store.face()==4) return ((HomeAppStrip)host.shortcuts(4)).verticalDock();
-                    if (historical()) return activity.templateApps(store.face()-100);
+                    if (historical() && !universal) return activity.templateApps(store.face()-100);
                     return action("Aplicaciones","lab-apps-grid",host::apps);
                 }
                 if (historical()) return activity.templateShortcuts(store.face()-100,id);
@@ -136,6 +137,11 @@ final class DashboardHost implements DashboardRenderer.Host {
         });
         return button;
     }
+
+    @Override public void openApps() { if (host.active() && !activity.dashboardEditing()) host.apps(); }
+    @Override public void openSettings() { if (host.active() && !activity.dashboardEditing()) host.settings(); }
+    @Override public View homeApps() { return action("Apps", "lab-apps-permanent", this::openApps); }
+    @Override public View homeSettings() { return action("Ajustes", "lab-settings-permanent", this::openSettings); }
 
     public View createDock() {
         return dock(activity,host,store.face());

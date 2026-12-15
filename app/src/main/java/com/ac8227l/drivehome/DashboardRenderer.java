@@ -23,6 +23,10 @@ final class DashboardRenderer extends ViewGroup {
     interface Host {
         View createWidget(WidgetPlacement widget);
         View createDock();
+        default View homeApps() { return null; }
+        default View homeSettings() { return null; }
+        default void openApps() {}
+        default void openSettings() {}
         default View background() { return null; }
         default void releaseWidget(View widget) {}
         default void showProfile(boolean night) {}
@@ -63,7 +67,14 @@ final class DashboardRenderer extends ViewGroup {
         theme = style;
         bridge = adapter;
     }
-    private final View backdrop, dock;
+    private final View backdrop, dock, apps, settings;
+    private final int dockVisibility;
+    private final Rect appsArea = new Rect(), settingsArea = new Rect();
+    private java.util.function.Consumer<String> homeLongPress;
+    private boolean homeGesture, homeGestureConsumed;
+    private float homeX, homeY;
+    private long homeDown;
+    private final Runnable detectHomePress = this::performHomePress;
     private final TextView title;
     private boolean homeTitle=true;
     void homeTitle(boolean visible){
@@ -110,7 +121,11 @@ final class DashboardRenderer extends ViewGroup {
         title.setGravity(android.view.Gravity.CENTER_VERTICAL);
         addView(title);
         dock = host.createDock();
-
+        dockVisibility = dock.getVisibility();
+        apps = host.homeApps();
+        settings = host.homeSettings();
+        if (apps != null) addView(apps);
+        if (settings != null) addView(settings);
         dockSurface.setColor(0xf00c1928);
         dockSurface.setCornerRadius(dp(16));
         dock.setBackground(dockSurface);
@@ -137,6 +152,7 @@ final class DashboardRenderer extends ViewGroup {
         host.showImages(layout, night);
         this.layout = layout;
         grid.dimensions(layout);
+        updateHomeControls();
         this.night = night;
         NativeUi.text(title, layout.title);
         int dockAlpha = Math.round(theme.number(night,null,UniversalStyle.Key.DOCK)*255f/100);
@@ -167,6 +183,8 @@ final class DashboardRenderer extends ViewGroup {
             surface.setCornerRadius(dp(14));
             frame.setBackground(surface);
             View content = bridge == null ? host.createWidget(widget) : bridge.create(widget,theme.links(widget.id));
+            if (layout.universal() && "group".equals(widget.typeId) && content instanceof HomeAppStrip)
+                ((HomeAppStrip)content).responsiveGroup();
             if (content instanceof TextView && widget.type.kind == WidgetRegistry.Kind.ACCESS)
                 content.setBackgroundResource(android.R.drawable.list_selector_background);
             if(widget.type.kind==WidgetRegistry.Kind.ACCESS) indicateMissing(content);
@@ -185,6 +203,7 @@ final class DashboardRenderer extends ViewGroup {
     void editWith(EditController controller) {
         cancelTouch();
         editor = controller;
+        updateHomeControls();
         setDescendantFocusability(controller == null ? FOCUS_BEFORE_DESCENDANTS : FOCUS_BLOCK_DESCENDANTS);
         View focused = getFocusedChild();
         if (controller != null && focused != null) focused.clearFocus();
@@ -263,6 +282,49 @@ final class DashboardRenderer extends ViewGroup {
         }
     }
 
+    void onHomeLongPress(java.util.function.Consumer<String> listener) { homeLongPress = listener; }
+
+    private void updateHomeControls() {
+        boolean universal = layout != null && layout.universal();
+        dock.setVisibility(universal ? GONE : dockVisibility);
+        int visibility = universal && editor == null ? VISIBLE : GONE;
+        if (apps != null) apps.setVisibility(visibility);
+        if (settings != null) settings.setVisibility(visibility);
+    }
+
+    private void performHomePress() {
+        if (!homeGesture || editor != null || !isAttachedToWindow()) return;
+        homeGestureConsumed = true;
+        MotionEvent cancel = MotionEvent.obtain(homeDown, android.os.SystemClock.uptimeMillis(),
+                MotionEvent.ACTION_CANCEL, homeX, homeY, 0);
+        super.dispatchTouchEvent(cancel);
+        cancel.recycle();
+        WidgetPlacement target = hit(homeX, homeY);
+        homeLongPress.accept(target == null ? null : target.instanceId);
+    }
+
+    @Override public boolean dispatchTouchEvent(MotionEvent event) {
+        int action = event.getActionMasked();
+        if (action == MotionEvent.ACTION_DOWN) {
+            homeGestureConsumed = false;
+            homeGesture = editor == null && layout != null && layout.universal()
+                    && homeLongPress != null && event.getY() >= gridArea.top;
+            if (homeGesture) {
+                homeX = event.getX();
+                homeY = event.getY();
+                homeDown = event.getDownTime();
+                postDelayed(detectHomePress, ViewConfiguration.getLongPressTimeout());
+            }
+        } else if (homeGesture && (action == MotionEvent.ACTION_UP || action == MotionEvent.ACTION_CANCEL
+                || action == MotionEvent.ACTION_POINTER_DOWN
+                || (action == MotionEvent.ACTION_MOVE &&
+                    Math.max(Math.abs(event.getX()-homeX), Math.abs(event.getY()-homeY)) > slop))) {
+            removeCallbacks(detectHomePress);
+            homeGesture = false;
+        }
+        return homeGestureConsumed || super.dispatchTouchEvent(event);
+    }
+
     Rect dockBounds() { return new Rect(dockArea); }
 
     @Override protected void onMeasure(int widthSpec, int heightSpec) {
@@ -277,6 +339,10 @@ final class DashboardRenderer extends ViewGroup {
         gridArea.set(margin,dp(64),dockArea.right,Math.max(dp(64),gridBottom));
         grid.update(gridArea, dp(8), getResources().getDisplayMetrics().density);
         if (backdrop != null) backdrop.measure(exact(width), exact(height));
+        settingsArea.set(heading.right - dp(96), heading.top, heading.right, heading.bottom);
+        appsArea.set(settingsArea.left - dp(88), heading.top, settingsArea.left - dp(8), heading.bottom);
+        if (apps != null) measure(apps, appsArea);
+        if (settings != null) measure(settings, settingsArea);
         measure(title, heading);
         measure(dock, dockArea);
         if (layout != null) for (WidgetPlacement item : layout.widgets) {
@@ -287,6 +353,8 @@ final class DashboardRenderer extends ViewGroup {
     @Override protected void onLayout(boolean changed, int left, int top, int right, int bottom) {
         if (backdrop != null) backdrop.layout(0, 0, getWidth(), getHeight());
         place(title, heading);
+        if (apps != null) place(apps, appsArea);
+        if (settings != null) place(settings, settingsArea);
         place(dock, dockArea);
         if (layout != null) for (WidgetPlacement item : layout.widgets) {
             place(tiles.get(item.id).frame, grid.bounds(presented(item)));
@@ -337,7 +405,8 @@ final class DashboardRenderer extends ViewGroup {
     }
 
     @Override public boolean onTouchEvent(MotionEvent event) {
-        if (editor == null || layout == null || gridArea.isEmpty()) return super.onTouchEvent(event);
+        if (editor == null || layout == null || gridArea.isEmpty())
+            return homeGesture || super.onTouchEvent(event);
         switch (event.getActionMasked()) {
             case MotionEvent.ACTION_DOWN:
                 pointer = event.getPointerId(0);
@@ -399,6 +468,8 @@ final class DashboardRenderer extends ViewGroup {
     }
 
     @Override protected void onDetachedFromWindow() {
+        removeCallbacks(detectHomePress);
+        homeGesture = false;
         cancelTouch();
         super.onDetachedFromWindow();
     }

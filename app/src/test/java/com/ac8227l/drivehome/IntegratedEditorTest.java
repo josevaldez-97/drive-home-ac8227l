@@ -374,4 +374,94 @@ public class IntegratedEditorTest {
         assertTrue(reopened.decode(original).widget("speed").width == 6);
     }
 
+    @Test public void universalHomeHasIndependentNavigationAndLongPressMenuWithoutDock() throws Exception {
+        activity.fixtureApps(java.util.Collections.emptyList());
+        assertTrue(VisualLabState.homePreset(activity,5));
+        DashboardStore store = new DashboardStore(activity,5);
+        assertTrue(store.save(DashboardLayout.universal("Libre"),true));
+        activity.home();
+        for (int height : new int[]{600,534}) {
+            measure(root(),height);
+            View apps = root().findViewWithTag("lab-apps-permanent");
+            View settings = root().findViewWithTag("lab-settings-permanent");
+            assertEquals(View.VISIBLE,apps.getVisibility());
+            assertEquals(View.VISIBLE,settings.getVisibility());
+            assertTrue(apps.getWidth()>=48 && apps.getHeight()>=48);
+            assertTrue(settings.getWidth()>=48 && settings.getHeight()>=48);
+            assertEquals(View.GONE,root().findViewWithTag("dashboard-dock").getVisibility());
+        }
+
+        // Let the window replace the manually sized viewport before dispatching a gesture.
+        shadowOf(Looper.getMainLooper()).idleFor(100,java.util.concurrent.TimeUnit.MILLISECONDS);
+        VisualLabView lab = root().findViewWithTag("visual-lab");
+        LayoutEditor editor = (LayoutEditor)lab.getChildAt(0);
+        DashboardRenderer renderer = editor.renderer();
+        long now = android.os.SystemClock.uptimeMillis();
+        android.view.MotionEvent down = android.view.MotionEvent.obtain(now,now,0,500,280,0);
+        assertTrue(renderer.dispatchTouchEvent(down));
+        down.recycle();
+        shadowOf(Looper.getMainLooper()).idleFor(750,java.util.concurrent.TimeUnit.MILLISECONDS);
+        android.view.MotionEvent up = android.view.MotionEvent.obtain(now,now+750,1,500,280,0);
+        renderer.dispatchTouchEvent(up);
+        up.recycle();
+        android.app.AlertDialog menu = ShadowAlertDialog.getLatestAlertDialog();
+        assertTrue(menu.isShowing());
+        assertEquals(7,menu.getListView().getCount());
+        menu.getListView().performItemClick(null,4,4);
+        assertNotNull(editor.draft());
+        assertTrue(editor.add(WidgetRegistry.get("apps")));
+        String id = editor.draft().widgets.get(0).instanceId;
+        editor.undo();
+        assertTrue(editor.draft().widgets.isEmpty());
+        editor.redo();
+        assertNotNull(editor.draft().widget(id));
+        editor.removeSelected();
+        assertNotNull(editor.draft().widget(id)); // Redo does not select a different instance.
+        editor.select(id);
+        editor.removeSelected();
+        assertTrue(editor.draft().widgets.isEmpty());
+        editor.undo();
+        assertNotNull(editor.draft().widget(id));
+        assertTrue(editor.add(WidgetRegistry.get("clock")));
+        editor.redo();
+        assertEquals(2,editor.draft().widgets.size());
+        editor.cancel();
+        assertTrue(store.load().widgets.isEmpty());
+    }
+
+    @Test public void resizingGroupKeepsBindingsAndRejectsCollisionsAtBothHeights() {
+        activity.fixtureApps(java.util.Collections.emptyList());
+        assertTrue(VisualLabState.homePreset(activity,5));
+        DashboardStore store = new DashboardStore(activity,5);
+        DashboardLayout layout = DashboardLayout.universal("Libre")
+                .add("group",0,0,8,4).add("clock",10,0,8,4);
+        List<String> apps = java.util.Arrays.asList("example.music","example.maps");
+        assertTrue(store.save(layout.styled(layout.style.link("group",apps)),true));
+        activity.home();
+        measure(root(),600);
+        VisualLabView lab = root().findViewWithTag("visual-lab");
+        LayoutEditor editor = (LayoutEditor)lab.getChildAt(0);
+        editor.openHomeMenu("group");
+        assertNotNull(editor.draft());
+        for (int height : new int[]{600,534}) {
+            measure(root(),height);
+            WidgetPlacement group = editor.draft().widget("group");
+            editor.propose(group.position(0,0,11,4));
+            editor.finishGesture();
+            assertEquals(8,editor.draft().widget("group").width);
+            editor.propose(group.position(0,0,3,4));
+            editor.finishGesture();
+            assertEquals(8,editor.draft().widget("group").width);
+            editor.propose(group.position(0,0,9,4));
+            editor.finishGesture();
+            assertEquals(9,editor.draft().widget("group").width);
+            editor.undo();
+            assertEquals(8,editor.draft().widget("group").width);
+        }
+        editor.redo();
+        editor.save();
+        assertEquals(9,store.load().widget("group").width);
+        assertEquals(apps,store.load().style.links("group"));
+    }
+
 }

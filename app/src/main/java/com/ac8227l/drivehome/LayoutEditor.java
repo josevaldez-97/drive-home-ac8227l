@@ -32,7 +32,7 @@ final class LayoutEditor extends FrameLayout implements DashboardRenderer.EditCo
             this.style=style;
         }
     }
-    private final Deque<Snapshot> undo = new ArrayDeque<>();
+    private final Deque<Snapshot> undo = new ArrayDeque<>(), redo = new ArrayDeque<>();
     private final EditorBridge bridge;
     private UniversalStyle savedStyle, style;
     private Button widgets, profile, backgrounds, accesses;
@@ -56,7 +56,7 @@ final class LayoutEditor extends FrameLayout implements DashboardRenderer.EditCo
     private WidgetPlacement candidate;
     private GridOccupancy occupancy;
     private boolean validCandidate;
-    private Button options, undoButton, migrateButton;
+    private Button options, undoButton, redoButton, migrateButton;
     private AlertDialog panel;
     private View inspector;
     private WidgetStylePanel stylePanel;
@@ -72,6 +72,7 @@ final class LayoutEditor extends FrameLayout implements DashboardRenderer.EditCo
         homeNight = night;
         committed = initial;
         renderer = new DashboardRenderer(context, host);
+        renderer.onHomeLongPress(this::openHomeMenu);
         bridge = new EditorBridge(context,host);
         savedStyle = style = initial.style;
         addView(renderer, new LayoutParams(-1, -1));
@@ -92,11 +93,34 @@ final class LayoutEditor extends FrameLayout implements DashboardRenderer.EditCo
         }
     }
 
+    void openHomeMenu(String instanceId) {
+        if (draft != null || !committed.universal() || !isAttachedToWindow()) return;
+        if (instanceId != null && committed.widget(instanceId) != null) {
+            beginEditing();
+            select(instanceId);
+            openInspector(draft.widget(instanceId));
+            return;
+        }
+        if (panel != null) panel.dismiss();
+        panel = NativeUi.dialog((android.app.Activity)getContext()).setTitle("HOME")
+                .setItems(new String[]{"Carátulas", "Fondos", "Widgets", "Apariencia",
+                        "Editar HOME", "Aplicaciones", "Ajustes"}, (dialog, index) -> {
+                    if (panel != dialog || draft != null || !isAttachedToWindow()) return;
+                    if (index == 0 || index == 6) { host.openSettings(); return; }
+                    if (index == 5) { host.openApps(); return; }
+                    beginEditing();
+                    if (index == 1) editImages();
+                    if (index == 2) chooseWidget();
+                    if (index == 3) openInspector(null);
+                }).setNegativeButton("Cerrar", null).show();
+    }
+
     void beginEditing() {
         if (draft != null) return;
         draft = committed;
         night = homeNight;
         undo.clear();
+        redo.clear();
         selected = null;
         renderer.editWith(this);
         editToolbar();
@@ -127,6 +151,7 @@ final class LayoutEditor extends FrameLayout implements DashboardRenderer.EditCo
         renderer.selection(null);
         draft = null;
         undo.clear();
+        redo.clear();
         widgets=profile=backgrounds=accesses=null;
         widgetFill=null;
         renderHome();
@@ -201,6 +226,7 @@ final class LayoutEditor extends FrameLayout implements DashboardRenderer.EditCo
             refreshToolbar();
         });
         undoButton = button("Deshacer", this::undo);
+        redoButton = draft.universal() ? button("Rehacer", this::redo) : null;
         migrateButton = host instanceof DashboardHost && !draft.universal()
                 ? button("24×12", this::offerMigration) : null;
         button("Cancelar", this::cancel);
@@ -235,6 +261,7 @@ final class LayoutEditor extends FrameLayout implements DashboardRenderer.EditCo
                     committed = draft = migration.preview;
                     savedStyle = style = draft.style;
                     undo.clear();
+                    redo.clear();
                     selected = null;
                     closeInspector();
                     updateDraft();
@@ -355,10 +382,19 @@ final class LayoutEditor extends FrameLayout implements DashboardRenderer.EditCo
     }
 
     void undo() {
-        if (undo.isEmpty()) return;
+        replay(undo, redo);
+    }
+
+    void redo() {
+        replay(redo, undo);
+    }
+
+    private void replay(Deque<Snapshot> source, Deque<Snapshot> destination) {
+        if (draft == null || source.isEmpty()) return;
         closeInspector();
         renderer.cancelTouch();
-        Snapshot previous = undo.pop();
+        destination.push(new Snapshot(draft, style));
+        Snapshot previous = source.pop();
         draft = previous.layout;
         style = previous.style;
         updateDraft();
@@ -369,6 +405,7 @@ final class LayoutEditor extends FrameLayout implements DashboardRenderer.EditCo
     private void apply(DashboardLayout next) { apply(next,style); }
 
     private void apply(DashboardLayout next,UniversalStyle nextStyle) {
+        redo.clear();
         if (!sliding || !recorded) {
             if (undo.size() == MAX_UNDO) undo.removeLast();
             undo.push(new Snapshot(draft,style));
@@ -386,6 +423,10 @@ final class LayoutEditor extends FrameLayout implements DashboardRenderer.EditCo
     }
 
     private void refreshToolbar() {
+        if (redoButton != null) {
+            redoButton.setEnabled(!redo.isEmpty());
+            redoButton.setTextColor(redo.isEmpty() ? 0xff9cabbc : 0xffffffff);
+        }
         if (undoButton != null) {
             undoButton.setEnabled(!undo.isEmpty());
             undoButton.setTextColor(undo.isEmpty() ? 0xff9cabbc : 0xffffffff);
