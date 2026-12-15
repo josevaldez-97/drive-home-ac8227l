@@ -161,7 +161,9 @@ public class UniversalDashboardTest {
         measure(root(),534);
         capture("gallery",534);
         root().findViewWithTag("functional-settings").performClick();
-        ShadowAlertDialog.getLatestAlertDialog().getWindow().getDecorView().findViewWithTag("settings:action:visual-night").performClick();
+        View settings=ShadowAlertDialog.getLatestAlertDialog().getWindow().getDecorView();
+        settings.findViewWithTag("settings:category:appearance").performClick();
+        settings.findViewWithTag("settings:action:visual-night").performClick();
         measure(root(),534);
         lab=root().findViewWithTag("visual-lab");
         assertEquals(106,lab.faceKey());

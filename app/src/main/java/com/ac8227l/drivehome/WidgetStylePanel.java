@@ -138,7 +138,7 @@ final class WidgetStylePanel {
             if(target.type.kind==WidgetRegistry.Kind.SPEED) option(Key.SPEED_SCALE,"Escala GPS");
         }
     }
-    private void open(Key next) {
+    void open(Key next) {
         clear();
         key=next;
         String title=next==Key.STYLE?"Modelos":next==Key.DOCK?"Barra":next==Key.SURFACE?"Fondo":

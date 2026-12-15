@@ -744,4 +744,53 @@ public class IntegratedEditorTest {
         assertEquals(before,store.encode(store.load()));
     }
 
+    @Test public void settingsSearchOpensExistingOpacityEditorAndCancelsWithoutSaving() throws Exception {
+        activity.fixtureApps(java.util.Collections.emptyList());
+        assertTrue(VisualLabState.homePreset(activity,5));
+        DashboardStore store=new DashboardStore(activity,5);
+        assertTrue(store.save(DashboardLayout.universal("Libre"),true));
+        String before=store.encode(store.load());
+        activity.home();
+        measure(root(),534);
+        assertTrue(root().findViewWithTag("lab-settings-permanent").performClick());
+        android.app.AlertDialog dialog=ShadowAlertDialog.getLatestAlertDialog();
+        View decor=dialog.getWindow().getDecorView();
+        android.widget.EditText search=decor.findViewWithTag("settings:search");
+        search.setText("opacidad");
+        assertTrue(decor.findViewWithTag("settings:action:opacity").performClick());
+        measure(root(),534);
+        shadowOf(Looper.getMainLooper()).idle();
+        measure(root(),534);
+        LayoutEditor editor=mountedEditor();
+        assertNotNull(editor.draft());
+        android.widget.SeekBar opacity=editor.findViewWithTag("pilot-style:opacity");
+        assertNotNull(opacity);
+        opacity.setProgress(23);
+        assertEquals(59,editor.style().number(false,null,UniversalStyle.Key.OPACITY));
+        activity.onBackPressed();
+        shadowOf(Looper.getMainLooper()).idle();
+        assertEquals(before,store.encode(store.load()));
+        assertNotNull(root().findViewWithTag("lab-settings-permanent"));
+    }
+
+    @Test public void settingsBackupSearchRoutesToSelectiveZipFlow() {
+        activity.functionalSettings();
+        android.app.AlertDialog settings=ShadowAlertDialog.getLatestAlertDialog();
+        View menu=settings.getWindow().getDecorView();
+        android.widget.EditText search=menu.findViewWithTag("settings:search");
+        search.setText("restaurar ZIP");
+        assertTrue(menu.findViewWithTag("settings:action:vehicle-backup").performClick());
+
+        android.app.AlertDialog backup=ShadowAlertDialog.getLatestAlertDialog();
+        View panel=backup.getWindow().getDecorView();
+        assertNotSame(settings,backup);
+        assertNotNull(panel.findViewWithTag("vehicle:zip-export"));
+        assertNotNull(panel.findViewWithTag("vehicle:zip-rotation"));
+        assertTrue(panel.findViewWithTag("vehicle:zip-import").performClick());
+        android.content.Intent picker=shadowOf(activity).getNextStartedActivityForResult().intent;
+        assertEquals(android.content.Intent.ACTION_OPEN_DOCUMENT,picker.getAction());
+        assertEquals("application/zip",picker.getType());
+        backup.dismiss();
+    }
+
 }

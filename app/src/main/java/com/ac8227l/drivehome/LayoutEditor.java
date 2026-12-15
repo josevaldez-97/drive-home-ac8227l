@@ -138,7 +138,7 @@ final class LayoutEditor extends FrameLayout implements DashboardRenderer.EditCo
         apply(copy,copy.style);
     }
 
-    private void openCode38Gallery() {
+    void openCode38Gallery() {
         DashboardLayout original=committed;
         panel=Code38FaceGallery.show((android.app.Activity)getContext(), template -> {
             if (draft!=null || committed!=original || !isAttachedToWindow()) return;
@@ -155,7 +155,7 @@ final class LayoutEditor extends FrameLayout implements DashboardRenderer.EditCo
             DashboardLayout next=template.duplicateInstances()
                     .images(false,draft.dayImage).images(true,draft.nightImage);
             apply(next,next.style);
-        },host::openSettings);
+        },host::openLegacySettings);
     }
 
     void beginEditing() {
@@ -508,7 +508,13 @@ final class LayoutEditor extends FrameLayout implements DashboardRenderer.EditCo
         }
     }
 
-    private void chooseWidget() { catalog(false); }
+    void chooseWidget() { if (draft!=null) catalog(false); }
+    void editOpacity() {
+        if (draft==null) return;
+        select(null);
+        openInspector(null);
+        stylePanel.open(UniversalStyle.Key.OPACITY);
+    }
 
     private void catalog(boolean access) {
         closeInspector();

@@ -78,6 +78,7 @@ final class VisualLabView extends FrameLayout {
  }
  boolean dashboardEditing(){return dashboard!=null&&dashboard.renderer().isEditing();}
  void editDashboardImages(){if(dashboardEditing())dashboard.editImages();}
+ LayoutEditor dashboardEditor(){return dashboard;}
  void cancelDashboard(){if(dashboard!=null)dashboard.cancel();}
  private int renderedWidth,renderedHeight;
  @Override protected void onMeasure(int widthSpec,int heightSpec){

@@ -612,7 +612,7 @@ public class NativeDriveActivity extends Activity {
  }
  void openVisualVehicle(){vehiclePanel.open(0);}
  private void backupVisualLayouts(){openVisualLab();if(labView!=null)labView.backup();}
- void openVisualSettings(){admin();}
+ void openVisualSettings(){functionalSettings();}
  void openVisualLab(){
   if(labDialog!=null)return;
   labPresenter=new VisualLabPresenter(this,mediaPanel,vehicles,this::labApps,()->{labDialog.dismiss();showApps();},this::openUniversalTools,()->{labDialog.dismiss();settingsTab=1;drawSettings();},this::chooseGSource,()->resumed&&labDialog!=null&&labDialog.isShowing());
@@ -653,51 +653,98 @@ public class NativeDriveActivity extends Activity {
     }catch(Exception unavailable){chooseDefaultMusic(launch);}
    }).setNegativeButton("Cancelar",null).show();
  }
- private void functionalSettings(){
-  NativeSettingsMenu.Action[] vehicle=new NativeSettingsMenu.Action[10];
-  String[] labels={"Viajes","Combustible","Mantenimiento","Resumen y perfil","Instrumentos GPS"};
-  for(int i=0;i<labels.length;i++){
-   final int section=i;
-   vehicle[i]=new NativeSettingsMenu.Action("vehicle-"+i,labels[i],()->vehiclePanel.open(section));
+ private void settingsEditor(java.util.function.Consumer<LayoutEditor> action){
+  editCurrentHome(visualNight());
+  afterSettingsLayout(action,false);
+ }
+
+ private void afterSettingsLayout(java.util.function.Consumer<LayoutEditor> action,boolean gallery){
+  VisualLabView owner=labView;
+  if(owner==null){if(gallery)admin();return;}
+  owner.addOnLayoutChangeListener(new View.OnLayoutChangeListener(){
+   public void onLayoutChange(View view,int l,int t,int r,int b,int ol,int ot,int or,int ob){
+    view.removeOnLayoutChangeListener(this);
+    owner.post(()->{
+     if(owner!=labView||!resumed)return;
+     LayoutEditor editor=owner.dashboardEditor();
+     if(gallery){
+      if(editor!=null&&editor.home().universal())action.accept(editor);else admin();
+     }else if(editor!=null&&dashboardEditing())action.accept(editor);
+    });
+   }
+  });
+ }
+
+ private void settingsCaratulas(){
+  home();
+  afterSettingsLayout(LayoutEditor::openCode38Gallery,true);
+ }
+
+ private void systemSettings(String action){
+  try{startActivity(new android.content.Intent(action));}
+  catch(android.content.ActivityNotFoundException unavailable){
+   Toast.makeText(this,"Ajuste de Android no disponible",Toast.LENGTH_SHORT).show();
   }
-  vehicle[5]=new NativeSettingsMenu.Action("tracking",TripTrackingService.recordingAuthorized(this)?"Desactivar GPS en segundo plano":"Activar GPS en segundo plano",this::toggleBackgroundTracking);
-  vehicle[6]=new NativeSettingsMenu.Action("gps-diagnostic","Consultar recepción GPS",()->diagnostics.open());
-  vehicle[7]=new NativeSettingsMenu.Action("odometer","Odómetro",()->vehiclePanel.open(7));
-  vehicle[8]=new NativeSettingsMenu.Action("statistics","Estadísticas",()->vehiclePanel.open(6));
-  vehicle[9]=new NativeSettingsMenu.Action("estimates","Estimaciones",()->vehiclePanel.open(8));
+ }
+
+ private void code38Information(){
+  activeDialog=NativeUi.dialog(this).setTitle("Información de Drive Home")
+    .setMessage("Versión "+BuildConfig.VERSION_NAME+"\n"+getPackageName()+"\nAndroid API "+android.os.Build.VERSION.SDK_INT)
+    .setPositiveButton("Cerrar",null).show();
+ }
+
+ void functionalSettings(){
+  if(!resumed||dashboardEditing())return;
+  dismissTransientDialog();
   activeDialog=NativeSettingsMenu.show(this,
-   new NativeSettingsMenu.Group("appearance","Apariencia y carátulas",
-    new NativeSettingsMenu.Action("composition","Galería · 19 carátulas",this::chooseVisualHome),
-    new NativeSettingsMenu.Action("custom-faces","Carátulas personalizadas",()->new CustomFaceGallery(this).show()),
-    new NativeSettingsMenu.Action("visual-editor","Estudio de personalización · Día",this::editVisualHome),
-    new NativeSettingsMenu.Action("visual-night","Editar perfil nocturno",this::editNightHome),
-    new NativeSettingsMenu.Action("import-photo","Importar foto o capa transparente sin cambiar el fondo",()->pickImage(65)),
-    new NativeSettingsMenu.Action("wallpaper","Fondos y apariencia",()->{settingsTab=1;drawSettings();})),
+   new NativeSettingsMenu.Group("home","HOME y carátulas",
+    new NativeSettingsMenu.Action("composition","Galería Code38","plantillas selección diseño",this::settingsCaratulas),
+    new NativeSettingsMenu.Action("custom-faces","Carátulas personalizadas","duplicar renombrar eliminar recuperar",()->new CustomFaceGallery(this).show()),
+    new NativeSettingsMenu.Action("visual-editor","Editar HOME",this::editVisualHome),
+    new NativeSettingsMenu.Action("legacy-faces","Carátulas anteriores y diseño",this::admin)),
+   new NativeSettingsMenu.Group("appearance","Apariencia y fondos",
+    new NativeSettingsMenu.Action("wallpaper","Fondos, fotos e importación","usb enlace zoom encuadre",()->settingsEditor(LayoutEditor::editImages)),
+    new NativeSettingsMenu.Action("opacity","Opacidad de las superficies","transparencia color estilo",()->settingsEditor(LayoutEditor::editOpacity)),
+    new NativeSettingsMenu.Action("visual-night","Editar perfil nocturno",this::editNightHome)),
+   new NativeSettingsMenu.Group("widgets","Widgets",
+    new NativeSettingsMenu.Action("widget-catalog","Añadir widgets","catálogo agregar reloj velocímetro multimedia",()->settingsEditor(LayoutEditor::chooseWidget)),
+    new NativeSettingsMenu.Action("widget-layout","Mover, redimensionar y quitar widgets","cuadrícula 24×12 migrar",this::editVisualHome)),
    new NativeSettingsMenu.Group("control","Aplicaciones",
-    new NativeSettingsMenu.Action("apps","Aplicaciones instaladas",()->{cancelSettings();showApps();}),
-    new NativeSettingsMenu.Action("navigation","Navegación",()->openTarget("navigation")),
-    new NativeSettingsMenu.Action("dock-order","Barra inferior · elegir, ordenar u ocultar",()->activeDialog=new DockChoices(this,activeFace()).edit(this)),
+    new NativeSettingsMenu.Action("apps","Aplicaciones instaladas, favoritos y grupos",()->{if(draft!=null)cancelSettings();showApps();}),
+    new NativeSettingsMenu.Action("navigation","Abrir navegación",()->openTarget("navigation")),
     new NativeSettingsMenu.Action("visual-dock","Editar mis accesos",this::editVisualDock),
-    new NativeSettingsMenu.Action("control-center","Accesos rápidos",this::openUniversalTools)),
-   new NativeSettingsMenu.Group("media","Multimedia",
+    new NativeSettingsMenu.Action("dock-order","Configurar barra de diseños anteriores",()->activeDialog=new DockChoices(this,activeFace()).edit(this))),
+   new NativeSettingsMenu.Group("media","Multimedia y sonido",
     new NativeSettingsMenu.Action("default-music","Aplicación de música predeterminada",()->chooseDefaultMusic(false)),
-    new NativeSettingsMenu.Action("volume","Volumen",this::openGVolume),
-    new NativeSettingsMenu.Action("mute","Silenciar / restaurar",()->musicVolume.toggleMute()),
-    new NativeSettingsMenu.Action("sources","Fuentes",()->{cancelSettings();chooseGSource();}),
-    new NativeSettingsMenu.Action("media","Fuentes, controles y acceso a sesiones",()->mediaPanel.open())),
-   new NativeSettingsMenu.Group("gps","Mi vehículo y GPS",vehicle[3],vehicle[0],vehicle[1],vehicle[7],vehicle[8],vehicle[9],vehicle[2],vehicle[4],vehicle[5],vehicle[6]),
-   new NativeSettingsMenu.Group("display","Pantalla",
+    new NativeSettingsMenu.Action("volume","Volumen multimedia",this::openGVolume),
+    new NativeSettingsMenu.Action("mute","Silenciar o restaurar sonido",()->musicVolume.toggleMute()),
+    new NativeSettingsMenu.Action("media","Fuentes, controles y acceso a sesiones","usb bluetooth radio fm",mediaPanel::open)),
+   new NativeSettingsMenu.Group("gps","GPS y vehículo",
+    new NativeSettingsMenu.Action("vehicle-profile","Mi vehículo y perfil",()->vehiclePanel.open(3)),
+    new NativeSettingsMenu.Action("vehicle-0","Viajes",()->vehiclePanel.open(0)),
+    new NativeSettingsMenu.Action("vehicle-1","Combustible",()->vehiclePanel.open(1)),
+    new NativeSettingsMenu.Action("quick-fuel","Carga rápida",vehiclePanel::openQuickFuel),
+    new NativeSettingsMenu.Action("odometer","Odómetro",()->vehiclePanel.open(7)),
+    new NativeSettingsMenu.Action("maintenance","Mantenimiento",()->vehiclePanel.open(2)),
+    new NativeSettingsMenu.Action("statistics","Estadísticas",()->vehiclePanel.open(6)),
+    new NativeSettingsMenu.Action("estimates","Estimaciones",()->vehiclePanel.open(8)),
+    new NativeSettingsMenu.Action("instruments","Instrumentos GPS",()->vehiclePanel.open(4)),
+    new NativeSettingsMenu.Action("tracking",TripTrackingService.recordingAuthorized(this)
+      ?"Desactivar GPS en segundo plano":"Activar GPS en segundo plano",this::toggleBackgroundTracking)),
+   new NativeSettingsMenu.Group("system","Sistema y pantalla",
     new NativeSettingsMenu.Action("brightness","Brillo",this::openGBrightness),
     new NativeSettingsMenu.Action("night",config.gNight()?"Modo día":"Modo noche",()->{config.gNight(!config.gNight());applyGLight();}),
-    new NativeSettingsMenu.Action("night-clock","Reloj nocturno",this::openGClock)),
-   new NativeSettingsMenu.Group("fuel","Combustible",vehicle[1],
-    new NativeSettingsMenu.Action("quick-fuel","Carga rápida",vehiclePanel::openQuickFuel)),
-   new NativeSettingsMenu.Group("system","Sistema y respaldo",
-    new NativeSettingsMenu.Action("storage","Almacenamiento",this::openGStorage),
-    new NativeSettingsMenu.Action("visual-backup","Distribuciones y favoritos",this::backupVisualLayouts),
-    new NativeSettingsMenu.Action("vehicle-backup","Datos del vehículo",()->vehiclePanel.open(5)),
-    new NativeSettingsMenu.Action("android-settings","Ajustes de Android",()->openTarget("settings")),
-    new NativeSettingsMenu.Action("diagnostic","Abrir diagnóstico de Drive Home",()->diagnostics.open())));
+    new NativeSettingsMenu.Action("night-clock","Reloj nocturno",this::openGClock),
+    new NativeSettingsMenu.Action("storage","Almacenamiento extraíble",this::openGStorage),
+    new NativeSettingsMenu.Action("wifi","Wi-Fi de Android",()->systemSettings(android.provider.Settings.ACTION_WIFI_SETTINGS)),
+    new NativeSettingsMenu.Action("bluetooth","Bluetooth de Android",()->systemSettings(android.provider.Settings.ACTION_BLUETOOTH_SETTINGS)),
+    new NativeSettingsMenu.Action("android-settings","Ajustes de Android",()->systemSettings(android.provider.Settings.ACTION_SETTINGS))),
+   new NativeSettingsMenu.Group("backup","Respaldo y recuperación",
+    new NativeSettingsMenu.Action("vehicle-backup","Respaldo universal y recuperación","zip exportar importar restaurar secciones copia local",()->vehiclePanel.open(5)),
+    new NativeSettingsMenu.Action("visual-backup","Respaldo visual anterior","json distribuciones favoritos",this::backupVisualLayouts)),
+   new NativeSettingsMenu.Group("diagnostics","Información y diagnóstico",
+    new NativeSettingsMenu.Action("version","Versión e identidad de la aplicación",this::code38Information),
+    new NativeSettingsMenu.Action("diagnostic","Abrir diagnóstico de Drive Home","GPS OEM IMedia recepción permisos",()->diagnostics.open())));
  }
  private void refreshTripTracking(){
   if(vehicles!=null)TripTrackingService.refresh(this,vehicles.snapshot());

@@ -27,6 +27,7 @@ final class DashboardRenderer extends ViewGroup {
         default View homeSettings() { return null; }
         default void openApps() {}
         default void openSettings() {}
+        default void openLegacySettings() { openSettings(); }
         default View background() { return null; }
         default void releaseWidget(View widget) {}
         default void showProfile(boolean night) {}
