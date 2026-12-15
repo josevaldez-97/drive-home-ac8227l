@@ -19,6 +19,7 @@ final class UniversalBackupArchive {
     static final int VEHICLE = 1, VISUAL = 2, SETTINGS = 4, ALL = 7;
     static final String VEHICLE_JSON = "vehiculo/datos.json";
     static final String VISUAL_JSON = "caratulas/composiciones.json";
+    static final String CUSTOM_JSON = "caratulas/personalizadas.json";
     static final String SETTINGS_JSON = "ajustes/personalizacion.json";
     static final String GALLERY_JSON = "apariencia/galeria.json";
     private static final int MAX_TOTAL = 24 * 1024 * 1024, MAX_IMAGE = 4 * 1024 * 1024, MAX_ENTRIES = 256;
@@ -48,7 +49,11 @@ final class UniversalBackupArchive {
                     + vehicle.getJSONArray("fuel").length() + " cargas y "
                     + vehicle.getJSONArray("maintenance").length() + " servicios");
         }
-        if ((sections & VISUAL) != 0) lines.add("Composiciones y carátulas");
+        if ((sections & VISUAL) != 0) {
+            lines.add("Composiciones y carátulas");
+            String custom = json(CUSTOM_JSON);
+            if (custom != null) lines.add(CustomFaceStore.backupCount(custom) + " carátulas personalizadas");
+        }
         if ((sections & SETTINGS) != 0) lines.add("Ajustes, aplicaciones y favoritos");
         if ((sections & (VISUAL | SETTINGS)) != 0) lines.add(aliases.length() + " referencias a imágenes");
         return android.text.TextUtils.join("\n",lines);
@@ -58,7 +63,10 @@ final class UniversalBackupArchive {
         Map<String,byte[]> entries = new TreeMap<>();
         JSONObject aliases = new JSONObject();
         if ((sections & VEHICLE) != 0) putJson(entries,VEHICLE_JSON,vehicle);
-        if ((sections & VISUAL) != 0) putJson(entries,VISUAL_JSON,VisualLabBackup.exportData(context));
+        if ((sections & VISUAL) != 0) {
+            putJson(entries,VISUAL_JSON,VisualLabBackup.exportData(context));
+            putJson(entries,CUSTOM_JSON,new CustomFaceStore(context).exportData());
+        }
         if ((sections & SETTINGS) != 0) putJson(entries,SETTINGS_JSON,PersonalizationBackup.exportData(context));
         if ((sections & (VISUAL | SETTINGS)) != 0) {
             JSONObject gallery = gallery(context);
@@ -150,7 +158,7 @@ final class UniversalBackupArchive {
 
     private static boolean allowed(String path) {
         return path.equals(MANIFEST) || path.equals(SUMS) || path.equals(VEHICLE_JSON)
-                || path.equals(VISUAL_JSON) || path.equals(SETTINGS_JSON) || path.equals(GALLERY_JSON)
+                || path.equals(VISUAL_JSON) || path.equals(CUSTOM_JSON) || path.equals(SETTINGS_JSON) || path.equals(GALLERY_JSON)
                 || path.matches(IMAGE_BLOB);
     }
 
@@ -173,6 +181,12 @@ final class UniversalBackupArchive {
             String raw = json(VISUAL_JSON);
             if (raw == null || raw.length() > VisualLabBackup.MAX_LENGTH
                     || parseObject(raw).getInt("schema") != 1) throw new IOException("Composiciones incompatibles");
+            if (entries.containsKey(CUSTOM_JSON)) {
+                expected.add(CUSTOM_JSON);
+                String custom = json(CUSTOM_JSON);
+                checkImageReferences(parseObject(custom),0);
+                CustomFaceStore.backupCount(custom);
+            }
         }
         if ((sections & SETTINGS) != 0) {
             expected.add(SETTINGS_JSON);

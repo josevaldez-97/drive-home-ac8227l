@@ -105,6 +105,23 @@ public class UniversalBackupTest {
         assertThrows(IOException.class,()->read(Arrays.copyOf(zip,zip.length-22)));
     }
 
+    @Test public void readsEarlierVisualZipWithoutCustomEntry() throws Exception {
+        Map<String,byte[]> entries = members(zip(UniversalBackupArchive.capture(context,UniversalBackupArchive.VISUAL,null)));
+        assertNotNull(entries.remove(UniversalBackupArchive.CUSTOM_JSON));
+        entries.remove("SHA256SUMS");
+        StringBuilder checksums = new StringBuilder();
+        java.security.MessageDigest digest = java.security.MessageDigest.getInstance("SHA-256");
+        for (Map.Entry<String,byte[]> entry : entries.entrySet()) {
+            for (byte value : digest.digest(entry.getValue()))
+                checksums.append(String.format(Locale.ROOT,"%02x",value & 255));
+            checksums.append("  ").append(entry.getKey()).append('\n');
+        }
+        entries.put("SHA256SUMS",checksums.toString().getBytes(StandardCharsets.UTF_8));
+        UniversalBackupArchive legacy = read(write(entries));
+        assertNotNull(legacy.json(UniversalBackupArchive.VISUAL_JSON));
+        assertNull(legacy.json(UniversalBackupArchive.CUSTOM_JSON));
+    }
+
     @Test public void missingReferencedPhotoDoesNotProduceIncompleteArchive() throws Exception {
         VisualLabState state = new VisualLabState(2);
         state.vehicleImage = photo;

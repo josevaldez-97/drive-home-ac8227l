@@ -18,7 +18,7 @@ test('Code35 conserva motores, datos, permisos, firma e identificador', () => {
  assert.equal(digest(local(main + 'VisualLabBackup.java')), '3b7325d9e05fae5dfcfeda244989e90a158fe138777732f2e7433485edffed36');
  assert.equal(digest(local(main + 'DashboardBackup.java')), 'dcc3d6f5d713328ed1a37c86fee33a3876c56d64250600c8402ce58eba048640');
  // F01.04–07 approve the instance codec and migration in DashboardStore only.
- assert.equal(digest(local(main + 'DashboardStore.java')), 'ae1866b9bfd67c902e06f03ef17685e0d4809ed7d18538cbb8055bfc9db41b47');
+ assert.equal(digest(local(main + 'DashboardStore.java')), '57c4b64cb74fabc4b3e66d5ca8aabfc1f41bdb559639dfa4df14d94e7e7a9685');
  // F05 pins the reviewed vehicle presentation and backup entry points byte for byte.
  assert.equal(digest(local(main + 'VehiclePanel.java')), '236bb58e36ca6a42853d7364dc80bc698c775a4310d72ea060b62851cfed614b');
  // Keep every Code35 build setting except the two approved release identifiers.

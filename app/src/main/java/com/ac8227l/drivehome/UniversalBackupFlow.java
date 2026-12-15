@@ -184,6 +184,8 @@ final class UniversalBackupFlow {
                 .setMessage(summary + counts + "\n\n" + (recovering
                         ? "Se recuperarán las secciones de la copia local."
                         : "Reemplazar aplica estas secciones tras guardar una copia local de recuperación. "
+                        + (archive.json(UniversalBackupArchive.CUSTOM_JSON) == null ? ""
+                                : "También se reemplazará el catálogo local de carátulas personalizadas. ")
                         + "Combinar incorpora historiales e imágenes y conserva la personalización local."))
                 .setNegativeButton("Cancelar",null)
                 .setPositiveButton(recovering ? "Recuperar" : "Reemplazar",(d, n)->{
@@ -401,6 +403,8 @@ final class UniversalBackupFlow {
         if (layouts != null && !VisualLabBackup.restore(activity,layouts)) throw new IOException("Composiciones inválidas");
         if (settings != null) PersonalizationBackup.restore(activity,settings);
         archive.restoreGallery(activity);
+        String custom = archive.json(UniversalBackupArchive.CUSTOM_JSON);
+        if (custom != null) new CustomFaceStore(activity).replaceFromBackup(custom);
     }
 
     private void failedRestore(UniversalBackupArchive prior,List<File> added) {
