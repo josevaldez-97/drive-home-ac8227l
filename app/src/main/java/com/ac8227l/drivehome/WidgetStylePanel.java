@@ -163,6 +163,8 @@ final class WidgetStylePanel {
     private void resetLabel() {
         boolean local=current.get().local(night,target,key)!=null;
         reset.setEnabled(local);
+        String scope=target==null ? "Todo el HOME" : target.type.title+" · Este widget";
+        reset.setContentDescription(scope+" · "+key.title+" · "+(local?"Restaurar valor heredado":"Valor heredado"));
         reset.setText(target==null ? local?"Restaurar":"Original" : local?"Heredar":"Heredado");
     }
     private void render() {

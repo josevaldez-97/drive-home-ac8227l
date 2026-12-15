@@ -69,7 +69,7 @@ final class ImageControls {
             return;
         }
         int min=i==0?(photo?50:100):i<=2?-100:0;
-        int max=i==0?150:i==5?85:100;
+        int max=i==0?(photo?150:180):i==5?80:100;
         WidgetStylePanel.slider(row,"image",min,max,values[i],"%",v->{
             if(token!=generation)return;
             switch(i) {
@@ -84,7 +84,10 @@ final class ImageControls {
     }
     private void choose() {
         if(!photo) {
-            new WallpaperShelf(owner,draft.wallpaper,this::background,dialog);
+            new WallpaperShelf(owner,draft.wallpaper,this::background,dialog,
+                    ()->WallpaperDocumentPicker.open(owner,id->{
+                        if(row.isAttachedToWindow() && !photo)background(id);
+                    }));
             return;
         }
         List<String> images=owner.visualVehicleImages();

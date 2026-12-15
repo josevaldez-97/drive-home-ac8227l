@@ -42,7 +42,7 @@ final class LabSpeedView extends FrameLayout {
   automotive = null;
   View dial = null;
   if (style == 2) dial = new CircularDial(getContext(), accent);
-  else if (style == 1 || style >= 3 && style <= 7) {
+  else if (style == 1 || style >= 3 && style <= 7 || style == 10 || style == 11) {
    automotive = new AutomotiveDialView(getContext(), style, accent);
    automotive.speed(reading);
    dial = automotive;

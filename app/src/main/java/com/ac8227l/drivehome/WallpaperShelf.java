@@ -24,6 +24,11 @@ final class WallpaperShelf {
     private final String current;
 
     WallpaperShelf(NativeDriveActivity owner,String current,Consumer<String> choose,Consumer<AlertDialog> track) {
+        this(owner,current,choose,track,null);
+    }
+
+    WallpaperShelf(NativeDriveActivity owner,String current,Consumer<String> choose,
+                   Consumer<AlertDialog> track,Runnable importDocument) {
         this.owner=owner;
         this.current=current;
         LinearLayout root=new LinearLayout(owner);
@@ -55,6 +60,10 @@ final class WallpaperShelf {
         InspectorUI.cell(footer,"saved-wall","Importados y favoritos",1.4f,()->{
             dialog.dismiss();
             track.accept(WallpaperAppearance.gallery(owner,owner.visualWallpapers(),true,owner::wallpaperThumbnailId,choose));
+        });
+        if(importDocument!=null)InspectorUI.cell(footer,"import-wall","Importar archivo o USB",1.5f,()->{
+            dialog.dismiss();
+            importDocument.run();
         });
         InspectorUI.cell(footer,"close-wall","Cerrar",.7f,dialog::dismiss);
         page(initial);

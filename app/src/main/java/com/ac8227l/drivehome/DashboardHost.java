@@ -95,9 +95,10 @@ final class DashboardHost implements DashboardRenderer.Host {
                 clock.update(new Date());
                 return clock;
             case MEDIA:
-                if (store.face()==106) return activity.gPanel();
+                if (store.face()==106 && "media".equals(id)) return activity.gPanel();
                 int style = base.mediaStyle == 0 ? LabMediaView.automaticStyle(base.preset) : base.mediaStyle;
                 LabMediaView media = (LabMediaView)host.media(true,style);
+                media.sourceType(id);
                 media.appearance(base.mediaGlyphSize,base.mediaControlColor,base.mediaControlStyle,base.mediaReverse);
                 return media;
             case ACCESS:

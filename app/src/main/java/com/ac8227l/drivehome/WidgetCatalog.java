@@ -10,17 +10,17 @@ import java.util.function.Consumer;
 
 /** Static samples only. No subscriptions, services or background decoding. */
 final class WidgetCatalog {
-    static final String[] GROUPS={"Instrumentos","Viajes","Vehículo","Multimedia","Aplicaciones y accesos"};
+    static final String[] GROUPS={"Instrumentos","Viajes y vehículo","Multimedia","Aplicaciones y accesos"};
     private static final int[] ICONS={android.R.drawable.ic_menu_compass,android.R.drawable.ic_menu_directions,
-            android.R.drawable.ic_menu_manage,android.R.drawable.ic_media_play,android.R.drawable.ic_menu_view};
+            android.R.drawable.ic_media_play,android.R.drawable.ic_menu_view};
 
     static int group(String id) {
         switch(id) {
             case "clock": case "speed": case "compass": case "altitude": case "gps-status": return 0;
             case "today": case "average": case "maximum": case "moving": case "stopped": case "duration": return 1;
-            case "fuel": case "consumption": case "maintenance": case "odometer": return 2;
-            case "media": return 3;
-            default: return 4;
+            case "fuel": case "consumption": case "maintenance": case "odometer": return 1;
+            case "media": case WidgetRegistry.USB: case WidgetRegistry.BLUETOOTH: case WidgetRegistry.RADIO: return 2;
+            default: return 3;
         }
     }
     static String sample(String id) {
@@ -40,7 +40,10 @@ final class WidgetCatalog {
             case "consumption": return "L/100 km · Historial de cargas";
             case "maintenance": return "Servicio · Próxima revisión";
             case "odometer": return "km · Distancia acumulada";
-            case "media": return "◀   ▶   ▶▶   Música y radio";
+            case "media": return "Sigue la fuente activa";
+            case WidgetRegistry.USB: return "Controles cuando USB publica una sesión";
+            case WidgetRegistry.BLUETOOTH: return "Controles de la sesión Bluetooth identificada";
+            case WidgetRegistry.RADIO: return "Controles de la sesión FM identificada";
             case "app": return "↗  Abre una sola aplicación";
             case "group": return "▦  Lista personalizada";
             case "favorites": return "★  Tus aplicaciones preferidas";
@@ -56,7 +59,7 @@ final class WidgetCatalog {
         ScrollView scroll=new ScrollView(c);
         scroll.addView(body);
         AlertDialog dialog=new AlertDialog.Builder(c).setView(scroll).setNegativeButton("Cerrar",null).create();
-        for(int g=access?4:0;g<GROUPS.length;g++) {
+        for(int g=access?3:0;g<GROUPS.length;g++) {
             TextView title=new TextView(c);
             title.setText(GROUPS[g]);
             title.setTextColor(0xff89efdc);
@@ -67,7 +70,8 @@ final class WidgetCatalog {
             LinearLayout line=null;
             int count=0;
             for(WidgetRegistry type:WidgetRegistry.CATALOG) {
-                if(group(type.id)!=g) continue;
+                if(group(type.id)!=g || (!layout.universal() && type.kind==WidgetRegistry.Kind.MEDIA
+                        && !"media".equals(type.id))) continue;
                 if(count++%2==0) {
                     line=new LinearLayout(c);
                     line.setWeightSum(2);
@@ -79,7 +83,7 @@ final class WidgetCatalog {
                 card.setTextColor(0xfff4f8fc);
                 card.setTextSize(0,17);
                 boolean exists=layout.widget(type.id)!=null;
-                card.setText(c.getString(R.string.editor_card,exists?"✓  ":"",type.title,sample(type.id)));
+                card.setText(c.getString(R.string.editor_card,exists?"✓  ":"","media".equals(type.id)?"Multimedia automática":type.title,sample(type.id)));
                 card.setCompoundDrawablesWithIntrinsicBounds(ICONS[g],0,0,0);
                 card.setCompoundDrawablePadding(12);
                 card.setPadding(12,6,6,6);

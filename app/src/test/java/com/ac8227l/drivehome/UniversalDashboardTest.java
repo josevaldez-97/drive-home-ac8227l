@@ -110,7 +110,7 @@ public class UniversalDashboardTest {
     }
 
     @Test public void allTemplates() throws Exception {
-        assertEquals(21,WidgetRegistry.CATALOG.size());
+        assertEquals(24,WidgetRegistry.CATALOG.size());
         java.util.Set<String> names=new java.util.HashSet<>();
         for(int key:DashboardTemplates.FACES){
             assertTrue(names.add(DashboardTemplates.name(key)));

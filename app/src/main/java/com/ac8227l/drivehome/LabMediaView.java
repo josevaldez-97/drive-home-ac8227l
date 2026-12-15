@@ -25,7 +25,9 @@ final class LabMediaView extends LinearLayout {
     // SPORT is also selectable. MINIMAL remains the original automatic view-only variant.
     private static final int SPORT = 5;
     private static final int MINIMAL = 6;
-    private static final int TRANSPARENT = 7;
+    private static final int TRANSPARENT = 7, VINYL = 8, VERTICAL_MODEL = 9, PREMIUM_MODEL = 10;
+    private String fixedType;
+    private String fixedLabel;
 
     private final MediaPanel media;
     private final TextView source, title, artist, times;
@@ -66,7 +68,7 @@ final class LabMediaView extends LinearLayout {
         source = label(14, accent);
         source.setTag("lab-secondary");
         source.setTypeface(Typeface.DEFAULT, Typeface.BOLD);
-        source.setOnClickListener(v -> { if (active.getAsBoolean()) select.run(); });
+        source.setOnClickListener(v -> { if (active.getAsBoolean()) { if (fixedType==null) select.run(); else openFixed(); } });
         addView(source, new LayoutParams(-1, dp(48)));
 
         information = new LinearLayout(context);
@@ -76,7 +78,7 @@ final class LabMediaView extends LinearLayout {
         artwork = new ImageView(context);
         artwork.setTag("lab-media-artwork");
         artwork.setScaleType(ImageView.ScaleType.FIT_CENTER);
-        int artworkSize = dp(style == PREMIUM ? (compact ? 76 : 104) : 60);
+        int artworkSize = dp(style == PREMIUM_MODEL ? 84 : style == PREMIUM ? (compact ? 76 : 104) : style==VINYL?74:60);
         LayoutParams artworkParams = new LayoutParams(artworkSize, artworkSize);
         artworkParams.rightMargin = dp(10);
         information.addView(artwork, artworkParams);
@@ -88,7 +90,7 @@ final class LabMediaView extends LinearLayout {
         title = label(style == RADIO ? 26 : compact || style == COMPACT ? 20 : 24, 0xfff4f8fc);
         title.setTypeface(Typeface.DEFAULT, Typeface.BOLD);
         OnClickListener open = v -> {
-            if (active.getAsBoolean()) HomeMedia.open(getContext(),media,snapshot);
+            if (active.getAsBoolean()) { if (fixedType==null) HomeMedia.open(getContext(),media,snapshot); else openFixed(); }
         };
         information.setOnClickListener(open);
         metadata.setOnClickListener(open);
@@ -127,7 +129,7 @@ final class LabMediaView extends LinearLayout {
             buttons[i] = control;
             transport.addView(control, new LayoutParams(0, -1, 1));
             control.setOnClickListener(v -> {
-                if (active.getAsBoolean()) {
+                if (active.getAsBoolean() && (fixedType==null || snapshot.hasSource())) {
                     if (at == 1) media.center(snapshot);
                     else media.send(at == 0 ? 16 : 32, snapshot);
                     update();
@@ -140,6 +142,29 @@ final class LabMediaView extends LinearLayout {
             return true;
         });
         appearance(26, 0, 0, false);
+    }
+
+    void sourceType(String type) {
+        if ("media".equals(type)) return;
+        fixedType = type;
+        fixedLabel = WidgetRegistry.get(type).title;
+        update();
+    }
+
+    static boolean matchesSource(String type, MediaState state) {
+        if (!state.hasSource()) return false;
+        // The Android music package hosts both USB and Bluetooth, so only its OEM route distinguishes them.
+        if (WidgetRegistry.USB.equals(type)) return state.oemType == 0;
+        if (WidgetRegistry.BLUETOOTH.equals(type)) return state.oemType == 7;
+        return WidgetRegistry.RADIO.equals(type) && (state.oemType == 1
+                || (state.token != null && "com.jancar.radio".equals(state.source)));
+    }
+
+    private void openFixed() {
+        if (!(getContext() instanceof NativeDriveActivity)) return;
+        String target = WidgetRegistry.USB.equals(fixedType) ? "music"
+                : WidgetRegistry.BLUETOOTH.equals(fixedType) ? "bluetooth_audio" : "radio";
+        ((NativeDriveActivity)getContext()).openTarget(target);
     }
 
     boolean isSource(TextView label) { return source == label; }
@@ -158,21 +183,34 @@ final class LabMediaView extends LinearLayout {
         if (style == next) return;
         style = next;
         accent = accentFor(style);
+        information.setOrientation(style==VERTICAL_MODEL ? LinearLayout.VERTICAL : HORIZONTAL);
+        metadata.setLayoutParams(style==VERTICAL_MODEL ? new LayoutParams(-1,0,1)
+                : new LayoutParams(0,-1,1));
+        artwork.setBackground(style==VINYL ? vinylBackground() : null);
+        artwork.setClipToOutline(style==VINYL);
+        title.setTypeface(style==RADIO ? Typeface.MONOSPACE : Typeface.DEFAULT,Typeface.BOLD);
         source.setTextColor(accent);
         title.setTextSize(style == RADIO ? 26 : compact || style == COMPACT ? 20 : 24);
         int gravity = style == MINIMAL || style == COMPACT ? Gravity.CENTER : Gravity.CENTER_VERTICAL;
         title.setGravity(gravity);
         artist.setGravity(gravity);
         LayoutParams params = (LayoutParams) artwork.getLayoutParams();
-        params.width = params.height = dp(style == PREMIUM ? (compact ? 76 : 104) : 60);
+        params.width = params.height = dp(style == PREMIUM_MODEL ? 84 : style == PREMIUM ? (compact ? 76 : 104) : style==VINYL?74:60);
         artwork.setLayoutParams(params);
         progress.setProgressTintList(ColorStateList.valueOf(accent));
         appearance(controlSize, controlColor, controlBackground, reverseControls);
         requestLayout();
     }
 
+    private static android.graphics.drawable.GradientDrawable vinylBackground() {
+        android.graphics.drawable.GradientDrawable disk = new android.graphics.drawable.GradientDrawable();
+        disk.setShape(android.graphics.drawable.GradientDrawable.OVAL);
+        disk.setColor(0xff12202b);
+        return disk;
+    }
+
     private static int accentFor(int style) {
-        return style == SPORT ? 0xffff784d : style == COMPACT ? 0xff8ab4f8 :
+        return style == PREMIUM_MODEL ? 0xffe7c78d : style == SPORT ? 0xffff784d : style == COMPACT ? 0xff8ab4f8 :
                 style == RADIO ? 0xff45aaff : style == MINIMAL ? 0xfff4f8fc : 0xff46d4bd;
     }
 
@@ -204,7 +242,7 @@ final class LabMediaView extends LinearLayout {
         int artworkWidth = artwork.getLayoutParams().width + dp(10);
         artwork.setVisibility(style != RADIO && !lean &&
                 contentWidth - artworkWidth >= dp(48) &&
-                aboveControls >= dp(style == PREMIUM ? 76 : 124) && snapshot.artwork != null ? VISIBLE : GONE);
+                aboveControls >= dp(style == PREMIUM || style==VINYL || style==PREMIUM_MODEL ? 84 : style==VERTICAL_MODEL?140:124) && snapshot.artwork != null ? VISIBLE : GONE);
         playbackProgress.setVisibility(style != COMPACT && style != RADIO &&
                 aboveControls >= dp(130) && hasProgress() ? VISIBLE : GONE);
         LayoutParams params = (LayoutParams) transport.getLayoutParams();
@@ -231,9 +269,14 @@ final class LabMediaView extends LinearLayout {
     void update() {
         MediaState previous = snapshot;
         boolean showedProgress = previous != null && hasProgress();
-        snapshot = media.state();
-        NativeUi.text(source, snapshot.hasSource() ? HomeMedia.heading(snapshot.source) : "Elegir fuente ▾");
-        NativeUi.text(title, snapshot.hasSource() ? snapshot.displayTitle() : "Sin reproducción");
+        MediaState live = media.state();
+        snapshot = fixedType == null || matchesSource(fixedType,live)
+                ? live : MediaState.empty("Fuente inactiva");
+        NativeUi.text(source, fixedType != null ? fixedLabel
+                : snapshot.hasSource() ? HomeMedia.heading(snapshot.source) : "Elegir fuente ▾");
+        if (fixedType != null) setContentDescription(fixedLabel + " · " +
+                (snapshot.hasSource() ? snapshot.displayTitle() : "Fuente inactiva"));
+        NativeUi.text(title, snapshot.hasSource() ? snapshot.displayTitle() : fixedType==null?"Sin reproducción":fixedLabel+" · inactiva");
         NativeUi.text(artist, snapshot.artist == null ? "" : snapshot.artist);
         NativeUi.image(artwork, snapshot.artwork);
         boolean available = hasProgress();

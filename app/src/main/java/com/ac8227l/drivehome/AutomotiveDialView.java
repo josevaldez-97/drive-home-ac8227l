@@ -16,8 +16,34 @@ final class AutomotiveDialView extends View {
   } else if (style == 1 || style == 4 || style == 7) {
    drawInstrument(canvas, w, h);
   }
-  else if(style==5){canvas.drawArc(bounds,198,144,false,paint);ticks(canvas,cx,cy,r,198,144,12);}
-  else if(style==6){canvas.drawArc(bounds,200,140,false,paint);paint.setAlpha(110);canvas.drawArc(bounds,20,140,false,paint);}
+  else if(style==5){
+   canvas.drawArc(bounds,198,144,false,paint);
+   ticks(canvas,cx,cy,r,198,144,12);
+   paint.setStrokeWidth(Math.max(2,r*.07f));
+   canvas.drawArc(bounds,198,144*fraction(160),false,paint);
+  }
+  else if(style==6){
+   canvas.drawArc(bounds,200,140,false,paint);
+   paint.setAlpha(110);
+   canvas.drawArc(bounds,20,140,false,paint);
+   ticks(canvas,cx,cy,r,0,360,20);
+  } else if(style==10){
+   float x=w*.14f, top=h*.22f, bottom=h*.79f;
+   paint.setStrokeWidth(Math.max(2,w*.018f));
+   paint.setColor(0xff2b3947);
+   canvas.drawLine(x,top,x,bottom,paint);
+   paint.setColor(color);
+   canvas.drawLine(x,bottom,x,bottom-(bottom-top)*fraction(160),paint);
+  } else if(style==11) {
+   paint.setAlpha(132);
+   canvas.drawLine(w*.12f,h*.83f,w*.43f,h*.29f,paint);
+   canvas.drawLine(w*.88f,h*.83f,w*.57f,h*.29f,paint);
+   for(int i=0;i<4;i++){
+    float t=i/4f, y=h*(.29f+t*t*.54f), dx=w*(.07f+t*t*.31f);
+    canvas.drawLine(cx-dx,y,cx-dx+w*.05f,y,paint);
+    canvas.drawLine(cx+dx-w*.05f,y,cx+dx,y,paint);
+   }
+  }
  }
 
  private void drawMinimal(Canvas canvas, float width, float height) {

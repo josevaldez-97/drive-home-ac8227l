@@ -28,7 +28,9 @@ test('Code35 conserva motores, datos, permisos, firma e identificador', () => {
  assert.equal(local(build), local(build).includes('versionCode 37') ? rc : expected);
  // Only the extension of a bounded, imported wallpaper may change.
  assert.equal(local(main+'ConfigStore.java').replace('(?:jpg|png)','jpg').replace('||BundledWallpapers.contains(w)',''), pinned(main+'ConfigStore.java'));
- assert.deepEqual(changed.filter(file => file !== main+'ConfigStore.java' && file !== main + 'VisualLabBackup.java' && file !== build).filter(file =>
+ // F03 extends only the visual wallpaper zoom bound. Preserve all other legacy state behavior.
+ assert.equal(local(main+'VisualLabState.java').replace('wallpaperZoom=Math.max(100,Math.min(180,','wallpaperZoom=Math.max(100,Math.min(150,'), pinned(main+'VisualLabState.java'));
+ assert.deepEqual(changed.filter(file => file !== main+'VisualLabState.java' && file !== main+'ConfigStore.java' && file !== main + 'VisualLabBackup.java' && file !== build).filter(file =>
   file.startsWith(main) && protectedMain.test(file.slice(main.length)) ||
   /^(?:app\/build\.gradle|build\.gradle|gradle\.properties|app\/src\/main\/AndroidManifest\.xml)$/.test(file)), []);
 });

@@ -6,6 +6,7 @@ import java.util.List;
 
 /** Presentation metadata for the existing catalog. All values/actions come from the host. */
 final class WidgetRegistry {
+    static final String USB = "media-usb", BLUETOOTH = "media-bt", RADIO = "media-fm";
     enum Kind { CLOCK, SPEED, MEDIA, INSTRUMENT, ACCESS }
 
     final String id;
@@ -45,6 +46,9 @@ final class WidgetRegistry {
                 default: result.add(new WidgetRegistry(id, title, Kind.INSTRUMENT, 2, 1, 88, 48));
             }
         }
+        result.add(new WidgetRegistry(USB, "Música USB", Kind.MEDIA, 3, 2, 152, 104));
+        result.add(new WidgetRegistry(BLUETOOTH, "Bluetooth Music", Kind.MEDIA, 3, 2, 152, 104));
+        result.add(new WidgetRegistry(RADIO, "Radio FM", Kind.MEDIA, 3, 2, 152, 104));
         return Collections.unmodifiableList(result);
     }
 }

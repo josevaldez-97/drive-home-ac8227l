@@ -563,5 +563,7 @@ final class VisualLabView extends FrameLayout {
   });
   auxiliary.getButton(-1).setOnClickListener(v->{if(VisualLabBackup.restore(activity,input.getText().toString())){auxiliary.dismiss();preset(state.preset);}else input.setError("Respaldo inválido. Vuelve a copiar el original y usa Pegar respaldo.");});
  }
- void close(){cancelDashboard();if(auxiliary!=null)auxiliary.dismiss();if(editor!=null)editor.dismiss();}
+ void close(){
+  // The system document picker pauses the Activity. Keep its attached editor draft alive.
+  if(!WallpaperDocumentPicker.isPicking(activity))cancelDashboard();if(auxiliary!=null)auxiliary.dismiss();if(editor!=null)editor.dismiss();}
 }

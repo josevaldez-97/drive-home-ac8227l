@@ -464,4 +464,81 @@ public class IntegratedEditorTest {
         assertEquals(apps,store.load().style.links("group"));
     }
 
+    @Test public void fixedSourcesAndIndependentModelsRoundTripInExistingSchema() throws Exception {
+        DashboardStore store=new DashboardStore(activity,5);
+        DashboardLayout layout=DashboardLayout.universal("Multimedia")
+                .add(WidgetRegistry.USB,0,0,8,4).add(WidgetRegistry.BLUETOOTH,8,0,8,4)
+                .add(WidgetRegistry.RADIO,16,0,8,4).add("media",0,4,8,4);
+        UniversalStyle style = layout.style;
+        for (int i=0;i<layout.widgets.size();i++) {
+            WidgetPlacement item=layout.widgets.get(i);
+            style=ModelGallery.model(style,item,false,9-i)
+                    .change(false,item.instanceId,UniversalStyle.Key.OPACITY,i==0?0:100+i);
+        }
+        assertTrue(store.save(layout.styled(style),true));
+        DashboardLayout restored=new DashboardStore(activity,5).load();
+        assertEquals(4,restored.widgets.size());
+        for (WidgetPlacement item:restored.widgets) {
+            assertEquals(style.resolve(false,item).style,restored.style.resolve(false,item).style);
+            assertEquals(style.resolve(false,item).opacity,restored.style.resolve(false,item).opacity);
+        }
+
+        String[] types={WidgetRegistry.USB,WidgetRegistry.BLUETOOTH,WidgetRegistry.RADIO};
+        int[] routes={0,7,1};
+        for(int i=0;i<routes.length;i++) {
+            MediaState active=new MediaState("Jancar IMedia","Fuente",null,null,null,null,
+                    0,-1,-1,0,null,new Object(),routes[i]);
+            for(int j=0;j<types.length;j++)assertEquals(i==j,LabMediaView.matchesSource(types[j],active));
+            assertFalse(LabMediaView.matchesSource(types[i],MediaState.empty("Sin ruta")));
+        }
+    }
+
+    @Test public void documentPickerCancellationPreservesEditorDraft() {
+        activity.fixtureApps(java.util.Collections.emptyList());
+        assertTrue(VisualLabState.homePreset(activity,5));
+        DashboardStore store=new DashboardStore(activity,5);
+        assertTrue(store.save(DashboardLayout.universal("Libre"),true));
+        activity.editFace(5,false);
+        measure(root(),534);
+        VisualLabView lab=root().findViewWithTag("visual-lab");
+        LayoutEditor editor=(LayoutEditor)lab.getChildAt(0);
+        assertTrue(editor.add(WidgetRegistry.get("clock")));
+        WallpaperDocumentPicker.open(activity,id->fail("El selector fue cancelado"));
+        assertTrue(WallpaperDocumentPicker.isPicking(activity));
+        android.content.Intent request=shadowOf(activity).getNextStartedActivityForResult().intent;
+        assertEquals(android.content.Intent.ACTION_OPEN_DOCUMENT,request.getAction());
+        assertEquals("image/*",request.getType());
+        controller.pause();
+        assertEquals(1,editor.draft().widgets.size());
+        WallpaperDocumentPicker picker=(WallpaperDocumentPicker)activity.getFragmentManager()
+                .findFragmentByTag("code38-wallpaper-document");
+        picker.onActivityResult(1,android.app.Activity.RESULT_CANCELED,null);
+        controller.resume();
+        shadowOf(Looper.getMainLooper()).idle();
+        assertEquals(1,editor.draft().widgets.size());
+        assertTrue(store.load().widgets.isEmpty());
+    }
+
+    @Test public void importedPersonalImageSurvivesPreviewAndReloadAtExtendedZoom() throws Exception {
+        WallpaperStore images=new WallpaperStore(activity);
+        File input=File.createTempFile("code38-wallpaper",".png",activity.getCacheDir());
+        Bitmap bitmap=Bitmap.createBitmap(12,8,Bitmap.Config.ARGB_8888);
+        bitmap.eraseColor(0x6041a0b7);
+        try(FileOutputStream out=new FileOutputStream(input)) { assertTrue(bitmap.compress(Bitmap.CompressFormat.PNG,100,out)); }
+        bitmap.recycle();
+        String id=images.importFile(input);
+        assertTrue(id.endsWith(".png"));
+        VisualLabState state=new VisualLabState(5);
+        state.wallpaper=id;
+        state.wallpaperZoom=180;
+        DashboardStore store=new DashboardStore(activity,5);
+        assertTrue(store.save(DashboardLayout.universal("Libre").images(false,DashboardStore.image(state)),true));
+        VisualLabState restored=DashboardStore.profile(new VisualLabState(5),new DashboardStore(activity,5).load().dayImage);
+        assertEquals(180,restored.wallpaperZoom);
+        assertEquals(id,restored.wallpaper);
+        assertTrue(images.file(restored.wallpaper).isFile());
+        assertTrue(images.saved().contains(id));
+        images.close();
+    }
+
 }

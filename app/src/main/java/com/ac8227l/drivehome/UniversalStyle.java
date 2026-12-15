@@ -193,12 +193,8 @@ final class UniversalStyle {
             case ALIGN: return v==Gravity.LEFT || v==Gravity.RIGHT || v==Gravity.CENTER_HORIZONTAL;
             case STYLE:
                 if(type==null) return false;
-                if(type.kind==WidgetRegistry.Kind.SPEED) {
-                    for(int n:SpeedStyleCatalog.ACTIVE) if(n==v) return true;
-                    return v==8 || v==9;
-                }
-                return v>=0 && (type.kind==WidgetRegistry.Kind.MEDIA && (v<=5 || v==7) ||
-                        type.kind==WidgetRegistry.Kind.CLOCK && v<=5);
+                // The model list belongs to presentation. Wire shape and strict field checks stay unchanged.
+                return ModelGallery.supports(type.kind,v);
             case MOVE: case RESIZE: return false;
             default: return true;
         }

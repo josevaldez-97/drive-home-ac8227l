@@ -85,7 +85,7 @@ public class DashboardPilotTest {
             java.util.Set<String> presets=new java.util.HashSet<>();
             UniversalStyle original=new UniversalStyle().change(false,id,UniversalStyle.Key.TEXT,0xff00ff00)
                     .change(true,id,UniversalStyle.Key.SIZE,92).change(true,id,UniversalStyle.Key.OPACITY,0);
-            for(int i=0;i<(id.equals("media")?7:6);i++) {
+            for(int i=0;i<ModelGallery.count(widget.type.kind);i++) {
                 UniversalStyle model=ModelGallery.model(original,widget,true,i);
                 assertTrue(id+" "+i,presets.add(model.encode().toString()));
                 assertEquals(92,model.resolve(true,widget).textPercent);
@@ -190,14 +190,14 @@ public class DashboardPilotTest {
 
     @Test public void catalogIncludesEveryWidgetAndDistinctAccessRoles() {
         Activity activity=Robolectric.buildActivity(Activity.class).setup().get();
-        AlertDialog dialog=WidgetCatalog.show(activity,DashboardLayout.free(),false,item->{});
+        AlertDialog dialog=WidgetCatalog.show(activity,DashboardLayout.universal("Libre"),false,item->{});
         View root=dialog.getWindow().getDecorView();
-        int[] groups=new int[5];
+        int[] groups=new int[4];
         for(WidgetRegistry item:WidgetRegistry.CATALOG) {
             assertNotNull(root.findViewWithTag("catalog:"+item.id));
             groups[WidgetCatalog.group(item.id)]++;
         }
-        assertArrayEquals(new int[]{5,6,4,1,5},groups);
+        assertArrayEquals(new int[]{5,10,4,5},groups);
         dialog.dismiss();
     }
 
@@ -263,7 +263,7 @@ public class DashboardPilotTest {
         assertTrue(GridOccupancy.accepts(full, media.position(0, 0, 3, 2)));
         DashboardGrid dense = new DashboardGrid(new Rect(0, 0, 480, 260), 8, 2);
         assertFalse(dense.fitsTouchTargets(media.position(0, 0, 3, 2)));
-        assertEquals(21, WidgetRegistry.CATALOG.size());
+        assertEquals(24, WidgetRegistry.CATALOG.size());
     }
 
     @Test public void editsAreReversibleAndShareTheHomeGeometry() {
