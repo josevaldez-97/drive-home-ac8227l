@@ -87,6 +87,9 @@ final class WidgetStylePanel {
             InspectorUI.icon(row,"key:STYLE","Modelos",android.R.drawable.ic_menu_gallery,()->open(Key.STYLE));
         InspectorUI.icon(row,"section:colors","Colores",android.R.drawable.ic_menu_edit,()->section("colors"));
         InspectorUI.icon(row,"section:surface","Fondo",android.R.drawable.ic_menu_slideshow,()->section("surface"));
+        option(Key.OPACITY,"Opacidad");
+        option(Key.MODE,"Transparencia");
+        option(Key.BORDER,"Borde");
         InspectorUI.icon(row,"section:text","Texto",android.R.drawable.ic_menu_sort_alphabetically,()->section("text"));
         if(target!=null && target.typeId.matches("app|favorites|group"))
             InspectorUI.icon(row,"assign","Reasignar",android.R.drawable.ic_menu_set_as,assign);
@@ -121,10 +124,7 @@ final class WidgetStylePanel {
             option(Key.BORDER,"Borde");
             if(target!=null && target.type.kind==WidgetRegistry.Kind.SPEED) option(Key.SPEED_NEEDLE,"Aguja");
         } else if(name.equals("surface")) {
-            option(Key.MODE,"Acabado");
             option(Key.SURFACE,"Color");
-            option(Key.OPACITY,"Opacidad");
-            option(Key.BORDER,"Borde");
             option(Key.RADIUS,"Esquinas");
         } else if(name.equals("text")) {
             option(Key.FONT,"Fuente");

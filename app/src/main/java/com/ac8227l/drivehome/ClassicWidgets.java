@@ -13,5 +13,5 @@ final class ClassicWidgets extends HorizontalScrollView {
   background.setStroke(Math.max(1, Math.round(density)), (accent & 0xffffff) | 0x35000000);
   return background;
  }
- void update(VehicleRepository.Snapshot state){for(LabSpeedView speed:speeds)speed.value(state.ready?DrivingWidgetRegistry.value("speed",state):"—");for(Map.Entry<TextView,String> e:values.entrySet())e.getKey().setText(DrivingWidgetRegistry.title(e.getValue())+"\n"+(state.ready?DrivingWidgetRegistry.value(e.getValue(),state):"No disponible"));}
+ void update(VehicleRepository.Snapshot state){for(LabSpeedView speed:speeds)speed.value(state.ready?DrivingWidgetRegistry.value("speed",state):"—");for(Map.Entry<TextView,String> e:values.entrySet())e.getKey().setText(InstrumentCard.title(e.getValue())+"\n"+(state.ready?InstrumentCard.value(e.getValue(),state):"No disponible"));}
 }

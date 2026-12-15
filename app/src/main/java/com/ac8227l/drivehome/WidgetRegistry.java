@@ -36,14 +36,14 @@ final class WidgetRegistry {
         List<WidgetRegistry> result = new ArrayList<>();
         for (int i = 0; i < VisualLabState.WIDGETS.length; i++) {
             String id = VisualLabState.WIDGETS[i];
-            String title = VisualLabState.LABELS[i];
+            String title = "fuel".equals(id) ? InstrumentCard.title(id) : VisualLabState.LABELS[i];
             switch (id) {
-                case "clock": result.add(new WidgetRegistry(id, title, Kind.CLOCK, 2, 2, 96, 56)); break;
-                case "speed": result.add(new WidgetRegistry(id, title, Kind.SPEED, 2, 2, 96, 64)); break;
+                case "clock": result.add(new WidgetRegistry(id, title, Kind.CLOCK, 2, 2, 84, 52)); break;
+                case "speed": result.add(new WidgetRegistry(id, title, Kind.SPEED, 2, 2, 88, 60)); break;
                 case "media": result.add(new WidgetRegistry(id, title, Kind.MEDIA, 3, 2, 152, 56)); break;
                 case "apps": case "app": case "favorites": case "group": case "quick":
                     result.add(new WidgetRegistry(id, title, Kind.ACCESS, 2, 1, 88, 48)); break;
-                default: result.add(new WidgetRegistry(id, title, Kind.INSTRUMENT, 2, 1, 88, 48));
+                default: result.add(new WidgetRegistry(id, title, Kind.INSTRUMENT, 2, 1, 80, 48));
             }
         }
         result.add(new WidgetRegistry(USB, "Música USB", Kind.MEDIA, 3, 2, 152, 104));

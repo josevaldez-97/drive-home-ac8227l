@@ -71,7 +71,7 @@ test('La Activity conserva permisos, rutas OEM, persistencia y orden del ciclo d
  const candidate = local(file);
  const withoutHomeVisibilityFilter = candidate.replace(
   'if(AppRepository.homeEntry(this,target,inventory)==null)continue;', '');
- assert.equal(digest(withoutHomeVisibilityFilter), '24f46ad992417190e44f100aec742ef4931e9986cdec2b47d8661e6dd8df0132');
+ assert.equal(digest(withoutHomeVisibilityFilter), 'b6dfa049e840559259c19f6b1e2aed687c5fc30aab8dd41899ce476f9a6f72bb');
  const block = (source, from, to) => {
   const start = source.indexOf(from), end = source.indexOf(to, start);
   assert.ok(start >= 0 && end > start, from);

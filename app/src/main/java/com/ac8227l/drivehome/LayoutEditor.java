@@ -37,7 +37,7 @@ final class LayoutEditor extends FrameLayout implements DashboardRenderer.EditCo
     private final Deque<Snapshot> undo = new ArrayDeque<>(), redo = new ArrayDeque<>();
     private final EditorBridge bridge;
     private UniversalStyle savedStyle, style;
-    private Button widgets, profile, backgrounds, accesses;
+    private Button widgets, backgrounds, accesses;
     private GradientDrawable widgetFill;
     private boolean docking, sliding, recorded;
 
@@ -155,7 +155,10 @@ final class LayoutEditor extends FrameLayout implements DashboardRenderer.EditCo
             DashboardLayout next=template.duplicateInstances()
                     .images(false,draft.dayImage).images(true,draft.nightImage);
             apply(next,next.style);
-        },host::openLegacySettings);
+        },host::openLegacySettings, host instanceof DashboardHost ? index -> {
+            if (draft==null && committed==original && isAttachedToWindow())
+                ((DashboardHost)host).confirmTemplate(index,this::openCode38Gallery);
+        } : null);
     }
 
     void beginEditing() {
@@ -195,7 +198,7 @@ final class LayoutEditor extends FrameLayout implements DashboardRenderer.EditCo
         draft = null;
         undo.clear();
         redo.clear();
-        widgets=profile=backgrounds=accesses=null;
+        widgets=backgrounds=accesses=null;
         widgetFill=null;
         renderHome();
     }
@@ -262,20 +265,24 @@ final class LayoutEditor extends FrameLayout implements DashboardRenderer.EditCo
         });
         backgrounds = button("Fondos", this::editImages);
         accesses = button("Accesos", () -> catalog(true));
-        profile = button("Día", () -> {
-            closeInspector();
-            night = !night;
-            renderer.show(draft,night);
-            refreshToolbar();
-        });
         undoButton = button("Deshacer", this::undo);
         redoButton = draft.universal() ? button("Rehacer", this::redo) : null;
         migrateButton = host instanceof DashboardHost && !draft.universal()
                 ? button("24×12", this::offerMigration) : null;
-        button("Cancelar", this::cancel);
-        button("Guardar", this::save);
-        if (draft.universal() && host instanceof DashboardHost && !((DashboardHost)host).isCustom()) button("Guardar copia", this::saveCustomCopy)
-                .setTag("editor-save-custom-copy");
+        button("Cancelar", () -> {
+            if (host instanceof DashboardHost) ((DashboardHost)host).requestDashboardExit();
+            else cancel();
+        }).setTag("editor-cancel");
+        Button save = button("Guardar", this::save);
+        save.setTag("editor-save");
+        if (draft.universal() && host instanceof DashboardHost && !((DashboardHost)host).isCustom()) {
+            save.setTooltipText("Mantén pulsado para guardar una copia");
+            save.setOnLongClickListener(view -> {
+                if (view.getParent()!=toolbar || !isAttachedToWindow() || draft==null) return false;
+                saveCustomCopy();
+                return true;
+            });
+        }
         if (migrateButton != null) migrateButton.setTag("editor-grid-migration");
         refreshToolbar();
     }
@@ -503,7 +510,6 @@ final class LayoutEditor extends FrameLayout implements DashboardRenderer.EditCo
             widgets.setVisibility(inspector==null || remove ? VISIBLE : GONE);
             widgets.setTextColor(remove ? 0xffffb5a6 : 0xff08252b);
             widgetFill.setColor(remove ? 0xff482c35 : 0xff84efdb);
-            profile.setText(night ? "Noche" : "Día");
             if (stylePanel!=null) stylePanel.updateGeometry(draft.widget(selected));
         }
     }

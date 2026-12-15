@@ -570,7 +570,7 @@ public class IntegratedEditorTest {
         }
         assertFalse(next.isEnabled());
         gallery.getWindow().getDecorView().findViewWithTag("code38-template:9").performClick();
-        gallery.getButton(-1).performClick();
+        gallery.getWindow().getDecorView().findViewWithTag("code38-template-draft").performClick();
         assertTrue(editor.draft().widgets.isEmpty());
         assertEquals(persisted,store.encode(store.load()));
         editor.undo();
@@ -605,10 +605,10 @@ public class IntegratedEditorTest {
         activity.editFace(5,false);
         measure(root(),600);
         LayoutEditor editor=mountedEditor();
-        assertTrue(editor.findViewWithTag("editor-save-custom-copy").performClick());
+        assertTrue(editor.findViewWithTag("editor-save").performLongClick());
         cancelCustomDialog();
         assertTrue(custom.list().isEmpty());
-        assertTrue(editor.findViewWithTag("editor-save-custom-copy").performClick());
+        assertTrue(editor.findViewWithTag("editor-save").performLongClick());
         nameCopy("Viaje");
         CustomFaceStore.Face face=custom.list().get(0);
         assertNull(custom.active());
@@ -691,6 +691,49 @@ public class IntegratedEditorTest {
         assertNull(custom.active());
         assertNotNull(mountedEditor().home().widget("group"));
         assertEquals(builtInRaw,builtIn.encode(builtIn.load()));
+    }
+
+    @Test public void visualCancelAndApplyUseTheFunctionalConfirmationPaths() throws Exception {
+        activity.fixtureApps(java.util.Collections.emptyList());
+        assertTrue(VisualLabState.homePreset(activity,5));
+        DashboardStore source=new DashboardStore(activity,5);
+        DashboardLayout original=DashboardLayout.universal("Original").add("clock",0,0,8,4);
+        assertTrue(source.save(original,true));
+        String encoded=source.encode(source.load());
+        activity.home();
+        measure(root(),534);
+        LayoutEditor editor=mountedEditor();
+        editor.beginEditing();
+        assertTrue(editor.add(WidgetRegistry.get("fuel")));
+        assertTrue(editor.findViewWithTag("editor-cancel").performClick());
+        android.app.AlertDialog discard=ShadowAlertDialog.getLatestAlertDialog();
+        assertEquals("Seguir editando",discard.getButton(-2).getText().toString());
+        discard.getButton(-2).performClick();
+        shadowOf(Looper.getMainLooper()).idle();
+        assertNotNull(editor.draft());
+        assertTrue(editor.findViewWithTag("editor-cancel").performClick());
+        ShadowAlertDialog.getLatestAlertDialog().getButton(-1).performClick();
+        shadowOf(Looper.getMainLooper()).idle();
+        assertNull(editor.draft());
+        assertEquals(encoded,source.encode(source.load()));
+
+        CustomFaceStore copies=new CustomFaceStore(activity);
+        editor.openCode38Gallery();
+        android.app.AlertDialog gallery=ShadowAlertDialog.getLatestAlertDialog();
+        gallery.getWindow().getDecorView().findViewWithTag("code38-template:0").performClick();
+        gallery.getButton(-1).performClick();
+        assertNull(copies.active());
+        android.app.AlertDialog confirmation=ShadowAlertDialog.getLatestAlertDialog();
+        confirmation.getButton(-2).performClick();
+        shadowOf(Looper.getMainLooper()).idle();
+        gallery=ShadowAlertDialog.getLatestAlertDialog();
+        assertNotSame(confirmation,gallery);
+        gallery.getWindow().getDecorView().findViewWithTag("code38-template:0").performClick();
+        gallery.getButton(-1).performClick();
+        ShadowAlertDialog.getLatestAlertDialog().getButton(-1).performClick();
+        shadowOf(Looper.getMainLooper()).idle();
+        assertEquals("Natural",copies.active().name);
+        assertEquals(encoded,source.encode(source.load()));
     }
 
     private LayoutEditor mountedEditor() {
@@ -873,7 +916,7 @@ public class IntegratedEditorTest {
                     for(int page=0;page<index/3;page++)
                         assertTrue(decor.findViewWithTag("face-next").performClick());
                     assertTrue(decor.findViewWithTag("code38-template:"+index).performClick());
-                    gallery.getButton(android.app.AlertDialog.BUTTON_POSITIVE).performClick();
+                    assertTrue(decor.findViewWithTag("code38-template-draft").performClick());
                     DashboardLayout candidate=editor.draft();
                     if(candidate==null) {
                         rejected.add(face+" · "+height+" · "+Code38FaceGallery.layout(index).title);

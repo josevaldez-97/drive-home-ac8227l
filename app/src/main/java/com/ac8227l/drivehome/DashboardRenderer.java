@@ -184,7 +184,8 @@ final class DashboardRenderer extends ViewGroup {
             surface.setCornerRadius(dp(14));
             frame.setBackground(surface);
             View content = bridge == null ? host.createWidget(widget) : bridge.create(widget,theme.links(widget.id));
-            if (layout.universal() && "group".equals(widget.typeId) && content instanceof HomeAppStrip)
+            if (layout.universal() && ("favorites".equals(widget.typeId) || "group".equals(widget.typeId))
+                    && content instanceof HomeAppStrip)
                 ((HomeAppStrip)content).responsiveGroup();
             if (content instanceof TextView && widget.type.kind == WidgetRegistry.Kind.ACCESS)
                 content.setBackgroundResource(android.R.drawable.list_selector_background);
@@ -338,7 +339,7 @@ final class DashboardRenderer extends ViewGroup {
         int gridBottom=dock.getVisibility()==GONE && !inspectorVisible
                 ? height-margin : dockArea.top-dp(12);
         gridArea.set(margin,dp(64),dockArea.right,Math.max(dp(64),gridBottom));
-        grid.update(gridArea, dp(8), getResources().getDisplayMetrics().density);
+        grid.update(gridArea, dp(6), getResources().getDisplayMetrics().density);
         if (backdrop != null) backdrop.measure(exact(width), exact(height));
         settingsArea.set(heading.right - dp(96), heading.top, heading.right, heading.bottom);
         appsArea.set(settingsArea.left - dp(88), heading.top, settingsArea.left - dp(8), heading.bottom);
@@ -368,11 +369,11 @@ final class DashboardRenderer extends ViewGroup {
         overlay.setColor(0x4082e5da);
         overlay.setStrokeWidth(dp(1));
         for (int column = 1; column < layout.columns; column++) {
-            float x = grid.columnEdge(column) - dp(4);
+            float x = grid.columnEdge(column) - dp(3);
             canvas.drawLine(x, gridArea.top, x, gridArea.bottom, overlay);
         }
         for (int row = 1; row < layout.rows; row++) {
-            float y = grid.rowEdge(row) - dp(4);
+            float y = grid.rowEdge(row) - dp(3);
             canvas.drawLine(gridArea.left, y, gridArea.right, y, overlay);
         }
         WidgetPlacement current = layout.widget(selected);

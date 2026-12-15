@@ -47,7 +47,7 @@ final class VisualLabPresenter implements VisualLabView.Host {
  public String instrumentValue(String id){return instrumentValue(id,vehicles.snapshot());}
  private String instrumentValue(String id,VehicleRepository.Snapshot snapshot){
   if("gps-status".equals(id))return gpsStatus();
-  return snapshot.ready?DrivingWidgetRegistry.value(id,snapshot):"—";
+  return snapshot.ready?InstrumentCard.value(id,snapshot):"—";
  }
  public MediaState mediaState(){return media.state();}
  public boolean sendMedia(long action,MediaState expected){

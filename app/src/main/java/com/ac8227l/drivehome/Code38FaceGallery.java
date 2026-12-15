@@ -7,8 +7,9 @@ import android.widget.ImageView;
 import android.widget.LinearLayout;
 import android.widget.TextView;
 import java.util.function.Consumer;
+import java.util.function.IntConsumer;
 
-/** Starting layouts. Choosing one changes the editor draft only. */
+/** Starting layouts. The gallery delegates confirmed actions to its caller. */
 final class Code38FaceGallery {
     private static final String[] TITLES = {
         "Natural", "Sport Racing", "C30 Premium", "Media Center", "Clásica moderna",
@@ -36,21 +37,19 @@ final class Code38FaceGallery {
         }
     }
 
-    static AlertDialog show(Activity owner,Consumer<DashboardLayout> use,Runnable legacy) {
+    static AlertDialog show(Activity owner,Consumer<DashboardLayout> use,Runnable legacy,IntConsumer apply) {
         LinearLayout content=new LinearLayout(owner);
         content.setOrientation(LinearLayout.VERTICAL);
         LinearLayout row=new LinearLayout(owner);
         content.addView(row,-1,dp(owner,200));
         LinearLayout customActions=new LinearLayout(owner);
-        if(owner instanceof NativeDriveActivity) {
-            content.addView(customActions,-1,dp(owner,50));
-        }
+        content.addView(customActions,-1,dp(owner,52));
         LinearLayout pager=new LinearLayout(owner);
         content.addView(pager,-1,dp(owner,52));
         int[] selection={-1}, page={0};
         Runnable[] render=new Runnable[1];
         AlertDialog dialog=NativeUi.dialog(owner).setTitle("Carátulas Code38").setView(content)
-                .setPositiveButton("Usar como borrador",null)
+                .setPositiveButton(apply==null?"Usar como borrador":"Aplicar",null)
                 .setNeutralButton("Carátulas anteriores",(d,n)->legacy.run())
                 .setNegativeButton("Cancelar",null).create();
         if(owner instanceof NativeDriveActivity)
@@ -58,6 +57,11 @@ final class Code38FaceGallery {
                 dialog.dismiss();
                 new CustomFaceGallery((NativeDriveActivity)owner).show();
             });
+        TextView draft=apply==null?null:InspectorUI.cell(customActions,"code38-template-draft","Usar como borrador",1,()->{
+            if(selection[0]<0)return;
+            dialog.dismiss();
+            use.accept(layout(selection[0]));
+        });
         render[0]=()->{
             row.removeAllViews();
             pager.removeAllViews();
@@ -69,15 +73,22 @@ final class Code38FaceGallery {
                 card.setGravity(Gravity.CENTER);
                 card.setTag("code38-template:"+index);
                 card.setContentDescription(TITLES[index]+(selection[0]==index?" · Seleccionada":""));
-                card.setBackgroundColor(selection[0]==index?0xff155474:0xff102839);
-                row.addView(card,new LinearLayout.LayoutParams(0,-1,1));
+                android.graphics.drawable.GradientDrawable frame=new android.graphics.drawable.GradientDrawable();
+                frame.setColor(selection[0]==index?0xff164c52:0xff102839);
+                frame.setCornerRadius(dp(owner,12));
+                frame.setStroke(dp(owner,selection[0]==index?2:1),selection[0]==index?0xff81eed6:0xff426279);
+                card.setBackground(frame);
+                card.setPadding(dp(owner,4),dp(owner,4),dp(owner,4),0);
+                LinearLayout.LayoutParams params=new LinearLayout.LayoutParams(0,-1,1);
+                params.setMargins(dp(owner,3),0,dp(owner,3),0);
+                row.addView(card,params);
                 ImageView image=new ImageView(owner);
                 image.setImageBitmap(LayoutGallery.thumbnail(layout(index)));
                 image.setScaleType(ImageView.ScaleType.FIT_CENTER);
                 card.addView(image,new LinearLayout.LayoutParams(-1,0,1));
                 TextView label=new TextView(owner);
                 label.setText(TITLES[index]);
-                label.setTextColor(0xffffffff);
+                label.setTextColor(selection[0]==index?0xffbffff2:0xffffffff);
                 label.setGravity(Gravity.CENTER);
                 card.addView(label,-1,dp(owner,48));
                 card.setOnClickListener(v->{selection[0]=index;render[0].run();});
@@ -93,12 +104,17 @@ final class Code38FaceGallery {
                 if((page[0]+1)*3<count()){page[0]++;selection[0]=-1;render[0].run();}
             }).setEnabled((page[0]+1)*3<count());
             dialog.getButton(AlertDialog.BUTTON_POSITIVE).setEnabled(selection[0]>=0);
+            if(draft!=null){
+                draft.setEnabled(selection[0]>=0);
+                draft.setAlpha(selection[0]>=0?1f:.55f);
+            }
         };
         dialog.show();
         dialog.getButton(AlertDialog.BUTTON_POSITIVE).setOnClickListener(v->{
             if(selection[0]<0)return;
             dialog.dismiss();
-            use.accept(layout(selection[0]));
+            if(apply==null)use.accept(layout(selection[0]));
+            else apply.accept(selection[0]);
         });
         render[0].run();
         return dialog;

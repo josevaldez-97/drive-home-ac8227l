@@ -158,6 +158,8 @@ final class DashboardHost implements DashboardRenderer.Host {
     @Override public void openApps() { if (host.active() && !activity.dashboardEditing()) host.apps(); }
     @Override public void openSettings() { if (host.active() && !activity.dashboardEditing()) host.settings(); }
     @Override public void openLegacySettings() { if (host.active() && !activity.dashboardEditing()) activity.admin(); }
+    void requestDashboardExit() { activity.requestDashboardExit(); }
+    void confirmTemplate(int index, Runnable back) { activity.confirmTemplate(index,back); }
     @Override public View homeApps() { return action("Apps", "lab-apps-permanent", this::openApps); }
     @Override public View homeSettings() { return action("Ajustes", "lab-settings-permanent", this::openSettings); }
 
