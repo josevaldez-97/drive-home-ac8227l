@@ -28,6 +28,7 @@ final class UniversalBackupFlow {
     private final Runnable refreshAppearance;
     private final AtomicFile recovery;
     private final File pending;
+    private final BackupRotation rotation;
     private final Handler main = new Handler(Looper.getMainLooper());
     private int exportSections = UniversalBackupArchive.ALL;
     private AlertDialog dialog;
@@ -42,6 +43,7 @@ final class UniversalBackupFlow {
         this.refreshAppearance = refreshAppearance;
         recovery = new AtomicFile(new File(activity.getFilesDir(),"vehicle-backup-recovery.zip"));
         pending = new File(activity.getFilesDir(),"vehicle-backup-pending");
+        rotation = new BackupRotation(activity);
     }
 
     void pause() {
@@ -53,6 +55,8 @@ final class UniversalBackupFlow {
         closed = true;
         pause();
     }
+
+    boolean busy() { return busy; }
 
     private boolean available() {
         if (busy) report.accept("Hay una operación de respaldo en curso");
@@ -113,13 +117,52 @@ final class UniversalBackupFlow {
 
     boolean recoveryPending() { return pending.exists(); }
 
-    boolean hasRecovery() { return recoveryPending() || recovery.getBaseFile().isFile(); }
+    boolean hasRecovery() { return recoveryPending() || recovery.getBaseFile().isFile() || rotation.older().length > 0; }
+
+    void configureRotation() {
+        if (!available()) return;
+        String[] options = {"1 copia","2 copias","3 copias","4 copias","5 copias"};
+        int[] selected = {rotation.count()};
+        show(new AlertDialog.Builder(activity).setTitle("Copias locales antes de restaurar")
+                .setSingleChoiceItems(options,selected[0]-1,(d,index)->selected[0]=index+1)
+                .setNegativeButton("Cancelar",null)
+                .setPositiveButton("Guardar",(d,n)->{
+                    busy = true;
+                    run(()->{
+                        if (!rotation.configure(selected[0])) throw new IOException("Ajuste sin guardar");
+                        rotation.prune();
+                        finish("Rotación guardada. Tus ZIP exportados se conservan");
+                    });
+                }));
+    }
 
     void recover() {
         if (!available()) return;
+        File[] older = rotation.older();
+        if (older.length == 0) {
+            recoverFrom(null);
+            return;
+        }
+        String[] names = new String[older.length + 1];
+        names[0] = pending.exists() ? "Copia previa a la operación interrumpida" : "Copia más reciente";
+        java.text.DateFormat date = java.text.DateFormat.getDateTimeInstance();
+        for (int i=0; i<older.length; i++) names[i+1] = date.format(new java.util.Date(older[i].lastModified()));
+        show(new AlertDialog.Builder(activity).setTitle("Copia local para recuperar")
+                .setItems(names,(d,index)->{
+                    if (index==0 || !pending.exists()) recoverFrom(index==0?null:older[index-1]);
+                    else show(new AlertDialog.Builder(activity).setTitle("La operación sigue pendiente")
+                            .setMessage("Recuperar una copia anterior puede revertir más cambios. Usa esta opción si la copia inmediata está dañada.")
+                            .setNegativeButton("Cancelar",null)
+                            .setPositiveButton("Revisar copia anterior",(dialog,n)->recoverFrom(older[index-1])));
+                })
+                .setNegativeButton("Cancelar",null));
+    }
+
+    private void recoverFrom(File older) {
+        if (!available()) return;
         busy = true;
         run(()->{
-            try (InputStream in = recovery.openRead()) {
+            try (InputStream in = older == null ? recovery.openRead() : new FileInputStream(older)) {
                 UniversalBackupArchive archive = UniversalBackupArchive.read(activity,in);
                 String summary = archive.summary();
                 main.post(()->preview(archive,summary,true));
@@ -141,30 +184,109 @@ final class UniversalBackupFlow {
                 .setMessage(summary + counts + "\n\n" + (recovering
                         ? "Se recuperarán las secciones de la copia local."
                         : "Reemplazar aplica estas secciones tras guardar una copia local de recuperación. "
-                        + "Combinar conserva tus datos y solo admite secciones equivalentes e imágenes sin conflicto."))
+                        + "Combinar incorpora historiales e imágenes y conserva la personalización local."))
                 .setNegativeButton("Cancelar",null)
                 .setPositiveButton(recovering ? "Recuperar" : "Reemplazar",(d, n)->{
-                    if (recovering && available()) {
+                    if (recovering && pending.exists()) {
+                        if (!available()) return;
                         busy = true;
                         run(()->apply(archive,null,true));
-                    } else if (!recovering) {
-                        capture(archive.sections,prior->run(()->prepareReplace(archive,prior)));
-                    }
+                    } else capture(archive.sections,prior->run(()->prepareReplace(archive,prior)));
                 });
-        if (!recovering) builder.setNeutralButton("Combinar",(d,n)->
-                capture(archive.sections,local->run(()->combine(archive,local))));
+        if (!recovering) builder.setNeutralButton("Combinar",(d,n)->{
+            if ((archive.sections & UniversalBackupArchive.VEHICLE) == 0) {
+                if (!available()) return;
+                busy = true;
+                run(()->finishCombined(archive));
+            } else if (historyIdle()) {
+                capture(UniversalBackupArchive.VEHICLE,local->run(()->offerMerge(archive,local)));
+            } else report.accept("Finaliza el viaje y desactiva la distancia diaria automática para combinar");
+        });
         show(builder);
     }
 
-    private void combine(UniversalBackupArchive incoming,UniversalBackupArchive local) throws Exception {
-        // IDs of SQLite rows are local. A differing vehicle snapshot requires explicit replacement.
-        for (String path : new String[]{UniversalBackupArchive.VEHICLE_JSON,UniversalBackupArchive.VISUAL_JSON,
-                UniversalBackupArchive.SETTINGS_JSON,UniversalBackupArchive.GALLERY_JSON}) {
-            if (!java.util.Objects.equals(incoming.json(path),local.json(path))) {
-                finish("Hay diferencias que requieren revisión. Tus datos se conservaron");
-                return;
-            }
+    private boolean historyIdle() {
+        return vehicle.snapshot().ready && !vehicle.snapshot().trip.recording && !vehicle.automaticDistance();
+    }
+
+    private void offerMerge(UniversalBackupArchive incoming,UniversalBackupArchive local) throws Exception {
+        incoming.checkImages(activity);
+        VehicleHistoryMerge merge = new VehicleHistoryMerge(local.json(UniversalBackupArchive.VEHICLE_JSON),
+                incoming.json(UniversalBackupArchive.VEHICLE_JSON));
+        main.post(()->{
+            busy = false;
+            if (closed || activity.isFinishing() || activity.isDestroyed()) return;
+            boolean[] choices = new boolean[merge.conflicts.size()];
+            String summary = merge.additions + " registros nuevos · " + merge.duplicates
+                    + " duplicados · " + choices.length + " conflictos";
+            AlertDialog.Builder builder = new AlertDialog.Builder(activity)
+                    .setTitle(summary).setNegativeButton("Cancelar",null)
+                    .setPositiveButton("Aplicar combinación",(d,n)->{
+                        if (!historyIdle()) {
+                            report.accept("Finaliza el viaje y desactiva la distancia diaria automática");
+                            return;
+                        }
+                        capture(UniversalBackupArchive.VEHICLE,current->run(()->applyMerge(incoming,current,merge,choices)));
+                    });
+            if (choices.length == 0) builder.setMessage("Se conservarán el perfil y el odómetro actuales.");
+            else builder.setMultiChoiceItems(merge.conflicts.toArray(new String[0]),choices,
+                    (d,index,checked)->choices[index]=checked);
+            if (choices.length>0) builder.setTitle(summary + "\nMarca los conflictos que deseas resolver con el ZIP. "
+                    + "Las casillas sin marcar conservan lo que hay en el equipo.");
+            show(builder);
+        });
+    }
+
+    private void applyMerge(UniversalBackupArchive incoming, UniversalBackupArchive prior,
+                            VehicleHistoryMerge merge,boolean[] choices) throws Exception {
+        String before = prior.json(UniversalBackupArchive.VEHICLE_JSON);
+        if (!historyIdle() || !merge.unchanged(before)) {
+            finish("Los datos cambiaron durante la revisión. Abre el respaldo de nuevo");
+            return;
         }
+        String merged = merge.resolve(choices);
+        if (merge.unchanged(merged)) {
+            finishCombined(incoming);
+            return;
+        }
+        incoming.checkImages(activity);
+        prepareRecovery(prior);
+        // Export runs on the repository queue. Recheck immediately before submitting the atomic import.
+        main.post(()->{
+            if (closed) return;
+            vehicle.exportData(current->{
+                if (closed) return;
+                try {
+                    if (!historyIdle() || !merge.unchanged(current)) {
+                        run(()->{
+                            clearPending();
+                            finish("Los datos cambiaron antes de guardar. No se aplicó la combinación");
+                        });
+                        return;
+                    }
+                } catch (org.json.JSONException invalid) {
+                    finish("No se pudo verificar el historial. La copia local se conservó");
+                    return;
+                }
+                vehicle.importData(merged,error->run(()->{
+                    if (error == null) {
+                        int images = installCombinedImages(incoming);
+                        clearPending();
+                        finish("Combinación aplicada. " + images + " imágenes incorporadas");
+                    } else {
+                        clearPending();
+                        finish("La combinación se rechazó y se conservó el historial anterior");
+                    }
+                }));
+            });
+        });
+    }
+
+    private void finishCombined(UniversalBackupArchive incoming) throws Exception {
+        finish("Combinación aplicada. " + installCombinedImages(incoming) + " imágenes incorporadas");
+    }
+
+    private int installCombinedImages(UniversalBackupArchive incoming) throws Exception {
         List<File> added = new ArrayList<>();
         try {
             incoming.installImages(activity,added);
@@ -172,8 +294,7 @@ final class UniversalBackupFlow {
             for (File file : added) file.delete();
             throw error;
         }
-        finish(added.isEmpty() ? "El contenido ya está presente; no se crearon duplicados"
-                : "Imágenes incorporadas; se conservaron tus registros");
+        return added.size();
     }
 
     private void capture(int sections,Consumer<UniversalBackupArchive> captured) {
@@ -222,12 +343,18 @@ final class UniversalBackupFlow {
     }
 
     private void prepareReplace(UniversalBackupArchive archive,UniversalBackupArchive prior) throws Exception {
-        if ((archive.sections & UniversalBackupArchive.VEHICLE) != 0 && vehicle.snapshot().trip.recording) {
-            finish("Finaliza el viaje antes de restaurar");
+        if ((archive.sections & UniversalBackupArchive.VEHICLE) != 0 && !historyIdle()) {
+            finish("Finaliza el viaje y desactiva la distancia diaria automática para restaurar");
             return;
         }
-        if (pending.exists()) throw new IOException("Hay una recuperación pendiente");
         archive.checkImages(activity);
+        prepareRecovery(prior);
+        apply(archive,prior,false);
+    }
+
+    private void prepareRecovery(UniversalBackupArchive prior) throws Exception {
+        if (pending.exists()) throw new IOException("Hay una recuperación pendiente");
+        rotation.archivePrevious(recovery.getBaseFile());
         FileOutputStream out = recovery.startWrite();
         try {
             archiveToAtomic(prior,out);
@@ -237,7 +364,7 @@ final class UniversalBackupFlow {
             throw error;
         }
         if (!pending.createNewFile()) throw new IOException("Hay una recuperación pendiente");
-        apply(archive,prior,false);
+        rotation.prune();
     }
 
     private void archiveToAtomic(UniversalBackupArchive archive,FileOutputStream out) throws Exception {
@@ -249,9 +376,8 @@ final class UniversalBackupFlow {
     }
 
     private void apply(UniversalBackupArchive archive,UniversalBackupArchive prior,boolean recovering) {
-        if ((archive.sections & UniversalBackupArchive.VEHICLE) != 0
-                && (!vehicle.snapshot().ready || vehicle.snapshot().trip.recording)) {
-            finish("El vehículo debe estar disponible y sin un viaje activo");
+        if ((archive.sections & UniversalBackupArchive.VEHICLE) != 0 && !historyIdle()) {
+            finish("El vehículo debe estar disponible, sin un viaje activo ni distancia diaria automática");
             return;
         }
         List<File> added = new ArrayList<>();
