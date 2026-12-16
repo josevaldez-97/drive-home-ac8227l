@@ -37,7 +37,7 @@ final class LayoutEditor extends FrameLayout implements DashboardRenderer.EditCo
     private final Deque<Snapshot> undo = new ArrayDeque<>(), redo = new ArrayDeque<>();
     private final EditorBridge bridge;
     private UniversalStyle savedStyle, style;
-    private Button widgets, backgrounds, accesses;
+    private Button widgets, backgrounds;
     private GradientDrawable widgetFill;
     private boolean docking, sliding, recorded;
 
@@ -110,12 +110,10 @@ final class LayoutEditor extends FrameLayout implements DashboardRenderer.EditCo
         if (panel != null) panel.dismiss();
         panel = NativeUi.dialog((android.app.Activity)getContext()).setTitle("HOME")
                 .setItems(new String[]{"Carátulas", "Fondos", "Widgets", "Apariencia",
-                        "Editar HOME", "Aplicaciones", "Ajustes", "Duplicar en borrador"}, (dialog, index) -> {
+                        "Editar HOME", "Duplicar en borrador"}, (dialog, index) -> {
                     if (panel != dialog || draft != null || !isAttachedToWindow()) return;
                     if (index == 0) { openCode38Gallery(); return; }
-                    if (index == 6) { host.openSettings(); return; }
-                    if (index == 7) { duplicateHomeDraft(); return; }
-                    if (index == 5) { host.openApps(); return; }
+                    if (index == 5) { duplicateHomeDraft(); return; }
                     beginEditing();
                     if (index == 1) editImages();
                     if (index == 2) chooseWidget();
@@ -198,7 +196,7 @@ final class LayoutEditor extends FrameLayout implements DashboardRenderer.EditCo
         draft = null;
         undo.clear();
         redo.clear();
-        widgets=backgrounds=accesses=null;
+        widgets=backgrounds=null;
         widgetFill=null;
         renderHome();
     }
@@ -264,7 +262,6 @@ final class LayoutEditor extends FrameLayout implements DashboardRenderer.EditCo
             else openInspector(draft.widget(selected));
         });
         backgrounds = button("Fondos", this::editImages);
-        accesses = button("Accesos", () -> catalog(true));
         undoButton = button("Deshacer", this::undo);
         redoButton = draft.universal() ? button("Rehacer", this::redo) : null;
         migrateButton = host instanceof DashboardHost && !draft.universal()
@@ -416,12 +413,11 @@ final class LayoutEditor extends FrameLayout implements DashboardRenderer.EditCo
             for (WidgetPlacement item : draft.widgets) if (item.type == type) return false;
         }
         String id = draft.universal() ? java.util.UUID.randomUUID().toString() : type.id;
-        int scale = draft.universal() ? 2 : 1;
         GridOccupancy used = new GridOccupancy(draft, null);
         for (int row = 0; row < draft.rows; row++) {
             for (int col = 0; col < draft.columns; col++) {
-                for (int height = type.minRows * scale; height <= draft.rows - row; height++) {
-                    for (int width = type.minColumns * scale; width <= draft.columns - col; width++) {
+                for (int height = type.rows(draft.universal()); height <= draft.rows - row; height++) {
+                    for (int width = type.columns(draft.universal()); width <= draft.columns - col; width++) {
                         WidgetPlacement placement = new WidgetPlacement(id, type, col, row, width, height);
                         if (!used.fits(placement) || !fits(grid,placement)) continue;
                         apply(draft.with(placement));
@@ -503,7 +499,6 @@ final class LayoutEditor extends FrameLayout implements DashboardRenderer.EditCo
                         : "Guarda o deshaz tus ediciones para actualizar la cuadrícula");
             }
             backgrounds.setVisibility(inspector==null ? VISIBLE : GONE);
-            accesses.setVisibility(inspector==null ? VISIBLE : GONE);
             options.setText(inspector != null ? "Listo" : "Apariencia");
             boolean remove=inspector != null && selected!=null && !"image-controls".equals(inspector.getTag());
             widgets.setText(remove ? "Quitar" : "Widgets");

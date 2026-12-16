@@ -3,12 +3,13 @@ package com.ac8227l.drivehome;
 /** Occupancy mask per row, up to 24 columns. Placement never displaces neighbors. */
 final class GridOccupancy {
     private final int[] rows;
-    private final int columns, scale;
+    private final int columns;
+    private final boolean universal;
 
     GridOccupancy(DashboardLayout layout, String excluded) {
         rows = new int[layout.rows];
         columns = layout.columns;
-        scale = layout.universal() ? 2 : 1;
+        universal = layout.universal();
         for (WidgetPlacement item : layout.widgets) {
             if (item.id.equals(excluded)) continue;
             int mask = mask(item);
@@ -22,7 +23,7 @@ final class GridOccupancy {
 
     boolean fits(WidgetPlacement widget) {
         if (widget.column < 0 || widget.row < 0
-                || widget.width < widget.type.minColumns * scale || widget.height < widget.type.minRows * scale
+                || widget.width < widget.type.columns(universal) || widget.height < widget.type.rows(universal)
                 || widget.column >= columns || widget.row >= rows.length
                 || widget.width > columns - widget.column
                 || widget.height > rows.length - widget.row) return false;

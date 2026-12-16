@@ -332,7 +332,7 @@ final class DashboardRenderer extends ViewGroup {
     @Override protected void onMeasure(int widthSpec, int heightSpec) {
         int width = MeasureSpec.getSize(widthSpec), height = MeasureSpec.getSize(heightSpec);
         setMeasuredDimension(width, height);
-        int margin = dp(24);
+        int margin = dp(layout!=null && layout.universal()?16:24);
         heading.set(margin, dp(8), Math.max(margin, width - margin), dp(60));
         dockArea.set(margin, Math.max(heading.bottom, height - dp(80)),
                 Math.max(margin, width - margin), Math.max(heading.bottom, height - dp(12)));

@@ -406,7 +406,7 @@ public class IntegratedEditorTest {
         up.recycle();
         android.app.AlertDialog menu = ShadowAlertDialog.getLatestAlertDialog();
         assertTrue(menu.isShowing());
-        assertEquals(8,menu.getListView().getCount());
+        assertEquals(6,menu.getListView().getCount());
         menu.getListView().performItemClick(null,4,4);
         assertNotNull(editor.draft());
         assertTrue(editor.add(WidgetRegistry.get("apps")));
@@ -449,7 +449,7 @@ public class IntegratedEditorTest {
             editor.propose(group.position(0,0,11,4));
             editor.finishGesture();
             assertEquals(8,editor.draft().widget("group").width);
-            editor.propose(group.position(0,0,3,4));
+            editor.propose(group.position(0,0,2,4));
             editor.finishGesture();
             assertEquals(8,editor.draft().widget("group").width);
             editor.propose(group.position(0,0,9,4));
@@ -579,8 +579,8 @@ public class IntegratedEditorTest {
 
         editor.openHomeMenu(null);
         android.app.AlertDialog menu=ShadowAlertDialog.getLatestAlertDialog();
-        assertEquals("Duplicar en borrador",menu.getListView().getItemAtPosition(7));
-        menu.getListView().performItemClick(null,7,7);
+        assertEquals("Duplicar en borrador",menu.getListView().getItemAtPosition(5));
+        menu.getListView().performItemClick(null,5,5);
         assertEquals(1,editor.draft().widgets.size());
         assertNull(editor.draft().widget("clock"));
         assertEquals("clock",editor.draft().widgets.get(0).typeId);
@@ -937,6 +937,21 @@ public class IntegratedEditorTest {
         assertFalse(DashboardTemplates.fitsPanel(109,new WidgetPlacement("apps",WidgetRegistry.get("apps"),0,0,18,12),true));
         assertFalse(DashboardTemplates.fitsPanel(113,new WidgetPlacement("apps",WidgetRegistry.get("apps"),0,0,6,11),true));
         assertFalse(DashboardTemplates.fitsPanel(100,new WidgetPlacement("apps",WidgetRegistry.get("apps"),0,0,4,3),false));
+    }
+
+    @Test public void rc3CompactWidgetsFitAtBothSupportedHeights() {
+        activity.fixtureApps(java.util.Collections.emptyList());
+        assertTrue(VisualLabState.homePreset(activity,5));
+        DashboardLayout original=DashboardLayout.universal("Libre").add("apps",0,0,2,2)
+                .add("speed",4,0,4,3).add("fuel",9,0,3,2);
+        assertTrue(new DashboardStore(activity,5).save(original,true));
+        activity.home();
+        for(int height:new int[]{600,534}){
+            measure(root(),height);
+            LayoutEditor editor=mountedEditor();
+            for(WidgetPlacement widget:editor.home().widgets)
+                assertTrue(widget.typeId,editor.renderer().grid().fitsTouchTargets(widget));
+        }
     }
 
 }

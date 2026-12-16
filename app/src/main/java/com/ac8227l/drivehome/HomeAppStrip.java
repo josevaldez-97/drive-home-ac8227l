@@ -4,6 +4,7 @@ import android.content.*;import android.graphics.Color;import android.view.*;imp
 /** Lazy bounded icons from the shared repository; no invented installed apps. */
 final class HomeAppStrip extends HorizontalScrollView {
  private boolean responsiveGroup;
+ private int groupIconPercent=100;
  private int pitch;private int availableApps;private final java.util.List<View> tiles=new java.util.ArrayList<>();private final float scale;
  HomeAppStrip(Context c,ConfigStore config,int theme,AppRepository repository,List<AppRepository.Entry> catalog,Consumer<String> launch,Runnable edit,float scale){this(c,repository,catalog,launch,edit,scale,HomeApps.read(config,theme),HomeApps.favorites(config,theme));}
  HomeAppStrip(Context c,AppRepository repository,List<AppRepository.Entry> catalog,Consumer<String> launch,Runnable edit,float scale,List<String> ids,List<String> favorites){super(c);this.scale=scale;setFillViewport(true);setTag("home-app-strip");setHorizontalScrollBarEnabled(true);LinearLayout row=new LinearLayout(c);row.setGravity(Gravity.CENTER_VERTICAL);addView(row);for(String id:ids){AppRepository.Entry resolved=AppRepository.homeEntry(c,id,catalog);boolean available=resolved!=null;if(available)availableApps++;AppRepository.Entry entry=available?resolved:HomeApps.entry(id,Collections.emptyList());LinearLayout tile=(LinearLayout)LayoutInflater.from(c).inflate(R.layout.dash_app_item,row,false);tile.setBackgroundResource(android.R.drawable.list_selector_background);tile.setContentDescription(entry.label);tile.setTag("home-app:"+id);ImageView icon=tile.findViewById(R.id.dash_icon);repository.icon(entry,icon);icon.getLayoutParams().width=Math.round(48*scale);icon.getLayoutParams().height=Math.round(48*scale);TextView label=tile.findViewById(R.id.dash_label);label.setText((favorites.contains(id)?"\u2605 ":"")+entry.label);label.setTextColor(Color.WHITE);label.setTextSize(14*scale);label.setMaxLines(1);label.setEllipsize(android.text.TextUtils.TruncateAt.END);label.setGravity(Gravity.CENTER);label.setLayoutParams(new LinearLayout.LayoutParams(-1,Math.round(27*scale)));tile.setOnClickListener(v->launch.accept(id));tile.setOnLongClickListener(v->{edit.run();return true;});LinearLayout.LayoutParams lp=new LinearLayout.LayoutParams(Math.round(150*scale),-1);lp.setMargins(0,0,Math.round(10*scale),0);row.addView(tile,lp);tiles.add(tile);if(!available)tile.setVisibility(View.GONE);}}
@@ -20,13 +21,23 @@ final class HomeAppStrip extends HorizontalScrollView {
            android.content.res.ColorStateList.valueOf(0x4481eed6),pill,null));
   }
  }
+ void groupAppearance(int alignment,int percent){
+  if(!responsiveGroup)return;
+  LinearLayout row=(LinearLayout)getChildAt(0);
+  row.setGravity(Gravity.CENTER_VERTICAL|alignment);
+  if(groupIconPercent!=percent){groupIconPercent=percent;requestLayout();}
+ }
  boolean hasAvailableApps(){return availableApps>0;}
- @Override protected void onMeasure(int width,int height){int available=View.MeasureSpec.getSize(width);int touch=Math.round(48*getResources().getDisplayMetrics().density);int count=Math.max(1,(int)(available/Math.max(1,160*scale)));pitch=Math.max(1,available/count);for(View tile:tiles){LinearLayout.LayoutParams lp=(LinearLayout.LayoutParams)tile.getLayoutParams();lp.width=Math.max(responsiveGroup?touch:48,pitch-Math.round(10*scale));tile.setLayoutParams(lp);
+ @Override protected void onMeasure(int width,int height){int available=View.MeasureSpec.getSize(width);int touch=Math.round(48*getResources().getDisplayMetrics().density);int count=Math.max(1,(int)(available/Math.max(1,160*scale)));pitch=Math.max(1,available/count);for(View tile:tiles){LinearLayout.LayoutParams lp=(LinearLayout.LayoutParams)tile.getLayoutParams();int gap=Math.round((responsiveGroup?4:10)*scale);
+   lp.width=Math.max(responsiveGroup?touch:48,pitch-gap);
+   lp.rightMargin=gap;tile.setLayoutParams(lp);
    if(View.MeasureSpec.getMode(height)==View.MeasureSpec.EXACTLY){
     ImageView icon=tile.findViewById(R.id.dash_icon);
     TextView label=tile.findViewById(R.id.dash_label);
     int size=Math.max(1,Math.min(Math.round(48*scale),View.MeasureSpec.getSize(height)-label.getLayoutParams().height));
-    if(responsiveGroup)size=Math.min(size,lp.width);
+    if(responsiveGroup)size=Math.max(1,Math.min(Math.min(lp.width,
+            View.MeasureSpec.getSize(height)-label.getLayoutParams().height),
+            Math.round(48*scale*groupIconPercent/100f)));
     icon.getLayoutParams().width=size;
     icon.getLayoutParams().height=size;
    }}super.onMeasure(width,height);}

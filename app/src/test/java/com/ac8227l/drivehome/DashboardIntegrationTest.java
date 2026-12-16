@@ -212,7 +212,7 @@ public class DashboardIntegrationTest {
             editor.select("speed");
             capture("editor",height);
             ViewGroup toolbar=(ViewGroup)editor.getChildAt(1);
-            assertEquals(8,toolbar.getChildCount());
+            assertEquals(7,toolbar.getChildCount());
             assertEquals("24×12", ((TextView)toolbar.findViewWithTag("editor-grid-migration")).getText().toString());
             assertEquals("Guardar", ((TextView)toolbar.findViewWithTag("editor-save")).getText().toString());
             for(int i=0;i<toolbar.getChildCount();i++){
@@ -536,7 +536,7 @@ public class DashboardIntegrationTest {
         editor.beginEditing();
         View speed=editor.findViewWithTag("pilot-widget:speed");
         for(String id:new String[]{"group","favorites"}) {
-            ((ViewGroup)editor.getChildAt(1)).getChildAt(3).performClick();
+            ((ViewGroup)editor.getChildAt(1)).getChildAt(0).performClick();
             AlertDialog catalog=ShadowAlertDialog.getLatestAlertDialog();
             View card=catalog.getWindow().getDecorView().findViewWithTag("catalog:"+id);
             assertTrue(card.performClick());

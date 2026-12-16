@@ -74,6 +74,8 @@ final class WidgetAppearanceBinding {
         int weight = theme.number(night,widget,UniversalStyle.Key.WEIGHT);
         for (Label label : labels) label.apply(next,!speed,secondary,numbers,accent,weight,
                 content instanceof LabMediaView && ((LabMediaView)content).isSource(label.view));
+        if(content instanceof HomeAppStrip)
+            ((HomeAppStrip)content).groupAppearance(next.alignment,next.textPercent);
         current = next;
     }
 
