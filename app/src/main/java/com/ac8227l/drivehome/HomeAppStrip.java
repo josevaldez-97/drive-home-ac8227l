@@ -28,19 +28,57 @@ final class HomeAppStrip extends HorizontalScrollView {
   if(groupIconPercent!=percent){groupIconPercent=percent;requestLayout();}
  }
  boolean hasAvailableApps(){return availableApps>0;}
- @Override protected void onMeasure(int width,int height){int available=View.MeasureSpec.getSize(width);int touch=Math.round(48*getResources().getDisplayMetrics().density);int count=Math.max(1,(int)(available/Math.max(1,160*scale)));pitch=Math.max(1,available/count);for(View tile:tiles){LinearLayout.LayoutParams lp=(LinearLayout.LayoutParams)tile.getLayoutParams();int gap=Math.round((responsiveGroup?4:10)*scale);
-   lp.width=Math.max(responsiveGroup?touch:48,pitch-gap);
-   lp.rightMargin=gap;tile.setLayoutParams(lp);
-   if(View.MeasureSpec.getMode(height)==View.MeasureSpec.EXACTLY){
+ @Override protected void onMeasure(int widthSpec,int heightSpec){
+  if(responsiveGroup){
+   measureCompactTiles(widthSpec,heightSpec);
+   super.onMeasure(widthSpec,heightSpec);
+   return;
+  }
+  int available=View.MeasureSpec.getSize(widthSpec);
+  int count=Math.max(1,(int)(available/Math.max(1,160*scale)));
+  pitch=Math.max(1,available/count);
+  for(View tile:tiles){
+   LinearLayout.LayoutParams bounds=(LinearLayout.LayoutParams)tile.getLayoutParams();
+   bounds.rightMargin=Math.round(10*scale);
+   bounds.width=Math.max(48,pitch-bounds.rightMargin);
+   tile.setLayoutParams(bounds);
+   if(View.MeasureSpec.getMode(heightSpec)==View.MeasureSpec.EXACTLY){
     ImageView icon=tile.findViewById(R.id.dash_icon);
     TextView label=tile.findViewById(R.id.dash_label);
-    int size=Math.max(1,Math.min(Math.round(48*scale),View.MeasureSpec.getSize(height)-label.getLayoutParams().height));
-    if(responsiveGroup)size=Math.max(1,Math.min(Math.min(lp.width,
-            View.MeasureSpec.getSize(height)-label.getLayoutParams().height),
-            Math.round(48*scale*groupIconPercent/100f)));
+    int size=Math.max(1,Math.min(Math.round(48*scale),View.MeasureSpec.getSize(heightSpec)-label.getLayoutParams().height));
     icon.getLayoutParams().width=size;
     icon.getLayoutParams().height=size;
-   }}super.onMeasure(width,height);}
+   }
+  }
+  super.onMeasure(widthSpec,heightSpec);
+ }
+
+ private void measureCompactTiles(int widthSpec,int heightSpec){
+  // Compact tiles have individual widths. Keep the scroll view's normal fling behavior.
+  pitch=0;
+  int touch=Math.round(48*getResources().getDisplayMetrics().density);
+  int widthLimit=Math.max(touch,Math.min(View.MeasureSpec.getSize(widthSpec),Math.round(160*scale)));
+  int gap=Math.round(4*scale);
+  boolean first=true;
+  for(View tile:tiles){
+   if(tile.getVisibility()==GONE)continue;
+   TextView label=tile.findViewById(R.id.dash_label);
+   ImageView icon=tile.findViewById(R.id.dash_icon);
+   int iconSize=Math.min(widthLimit,Math.round(48*scale*groupIconPercent/100f));
+   if(View.MeasureSpec.getMode(heightSpec)==View.MeasureSpec.EXACTLY)
+    iconSize=Math.min(iconSize,View.MeasureSpec.getSize(heightSpec)-label.getLayoutParams().height);
+   iconSize=Math.max(1,iconSize);
+   icon.getLayoutParams().width=iconSize;
+   icon.getLayoutParams().height=iconSize;
+   int labelWidth=(int)Math.ceil(android.text.Layout.getDesiredWidth(label.getText(),label.getPaint()))
+           +label.getCompoundPaddingLeft()+label.getCompoundPaddingRight();
+   LinearLayout.LayoutParams bounds=(LinearLayout.LayoutParams)tile.getLayoutParams();
+   bounds.width=Math.min(widthLimit,Math.max(touch,Math.max(labelWidth,iconSize)));
+   bounds.leftMargin=first?0:gap;
+   bounds.rightMargin=0;
+   first=false;
+  }
+ }
  /** Transfers the existing tiles and their actions into the Media Center sidebar. */
  View verticalDock() {
   LinearLayout row = (LinearLayout) getChildAt(0);
