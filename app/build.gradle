@@ -42,6 +42,11 @@ android {
     }
     buildTypes {
         release { minifyEnabled false }
+        visualLabV1 {
+            initWith debug
+            applicationIdSuffix '.visual.lab'
+            versionNameSuffix '-VISUAL-LAB-V1'
+        }
         ci {
             initWith debug
             applicationIdSuffix '.ci'

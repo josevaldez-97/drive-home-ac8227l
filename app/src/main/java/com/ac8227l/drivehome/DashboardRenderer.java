@@ -23,6 +23,7 @@ final class DashboardRenderer extends ViewGroup {
     interface Host {
         View createWidget(WidgetPlacement widget);
         View createDock();
+        default boolean showWidgetCatalog() { return true; }
         default View homeApps() { return null; }
         default View homeSettings() { return null; }
         default void openApps() {}

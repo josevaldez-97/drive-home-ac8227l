@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="utf-8"?>
+<manifest xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:tools="http://schemas.android.com/tools">
+    <uses-permission tools:node="removeAll" />
+    <uses-feature tools:node="removeAll" />
+    <application
+        tools:node="replace"
+        android:allowBackup="false"
+        android:label="Drive Home • Visual Lab V1"
+        android:theme="@style/DriveHomeTheme">
+        <activity android:name=".VisualLabPilotActivity"
+            android:screenOrientation="landscape"
+            android:exported="true">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+        </activity>
+    </application>
+</manifest>

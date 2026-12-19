@@ -222,11 +222,13 @@ final class LayoutEditor extends FrameLayout implements DashboardRenderer.EditCo
         options = undoButton = null;
     }
 
-    void editNight() {
-        if (!night) {
+    void editNight() { editProfile(true); }
+
+    void editProfile(boolean nightProfile) {
+        if (draft!=null && night!=nightProfile) {
             closeInspector();
-            night = true;
-            renderer.show(draft,true);
+            night = nightProfile;
+            renderer.show(draft,night);
             editToolbar();
         }
     }
@@ -502,14 +504,14 @@ final class LayoutEditor extends FrameLayout implements DashboardRenderer.EditCo
             options.setText(inspector != null ? "Listo" : "Apariencia");
             boolean remove=inspector != null && selected!=null && !"image-controls".equals(inspector.getTag());
             widgets.setText(remove ? "Quitar" : "Widgets");
-            widgets.setVisibility(inspector==null || remove ? VISIBLE : GONE);
+            widgets.setVisibility(host.showWidgetCatalog() && (inspector==null || remove) ? VISIBLE : GONE);
             widgets.setTextColor(remove ? 0xffffb5a6 : 0xff08252b);
             widgetFill.setColor(remove ? 0xff482c35 : 0xff84efdb);
             if (stylePanel!=null) stylePanel.updateGeometry(draft.widget(selected));
         }
     }
 
-    void chooseWidget() { if (draft!=null) catalog(false); }
+    void chooseWidget() { if (draft!=null && host.showWidgetCatalog()) catalog(false); }
     void editOpacity() {
         if (draft==null) return;
         select(null);

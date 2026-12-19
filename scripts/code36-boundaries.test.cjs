@@ -27,7 +27,15 @@ test('Code35 conserva motores, datos, permisos, firma e identificador', () => {
   .replace("versionName '4.0.0-extended.10'", "versionName '4.0.0-extended.11'");
  const rc = expected.replace('versionCode 36','versionCode 37')
   .replace("versionName '4.0.0-extended.11'", "versionName '4.0.0-extended.12'");
- assert.equal(local(build), local(build).includes('versionCode 37') ? rc : expected);
+ const pilot = [
+  "        visualLabV1 {",
+  "            initWith debug",
+  "            applicationIdSuffix '.visual.lab'",
+  "            versionNameSuffix '-VISUAL-LAB-V1'",
+  "        }",
+  ""
+ ].join('\n');
+ assert.equal(local(build).replace(pilot, ''), local(build).includes('versionCode 37') ? rc : expected);
  // Only the extension of a bounded, imported wallpaper may change.
  assert.equal(local(main+'ConfigStore.java').replace('(?:jpg|png)','jpg').replace('||BundledWallpapers.contains(w)',''), pinned(main+'ConfigStore.java'));
  // F03 extends only the visual wallpaper zoom bound. Preserve all other legacy state behavior.

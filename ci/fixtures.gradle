@@ -1,4 +1,4 @@
-// Synthetic resources exist only in build/, and only on the CI variant.
+// Synthetic resources exist only in build/, for CI and the isolated development pilot.
 // java.awt/ImageIO are JDK APIs; no private inputs or external image downloads.
 def fixtureRoot = layout.buildDirectory.dir('generated/ci-res')
 def fixtureTests = layout.buildDirectory.dir('generated/ci-test-res')
@@ -36,8 +36,11 @@ def prepareCiResources = tasks.register('prepareCiResources') {
 }
 android.sourceSets {
     ci.res.srcDir(fixtureRoot)
+    visualLabV1.res.srcDir(fixtureRoot)
     testCi.resources.srcDir(fixtureTests)
 }
 tasks.configureEach {
-    if (name == 'preCiBuild' || name == 'processCiUnitTestJavaRes') dependsOn(prepareCiResources)
+    // Production manifest and HOME tests run on CI. The pilot has its own manifest contract.
+    if (name == 'testVisualLabV1UnitTest') filter.includeTestsMatching('*.VisualLabPilotTest')
+    if (name == 'preVisualLabV1Build' || name == 'preCiBuild' || name == 'processCiUnitTestJavaRes') dependsOn(prepareCiResources)
 }
